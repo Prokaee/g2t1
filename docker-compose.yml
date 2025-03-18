@@ -6,13 +6,12 @@ services:
     container_name: postgres-container
     restart: always
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: GrooveTrailUser
+      POSTGRES_PASSWORD: passwd
+      POSTGRES_DB: GrooveTrailDB
     ports:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
 volumes:
   postgres_data:
