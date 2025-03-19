@@ -33,11 +33,15 @@ public class Room implements Persistable<Long>, Serializable {
     @ManyToOne
     Building building;
 
+    @ManyToOne
+    Cluster cluster;
+
     @OneToMany(mappedBy = "room")
     Set<Speaker> speakers;
 
     @OneToMany(mappedBy = "room")
     Set<SensorStation> sensorStations;
+
 
     @Override
     public int hashCode() {

@@ -9,6 +9,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.Objects;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -35,6 +36,12 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
 
     @ManyToOne
     private Network network;
+
+    @OneToMany(mappedBy = "cluster")
+    private Set<RaspberryPi> raspberryPis;
+
+    @OneToMany(mappedBy = "cluster")
+    private Set<Room> rooms;
 
     private boolean ecoModeEnabled;
     private boolean timedPlaybackEnabled;
