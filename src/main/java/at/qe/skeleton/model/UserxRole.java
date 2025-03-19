@@ -12,9 +12,9 @@ import org.springframework.security.core.GrantedAuthority;
 */
 @Schema(description = "Enumeration of available user roles.", enumAsRef = true)
 public enum UserxRole implements GrantedAuthority {
-    ADMIN,
-    MANAGER,
-    EMPLOYEE;
+    NET_USER,
+    NET_ADMIN,
+    SYS_ADMIN;
 
     @Override
     public String getAuthority() {

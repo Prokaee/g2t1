@@ -1,13 +1,32 @@
 package at.qe.skeleton.model;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.domain.Persistable;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.List;
+import java.util.Objects;
 
-public class Playlist {
+@Getter
+@Setter
+@Entity
+public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>{
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
+    private Long id;
+
+    @Column()
+    private String title;
+
+    @Enumerated(EnumType.STRING)
+    PlaylistVisibility visibility;
 
     @ManyToMany
     @JoinTable(
@@ -16,4 +35,35 @@ public class Playlist {
             inverseJoinColumns = @JoinColumn(name = "playlist_id")
     )
     private List<Song> songs;
+
+    @ManyToOne
+    private Userx createdBy;
+
+    @Override
+    public int compareTo(Song o) {
+        return this.id.compareTo(o.getId());
+    }
+
+    @Override
+    public boolean isNew() {
+        return id == null;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 59 * hash + Objects.hashCode(this.getId());
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null) {
+            return false;
+        }
+        if (!(obj instanceof Playlist other)) {
+            return false;
+        }
+        return Objects.equals(this.getId(), other.getId());
+    }
 }
