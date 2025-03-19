@@ -1,0 +1,67 @@
+package at.qe.skeleton.model;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.domain.Persistable;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Objects;
+
+@Getter
+@Setter
+public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Column()
+    private String title;
+
+    @Column()
+    private String artist;
+
+    @Column()
+    private byte[] songData;
+
+    @ManyToMany(mappedBy = "songs")
+    private Playlist playlist;
+
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private Long id;
+
+    @Override
+    public int compareTo(Song o) {
+        return this.id.compareTo(o.id);
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return id == null;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 59 * hash + Objects.hashCode(this.getId());
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null) {
+            return false;
+        }
+        if (!(obj instanceof Song other)) {
+            return false;
+        }
+        return Objects.equals(this.getId(), other.getId());
+    }
+}
