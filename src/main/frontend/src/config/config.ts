@@ -12,6 +12,7 @@ globalAxios.defaults.baseURL = API_BASE_URL;
 // Add a request interceptor to add the bearer token to all requests if available
 globalAxios.interceptors.request.use(request => {
     const accessToken = localStorage.getItem(BEARER_TOKEN_LOCAL_STORAGE_KEY);
+    console.log("stored token: " + accessToken);
     if (accessToken) {
         request.headers['Authorization'] = `Bearer ${accessToken}`;
     }

@@ -1,0 +1,8 @@
+1. Download Docker and Docker-Compose
+2. Run groovetrail-setup.sh as non-root (you will be prompted to enter your sudo password after starting the script)
+
+(Optional)
+3. Open pgAdmin
+4. Add new server with port 5433 on localhost add a user 'groovetrailuser' with password 'passwd'
+
+5. Done
