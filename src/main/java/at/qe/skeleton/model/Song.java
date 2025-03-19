@@ -7,10 +7,12 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 import java.util.Objects;
 
 @Getter
 @Setter
+@Entity
 public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
 
     @Serial
@@ -26,7 +28,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
     private byte[] songData;
 
     @ManyToMany(mappedBy = "songs")
-    private Playlist playlist;
+    private List<Playlist> playlists;
 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
