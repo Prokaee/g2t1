@@ -30,7 +30,7 @@ public class RaspberryPi implements Serializable, Persistable<Long> {
     private Cluster cluster;
 
     @OneToMany(mappedBy = "raspberryPi")
-    private Set<RaspberryPi> raspberryPis;
+    private Set<SensorStation> sensorStations;
 
     ///* implement later in service-classes
     /*
