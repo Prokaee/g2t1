@@ -8,12 +8,13 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Getter
 @Setter
-public class RaspberryPi implements Serializable, Persistable<Long> {
+public class RaspberryPi extends GrooveTrailDevice implements Serializable, Persistable<Long> {
 
     private static final long serialVersionUID = 1L;
 
@@ -30,32 +31,16 @@ public class RaspberryPi implements Serializable, Persistable<Long> {
     private Cluster cluster;
 
     @OneToMany(mappedBy = "raspberryPi")
-    private Set<SensorStation> sensorStations;
+    private Set<SensorStation> sensorStations = new HashSet<>();
 
     ///* implement later in service-classes
-    /*
+
     @PostPersist
     public void generateId() {
         if(!(id == null)) {
             this.generateId = generateHashedId(group + id);
         }
     }
-
-    private long generateHashedId(String input){
-        try{
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-
-            byte[] hashBytes = md.digest(input.getBytes());
-            long result = 0;
-            for (int i = 0; i < 8; i++) {
-                result = (result << 8) | (hashBytes[i] & 0xFF); // Shift and combine bytes
-            }
-            return result;
-        }
-        catch(NoSuchAlgorithmException e){
-            throw new RuntimeException("HashAlgorithm not found",e);
-        }
-    }*/
 
     @Override
     public boolean isNew() {

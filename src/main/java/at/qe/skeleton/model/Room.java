@@ -8,6 +8,7 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -37,10 +38,10 @@ public class Room implements Persistable<Long>, Serializable {
     Cluster cluster;
 
     @OneToMany(mappedBy = "room")
-    Set<Speaker> speakers;
+    Set<Speaker> speakers = new HashSet<>();
 
     @OneToMany(mappedBy = "room")
-    Set<SensorStation> sensorStations;
+    Set<SensorStation> sensorStations = new HashSet<>();
 
 
     @Override
