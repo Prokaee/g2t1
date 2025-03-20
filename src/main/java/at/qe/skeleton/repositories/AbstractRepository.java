@@ -25,6 +25,8 @@ public interface AbstractRepository<T, ID extends Serializable> extends Reposito
      *
      * @param entity The entity to be deleted.
      * @throws IllegalArgumentException If the given entity is (@literal null}.
+     *
+     * Needs to be tested for Cascade-Operations!!
      */
     void delete(T entity);
 
@@ -51,6 +53,8 @@ public interface AbstractRepository<T, ID extends Serializable> extends Reposito
      * @param <S> The actual domain type if the entity.
      * @param entity The entity to be saved or updated.
      * @return The saved entity.
+     *
+     * Needs to be tested for Cascade-Operations!!
      */
     <S extends T> S save(S entity);
 }
