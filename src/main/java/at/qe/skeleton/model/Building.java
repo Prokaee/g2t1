@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -24,7 +25,7 @@ public class Building implements Persistable<Long>, Serializable{
     private String name;
 
     @OneToMany(mappedBy = "building")
-    Set<Room> rooms;
+    Set<Room> rooms = new HashSet<>();
 
     @Override
     public boolean isNew() {
