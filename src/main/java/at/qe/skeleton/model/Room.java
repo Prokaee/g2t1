@@ -21,7 +21,7 @@ public class Room implements Persistable<Long>, Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(unique = true)
     private String name;
     @Column
     Boolean nightModeEnabled;
@@ -30,7 +30,7 @@ public class Room implements Persistable<Long>, Serializable {
     @Column
     LocalTime endTime;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     Building building;
 
     @ManyToOne

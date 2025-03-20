@@ -34,7 +34,7 @@ public class SensorStation implements Serializable , Persistable<Long> {
     @PostPersist
     public void generateId() {
         if(!(raspberryPi.getGenerateId() == null)) {
-            this.generateId = generateHashedId(raspberryPi.getGenerateId().toString() + this.id);
+       $     this.generateId = generateHashedId(raspberryPi.getGenerateId().toString() + this.id);
         }
     }
 
