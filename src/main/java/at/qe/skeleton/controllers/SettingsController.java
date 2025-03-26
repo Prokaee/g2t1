@@ -1,0 +1,38 @@
+package at.qe.skeleton.controllers;
+
+import at.qe.skeleton.dtos.NightModeSettingsDTO;
+import at.qe.skeleton.dtos.TimedPlaybackDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@Tag(name = "Settings Controller")
+@RestController
+@RequestMapping("/api/settings")
+public class SettingsController {
+
+    @Operation(summary = "Configure NightMode settings", description = "Configure NightMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "Settings applied.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/night-mode/{id}")
+    public ResponseEntity<Void> configureNightMode(
+            @Parameter(name = "id", description = "The id of the cluster to configure NightMode settings for.")
+            @PathVariable Long id,
+            @RequestBody NightModeSettingsDTO nightModeSettingsDTO) {
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Configure TimedPlayback settings", description = "Configure TimedPlayback settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "Settings applied.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/timed-playback/{id}")
+    public ResponseEntity<Void> configureTimedPlayback(
+            @Parameter(name = "id", description = "The id of the cluster to configure TimedPlayback settings for.")
+            @PathVariable Long id,
+            @RequestBody TimedPlaybackDTO timedPlaybackDTO) {
+        return ResponseEntity.noContent().build();
+    }
+}
