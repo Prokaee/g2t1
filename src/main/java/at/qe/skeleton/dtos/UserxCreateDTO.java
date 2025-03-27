@@ -22,4 +22,10 @@ public record UserxCreateDTO(
     boolean enabled,
     @ArraySchema(schema = @Schema(implementation = UserxRole.class))
     Set<UserxRole> roles
-) {}
+) {
+    public static record SpeakerCreateDTO(
+            @Schema(description = "Id of the room where the speaker is ")
+            Long roomId
+    ) {
+    }
+}
