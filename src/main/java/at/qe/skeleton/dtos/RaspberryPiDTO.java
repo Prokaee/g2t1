@@ -10,5 +10,4 @@ public record RaspberryPiDTO(
         Long cluster,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> sensorStations
-) {
-}
+) {}

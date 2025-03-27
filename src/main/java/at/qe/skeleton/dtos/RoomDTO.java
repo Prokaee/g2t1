@@ -18,5 +18,4 @@ public record RoomDTO(
         Set<Long> speakers,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> sensorStations
-) {
-}
+) {}

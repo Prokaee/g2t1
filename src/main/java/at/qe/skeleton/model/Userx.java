@@ -58,10 +58,6 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   boolean enabled;
   
-  public String getUsername() {
-    return username;
-  }
-
   @Override
   public boolean isAccountNonExpired() {
     return UserDetails.super.isAccountNonExpired();
@@ -77,102 +73,14 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     return UserDetails.super.isCredentialsNonExpired();
   }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
-
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
     return getRoles();
   }
 
-  public String getPassword() {
-    return password;
-  }
-
-  public void setPassword(String password) {
-    this.password = password;
-  }
-
-  public String getFirstName() {
-    return firstName;
-  }
-
-  public void setFirstName(String firstName) {
-    this.firstName = firstName;
-  }
-
-  public String getLastName() {
-    return lastName;
-  }
-
-  public void setLastName(String lastName) {
-    this.lastName = lastName;
-  }
-
-  public String getEmail() {
-    return email;
-  }
-
-  public void setEmail(String email) {
-    this.email = email;
-  }
-
-  public String getPhone() {
-    return phone;
-  }
-
-  public void setPhone(String phone) {
-    this.phone = phone;
-  }
-
   @Override
   public boolean isEnabled() {
     return enabled;
-  }
-
-  public void setEnabled(boolean enabled) {
-    this.enabled = enabled;
-  }
-
-  public Set<UserxRole> getRoles() {
-    return roles;
-  }
-
-  public void setRoles(Set<UserxRole> roles) {
-    this.roles = roles;
-  }
-
-  public Userx getCreateUser() {
-    return createUser;
-  }
-
-  public void setCreateUser(Userx createUser) {
-    this.createUser = createUser;
-  }
-
-  public LocalDateTime getCreateDate() {
-    return createDate;
-  }
-
-  public void setCreateDate(LocalDateTime createDate) {
-    this.createDate = createDate;
-  }
-
-  public Userx getUpdateUser() {
-    return updateUser;
-  }
-
-  public void setUpdateUser(Userx updateUser) {
-    this.updateUser = updateUser;
-  }
-
-  public LocalDateTime getUpdateDate() {
-    return updateDate;
-  }
-
-  public void setUpdateDate(LocalDateTime updateDate) {
-    this.updateDate = updateDate;
   }
 
   @Override
@@ -200,15 +108,6 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   }
 
   @Override
-  public Long getId() {
-    return id;
-  }
-
-  public void setId(Long id) {
-    this.id = id;
-  }
-
-  @Override
   public boolean isNew() {
     return (null == id);
   }
@@ -217,5 +116,4 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   public int compareTo(Userx o) {
     return this.id.compareTo(o.getId());
   }
-
 }

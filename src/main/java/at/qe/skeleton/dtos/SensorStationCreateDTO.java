@@ -7,5 +7,4 @@ public record SensorStationCreateDTO(
         Long room,
         @Schema(description = "Id of the managing RaspberryPi")
         Long raspberryPi
-) {
-}
+) {}

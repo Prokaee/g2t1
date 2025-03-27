@@ -10,5 +10,4 @@ public record BuildingDTO(
         String name,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> rooms
-) {
-}
+) {}
