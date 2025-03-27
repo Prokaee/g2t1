@@ -1,4 +1,5 @@
 package at.qe.skeleton.dtos;
 
-public record LoginResponseDTO(String bearerToken) {
-}
+public record LoginResponseDTO(
+        String bearerToken
+) {}

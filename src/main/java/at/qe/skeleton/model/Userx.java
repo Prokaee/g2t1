@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -54,9 +55,6 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles;
-
-  @ManyToMany(mappedBy = "users")
-  private Set<Network> networks;
 
   boolean enabled;
   

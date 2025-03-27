@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Set;
 
 public record PlaylistCreateDTO (
-    @ArraySchema(schema = @Schema(implementation = PlaylistCreateDTO.class))
+    @ArraySchema(schema = @Schema(implementation = Long.class))
     Set<Long> Songs,
     String title,
     PlaylistVisibility playlistVisibility

@@ -9,7 +9,7 @@ import java.util.Set;
 public record PlaylistDTO (
     Long id,
     Long createdBy,
-    @ArraySchema(schema = @Schema(implementation = PlaylistDTO.class))
+    @ArraySchema(schema = @Schema(implementation = Long.class))
     Set<Long> Songs,
     String title,
     PlaylistVisibility playlistVisibility

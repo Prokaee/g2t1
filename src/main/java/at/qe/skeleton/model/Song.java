@@ -18,6 +18,10 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
     @Serial
     private static final long serialVersionUID = 1L;
 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private Long id;
+
     @Column()
     private String title;
 
@@ -29,10 +33,6 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
 
     @ManyToMany(mappedBy = "songs")
     private List<Playlist> playlists;
-
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
-    private Long id;
 
     @Override
     public int compareTo(Song o) {

@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.EcoModeSettingsDTO;
 import at.qe.skeleton.dtos.NightModeSettingsDTO;
 import at.qe.skeleton.dtos.TimedPlaybackDTO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +34,18 @@ public class SettingsController {
             @Parameter(name = "id", description = "The id of the cluster to configure TimedPlayback settings for.")
             @PathVariable Long id,
             @RequestBody TimedPlaybackDTO timedPlaybackDTO) {
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Configure EcoMode settings", description = "Configure EcoMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "Settings applied")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/eco-mode/{id}")
+    public ResponseEntity<Void> configureEcoMode(
+            @Parameter(name = "id", description = "The id of the cluster to configure EcoMode settings for.")
+            @PathVariable Long id,
+            @RequestBody EcoModeSettingsDTO ecoModeSettingsDTO
+    ) {
         return ResponseEntity.noContent().build();
     }
 }
