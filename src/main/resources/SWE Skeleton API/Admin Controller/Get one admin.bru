@@ -1,0 +1,15 @@
+meta {
+  name: Get one admin
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/:id
+  body: none
+  auth: none
+}
+
+params:path {
+  id: 
+}
