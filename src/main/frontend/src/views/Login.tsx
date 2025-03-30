@@ -54,6 +54,9 @@ const Login = () => {
         }
     };
 
+    /**
+     * Heavily inspired by https://codepen.io/Mohuth/pen/QWgrPvp (MIT-LICENSE (Included in THIRD-PARTY-LICENSES))
+     */
     return (
         <div className="login-container">
             <div className="login-screen">
