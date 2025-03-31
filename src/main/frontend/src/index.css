@@ -5,6 +5,9 @@ body {
     sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background: linear-gradient(90deg, #C7C5F4, #776BCC);
+    overflow: hidden;
+    width: 100vw;
 }
 
 code {
