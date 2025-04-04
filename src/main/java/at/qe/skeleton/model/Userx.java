@@ -1,6 +1,8 @@
 package at.qe.skeleton.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.domain.Persistable;
@@ -19,6 +21,8 @@ import java.util.Set;
  * This class is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
+@Getter
+@Setter
 @Entity
 public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails {
 
@@ -50,6 +54,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles;
+
+  @ManyToMany(mappedBy = "users")
+  private Set<Network> networks;
 
   boolean enabled;
   
