@@ -34,6 +34,9 @@ public class Room implements Persistable<Long>, Serializable {
     @ManyToOne(optional = false)
     Building building;
 
+    @ManyToOne
+    Cluster cluster;
+
     @OneToMany(mappedBy = "room")
     Set<Speaker> speakers = new HashSet<>();
 

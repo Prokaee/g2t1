@@ -28,6 +28,9 @@ public class SensorStation implements Serializable , Persistable<Long> {
     @ManyToOne(optional = false)
     private Room room;
 
+    @ManyToOne
+    private RaspberryPi raspberryPi;
+
     @PostPersist
     public void generateId() {
         if(!(id == null)) {

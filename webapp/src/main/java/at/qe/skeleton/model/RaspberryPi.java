@@ -6,6 +6,8 @@ import lombok.Setter;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -13,12 +15,17 @@ import java.io.Serializable;
 public class RaspberryPi implements Serializable, Persistable<Long> {
 
     private static final long serialVersionUID = 1L;
-
-    static final String group = "g2t1";
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    static final String group = "g2t1";
+
+    @OneToMany
+    private Set<SensorStation> sensorStations = new HashSet<>();
+
+    @ManyToOne
+    private Cluster cluster;
 
     @Column
     private Long generateId;
