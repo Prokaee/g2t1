@@ -1,4 +1,4 @@
-.idea/
-target/
-RaspberryPi/.venv
-src/main/frontend/node_modules/
+webapp/.idea/
+*.iml
+webapp/target/
+webapp/src/main/frontend/node_modules/
