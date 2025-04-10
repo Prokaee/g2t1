@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +18,7 @@ import java.util.Set;
 
 /**
  * Entity representing users.
+ *
  * This class is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
@@ -55,7 +57,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Set<UserxRole> roles;
 
   boolean enabled;
-
+  
   @Override
   public boolean isAccountNonExpired() {
     return UserDetails.super.isAccountNonExpired();
@@ -77,6 +79,11 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   }
 
   @Override
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  @Override
   public int hashCode() {
     int hash = 7;
     hash = 59 * hash + Objects.hashCode(this.getId());
@@ -88,10 +95,11 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
     if (obj == null) {
       return false;
     }
-    if (!(obj instanceof Userx other)) {
+    if (!(obj instanceof Userx)) {
       return false;
     }
-      return Objects.equals(this.getId(), other.getId());
+    final Userx other = (Userx) obj;
+    return Objects.equals(this.getId(), other.getId());
   }
 
   @Override

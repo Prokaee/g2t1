@@ -8,13 +8,10 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.configs.JwtTokenProvider;
-import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service

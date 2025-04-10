@@ -4,7 +4,6 @@ import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.SensorStationRepository;
-import jakarta.persistence.OneToMany;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

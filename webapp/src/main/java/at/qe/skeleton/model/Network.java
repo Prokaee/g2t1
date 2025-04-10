@@ -26,7 +26,7 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
     private String name;
 
     @OneToMany
-    private Set<Cluster> cluster;
+    private Set<Cluster> clusters;
 
     @ManyToMany
     @JoinTable(

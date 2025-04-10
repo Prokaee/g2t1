@@ -43,6 +43,7 @@ public class Room implements Persistable<Long>, Serializable {
     @OneToMany(mappedBy = "room")
     Set<SensorStation> sensorStations = new HashSet<>();
 
+
     @Override
     public int hashCode() {
         return Objects.hashCode(id);

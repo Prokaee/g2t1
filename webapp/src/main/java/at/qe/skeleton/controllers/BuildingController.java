@@ -1,0 +1,73 @@
+package at.qe.skeleton.controllers;
+
+
+import at.qe.skeleton.dtos.BuildingCreateDTO;
+import at.qe.skeleton.dtos.BuildingDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+
+@Tag(name = "Building Controller")
+@RestController
+@RequestMapping("/api/building")
+public class BuildingController {
+
+    @Operation(summary = "Get all Buildings", description = "Query all existing Buildings")
+    @ApiResponse(responseCode = "200", description = "All Buildings returned")
+    @ApiResponse(responseCode = "404", description = "No Buildings found")
+    @GetMapping("")
+    public ResponseEntity<Collection<BuildingDTO>> getAllBuildings() {
+        return ResponseEntity.ok(List.of(new BuildingDTO(1L, "Viktor-Franz-Hess", new HashSet<>())));
+    }
+
+    @Operation(summary = "Get a building by it's id", description = "Query a building by it's id")
+    @ApiResponse(responseCode = "200", description = "Found a building with the given id")
+    @ApiResponse(responseCode = "404", description = "There exists no building with the given id")
+    @GetMapping("/{id}")
+    public ResponseEntity<BuildingDTO> getBuilding(
+            @Parameter(name = "id", description = "The id of the building to get")
+            @PathVariable Long id) {
+        return ResponseEntity.ok(new BuildingDTO(id, "Viktor-Franz-Hess", new HashSet<>()));
+    }
+
+    @Operation(summary = "Update a building by it's id", description = "Try to update a building with a BuildingDTO")
+    @ApiResponse(responseCode = "200", description = "Update was successful")
+    @ApiResponse(responseCode = "404", description = "For the given Id there was no building found")
+    @ApiResponse(responseCode = "400", description = "The given BuildingDTO was invalid")
+    @ApiResponse(responseCode = "409", description = "The updated Building violates one or more constraints")
+    @PatchMapping("/{id}")
+    public ResponseEntity<BuildingDTO> updateBuilding(
+            @Parameter(name = "Id of the Building to update") @PathVariable Long id,
+            @Valid @RequestBody BuildingDTO building) {
+        return ResponseEntity.ok(building);
+    }
+
+    @Operation(summary = "Create a new building", description = "Create a new building based on the given BuildingCreateDTO")
+    @ApiResponse(responseCode = "200", description = "New building was created successful")
+    @ApiResponse(responseCode = "400", description = "The given BuildingCreateDTO was invalid")
+    @ApiResponse(responseCode = "409", description = "The created Building violates one or more constraints")
+    @PostMapping("")
+    public ResponseEntity<BuildingDTO> createBuilding(
+            @Valid @RequestBody BuildingCreateDTO buildingCreateDTO){
+        return ResponseEntity.ok(new BuildingDTO(1L, buildingCreateDTO.name(), new HashSet<>()));
+    }
+
+    @Operation(summary = "Delete a building", description = "Delete a specific building by id")
+    @ApiResponse(responseCode = "200", description = "The building was deleted successful")
+    @ApiResponse(responseCode = "404", description = "For the given Id there was no building found")
+    @ApiResponse(responseCode = "409", description = "The building could not be deleted successful")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBuilding(
+            @Parameter(name = "Id of the building to delete") @PathVariable Long id
+    ){
+        return ResponseEntity.ok().build();
+    }
+}

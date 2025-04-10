@@ -3,7 +3,6 @@ package at.qe.skeleton.controllers;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.mappers.UserxMapper;
 import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.services.AuthenticationService;
 import at.qe.skeleton.services.UserxService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,13 +28,11 @@ public class UserxController {
  
     private final UserxMapper userMapper;
     private final UserxService userService;
-    private final UserxService userxService;
 
     @Autowired
-    public UserxController(UserxMapper userMapper, UserxService userService, AuthenticationService authenticationService, UserxService userxService) {
+    public UserxController(UserxMapper userMapper, UserxService userService) {
         this.userMapper = userMapper;
         this.userService = userService;
-        this.userxService = userxService;
     }
     @Operation(summary = "Get current user",
             description = "Get the currently authenticated user.")
@@ -44,7 +41,7 @@ public class UserxController {
     @ApiResponse(responseCode = "403", description = "User not authorized.")
     @GetMapping("/me")
     public ResponseEntity<UserxDTO> getCurrentUser() {
-        Userx authenticatedUser = userxService.getAuthenticatedUser();
+        Userx authenticatedUser = userService.getAuthenticatedUser();
         return ResponseEntity.ok(userMapper.mapTo(authenticatedUser));
     }
     @Operation(summary = "Check if user is authenticated",
