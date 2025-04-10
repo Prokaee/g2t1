@@ -1,7 +1,4 @@
 package at.qe.skeleton.repositories;
 
-import at.qe.skeleton.model.Cluster;
-
-public interface ClusterRepository extends AbstractRepository<Cluster, Long>{
-
+public interface ClusterRepository {
 }

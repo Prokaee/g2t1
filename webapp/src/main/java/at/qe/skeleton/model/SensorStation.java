@@ -13,10 +13,8 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class SensorStation implements Serializable , Persistable<Long> {
+public class SensorStation extends GrooveTrailDevice implements Serializable , Persistable<Long> {
     static final long serialVersionUID = 1L;
-
-    static final String group = "g2t1";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,34 +23,19 @@ public class SensorStation implements Serializable , Persistable<Long> {
     @Column
     private Long generateId;
 
-    @ManyToOne(optional = false)
+    @ManyToOne
     private Room room;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private RaspberryPi raspberryPi;
 
     @PostPersist
     public void generateId() {
-        if(!(id == null)) {
-            this.generateId = generateHashedId(group + id);
+        if(!(raspberryPi.getGenerateId() == null)) {
+             this.generateId = generateHashedId(raspberryPi.getGenerateId().toString() + this.id);
         }
     }
 
-    private long generateHashedId(String input){
-        try{
-            MessageDigest md = MessageDigest.getInstance("MD5");
-
-            byte[] hashBytes = md.digest(input.getBytes());
-            long result = 0;
-            for (int i = 0; i < 8; i++) {
-                result = (result << 8) | (hashBytes[i] & 0xFF); // Shift and combine bytes
-            }
-            return result;
-        }
-        catch(NoSuchAlgorithmException e){
-            throw new RuntimeException("HashAlgorithm not found",e);
-        }
-    }
 
     @Override
     public boolean isNew() {
