@@ -7,6 +7,7 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,10 +35,13 @@ public class Playlist implements Persistable<Long>, Serializable, Comparable<Son
             joinColumns = @JoinColumn(name = "student_id"),
             inverseJoinColumns = @JoinColumn(name = "playlist_id")
     )
-    private List<Song> songs;
+    private List<Song> songs = new ArrayList<>();
 
     @ManyToOne
     private Userx createdBy;
+
+    @ManyToOne
+    private Userx updatedBy;
 
     @Override
     public int compareTo(Song o) {

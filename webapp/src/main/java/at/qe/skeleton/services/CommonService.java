@@ -15,6 +15,7 @@ public class CommonService {
     public CommonService(UserxRepository userRepository) {
         this.userRepository = userRepository;
     }
+
     /**
      * Returns the currently authenticated user.
      *

@@ -1,6 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.PlaylistRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,16 +28,21 @@ public class PlaylistService {
         if (id == null) {
             throw new IllegalArgumentException("Playlist id cannot be null");
         }
-        return playlistRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        return playlistRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Playlist with id " + id + " not found"));
     }
 
     public Playlist savePlaylist(Playlist playlist) {
         if (playlist == null) {
             throw new IllegalArgumentException("Playlist cannot be null");
         }
+
+        Userx currentUser = commonService.getAuthenticatedUser();
         if (playlist.isNew()) {
-            playlist.setCreatedBy(commonService.getAuthenticatedUser());
+            playlist.setCreatedBy(currentUser);
         }
+        playlist.setUpdatedBy(currentUser);
+
         return playlistRepository.save(playlist);
     }
 
