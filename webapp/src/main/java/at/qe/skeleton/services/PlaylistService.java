@@ -59,4 +59,8 @@ public class PlaylistService {
         }
         deletePlaylist(playlist.getId());
     }
+
+    public void deleteAllPlaylists() {
+        playlistRepository.deleteAll();
+    }
 }
