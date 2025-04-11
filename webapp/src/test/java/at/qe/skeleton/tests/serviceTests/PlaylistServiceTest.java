@@ -26,7 +26,6 @@ public class PlaylistServiceTest {
     @Autowired
     PlaylistRepository playlistRepository;
 
-
     @BeforeEach
     public void setUp() {
         Playlist playlist1 = new Playlist();

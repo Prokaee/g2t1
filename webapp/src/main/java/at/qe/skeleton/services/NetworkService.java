@@ -25,6 +25,10 @@ public class NetworkService {
     }
 
     public Network loadNetwork(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("id cannot be null");
+        }
+
         return networkRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Network with id " + id + " not found")
         );
