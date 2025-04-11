@@ -1,6 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Building;
+<<<<<<< HEAD
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.repositories.RoomRepository;
@@ -19,6 +20,19 @@ import java.util.Optional;
 
 @Service
 public class BuildingService {
+=======
+import at.qe.skeleton.repositories.BuildingRepository;
+import at.qe.skeleton.repositories.RoomRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+
+@Service
+public class BuildingService {
+
+>>>>>>> 91284a77 (changed roles private route not visible)
     private final BuildingRepository buildingRepository;
 
     private final RoomRepository roomRepository;
@@ -29,6 +43,7 @@ public class BuildingService {
         this.roomRepository = roomRepository;
     }
 
+<<<<<<< HEAD
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<Building> findAll() {
         Collection<Building> buildings = buildingRepository.findAll();
@@ -62,6 +77,11 @@ public class BuildingService {
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public void deleteBuilding(Long id) {
         buildingRepository.delete(loadBuilding(id));
+=======
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Collection<Building> getAllBuildings() {
+        return buildingRepository.findAll();
+>>>>>>> 91284a77 (changed roles private route not visible)
     }
 
 }
