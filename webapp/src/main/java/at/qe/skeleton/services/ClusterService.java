@@ -4,6 +4,7 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.ClusterRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,11 @@ public class ClusterService {
         return Set.copyOf(clusterRepository.findAll());
     }
 
-    public Cluster loadCLuster(Long id) {
+    public Cluster loadCluster(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("id cannot be null");
+        }
+
         return clusterRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Cluster with id " + id + " not found"));
     }

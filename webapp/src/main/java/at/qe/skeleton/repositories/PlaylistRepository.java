@@ -7,13 +7,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PlaylistRepository extends AbstractRepository<Playlist, Long> {
-
     @Modifying
-    @Transactional
     void deleteById(Long id);
 
     @Modifying
-    @Transactional
     @Query("DELETE FROM Playlist")
     void deleteAll();
 }
