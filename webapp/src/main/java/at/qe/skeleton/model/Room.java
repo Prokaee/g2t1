@@ -37,7 +37,7 @@ public class Room implements Persistable<Long>, Serializable {
     @ManyToOne
     Cluster cluster;
 
-    @OneToMany(mappedBy = "room")
+    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE)
     Set<Speaker> speakers = new HashSet<>();
 
     @OneToMany(mappedBy = "room")
