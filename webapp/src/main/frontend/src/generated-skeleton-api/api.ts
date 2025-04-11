@@ -164,9 +164,9 @@ export interface UserxDTO {
  */
 
 export const UserxRole = {
-    ADMIN: 'ADMIN',
-    MANAGER: 'MANAGER',
-    EMPLOYEE: 'EMPLOYEE'
+    SYSTEM_ADMIN: 'SYSTEM_ADMIN',
+    NET_ADMIN: 'NET_ADMIN',
+    NET_USER: 'NET_USER'
 } as const;
 
 export type UserxRole = typeof UserxRole[keyof typeof UserxRole];
