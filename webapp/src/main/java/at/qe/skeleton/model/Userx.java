@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -54,7 +55,7 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ElementCollection(targetClass = UserxRole.class, fetch = FetchType.EAGER)
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
-  private Set<UserxRole> roles;
+  private Set<UserxRole> roles = new HashSet<>();
 
   boolean enabled;
   

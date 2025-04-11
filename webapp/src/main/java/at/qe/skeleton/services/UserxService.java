@@ -29,10 +29,13 @@ public class UserxService implements UserDetailsService {
 
   private final PasswordEncoder passwordEncoder;
 
+  private final CommonService commonService;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
+      this.commonService = commonService;
   }
 
   /**
@@ -71,9 +74,9 @@ public class UserxService implements UserDetailsService {
         throw new UsernameDuplicateException("Username " + user.getUsername() + " not available");
       }
       user.setPassword(passwordEncoder.encode(user.getPassword()));
-      user.setCreateUser(getAuthenticatedUser());
+      user.setCreateUser(commonService.getAuthenticatedUser());
     } else {
-      user.setUpdateUser(getAuthenticatedUser());
+      user.setUpdateUser(commonService.getAuthenticatedUser());
     }
     return userRepository.save(user);
   }
@@ -95,16 +98,6 @@ public class UserxService implements UserDetailsService {
   }
 
   /**
-   * Returns the currently authenticated user.
-   *
-   * @return the authenticated user or null
-   */
-  public Userx getAuthenticatedUser() {
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    return userRepository.findFirstByUsername(auth.getName()).orElse(null);
-  }
-
-  /**
    * Loads a user by its username. Required for JWT authentication.
    *
    * @param username the username identifying the user whose data is required.
@@ -115,5 +108,14 @@ public class UserxService implements UserDetailsService {
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     return userRepository.findFirstByUsername(username)
         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+  }
+
+  /**
+   * Returns the currently authenticated user.
+   *
+   * @return the authenticated user or null
+   */
+  public Userx getAuthenticatedUser() {
+    return commonService.getAuthenticatedUser();
   }
 }

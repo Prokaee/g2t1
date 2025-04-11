@@ -7,6 +7,7 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -25,8 +26,14 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
     @Column()
     private String name;
 
+    @ManyToOne
+    private Userx createdBy;
+
+    @ManyToOne
+    private Userx updatedBy;
+
     @OneToMany
-    private Set<Cluster> clusters;
+    private Set<Cluster> clusters = new HashSet<>();
 
     @ManyToMany
     @JoinTable(
@@ -34,7 +41,7 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
             joinColumns = @JoinColumn(name = "network_id"),
             inverseJoinColumns = @JoinColumn(name = "userx_id")
     )
-    private Set<Userx> users;
+    private Set<Userx> users = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {

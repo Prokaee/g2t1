@@ -1,0 +1,154 @@
+package at.qe.skeleton.tests.serviceTests;
+
+import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.model.PlaylistVisibility;
+import at.qe.skeleton.repositories.PlaylistRepository;
+import at.qe.skeleton.services.PlaylistService;
+import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.web.WebAppConfiguration;
+
+import java.util.Set;
+
+@SpringBootTest()
+@WebAppConfiguration
+public class PlaylistServiceTest {
+
+    @Autowired
+    PlaylistService playlistService;
+
+    @Autowired
+    PlaylistRepository playlistRepository;
+
+    @BeforeEach
+    public void setUp() {
+        Playlist playlist1 = new Playlist();
+        playlist1.setTitle("Tiroler Volksmusik");
+        playlist1.setVisibility(PlaylistVisibility.PUBLIC);
+
+        Playlist playlist2 = new Playlist();
+        playlist2.setTitle("Fahrstuhl-Musik");
+        playlist2.setVisibility(PlaylistVisibility.INTERN);
+
+        Playlist playlist3 = new Playlist();
+        playlist3.setTitle("Playlist #3");
+        playlist3.setVisibility(PlaylistVisibility.PRIVATE);
+
+        playlistRepository.save(playlist1);
+        playlistRepository.save(playlist2);
+        playlistRepository.save(playlist3);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        playlistRepository.deleteAll();
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testGetAllPlaylists() {
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+
+        Assertions.assertEquals(3, playlists.size());
+        Assertions.assertNotNull(playlists);
+        for (Playlist playlist : playlists) {
+            Assertions.assertNotNull(playlist.getId());
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testLoadPlaylist() {
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+
+        for (Playlist playlist : playlists) {
+            Assertions.assertDoesNotThrow(
+                    () -> playlistService.loadPlaylist(playlist.getId())
+            );
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testLoadPlaylistExceptions() {
+        playlistRepository.deleteAll();
+
+        Assertions.assertThrows(
+                EntityNotFoundException.class, () -> playlistService.loadPlaylist(5000L)
+        );
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> playlistService.loadPlaylist(null)
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testSavePlaylistCreate() {
+
+        Playlist newPlaylist = new Playlist();
+        newPlaylist.setTitle("Tiroler Volksmusik II.");
+        newPlaylist.setVisibility(PlaylistVisibility.PRIVATE);
+
+        playlistService.savePlaylist(newPlaylist);
+
+        Assertions.assertNotNull(newPlaylist.getId());
+        Assertions.assertNotNull(newPlaylist.getCreatedBy());
+        Assertions.assertNotNull(newPlaylist.getUpdatedBy());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testSavePlaylistUpdate() {
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        for (Playlist playlist : playlists) {
+            playlist.setTitle("Oogie Boogie");
+            playlistService.savePlaylist(playlist);
+        }
+
+        playlists = playlistService.getAllPlaylists();
+        for (Playlist playlist : playlists) {
+            Assertions.assertNotNull(playlist.getId());
+            Assertions.assertNotNull(playlist.getUpdatedBy());
+            Assertions.assertEquals("Oogie Boogie", playlist.getTitle());
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testSavePlaylistExceptions() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> playlistService.savePlaylist(null)
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testDeletePlaylist() {
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+
+        for (Playlist playlist : playlists) {
+            playlistService.deletePlaylist(playlist);
+        }
+        playlists = playlistService.getAllPlaylists();
+        
+        Assertions.assertEquals(0, playlists.size());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    public void testDeletePlaylistException() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)
+        );
+
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Long) null)
+        );
+    }
+}

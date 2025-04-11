@@ -8,6 +8,7 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -37,11 +38,17 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     @ManyToOne
     private Network network;
 
-    @OneToMany(mappedBy = "cluster")
-    private Set<RaspberryPi> raspberryPis;
+    @ManyToOne
+    private Userx createdBy;
+
+    @ManyToOne
+    private Userx updatedBy;
 
     @OneToMany(mappedBy = "cluster")
-    private Set<Room> rooms;
+    private Set<RaspberryPi> raspberryPis = new HashSet<>();
+
+    @OneToMany(mappedBy = "cluster")
+    private Set<Room> rooms = new HashSet<>();
 
     private boolean ecoModeEnabled;
     private boolean timedPlaybackEnabled;

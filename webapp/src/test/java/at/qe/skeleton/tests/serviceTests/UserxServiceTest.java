@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests;
+package at.qe.skeleton.tests.serviceTests;
 
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
@@ -28,7 +28,7 @@ import java.util.Optional;
 public class UserxServiceTest {
 
   @Autowired
-  UserxService userService;
+  private UserxService userService;
 
   @Test
   @WithMockUser(username = "admin", authorities = {"ADMIN"})
