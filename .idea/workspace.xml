@@ -4,92 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="98adfb49-e91e-4b3c-84b7-ceebeac684f7" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/jarRepositories.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/api-docs.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/application.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/Main.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/configs/JwtConfig.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/configs/JwtTokenProvider.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/configs/OpenAPIConfiguration.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/configs/TokenAuthenticationFilter.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/configs/WebSecurityConfig.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/AdminController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/AuthenticationController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/BuildingController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/ClusterController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/NetworkController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/PlaybackController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/PlaylistController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/RaspberryPiController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/RoomController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/SensorStationController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/SettingsController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/SpeakerController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/controllers/UserxController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/BuildingCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/BuildingDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/ClusterCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/ClusterDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/EcoModeSettingsDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/LoginRequestDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/LoginResponseDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/NetworkCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/NetworkDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/NightModeSettingsDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/PlaylistCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/PlaylistDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/RaspberryPiCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/RaspberryPiDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/RoomCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/RoomDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/SensorStationCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/SensorStationDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/SongDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/SpeakerCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/SpeakerDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/TimedPlaybackDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/UserxCreateDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/dtos/UserxDTO.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/exceptions/UsernameDuplicateException.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/mappers/DTOMapper.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/mappers/UserxCreateMapper.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/mappers/UserxMapper.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Building.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Cluster.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/GrooveTrailDevice.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Network.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Playlist.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/PlaylistVisibility.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/RaspberryPi.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Room.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/SensorStation.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Song.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Speaker.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/Userx.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/model/UserxRole.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/AbstractRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/BuildingRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/ClusterRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/NetworkRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/PlaylistRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/RaspberryPiRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/RoomRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/SensorStationRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/SongRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/SpeakerRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/repositories/UserxRepository.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/services/AuthenticationService.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/at/qe/skeleton/services/UserxService.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/data.sql" beforeDir="false" />
-    </list>
+    <list default="true" id="98adfb49-e91e-4b3c-84b7-ceebeac684f7" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -127,7 +42,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "Spring Boot.Main.executor": "Run",
-    "git-widget-placeholder": "test",
+    "git-widget-placeholder": "dev",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/home/leonkiss/Dokumente/informatik_studium/4_semester/software_engineering/g2t1/webapp",
     "node.js.detected.package.eslint": "true",
@@ -188,8 +103,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-fdfe4dae3a2d-intellij.indexing.shared.core-IU-243.21565.193" />
-        <option value="bundled-js-predefined-d6986cc7102b-e768b9ed790e-JavaScript-IU-243.21565.193" />
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.59" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.59" />
       </set>
     </attachedChunks>
   </component>
@@ -218,6 +133,7 @@
       <workItem from="1743416032974" duration="901000" />
       <workItem from="1743678523380" duration="8095000" />
       <workItem from="1743771929572" duration="454000" />
+      <workItem from="1744358447869" duration="11000" />
     </task>
     <servers />
   </component>
