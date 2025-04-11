@@ -95,16 +95,6 @@ public class UserxService implements UserDetailsService {
   }
 
   /**
-   * Returns the currently authenticated user.
-   *
-   * @return the authenticated user or null
-   */
-  public Userx getAuthenticatedUser() {
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    return userRepository.findFirstByUsername(auth.getName()).orElse(null);
-  }
-
-  /**
    * Loads a user by its username. Required for JWT authentication.
    *
    * @param username the username identifying the user whose data is required.
