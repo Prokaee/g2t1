@@ -90,7 +90,7 @@ public class AdminControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void getAllUsers() throws Exception {
         Long id = 1L;
         String username = "testUser";
@@ -113,7 +113,7 @@ public class AdminControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void getUserUserExists() throws Exception {
         Long id = 1L;
         String username = "testUser";
@@ -132,7 +132,7 @@ public class AdminControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void getUserUserDoesNotExist() throws Exception {
         Mockito.when(userService.loadUser(1L)).thenReturn(Optional.empty());
 
@@ -141,7 +141,7 @@ public class AdminControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void createUserValidInput() throws Exception {
         Long id = 1L;
         String username = "newUser";
@@ -173,7 +173,7 @@ public class AdminControllerTest {
     }
     
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void deleteUserUserExists() throws Exception {
         Long id = 1L;
         String username = "newUser";
@@ -189,7 +189,7 @@ public class AdminControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void deleteUserUserDoesNotExist() throws Exception {
         Long id = 1L;
         Mockito.when(userService.loadUser(id)).thenReturn(Optional.empty());
