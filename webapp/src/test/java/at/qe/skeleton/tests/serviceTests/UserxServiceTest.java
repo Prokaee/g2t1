@@ -28,7 +28,7 @@ import java.util.Optional;
 public class UserxServiceTest {
 
   @Autowired
-  UserxService userService;
+  private UserxService userService;
 
   @Test
   @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
