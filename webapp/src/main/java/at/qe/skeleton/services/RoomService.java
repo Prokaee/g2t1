@@ -20,10 +20,13 @@ public class RoomService {
 
     private final BuildingRepository buildingRepository;
 
+    private final ClusterRepository clusterRepository;
+
     @Autowired
-    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository) {
+    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository, ClusterRepository clusterRepository) {
         this.roomRepository = roomRepository;
         this.buildingRepository = buildingRepository;
+        this.clusterRepository = clusterRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -63,8 +66,7 @@ public class RoomService {
         }
 
         buildingRepository.save(original.getBuilding());
-        //TODO save Cluster as well
-
+        clusterRepository.save(original.getCluster());
         return original;
     }
 
@@ -74,7 +76,7 @@ public class RoomService {
         room.getBuilding().getRooms().remove(room);
         room.getCluster().getRooms().remove(room);
         buildingRepository.save(room.getBuilding());
-        //TODO save Cluster as well
+        clusterRepository.save(room.getCluster());
         roomRepository.delete(room);
     }
 }
