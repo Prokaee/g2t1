@@ -23,6 +23,7 @@ public class BuildingController {
     @Operation(summary = "Get all Buildings", description = "Query all existing Buildings")
     @ApiResponse(responseCode = "200", description = "All Buildings returned")
     @ApiResponse(responseCode = "404", description = "No Buildings found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to fetch all buildings of the system")
     @GetMapping("")
     public ResponseEntity<Collection<BuildingDTO>> getAllBuildings() {
         return ResponseEntity.ok(List.of(new BuildingDTO(1L, "Viktor-Franz-Hess", new HashSet<>())));
@@ -31,6 +32,7 @@ public class BuildingController {
     @Operation(summary = "Get a building by it's id", description = "Query a building by it's id")
     @ApiResponse(responseCode = "200", description = "Found a building with the given id")
     @ApiResponse(responseCode = "404", description = "There exists no building with the given id")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to fetch this building")
     @GetMapping("/{id}")
     public ResponseEntity<BuildingDTO> getBuilding(
             @Parameter(name = "id", description = "The id of the building to get")
@@ -43,6 +45,7 @@ public class BuildingController {
     @ApiResponse(responseCode = "404", description = "For the given Id there was no building found")
     @ApiResponse(responseCode = "400", description = "The given BuildingDTO was invalid")
     @ApiResponse(responseCode = "409", description = "The updated Building violates one or more constraints")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to update this building")
     @PatchMapping("/{id}")
     public ResponseEntity<BuildingDTO> updateBuilding(
             @Parameter(name = "Id of the Building to update") @PathVariable Long id,
@@ -54,6 +57,7 @@ public class BuildingController {
     @ApiResponse(responseCode = "200", description = "New building was created successful")
     @ApiResponse(responseCode = "400", description = "The given BuildingCreateDTO was invalid")
     @ApiResponse(responseCode = "409", description = "The created Building violates one or more constraints")
+    @ApiResponse(responseCode = "403", description = "User is not create to update this building")
     @PostMapping("")
     public ResponseEntity<BuildingDTO> createBuilding(
             @Valid @RequestBody BuildingCreateDTO buildingCreateDTO){
@@ -64,6 +68,7 @@ public class BuildingController {
     @ApiResponse(responseCode = "200", description = "The building was deleted successful")
     @ApiResponse(responseCode = "404", description = "For the given Id there was no building found")
     @ApiResponse(responseCode = "409", description = "The building could not be deleted successful")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to delete this building")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBuilding(
             @Parameter(name = "Id of the building to delete") @PathVariable Long id

@@ -112,15 +112,15 @@ export function UserProvider({children}: Readonly<{ children: React.ReactNode }>
     }
 
     function isAdmin() {
-        return getCurrentUser().roles!.some(role => role === UserxRole.ADMIN);
+        return getCurrentUser().roles!.some(role => role === UserxRole.SYSTEM_ADMIN);
     }
 
     function isManager() {
-        return getCurrentUser().roles!.some(role => role === UserxRole.MANAGER);
+        return getCurrentUser().roles!.some(role => role === UserxRole.NET_ADMIN);
     }
 
     function isEmployee() {
-        return getCurrentUser().roles!.some(role => role === UserxRole.EMPLOYEE);
+        return getCurrentUser().roles!.some(role => role === UserxRole.NET_USER);
     }
 
     /**

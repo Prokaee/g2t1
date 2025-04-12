@@ -4,6 +4,7 @@ package at.qe.skeleton.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.sql.Delete;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -24,7 +25,7 @@ public class Building implements Persistable<Long>, Serializable{
     @Column(unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "building")
+    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE)
     Set<Room> rooms = new HashSet<>();
 
     @Override
