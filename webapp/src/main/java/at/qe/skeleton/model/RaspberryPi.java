@@ -27,6 +27,9 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @Column
     private Long generateId;
 
+    @Column
+    private String ipAddress;
+
     @ManyToOne
     private Cluster cluster;
 
@@ -45,5 +48,23 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @Override
     public boolean isNew() {
         return false;
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this raspberryPi", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this raspberryPi", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
     }
 }

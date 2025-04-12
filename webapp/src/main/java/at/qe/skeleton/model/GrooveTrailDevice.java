@@ -3,7 +3,7 @@ package at.qe.skeleton.model;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-public abstract class GrooveTrailDevice {
+public abstract class GrooveTrailDevice extends AccessControl{
 
     protected long generateHashedId(String input) {
         try {

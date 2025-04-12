@@ -7,14 +7,12 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @Setter
 @Entity
-public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Playlist extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>{
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -69,5 +67,37 @@ public class Playlist implements Persistable<Long>, Serializable, Comparable<Son
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this playlist", user.getUsername()));
+        switch (this.visibility){
+            case PRIVATE:
+                if(role != UserxRole.SYSTEM_ADMIN && this.createdBy != user) {
+                    throw e;
+                }
+            case INTERN:
+                if(role != UserxRole.SYSTEM_ADMIN){
+                    Set<Userx> authorized = new HashSet<>();
+                    createdBy.getNetworks().forEach(network -> authorized.addAll(network.getUsers()));
+                    if(!authorized.contains(user)) {
+                        throw e;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this playlist", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && createdBy != user){
+            throw e;
+        }
     }
 }

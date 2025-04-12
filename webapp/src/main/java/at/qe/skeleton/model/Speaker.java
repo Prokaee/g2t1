@@ -11,7 +11,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class Speaker implements Serializable, Persistable<Long> {
+public class Speaker extends AccessControl implements Serializable, Persistable<Long> {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -20,6 +20,9 @@ public class Speaker implements Serializable, Persistable<Long> {
 
     @ManyToOne(optional = false)
     private Room room;
+
+    @ManyToOne(optional = true)
+    private SensorStation sensorStation;
 
     @Override
     public boolean isNew() {
@@ -40,5 +43,23 @@ public class Speaker implements Serializable, Persistable<Long> {
     @Override
     public int hashCode() {
         return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this speaker", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.getRoom().getCluster().getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this speaker", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.getRoom().getCluster().getNetwork().getUsers().contains(user) ) {
+            throw e;
+        }
     }
 }
