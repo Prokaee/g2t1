@@ -38,7 +38,7 @@ values
 INSERT INTO cluster(id, name, network_id, eco_mode_enabled, timed_playback_enabled)
 VALUES
     (1, 'Viktor-Franz-Hess-Cluster', 1, FALSE, FALSE),
-    (2, 'Architektur-Cluster', 1 , FALSE, FALSE),
+    (2, 'Architektur-Cluster', 2 , FALSE, FALSE),
     (3, 'Bauingenieur-Cluster', 1, FALSE, FALSE);
 
 INSERT INTO building(id, name)
@@ -56,7 +56,8 @@ values
 
 insert into speaker(id, room_id)
 values
-        (1, 1);
+        (1, 1),
+        (2, 4);
 
 
 

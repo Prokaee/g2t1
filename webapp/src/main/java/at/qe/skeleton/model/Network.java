@@ -91,6 +91,7 @@ public class Network extends AccessControl implements Persistable<Long>, Seriali
                 if(!this.getUsers().contains(user)) {
                     throw e;
                 }
+                break;
             default:
                 throw e;
         }

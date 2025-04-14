@@ -1,0 +1,222 @@
+package at.qe.skeleton.tests.AccessControl;
+import at.qe.skeleton.model.*;
+import at.qe.skeleton.repositories.*;
+import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public class NetUserAccessControlTest {
+    @Autowired
+    UserxRepository userxRepository;
+
+    @Autowired
+    BuildingRepository buildingRepository;
+
+    @Autowired
+    RoomRepository roomRepository;
+
+    @Autowired
+    SpeakerRepository speakerRepository;
+
+    @Autowired
+    SensorStationRepository stationRepository;
+
+    @Autowired
+    RaspberryPiRepository raspberryPiRepository;
+
+    @Autowired
+    ClusterRepository clusterRepository;
+
+    @Autowired
+    NetworkRepository networkRepository;
+
+    @Autowired
+    PlaylistRepository playlistRepository;
+
+    //this test uses User: user1 a.k.a. susi kaufgern
+    Userx netUser;                                 //id: 2000
+    Building vfhh;                                  //id: 1
+    Building architecture;                          //id: 3
+    Room hsa;                                       //id: 1
+    Room rr14;                                      //id: 4
+    Speaker speakerHSA;                             //id: 1
+    Speaker speakerRR14;                            //id: 2
+    SensorStation sensorStationHSA;                 //id: 1
+    SensorStation sensorStationRR14;                //id: 3
+    RaspberryPi raspberryPiTechnik;                 //id: 1
+    RaspberryPi raspberryPiSowi;                    //id: 2
+    Cluster clusterVfhh;                            //id: 1
+    Cluster clusterArchitecture;                    //id: 2
+    Network networkTechnik;                         //id: 1
+    Network networkSowi;                            //id: 2
+
+    Playlist playlistPrivate;
+    Playlist playlistInternTechnik;
+    Playlist playlistPublic;
+
+    @BeforeEach
+    public void beforeEach() {
+        netUser = userxRepository.findFirstByUsername("user2").get();
+        vfhh = buildingRepository.findById(1L).get();
+        architecture = buildingRepository.findById(3L).get();
+        hsa = roomRepository.findById(1L).get();
+        rr14 = roomRepository.findById(4L).get();
+        speakerHSA = speakerRepository.findById(1L).get();
+        speakerRR14 = speakerRepository.findById(2L).get();
+        sensorStationHSA = stationRepository.findById(1L).get();
+        sensorStationRR14 = stationRepository.findById(3L).get();
+        raspberryPiTechnik = raspberryPiRepository.findById(1L).get();
+        raspberryPiSowi = raspberryPiRepository.findById(2L).get();
+        clusterVfhh = clusterRepository.findById(1L).get();
+        clusterArchitecture = clusterRepository.findById(2L).get();
+        networkTechnik = networkRepository.findById(1L).get();
+        networkSowi = networkRepository.findById(2L).get();
+
+        playlistPrivate = playlistRepository.findById(1L).get();
+        playlistInternTechnik = playlistRepository.findById(2L).get();
+        playlistPublic = playlistRepository.findById(3L).get();
+    }
+
+
+    @Transactional
+    @Test
+    public void buildingInNetwork() {
+        assertDoesNotThrow(() -> vfhh.loadAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> vfhh.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void buildingNotInNetwork() {
+        assertThrows(SecurityException.class, () -> architecture.loadAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> architecture.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void roomInNetwork() {
+        assertDoesNotThrow(() -> hsa.loadAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> hsa.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void roomNotInNetwork() {
+        assertThrows(SecurityException.class,() -> rr14.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> rr14.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void speakerInNetwork() {
+        assertDoesNotThrow(() -> speakerHSA.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> speakerHSA.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void speakerNotInNetwork() {
+        assertThrows(SecurityException.class,() -> speakerRR14.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> speakerRR14.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void sensorStationInNetwork() {
+        assertDoesNotThrow(() -> sensorStationHSA.loadAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> sensorStationHSA.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void sensorStationNotInNetwork() {
+        assertThrows(SecurityException.class,() -> sensorStationRR14.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> sensorStationRR14.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void raspberryPiInNetwork() {
+        assertDoesNotThrow(() -> raspberryPiTechnik.loadAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> raspberryPiTechnik.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void raspberryPiNotInNetwork() {
+        assertThrows(SecurityException.class,() -> raspberryPiSowi.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> raspberryPiSowi.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void clusterInNetwork() {
+        assertDoesNotThrow(() -> clusterVfhh.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> clusterVfhh.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void clusterNotInNetwork() {
+        assertThrows(SecurityException.class,() -> clusterArchitecture.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> clusterArchitecture.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void netUserInNetwork() {
+        assertDoesNotThrow(() -> networkTechnik.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> networkTechnik.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void netUserNotInNetwork() {
+        assertThrows(SecurityException.class,() -> networkSowi.loadAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> networkSowi.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void accessPrivatePlaylistSuccess(){
+        assertDoesNotThrow(() -> playlistPrivate.loadAccessControl(netUser));
+        assertDoesNotThrow(() -> playlistPrivate.manageAccessControl(netUser));
+    }
+
+    @Transactional
+    @Test
+    public void accessPrivatePlaylistFail(){
+        Userx elvis = userxRepository.findById(4000L).get();
+        assertThrows(SecurityException.class,() -> playlistPrivate.loadAccessControl(elvis));
+        assertThrows(SecurityException.class,() -> playlistPrivate.manageAccessControl(elvis));
+    }
+
+    @Transactional
+    @Test
+    public void accessInternalPlaylistSuccess(){
+        Userx susi = userxRepository.findById(2000L).get();
+        assertDoesNotThrow(() -> playlistInternTechnik.loadAccessControl(susi));
+        assertThrows(SecurityException.class,() -> playlistInternTechnik.manageAccessControl(susi));
+    }
+
+    @Transactional
+    @Test
+    public void accessInternalPlaylistFailure(){
+        Userx elvis = userxRepository.findById(4000L).get();
+        assertThrows(SecurityException.class,() -> playlistInternTechnik.loadAccessControl(elvis));
+        assertThrows(SecurityException.class,() -> playlistInternTechnik.manageAccessControl(elvis));
+    }
+
+    @Transactional
+    @Test
+    public void accessPublicPlaylistSuccess(){
+        Userx elvis = userxRepository.findById(4000L).get();
+        assertDoesNotThrow(() -> playlistPublic.loadAccessControl(elvis));
+        assertThrows(SecurityException.class,() -> playlistPublic.manageAccessControl(elvis));
+    }
+}
