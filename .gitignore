@@ -2,3 +2,9 @@ webapp/.idea/
 *.iml
 webapp/target/
 webapp/src/main/frontend/node_modules/
+
+
+# Raspberry Pi code gitignore
+__pycache__/
+.pytest_cache/
+.venv/
