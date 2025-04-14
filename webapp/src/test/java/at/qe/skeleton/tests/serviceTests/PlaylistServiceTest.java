@@ -147,8 +147,11 @@ public class PlaylistServiceTest {
                 IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)
         );
 
+
+        Playlist playlistNullId = new Playlist();
+        playlistNullId.setId(null);
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Long) null)
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist(playlistNullId)
         );
     }
 }

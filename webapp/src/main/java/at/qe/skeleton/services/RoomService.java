@@ -71,13 +71,18 @@ public class RoomService {
     }
 
     @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
-    public void deleteRoom(Long id){
+    private void deleteRoom(Long id){
         Room room = loadRoom(id);
         room.getBuilding().getRooms().remove(room);
         room.getCluster().getRooms().remove(room);
         buildingRepository.save(room.getBuilding());
         clusterRepository.save(room.getCluster());
         roomRepository.delete(room);
+    }
+
+    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
+    public void deleteRoom(Room room){
+        deleteRoom(room.getId());
     }
 }
 

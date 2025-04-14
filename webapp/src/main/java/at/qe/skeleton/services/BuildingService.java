@@ -60,8 +60,12 @@ public class BuildingService {
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
-    public void deleteBuilding(Long id) {
+    private void deleteBuilding(Long id) {
         buildingRepository.delete(loadBuilding(id));
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+    public void deleteBuilding(Building building) {
+        buildingRepository.delete(loadBuilding(building.getId()));
+    }
 }

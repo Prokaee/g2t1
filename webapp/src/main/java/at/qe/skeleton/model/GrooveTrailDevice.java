@@ -1,9 +1,13 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
+import org.springframework.data.domain.Persistable;
+
+import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-public abstract class GrooveTrailDevice {
+public abstract class GrooveTrailDevice implements Serializable, Persistable<Long>, Loggable {
 
     protected long generateHashedId(String input) {
         try {

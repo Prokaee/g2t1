@@ -4,6 +4,7 @@ import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.NetworkRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -48,7 +49,7 @@ public class NetworkService {
         return networkRepository.save(network);
     }
 
-    public void deleteNetwork(Long id) {
+    private void deleteNetwork(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Network id cannot be null");
         }
@@ -59,6 +60,6 @@ public class NetworkService {
         if (network == null) {
             throw new IllegalArgumentException("Network cannot be null");
         }
-        networkRepository.delete(network);
+        deleteNetwork(network.getId());
     }
 }

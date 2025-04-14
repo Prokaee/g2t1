@@ -144,8 +144,10 @@ public class NetworkServiceTest {
                 IllegalArgumentException.class, () -> networkService.deleteNetwork((Network) null)
         );
 
+        Network networkNullId = new Network();
+        networkNullId.setId(null);
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> networkService.deleteNetwork((Long) null)
+                IllegalArgumentException.class, () -> networkService.deleteNetwork(networkNullId)
         );
     }
 }

@@ -105,7 +105,7 @@ public class BuildingServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void deleteBuildingSuccess() {
         buildingRepository.save(building);
-        buildingService.deleteBuilding(buildingRepository.findAll().getFirst().getId());
+        buildingService.deleteBuilding(buildingRepository.findAll().getFirst());
         assertTrue(buildingRepository.findAll().isEmpty());
     }
 

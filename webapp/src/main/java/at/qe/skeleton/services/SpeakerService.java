@@ -1,6 +1,5 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.Speaker;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SpeakerRepository;
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
-import java.util.Optional;
 
 @Service
 public class SpeakerService {
@@ -53,11 +51,16 @@ public class SpeakerService {
     }
 
     @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
-    public void deleteSpeaker(Long id) {
+    private void deleteSpeaker(Long id) {
         Speaker speaker = loadSpeaker(id);
         speaker.getRoom().getSpeakers().remove(speaker);
         roomRepository.save(speaker.getRoom());
         speakerRepository.delete(speaker);
+    }
+
+    @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
+    public void deleteSpeaker(Speaker speaker) {
+        deleteSpeaker(speaker.getId());
     }
 
 }

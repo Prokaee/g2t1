@@ -1,0 +1,8 @@
+INFO - Userx{id=1000, username='admin'}: CREATED Playlist{id=null, title='Playlist #1'} [15.04.2025 00:08:50]
+		Called Method: savePlaylist(Playlist{id=null, title='Playlist #1'})
+INFO - Userx{id=1000, username='admin'}: CREATED Playlist{id=null, title='Playlist #2'} [15.04.2025 00:08:50]
+		Called Method: savePlaylist(Playlist{id=null, title='Playlist #2'})
+INFO - Userx{id=1000, username='admin'}: DELETED Playlist{id=2, title='Playlist #2'} [15.04.2025 00:08:50]
+		Called Method: deletePlaylist(Playlist{id=2, title='Playlist #2'})
+INFO - Userx{id=1000, username='admin'}: DELETED Playlist{id=1, title='Playlist #1'} [15.04.2025 00:08:50]
+		Called Method: deletePlaylist(Playlist{id=1, title='Playlist #1'})

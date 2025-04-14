@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +15,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -29,7 +30,7 @@ public class Playlist implements Persistable<Long>, Serializable, Comparable<Son
     @Enumerated(EnumType.STRING)
     PlaylistVisibility visibility;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "playlist_songs",
             joinColumns = @JoinColumn(name = "student_id"),
@@ -69,5 +70,13 @@ public class Playlist implements Persistable<Long>, Serializable, Comparable<Son
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public String toString() {
+        return "Playlist{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                '}';
     }
 }

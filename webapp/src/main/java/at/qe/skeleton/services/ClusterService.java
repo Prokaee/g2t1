@@ -49,7 +49,7 @@ public class ClusterService {
         return clusterRepository.save(cluster);
     }
 
-    public void deleteCluster(Long id) {
+    private void deleteCluster(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Cluster id cannot be null");
         }
