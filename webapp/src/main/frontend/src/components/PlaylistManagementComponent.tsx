@@ -1,8 +1,9 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Tooltip } from 'primereact/tooltip';
 import 'primeflex/primeflex.css';
+import CreatePlaylistDialog from "./CreatePlaylistDialog";
 
 
 // temporary mock data
@@ -87,6 +88,9 @@ const playlists = [
 
 const PlaylistManagementComponent = () => {
 
+    const [createDialogVisibility, setCreateDialogVisibility] = useState<boolean>(false);
+
+
     /*
     returns appropriate icon for different playlist visibilities
      */
@@ -110,7 +114,14 @@ const PlaylistManagementComponent = () => {
                 icon="pi pi-plus"
                 style={{ marginBottom: '10px' }}
                 tooltip="Create new Playlist"
+                onClick={() => setCreateDialogVisibility(true)}
             />
+
+            <CreatePlaylistDialog
+                createDialogVisibility={createDialogVisibility}
+                setCreateDialogVisibility={setCreateDialogVisibility}
+            />
+
             {/* Loop over playlists to create cards */}
             {playlists.map((playlist) => (
                 <div key={playlist.id} className="p-col-12 p-md-4 p-lg-3">
