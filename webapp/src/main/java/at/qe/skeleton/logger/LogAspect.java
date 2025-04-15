@@ -1,5 +1,9 @@
 package at.qe.skeleton.logger;
 
+import at.qe.skeleton.exceptions.ErrorException;
+import at.qe.skeleton.exceptions.FatalException;
+import at.qe.skeleton.exceptions.NotLoggableException;
+import at.qe.skeleton.exceptions.WarningException;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.*;
 import org.aspectj.lang.JoinPoint;
@@ -18,6 +22,9 @@ public class LogAspect {
     private final LogFactory logFactory;
     private final CommonService commonService;
 
+    @Pointcut("within(at.qe.skeleton.services..*) || within(at.qe.skeleton.mappers..*) || within(at.qe.skeleton.controllers..*) || within(at.qe.skeleton.logger..*)")
+    public void pointcuts(){}
+
     @Autowired
     public LogAspect(LogService logService, LogFactory logFactory, CommonService commonService) {
         this.logService = logService;
@@ -25,10 +32,10 @@ public class LogAspect {
         this.commonService = commonService;
     }
 
-    @AfterReturning(value = "execution(* at.qe.skeleton.services.*.delete*(..)) && args(persistable)")
-    public void logAfterDelete(JoinPoint joinpoint, Persistable<Long> persistable) {
+    @AfterReturning(pointcut = "execution(* at.qe.skeleton.services.*.delete*(..)) && args(loggable)")
+    public void logAfterDelete(JoinPoint joinpoint, Loggable loggable) {
 
-        String message = methodInvoker(joinpoint, persistable);
+        String message = Spy.invokeMethod(joinpoint);
         LocalDateTime now = LocalDateTime.now();
         Userx currentUser = commonService.getAuthenticatedUser();
 
@@ -39,7 +46,7 @@ public class LogAspect {
                 now.toLocalDate(),
                 now.toLocalTime(),
                 message,
-                persistable
+                loggable
         );
         logService.info(logEvent.toString());
     }
@@ -50,7 +57,11 @@ public class LogAspect {
             return;
         }
 
-        String message = methodInvoker(joinpoint, persistable) + "\n";
+        if (!(persistable instanceof Loggable loggable)) {
+            throw new NotLoggableException(persistable + " is not a loggable");
+        }
+
+        String message = Spy.invokeMethod(joinpoint);
         LocalDateTime now = LocalDateTime.now();
         Userx currentUser = commonService.getAuthenticatedUser();
 
@@ -61,9 +72,35 @@ public class LogAspect {
                 now.toLocalDate(),
                 now.toLocalTime(),
                 message,
-                persistable
+                loggable
         );
         logService.info(logEvent.toString());
+    }
+
+    @AfterThrowing(pointcut = "pointcuts()", throwing = "e")
+    public void logAfterException(JoinPoint joinpoint, Throwable e) {
+        LogSeverity severity = LogSeverity.ERROR;
+        if (e instanceof WarningException) {
+            severity = LogSeverity.WARNING;
+        } else if (e instanceof FatalException) {
+            severity = LogSeverity.FATAL;
+        }
+
+        String message = Spy.invokeMethod(joinpoint);
+        LocalDateTime now = LocalDateTime.now();
+        Userx currentUser = commonService.getAuthenticatedUser();
+
+        LogEvent logEvent = new LogEvent(
+                currentUser,
+                severity,
+                LogEventType.EXCEPTION,
+                now.toLocalDate(),
+                now.toLocalTime(),
+                message,
+                e
+        );
+
+        logService.error(logEvent.toString());
     }
 
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
@@ -72,9 +109,13 @@ public class LogAspect {
             return;
         }
 
+        if (!(persistable instanceof Loggable loggable)) {
+            throw new NotLoggableException(persistable + " is not a loggable");
+        }
+
         UpdateLogger updateLogger = logFactory.getLog(persistable);
 
-        String message = methodInvoker(joinpoint, persistable);
+        String message = Spy.invokeMethod(joinpoint);
         Diff changes = updateLogger.getDiff(persistable);
         if (changes != null) {
             message = message + "\n" + changes.prettyPrint();
@@ -91,32 +132,8 @@ public class LogAspect {
                 now.toLocalDate(),
                 now.toLocalTime(),
                 message,
-                persistable
+                loggable
         );
         logService.info(logEvent.toString());
-    }
-
-    public String methodInvoker(JoinPoint joinpoint, Persistable<Long> persistable) {
-        String methodName = joinpoint.getSignature().getName();
-        Object[] args = joinpoint.getArgs();
-
-        StringBuilder message = new StringBuilder();
-
-        message.append(String.format("Called Method: %s(", methodName));
-
-        int n = 1;
-        for (Object arg : args) {
-            if (args.length == n) {
-                n = 0;
-            }
-            if (arg instanceof Loggable loggableArg) {
-                message.append(loggableArg).append(", ".repeat((int)Math.signum(n)));
-            }
-            else {
-                message.append("(Not Loggable)").append(arg.toString()).append(", ".repeat(n));
-            }
-        }
-        message.append(")");
-        return message.toString();
     }
 }

@@ -20,7 +20,22 @@ public class LogEvent {
     LocalDate date;
     LocalTime time;
     String message;
-    Persistable<?> persistable;
+    Loggable loggable;
+
+    public LogEvent(Userx user, LogSeverity severity, LogEventType eventType, LocalDate date, LocalTime time, String message, Throwable e) {
+        this.loggable = new Loggable() {
+            @Override
+            public String toString() {
+                return e.toString();
+            }
+        };
+        this.user = user;
+        this.severity = severity;
+        this.eventType = eventType;
+        this.date = date;
+        this.time = time;
+        this.message = message;
+    }
 
     public String getFormattedDate() {
         return date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
@@ -32,6 +47,7 @@ public class LogEvent {
 
     @Override
     public String toString() {
-        return String.format("%s - %s: %s %s [%s %s]\t\t%s", severity, user, eventType, persistable.toString(), getFormattedDate(), getFormattedTime(), getMessage());
+        String userStr = user == null ? "unauthorized" : user.toString();
+        return String.format("%s - %s: %s %s [%s %s]\t\t%s", severity, userStr, eventType, loggable.toString(), getFormattedDate(), getFormattedTime(), getMessage());
     }
 }
