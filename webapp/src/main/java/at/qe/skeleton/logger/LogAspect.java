@@ -41,7 +41,7 @@ public class LogAspect {
                 message,
                 persistable
         );
-        logService.log(logEvent.toString());
+        logService.info(logEvent.toString());
     }
 
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
@@ -50,7 +50,7 @@ public class LogAspect {
             return;
         }
 
-        String message = methodInvoker(joinpoint, persistable);
+        String message = methodInvoker(joinpoint, persistable) + "\n";
         LocalDateTime now = LocalDateTime.now();
         Userx currentUser = commonService.getAuthenticatedUser();
 
@@ -63,7 +63,7 @@ public class LogAspect {
                 message,
                 persistable
         );
-        logService.log(logEvent.toString());
+        logService.info(logEvent.toString());
     }
 
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")

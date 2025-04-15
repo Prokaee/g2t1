@@ -55,8 +55,8 @@ public class LogService {
             return (Files.readAllLines(Paths.get(infoLogger.getLogFilePath())));
         } catch (IOException e) {
             e.printStackTrace();
+            return List.of();
         }
-        return List.of();
     }
 
     public void log(String message) {

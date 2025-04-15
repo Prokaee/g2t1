@@ -1,4 +1,5 @@
 webapp/.idea/
+webapp/*.log
 .idea/
 *.iml
 webapp/target/

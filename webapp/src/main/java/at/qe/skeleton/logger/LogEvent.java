@@ -32,6 +32,6 @@ public class LogEvent {
 
     @Override
     public String toString() {
-        return String.format("%s - %s: %s %s [%s %s]\n\t\t%s", severity, user, eventType, persistable.toString(), getFormattedDate(), getFormattedTime(), getMessage());
+        return String.format("%s - %s: %s %s [%s %s]\t\t%s", severity, user, eventType, persistable.toString(), getFormattedDate(), getFormattedTime(), getMessage());
     }
 }
