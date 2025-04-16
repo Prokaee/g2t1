@@ -23,7 +23,7 @@ echo -e "${GREEN}>>> Erstelle neue virtuelle Umgebung...${NC}"
 python3 -m venv .venv
 
 echo -e "${GREEN}>>> Aktiviere virtuelle Umgebung...${NC}"
-# Nur temporär für diesen Lauf
+
 source .venv/bin/activate
 
 echo -e "${GREEN}>>> Aktualisiere pip...${NC}"
