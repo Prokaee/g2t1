@@ -5,18 +5,18 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.sql.Delete;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Setter
 @Getter
 @Entity
-public class Building implements Persistable<Long>, Serializable, Loggable {
+public class Building extends  AccessControl implements Persistable<Long>, Serializable, Loggable{
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -26,7 +26,7 @@ public class Building implements Persistable<Long>, Serializable, Loggable {
     @Column(unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE)
     Set<Room> rooms = new HashSet<>();
 
     @Override
@@ -56,5 +56,30 @@ public class Building implements Persistable<Long>, Serializable, Loggable {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 '}';
+    }
+
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN) {
+            Set<Room> rooms = this.getRooms();
+            Set<Cluster> clusters = rooms.stream().map(Room::getCluster).collect(Collectors.toSet());
+            Set<Network> networks = clusters.stream().map(Cluster::getNetwork).collect(Collectors.toSet());
+            Set<Userx> users = new HashSet<>();
+            networks.forEach(network -> {
+                Set<Userx> u = network.getUsers();
+                users.addAll(u);});
+            if(!users.contains(user)) {
+                throw new SecurityException(String.format("User %s is not authorized to load this building", user.getUsername()));
+            }
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        if(getHighestRole(user) != UserxRole.SYSTEM_ADMIN) {
+            throw new SecurityException(String.format("User %s is not authorized to manage this building", user.getUsername()));
+        }
     }
 }

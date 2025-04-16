@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -29,6 +30,9 @@ public class SensorStation extends GrooveTrailDevice {
 
     @ManyToOne(optional = false)
     private RaspberryPi raspberryPi;
+
+    @OneToMany(mappedBy = "sensorStation")
+    private Set<Speaker> speakers;
 
     @PostPersist
     public void generateId() {
@@ -65,5 +69,23 @@ public class SensorStation extends GrooveTrailDevice {
                 "id=" + id +
                 ", generateId=" + generateId +
                 '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this sensorStation", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.getRaspberryPi().getCluster().getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this sensorStation", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.getRaspberryPi().getCluster().getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
     }
 }

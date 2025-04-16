@@ -3,14 +3,19 @@ package at.qe.skeleton.tests.serviceTests;
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.services.BuildingService;
+import jakarta.transaction.Transactional;
 import lombok.With;
+import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
@@ -85,6 +90,7 @@ public class BuildingServiceTest {
         assertThrows(ResponseStatusException.class, () -> buildingService.save(newBuilding));
     }
 
+    @Transactional
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void updateBuildingSuccess() {

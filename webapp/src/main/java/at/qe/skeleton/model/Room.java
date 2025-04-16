@@ -16,7 +16,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Room implements Persistable<Long>, Serializable, Loggable {
+public class Room extends AccessControl implements Persistable<Long>, Serializable, Loggable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -72,5 +72,23 @@ public class Room implements Persistable<Long>, Serializable, Loggable {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this room", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this room", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.cluster.getNetwork().getUsers().contains(user) ) {
+            throw e;
+        }
     }
 }

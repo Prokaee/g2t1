@@ -15,7 +15,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Network implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Network extends  AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -78,5 +78,31 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
                 "id=" + id +
                 ", name='" + name + '\'' +
                 '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this network", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this network", user.getUsername()));
+        switch(role) {
+            case SYSTEM_ADMIN:
+                break;
+            case NET_ADMIN:
+                if(!this.getUsers().contains(user)) {
+                    throw e;
+                }
+                break;
+            default:
+                throw e;
+        }
     }
 }

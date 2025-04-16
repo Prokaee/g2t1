@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-public abstract class GrooveTrailDevice implements Serializable, Persistable<Long>, Loggable {
+public abstract class GrooveTrailDevice extends AccessControl implements Serializable, Persistable<Long>, Loggable {
 
     protected long generateHashedId(String input) {
         try {

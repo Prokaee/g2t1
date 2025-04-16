@@ -58,6 +58,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles = new HashSet<>();
 
+  @ManyToMany(mappedBy = "users")
+  Set<Network> networks = new HashSet<>();
+
   boolean enabled;
   
   @Override
