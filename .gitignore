@@ -4,3 +4,4 @@ webapp/*.log
 *.iml
 webapp/target/
 webapp/src/main/frontend/node_modules/
+.idea
