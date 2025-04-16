@@ -8,10 +8,7 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @Setter
@@ -35,7 +32,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
     private byte[] songData;
 
     @ManyToMany(mappedBy = "songs", fetch = FetchType.EAGER)
-    private List<Playlist> playlists = new ArrayList<>();
+    private Set<Playlist> playlists = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {

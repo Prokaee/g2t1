@@ -28,10 +28,10 @@ public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateD
         if (dto == null) {
             return null;
         }
-        Playlist playlist = new Playlist();
-        playlist.setSongs(dto.Songs().stream().map(songService::loadSong).collect(Collectors.toSet()));
-        playlist.setTitle(dto.title());
-        playlist.setVisibility(dto.playlistVisibility());
-        return playlist;
+        Playlist entity = new Playlist();
+        entity.setSongs(dto.Songs().stream().map(songService::loadSong).collect(Collectors.toSet()));
+        entity.setTitle(dto.title());
+        entity.setVisibility(dto.playlistVisibility());
+        return entity;
     }
 }

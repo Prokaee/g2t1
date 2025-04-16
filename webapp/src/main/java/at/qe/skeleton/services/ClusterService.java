@@ -64,6 +64,9 @@ public class ClusterService {
         if (cluster == null) {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
+        if (cluster.getNetwork() == null) {
+            throw new IllegalStateException("Network cannot be null");
+        }
         Network network = cluster.getNetwork();
         network.getClusters().remove(cluster);
         deleteCluster(cluster.getId());

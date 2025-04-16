@@ -42,15 +42,15 @@ public class PlaylistMapper implements DTOMapper<Playlist, PlaylistDTO> {
         if (dto == null) {
             return null;
         }
-        Playlist playlist = new Playlist();
+        Playlist entity = new Playlist();
         if (dto.id() != null) {
-            playlist = playlistService.loadPlaylist(dto.id());
+            entity = playlistService.loadPlaylist(dto.id());
         }
-        playlist.setSongs(dto.Songs().stream()
+        entity.setSongs(dto.Songs().stream()
                 .map(songService::loadSong)
                 .collect(Collectors.toSet()));
-        playlist.setTitle(dto.title());
-        playlist.setVisibility(dto.playlistVisibility());
-        return playlist;
+        entity.setTitle(dto.title());
+        entity.setVisibility(dto.playlistVisibility());
+        return entity;
     }
 }

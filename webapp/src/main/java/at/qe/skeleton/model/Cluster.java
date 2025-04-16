@@ -36,7 +36,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private Network network;
 
     @ManyToOne

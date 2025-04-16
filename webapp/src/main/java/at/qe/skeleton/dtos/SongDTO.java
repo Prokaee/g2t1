@@ -4,11 +4,12 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
+import java.util.Set;
 
 public record SongDTO (
         Long id,
         @ArraySchema(schema = @Schema(implementation = Long.class))
-        List<Long> playlists,
+        Set<Long> playlists,
         String title,
         String artist
 ) {}
