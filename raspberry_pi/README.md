@@ -14,7 +14,7 @@ How to use the Install script:
 
 # configure.sh - Brief Desciption
 
-## FIRST USE THE INSTALL.SH SCRIPT TO INSTALL AND UPDATE DEPENDICIY ##
+## USESES THE INSTALL.SH SCRIPT TO INSTALL AND UPDATE DEPENDICIY ##
 
 The configure.sh let you set the Webseveradress, room_id and the uniqe ID for the device.
 

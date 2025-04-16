@@ -10,7 +10,7 @@ NC="\033[0m" # No Color
 
 echo -e "${GREEN}>>> Überprüfe virtuelle Umgebung...${NC}"
 if [ -d ".venv" ]; then
-    read -p "Eine virtuelle Umgebung (.venv) wurde gefunden. Möchtest du sie löschen? (j/n) " answer
+    read -p "Eine virtuelle Umgebung (.venv) wurde gefunden. Möchtest du sie löschen (benötigt Internetzugang)? (j/n) " answer
     if [ "$answer" != "j" ]; then
         echo "Alte virtuelle Umgebung bleibt bestehen. Skript wird abgebrochen."
         exit 0
