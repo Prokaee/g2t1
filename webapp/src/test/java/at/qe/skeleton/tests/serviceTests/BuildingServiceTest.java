@@ -4,6 +4,7 @@ import at.qe.skeleton.model.Building;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.services.BuildingService;
 import lombok.With;
+import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,8 +22,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
 public class BuildingServiceTest {
     @Autowired
     BuildingService buildingService;

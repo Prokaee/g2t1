@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
+
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@ActiveProfiles("extended-test-data")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class NetUserAccessControlTest {
     @Autowired
     UserxRepository userxRepository;
@@ -194,6 +198,7 @@ public class NetUserAccessControlTest {
     @Test
     public void accessPrivatePlaylistFail(){
         Userx elvis = userxRepository.findById(4000L).get();
+        elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertThrows(SecurityException.class,() -> playlistPrivate.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistPrivate.manageAccessControl(elvis));
     }
@@ -210,6 +215,7 @@ public class NetUserAccessControlTest {
     @Test
     public void accessInternalPlaylistFailure(){
         Userx elvis = userxRepository.findById(4000L).get();
+        elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertThrows(SecurityException.class,() -> playlistInternTechnik.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistInternTechnik.manageAccessControl(elvis));
     }
@@ -218,6 +224,7 @@ public class NetUserAccessControlTest {
     @Test
     public void accessPublicPlaylistSuccess(){
         Userx elvis = userxRepository.findById(4000L).get();
+        elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertDoesNotThrow(() -> playlistPublic.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistPublic.manageAccessControl(elvis));
     }
