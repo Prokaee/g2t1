@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +15,7 @@ import java.util.Set;
 @Entity
 @Getter
 @Setter
-public class RaspberryPi extends GrooveTrailDevice implements Serializable, Persistable<Long> {
+public class RaspberryPi extends GrooveTrailDevice {
 
     private static final long serialVersionUID = 1L;
 
@@ -30,7 +31,7 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @ManyToOne
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi")
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.EAGER)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     ///* implement later in service-classes
@@ -45,5 +46,13 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @Override
     public boolean isNew() {
         return false;
+    }
+
+    @Override
+    public String toString() {
+        return "RaspberryPi{" +
+                "id=" + id +
+                ", generateId=" + generateId +
+                '}';
     }
 }

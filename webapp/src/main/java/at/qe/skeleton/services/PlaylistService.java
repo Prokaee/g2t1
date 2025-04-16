@@ -46,7 +46,7 @@ public class PlaylistService {
         return playlistRepository.save(playlist);
     }
 
-    public void deletePlaylist(Long id) {
+    private void deletePlaylist(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Playlist id cannot be null");
         }
@@ -58,9 +58,5 @@ public class PlaylistService {
             throw new IllegalArgumentException("Playlist cannot be null");
         }
         deletePlaylist(playlist.getId());
-    }
-
-    public void deleteAllPlaylists() {
-        playlistRepository.deleteAll();
     }
 }

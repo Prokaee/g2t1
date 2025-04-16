@@ -1,6 +1,7 @@
 package at.qe.skeleton.model;
 
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +16,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Room implements Persistable<Long>, Serializable {
+public class Room implements Persistable<Long>, Serializable, Loggable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -37,10 +38,10 @@ public class Room implements Persistable<Long>, Serializable {
     @ManyToOne
     Cluster cluster;
 
-    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
     Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room")
+    @OneToMany(mappedBy = "room", fetch = FetchType.EAGER)
     Set<SensorStation> sensorStations = new HashSet<>();
 
 
@@ -63,5 +64,13 @@ public class Room implements Persistable<Long>, Serializable {
     @Override
     public boolean isNew() {
         return id == null;
+    }
+
+    @Override
+    public String toString() {
+        return "Room{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
     }
 }

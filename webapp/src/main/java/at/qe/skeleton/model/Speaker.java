@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,7 +12,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class Speaker implements Serializable, Persistable<Long> {
+public class Speaker implements Serializable, Persistable<Long>, Loggable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -40,5 +41,12 @@ public class Speaker implements Serializable, Persistable<Long> {
     @Override
     public int hashCode() {
         return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public String toString() {
+        return "Speaker{" +
+                "id=" + id +
+                '}';
     }
 }

@@ -141,11 +141,13 @@ public class ClusterServiceTest {
     @WithMockUser(username = "admin", authorities = {"ADMIN"})
     public void testDeleteClusterException() {
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.deleteCluster((Cluster) null)
+                IllegalArgumentException.class, () -> clusterService.deleteCluster(null)
         );
 
+        Cluster clusterNullId = new Cluster();
+        clusterNullId.setId(null);
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.deleteCluster((Long) null)
+                IllegalArgumentException.class, () -> clusterService.deleteCluster(clusterNullId)
         );
     }
 }

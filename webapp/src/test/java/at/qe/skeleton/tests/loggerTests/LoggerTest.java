@@ -1,0 +1,55 @@
+package at.qe.skeleton.tests.loggerTests;
+
+import at.qe.skeleton.logger.LogAspect;
+import at.qe.skeleton.logger.LogService;
+import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.model.PlaylistVisibility;
+import at.qe.skeleton.services.PlaylistService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.web.WebAppConfiguration;
+
+import java.util.List;
+import java.util.Set;
+
+@SpringBootTest
+@WebAppConfiguration
+public class LoggerTest {
+    @Autowired
+    private LogAspect logAspect;
+    @Autowired
+    private LogService logService;
+    @Autowired
+    private PlaylistService playlistService;
+
+    @BeforeEach
+    public void setup() {
+        playlistService.getAllPlaylists().forEach(playlist -> {playlistService.deletePlaylist(playlist);});
+
+        Playlist playlist1 = new Playlist();
+        playlist1.setTitle("Playlist #1");
+        playlist1.setVisibility(PlaylistVisibility.PRIVATE);
+
+        Playlist playlist2 = new Playlist();
+        playlist2.setTitle("Playlist #2");
+        playlist2.setVisibility(PlaylistVisibility.PUBLIC);
+
+        playlistService.savePlaylist(playlist1);
+        playlistService.savePlaylist(playlist2);
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeletePlaylist() {
+        Set<Playlist> playlists = Set.copyOf(playlistService.getAllPlaylists());
+        for (Playlist playlist : playlists) {
+            playlistService.deletePlaylist(playlist);
+        }
+        List<String> logs = logService.getLogs();
+        Assertions.assertTrue(logs.stream().anyMatch(log -> log.contains("DELETED")));
+    }
+}

@@ -1,4 +1,6 @@
 webapp/.idea/
+webapp/*.log
+.idea/
 *.iml
 webapp/target/
 webapp/src/main/frontend/node_modules/

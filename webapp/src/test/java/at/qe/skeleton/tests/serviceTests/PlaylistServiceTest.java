@@ -108,6 +108,7 @@ public class PlaylistServiceTest {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
         for (Playlist playlist : playlists) {
             playlist.setTitle("Oogie Boogie");
+            playlist.setVisibility(PlaylistVisibility.PUBLIC);
             playlistService.savePlaylist(playlist);
         }
 
@@ -116,6 +117,7 @@ public class PlaylistServiceTest {
             Assertions.assertNotNull(playlist.getId());
             Assertions.assertNotNull(playlist.getUpdatedBy());
             Assertions.assertEquals("Oogie Boogie", playlist.getTitle());
+            Assertions.assertEquals(PlaylistVisibility.PUBLIC, playlist.getVisibility());
         }
     }
 
@@ -147,8 +149,11 @@ public class PlaylistServiceTest {
                 IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)
         );
 
+
+        Playlist playlistNullId = new Playlist();
+        playlistNullId.setId(null);
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Long) null)
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist(playlistNullId)
         );
     }
 }

@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +14,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class SensorStation extends GrooveTrailDevice implements Serializable , Persistable<Long> {
+public class SensorStation extends GrooveTrailDevice {
     static final long serialVersionUID = 1L;
 
     @Id
@@ -56,5 +57,13 @@ public class SensorStation extends GrooveTrailDevice implements Serializable , P
     @Override
     public int hashCode() {
         return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public String toString() {
+        return "SensorStation{" +
+                "id=" + id +
+                ", generateId=" + generateId +
+                '}';
     }
 }

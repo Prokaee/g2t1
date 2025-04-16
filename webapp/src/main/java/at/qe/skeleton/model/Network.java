@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +15,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Network implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Network implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -32,10 +33,10 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     private Set<Cluster> clusters = new HashSet<>();
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "Network_User",
             joinColumns = @JoinColumn(name = "network_id"),
@@ -69,5 +70,13 @@ public class Network implements Persistable<Long>, Serializable, Comparable<Song
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public String toString() {
+        return "Network{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
     }
 }
