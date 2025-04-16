@@ -1,25 +1,23 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from contextlib import asynccontextmanager
-from models import Base  # funktioniert nur, wenn models/__init__.py Base exportiert
+from pathlib import Path
+from ..models import Base
 
-# 1. Datenbankverbindung (SQLite + aiosqlite)
-DATABASE_URL = "sqlite+aiosqlite:///./groovetrail.db"
+# Datenbankpfad relativ zur Datei selbst
+db_path = Path(__file__).parent / "groovetrail.db"
+DATABASE_URL = f"sqlite+aiosqlite:///{db_path.resolve()}"
 
-# 2. Async Engine & Session erstellen
+# Engine & Session
 engine = create_async_engine(DATABASE_URL, echo=True)
-AsyncSessionLocal = sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False
-)
+AsyncSessionLocal = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
 
-# 3. Initialisierung der Datenbank Tabellen erzeugen
+# DB initialisieren
 async def init_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-# 4. Context Manager für Session-Nutzung
+# Context Manager für Nutzung
 @asynccontextmanager
 async def get_session():
     async with AsyncSessionLocal() as session:

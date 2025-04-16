@@ -1,8 +1,8 @@
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from main.models import Base  # deine zentralen Models
-import asyncio
+from main.models import Base 
+
 
 DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
