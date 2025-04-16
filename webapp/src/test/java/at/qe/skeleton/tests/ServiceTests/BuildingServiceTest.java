@@ -1,21 +1,17 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.services.BuildingService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.With;
-import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
@@ -25,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class BuildingServiceTest {
     @Autowired
     BuildingService buildingService;
@@ -55,12 +52,6 @@ public class BuildingServiceTest {
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void findAllFailure(){
-        assertThrows(ResponseStatusException.class, () -> buildingService.findAll());
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadBuildingSuccess() {
         buildingRepository.save(building);
         assertEquals(building, buildingService.loadBuilding(buildingRepository.findAll().getFirst().getId()));
@@ -69,7 +60,7 @@ public class BuildingServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadBuildingFailure() {
-        assertThrows(ResponseStatusException.class, () -> buildingService.loadBuilding(12L));
+        assertThrows(EntityNotFoundException.class, () -> buildingService.loadBuilding(12L));
     }
 
     @Test

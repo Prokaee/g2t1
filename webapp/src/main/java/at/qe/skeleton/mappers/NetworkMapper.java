@@ -52,7 +52,7 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
 
         Network entity = new Network();
         if (dto.id() != null) {
-            entity = networkService.loadNetwork(entity.getId());
+            entity = networkService.loadNetwork(dto.id());
         }
 
         entity.setClusters(dto.clusters().stream()

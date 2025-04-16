@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.repositoryTests;
+package at.qe.skeleton.tests.RepositoryTests;
 
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.SensorStation;
@@ -9,11 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
 import static org.junit.jupiter.api.Assertions.*;

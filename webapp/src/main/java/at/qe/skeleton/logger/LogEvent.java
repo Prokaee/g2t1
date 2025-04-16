@@ -14,13 +14,13 @@ import java.time.format.DateTimeFormatter;
 @Setter
 @AllArgsConstructor
 public class LogEvent {
-    Userx user;
-    LogSeverity severity;
-    LogEventType eventType;
-    LocalDate date;
-    LocalTime time;
-    String message;
-    Loggable loggable;
+    private Userx user;
+    private LogSeverity severity;
+    private LogEventType eventType;
+    private LocalDate date;
+    private LocalTime time;
+    private String message;
+    private Loggable loggable;
 
     public LogEvent(Userx user, LogSeverity severity, LogEventType eventType, LocalDate date, LocalTime time, String message, Throwable e) {
         this.loggable = new Loggable() {

@@ -1,6 +1,5 @@
 package at.qe.skeleton.logger;
 
-import at.qe.skeleton.exceptions.ErrorException;
 import at.qe.skeleton.exceptions.FatalException;
 import at.qe.skeleton.exceptions.NotLoggableException;
 import at.qe.skeleton.exceptions.WarningException;
@@ -22,8 +21,11 @@ public class LogAspect {
     private final LogFactory logFactory;
     private final CommonService commonService;
 
-    @Pointcut("within(at.qe.skeleton.services..*) || within(at.qe.skeleton.mappers..*) || within(at.qe.skeleton.controllers..*) || within(at.qe.skeleton.logger..*)")
+    @Pointcut("within(at.qe.skeleton.services..*) || within(at.qe.skeleton.mappers..*) || within(at.qe.skeleton.controllers..*)")
     public void pointcuts(){}
+
+    @Pointcut("within(at.qe.skeleton.logger..*)")
+    public void loggableExceptions(){}
 
     @Autowired
     public LogAspect(LogService logService, LogFactory logFactory, CommonService commonService) {
@@ -35,19 +37,7 @@ public class LogAspect {
     @AfterReturning(pointcut = "execution(* at.qe.skeleton.services.*.delete*(..)) && args(loggable)")
     public void logAfterDelete(JoinPoint joinpoint, Loggable loggable) {
 
-        String message = Spy.invokeMethod(joinpoint);
-        LocalDateTime now = LocalDateTime.now();
-        Userx currentUser = commonService.getAuthenticatedUser();
-
-        LogEvent logEvent = new LogEvent(
-                currentUser,
-                LogSeverity.INFO,
-                LogEventType.DELETED,
-                now.toLocalDate(),
-                now.toLocalTime(),
-                message,
-                loggable
-        );
+        LogEvent logEvent = createLogEvent(joinpoint, LogEventType.DELETED, loggable);
         logService.info(logEvent.toString());
     }
 
@@ -61,19 +51,8 @@ public class LogAspect {
             throw new NotLoggableException(persistable + " is not a loggable");
         }
 
-        String message = Spy.invokeMethod(joinpoint);
-        LocalDateTime now = LocalDateTime.now();
-        Userx currentUser = commonService.getAuthenticatedUser();
+        LogEvent logEvent = createLogEvent(joinpoint, LogEventType.CREATED, loggable);
 
-        LogEvent logEvent = new LogEvent(
-                currentUser,
-                LogSeverity.INFO,
-                LogEventType.CREATED,
-                now.toLocalDate(),
-                now.toLocalTime(),
-                message,
-                loggable
-        );
         logService.info(logEvent.toString());
     }
 
@@ -86,21 +65,19 @@ public class LogAspect {
             severity = LogSeverity.FATAL;
         }
 
-        String message = Spy.invokeMethod(joinpoint);
-        LocalDateTime now = LocalDateTime.now();
-        Userx currentUser = commonService.getAuthenticatedUser();
-
-        LogEvent logEvent = new LogEvent(
-                currentUser,
-                severity,
-                LogEventType.EXCEPTION,
-                now.toLocalDate(),
-                now.toLocalTime(),
-                message,
-                e
-        );
+        LogEvent logEvent = createLogEvent(joinpoint, severity, e);
 
         logService.error(logEvent.toString());
+    }
+
+    @AfterThrowing(pointcut = "loggableExceptions()", throwing = "e")
+    public void logAfterLoggableException(JoinPoint joinpoint, Throwable e) {
+        LogSeverity severity = LogSeverity.ERROR;
+        if (e instanceof WarningException) {
+            severity = LogSeverity.WARNING;
+        }
+        LogEvent logEvent = createLogEvent(joinpoint, severity, e);
+        logService.warn(logEvent.toString());
     }
 
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
@@ -115,25 +92,57 @@ public class LogAspect {
 
         UpdateLogger updateLogger = logFactory.getLog(persistable);
 
-        String message = Spy.invokeMethod(joinpoint);
+        LogEvent logEvent = createLogEvent(joinpoint, LogEventType.UPDATED, loggable);
+
         Diff changes = updateLogger.getDiff(persistable);
         if (changes != null) {
-            message = message + "\n" + changes.prettyPrint();
+            logEvent.setMessage(logEvent.getMessage() + "\n" + changes.prettyPrint());
         } else {
-            message = message + "\n" + "Diff:\n* But there were no differences.";
+            logEvent.setMessage(logEvent.getMessage() + "\n" + "Diff:\n* But there were no differences.");
         }
-        LocalDateTime now = LocalDateTime.now();
-        Userx currentUser = commonService.getAuthenticatedUser();
 
-        LogEvent logEvent = new LogEvent(
+        logService.info(logEvent.toString());
+    }
+
+    private LogEvent createLogEvent(JoinPoint joinpoint, LogEventType logEventType, Loggable loggable) {
+        String message = Spy.invokeMethod(joinpoint);
+        LocalDateTime now = LocalDateTime.now();
+        Userx currentUser;
+        try {
+            currentUser = commonService.getAuthenticatedUser();
+        } catch (Exception e) {
+            currentUser = null;
+        }
+
+        return new LogEvent(
                 currentUser,
                 LogSeverity.INFO,
-                LogEventType.UPDATED,
+                logEventType,
                 now.toLocalDate(),
                 now.toLocalTime(),
                 message,
                 loggable
         );
-        logService.info(logEvent.toString());
+    }
+
+    private LogEvent createLogEvent(JoinPoint joinpoint, LogSeverity logSeverity, Throwable throwable) {
+        String message = Spy.invokeMethod(joinpoint);
+        LocalDateTime now = LocalDateTime.now();
+        Userx currentUser;
+        try {
+            currentUser = commonService.getAuthenticatedUser();
+        } catch (Exception e) {
+            currentUser = null;
+        }
+
+        return new LogEvent(
+                currentUser,
+                logSeverity,
+                LogEventType.EXCEPTION,
+                now.toLocalDate(),
+                now.toLocalTime(),
+                message,
+                throwable
+        );
     }
 }

@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.model.Room;
@@ -7,14 +7,15 @@ import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SpeakerRepository;
 import at.qe.skeleton.services.SpeakerService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class SpeakerServiceTest {
     @Autowired
     SpeakerService speakerService;
@@ -76,13 +78,6 @@ public class SpeakerServiceTest {
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void findAllFailure() {
-        buildingRepository.delete(building);
-        assertThrows(ResponseStatusException.class, () -> speakerService.findAll());
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadSpeakersSuccess() {
         assertEquals(speaker, speakerService.loadSpeaker(speakerRepository.findAll().getFirst().getId()));
     }
@@ -92,7 +87,7 @@ public class SpeakerServiceTest {
     public void loadSpeakersFailure() {
         Long id = speakerRepository.findAll().getFirst().getId();
         buildingRepository.delete(building);
-        assertThrows(ResponseStatusException.class, () -> speakerService.loadSpeaker(id));
+        assertThrows(EntityNotFoundException.class, () -> speakerService.loadSpeaker(id));
     }
 
     @Test

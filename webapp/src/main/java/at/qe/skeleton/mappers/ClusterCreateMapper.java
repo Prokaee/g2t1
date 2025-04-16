@@ -25,18 +25,7 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
 
     @Override
     public ClusterCreateDTO mapTo(Cluster entity) {
-        if (entity == null) {
-            return null;
-        }
-        return new ClusterCreateDTO(
-                entity.getTimedPlaybackStart(),
-                entity.getPlaylist1().getId(),
-                entity.getPlaylist2().getId(),
-                entity.getNetwork().getId(),
-                entity.getRaspberryPis().stream().map(RaspberryPi::getId).collect(Collectors.toSet()),
-                entity.getRooms().stream().map(Room::getId).collect(Collectors.toSet()),
-                entity.getName()
-        );
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
