@@ -1,4 +1,16 @@
 #include <rgb_lcd.h> // Grove LCD library
+#include <ArduinoBLE.h> // Arduino Low Energy Bluetooth library
+
+
+//Service UUIDs
+const char* testServiceUuid = "12345678-1234-1234-1234-123456789abc";
+const char* testCharacteristicUuid = "87654321-4321-4321-4321-cba987654321";
+
+// Create BLE Service
+BLEService testService(testServiceUuid);
+
+// Create BLE Characteristic
+BLECharacteristic testCharacteristic(testCharacteristicUuid, BLERead | BLEWrite, 20); // 20 is the max length of the characteristic value
 
 // Pin definitions
 #define MOTION_PIN D2
@@ -62,13 +74,66 @@ void setup() {
   while (!Serial && (millis() - startTime < 3000));
   
   Serial.println("Serial Ready");
-  Serial.println("Waiting for Motion!");
+
+  // Initialize BLE
+  if (!BLE.begin()) {
+    Serial.println("- Starting Bluetooth Low Energy module failed!");
+    while (1);
+  }
+
+  BLE.setLocalName("GrooveTrail Arduino"); // Set the local name of the BLE device
+  BLE.setAdvertisedService(testService); // Set the service to be advertised
+  testService.addCharacteristic(testCharacteristic); // Add the characteristic to the service
+  BLE.addService(testService); // Add the service to the BLE peripheral
+
+  // Start advertising
+  Serial.println("BLE device is now advertising...");
+  lcd.println("BLE device is now advertising...");
+  BLE.advertise();
+
+
   
   delay(1000); // Reduced delay
   lcd.clear();
 }
 
 void loop() {
+  // Check for a central device connection
+  BLEDevice central = BLE.central();
+
+  if (central) {
+    // A central device is connected
+    Serial.print("Connected to central: ");
+    Serial.println(central.address());
+
+
+    // Perform actions while connected
+    while (central.connected()) {
+      // Handle BLE communication here
+      if (testCharacteristic.written()) {
+        // If the characteristic is written to, handle the new value
+        const uint8_t *value = testCharacteristic.value();
+        Serial.print("Characteristic written: ");
+        Serial.println(*value);
+
+        // Optionally, update the LCD with the received value
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("Received: ");
+        lcd.setCursor(0, 1);
+        lcd.print(*value);
+      }
+
+      // Add other BLE-related tasks here if needed
+    }
+
+    // Central device disconnected
+    Serial.println("Central disconnected");
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Waiting for BLE");
+  }
+  
   // Motion detection with refresh interval to avoid LCD flicker
   bool currentMotionState = digitalRead(MOTION_PIN);
   unsigned long currentTime = millis();
