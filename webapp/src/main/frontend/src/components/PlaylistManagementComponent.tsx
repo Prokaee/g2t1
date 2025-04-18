@@ -3,21 +3,20 @@ import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Tooltip } from 'primereact/tooltip';
 import 'primeflex/primeflex.css';
-import CreatePlaylistDialog from "./CreatePlaylistDialog";
 import {
     PlaylistControllerApi,
     PlaylistDTO, PlaylistDTOPlaylistVisibilityEnum
 } from "../generated-skeleton-api";
-import playlist from "../views/Playlist";
-import EditPlaylistDialog from "./EditPlaylistDialog";
+import PlaylistDialog from "./PlaylistDialog";
 
 
 const PlaylistManagementComponent = () => {
 
-    const [createDialogVisibility, setCreateDialogVisibility] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
-    const [editDialogVisibility, setEditDialogVisibility] = useState<boolean>(false);
+    const [isNewPlaylist, setIsNewPlaylist] = useState<boolean>(false);
+    const [selectedPlaylist, setSelectedPlaylist] = useState<PlaylistDTO | null>(null);
+    const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
 
 
     /*
@@ -61,14 +60,20 @@ const PlaylistManagementComponent = () => {
                 icon="pi pi-plus"
                 style={{ marginBottom: '10px' }}
                 tooltip="Create new Playlist"
-                onClick={() => setCreateDialogVisibility(true)}
+                onClick={() => {
+                    setSelectedPlaylist(null);
+                    setIsNewPlaylist(true);
+                    setDialogVisibility(true);
+                }}
             />
 
-            <CreatePlaylistDialog
-                createDialogVisibility={createDialogVisibility}
-                setCreateDialogVisibility={setCreateDialogVisibility}
+            <PlaylistDialog
+                dialogVisibility={dialogVisibility}
+                setDialogVisibility={setDialogVisibility}
                 playlists={playlists}
                 setPlaylists={setPlaylists}
+                isNewPlaylist={isNewPlaylist}
+                selectedPlaylist={selectedPlaylist}
             />
 
             {/* Loop over playlists to create cards */}
@@ -92,17 +97,12 @@ const PlaylistManagementComponent = () => {
                         </div>
                         {/* TODO: might need to change buttons and hide delete button in settings and maybe delete play button */}
                         <Button icon="pi pi-play" className="p-button-success" style={{ marginRight: "10px"}} />
-                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Playlist" onClick={() => setEditDialogVisibility(true)}/>
+                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Playlist" onClick={() => {
+                            setSelectedPlaylist(playlist);
+                            setIsNewPlaylist(false);
+                            setDialogVisibility(true);
+                        }}/>
                     </Card>
-
-                    <EditPlaylistDialog
-                        editDialogVisibility={editDialogVisibility}
-                        setEditDialogVisibility={setEditDialogVisibility}
-                        selectedPlaylist={playlist}
-                        playlists={playlists}
-                        setPlaylists={setPlaylists}
-                    />
-
                     <Tooltip target={`.p-tooltip-target-${playlist.id}`} content={playlist.playlistVisibility} autoHide />
                 </div>
 
