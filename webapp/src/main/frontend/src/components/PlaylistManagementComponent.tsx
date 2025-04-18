@@ -9,6 +9,7 @@ import {
     PlaylistDTO, PlaylistDTOPlaylistVisibilityEnum
 } from "../generated-skeleton-api";
 import playlist from "../views/Playlist";
+import EditPlaylistDialog from "./EditPlaylistDialog";
 
 
 const PlaylistManagementComponent = () => {
@@ -16,6 +17,7 @@ const PlaylistManagementComponent = () => {
     const [createDialogVisibility, setCreateDialogVisibility] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
+    const [editDialogVisibility, setEditDialogVisibility] = useState<boolean>(false);
 
 
     /*
@@ -90,8 +92,16 @@ const PlaylistManagementComponent = () => {
                         </div>
                         {/* TODO: might need to change buttons and hide delete button in settings and maybe delete play button */}
                         <Button icon="pi pi-play" className="p-button-success" style={{ marginRight: "10px"}} />
-                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Playlist" />
+                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Playlist" onClick={() => setEditDialogVisibility(true)}/>
                     </Card>
+
+                    <EditPlaylistDialog
+                        editDialogVisibility={editDialogVisibility}
+                        setEditDialogVisibility={setEditDialogVisibility}
+                        selectedPlaylist={playlist}
+                        playlists={playlists}
+                        setPlaylists={setPlaylists}
+                    />
 
                     <Tooltip target={`.p-tooltip-target-${playlist.id}`} content={playlist.playlistVisibility} autoHide />
                 </div>
