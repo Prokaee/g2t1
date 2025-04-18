@@ -1,5 +1,5 @@
 from sqlalchemy.orm import declarative_base
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Boolean
 from .Base import Base
 
 class StateFile(Base):
@@ -12,10 +12,18 @@ class StateFile(Base):
     cluster_id = Column(Integer)
     web_server_address = Column(String)
 
-    is_playing = Column(String)  
-    echo_mode_settings = Column(String)
-    night_mode_settings = Column(String)
-    timed_playback_settings = Column(String)
+    is_playing = Column(Boolean) 
+
+    # Dates in ISO 8601 format
+    echo_mode_settings = Column(Boolean)
+    echo_mode_start = Column(String)
+    echo_mode_end = Column(String)
+
+    timed_playback_settings = Column(Boolean)
+    timed_playback_start = Column(String)
+    timed_playback_end = Column(String)
+
+
 
     def __repr__(self):
         return f"<StateFile(device_id={self.device_id}, cluster_id='{self.cluster_id}')>"

@@ -10,13 +10,13 @@ class Room(Base):
     nightmode_state: bool = Column(Boolean)
 
 
-
     # 1-to-many: Room -> Sensory Stations
     sensory_stations = relationship("SensoryStation", back_populates="room")
 
 
     # 1-to-many: Room -> Speakers
     speakers = relationship("Speaker", back_populates="room")
+
 
     def __repr__(self):
         return f"<Room(id={self.room_id}, name='{self.name}', nightmode_state={self.nightmode_state})>"

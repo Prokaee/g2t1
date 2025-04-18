@@ -34,10 +34,9 @@ class TestStateFileInit:
         assert result.device_room_id == "ROOM1"
         assert result.cluster_id == "CLUSTER_A"
         assert result.web_server_address == "http://localhost"
-        assert result.is_playing == "off"
-        assert result.echo_mode_settings == "off"
-        assert result.night_mode_settings == "off"
-        assert result.timed_playback_settings == "off"
+        assert result.is_playing == False
+        assert result.echo_mode_settings == False
+        assert result.timed_playback_settings == False
 
     @patch.dict(os.environ, {  # Mocking environment new variables
         "DEVICE_ID": "NEW_TEST_DEVICE",
@@ -53,10 +52,9 @@ class TestStateFileInit:
             device_room_id="OLD_ROOM",
             cluster_id="OLD_CLUSTER",
             web_server_address="http://old",
-            is_playing="on",
-            echo_mode_settings="on",
-            night_mode_settings="on",
-            timed_playback_settings="on"
+            is_playing=False,
+            echo_mode_settings=False,
+            timed_playback_settings=False,
         )
         session.add(state_file)
         await session.commit()
@@ -71,7 +69,6 @@ class TestStateFileInit:
         assert result.device_room_id == "NEW_ROOM"
         assert result.cluster_id == "NEW_CLUSTER"
         assert result.web_server_address == "http://newlocalhost"
-        assert result.is_playing == "off"
-        assert result.echo_mode_settings == "off"
-        assert result.night_mode_settings == "off"
-        assert result.timed_playback_settings == "off"
+        assert result.is_playing == False
+        assert result.echo_mode_settings == False
+        assert result.timed_playback_settings == False

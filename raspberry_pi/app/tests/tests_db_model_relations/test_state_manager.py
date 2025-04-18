@@ -11,21 +11,22 @@ async def test_playback_settings(session):
         device_room_id=0,
         cluster_id=0,
         web_server_address="http://localhost",
-        is_playing="off",
-        echo_mode_settings="off",
-        night_mode_settings="off",
-        timed_playback_settings="off"
+        is_playing=False,
+        echo_mode_settings=False,
+        echo_mode_start="T12:00:00",
+        echo_mode_end="T13:00:00",
+        timed_playback_settings=False,
+        timed_playback_start="T14:00:00",
+        timed_playback_end="T18:00:00"
     ))
     await session.commit()
 
     service = StateFileManager(session)
 
-    await service.set("is_playing", "playing")
-    await service.set("echo_mode_settings", "on")
-    await service.set("timed_playback_settings", "on")
-    await service.set("night_mode_settings", "on")
+    await service.set("is_playing", True)
+    await service.set("echo_mode_settings", True)
+    await service.set("timed_playback_settings", True)
 
-    assert await service.get("is_playing") == "playing"
-    assert await service.get("echo_mode_settings") == "on"
-    assert await service.get("timed_playback_settings") == "on"
-    assert await service.get("night_mode_settings") == "on"
+    assert await service.get("is_playing") == True
+    assert await service.get("echo_mode_settings") == True
+    assert await service.get("timed_playback_settings") == True

@@ -18,10 +18,16 @@ async def init_state_file():
             device_room_id= os.getenv("DEVICE_ROOM_ID"),
             cluster_id= os.getenv("CLUSTER_ID"),
             web_server_address= os.getenv("WEB_SERVER_ADDRESS"),
-            is_playing="off",
-            echo_mode_settings="off",
-            night_mode_settings="off",
-            timed_playback_settings="off"
+
+            is_playing=False,
+
+            echo_mode_settings=False,
+            echo_mode_start="0",
+            echo_mode_end="0",
+
+            timed_playback_settings=False,
+            timed_playback_start="0",
+            timed_playback_end="0",
         )
         session.add(stateFile)
         await session.commit()
