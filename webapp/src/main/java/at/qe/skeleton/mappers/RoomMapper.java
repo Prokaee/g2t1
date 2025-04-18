@@ -41,7 +41,9 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
                 entity.getBuilding().getId(),
                 entity.getCluster().getId(),
                 entity.getSpeakers().stream().map(Speaker::getId).collect(Collectors.toSet()),
-                entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet())
+                entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet()),
+                entity.isEcoModeEnabled(),
+                entity.isTimedPlaybackEnabled()
         );
     }
 
@@ -62,6 +64,8 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         room.setCluster(clusterService.loadCluster(dto.cluster()));
         room.setSensorStations(dto.sensorStations().stream().map(sensorStationService::loadSensorStation).collect(Collectors.toSet()));
         room.setSpeakers(dto.speakers().stream().map(speakerService::loadSpeaker).collect(Collectors.toSet()));
+        room.setEcoModeEnabled(dto.ecoModeEnabled());
+        room.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
         return room;
     }
 }

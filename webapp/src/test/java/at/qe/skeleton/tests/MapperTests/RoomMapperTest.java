@@ -58,7 +58,9 @@ public class RoomMapperTest {
                 1L,
                 1L,
                 Set.of(),
-                Set.of()
+                Set.of(),
+                false,
+                true
         );
 
         Room room = roomMapper.mapFrom(roomDTO);
@@ -69,6 +71,8 @@ public class RoomMapperTest {
         Assertions.assertEquals(Set.of(), room.getSpeakers());
         Assertions.assertEquals(1L, room.getCluster().getId());
         Assertions.assertEquals(1L, room.getBuilding().getId());
+        Assertions.assertFalse(room.isEcoModeEnabled());
+        Assertions.assertTrue(room.isTimedPlaybackEnabled());
     }
 
     @Test
@@ -83,7 +87,9 @@ public class RoomMapperTest {
                 1L,
                 1L,
                 Set.of(),
-                Set.of()
+                Set.of(),
+                true,
+                false
         );
 
         Room room = roomMapper.mapFrom(roomDTO);
@@ -94,6 +100,8 @@ public class RoomMapperTest {
         Assertions.assertEquals(Set.of(), room.getSpeakers());
         Assertions.assertEquals(1L, room.getCluster().getId());
         Assertions.assertEquals(1L, room.getBuilding().getId());
+        Assertions.assertTrue(room.isEcoModeEnabled());
+        Assertions.assertFalse(room.isTimedPlaybackEnabled());
     }
 
     @Test
@@ -157,7 +165,9 @@ public class RoomMapperTest {
                 1L,
                 1L,
                 Set.of(),
-                Set.of()
+                Set.of(),
+                false,
+                false
         );
 
 

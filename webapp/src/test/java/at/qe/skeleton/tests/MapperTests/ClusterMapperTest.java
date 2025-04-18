@@ -56,9 +56,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "Existing Cluster",
-                true,
-                true
+                "Existing Cluster"
         );
 
         Cluster cluster = clusterMapper.mapFrom(clusterDTO);
@@ -79,9 +77,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "A brand new Cluster",
-                true,
-                true
+                "A brand new Cluster"
         );
 
         Cluster cluster = clusterMapper.mapFrom(clusterDTO);
@@ -152,9 +148,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "Existing Cluster",
-                true,
-                true
+                "Existing Cluster"
         );
 
         Assertions.assertThrows(

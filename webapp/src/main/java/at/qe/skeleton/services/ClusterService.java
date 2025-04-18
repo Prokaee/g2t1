@@ -5,6 +5,7 @@ import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.NetworkRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -136,6 +137,6 @@ public class ClusterService {
 
     public void activateEcoMode(Long id) {
         Cluster cluster = loadCluster(id);
-        cluster.setEcoModeEnabled(true);
+        cluster.getRooms().forEach(r -> r.setEcoModeEnabled(true));
     }
 }

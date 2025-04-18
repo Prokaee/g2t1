@@ -31,7 +31,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
     @Column()
     private byte[] songData;
 
-    @ManyToMany(mappedBy = "songs", fetch = FetchType.EAGER)
+    @ManyToMany(mappedBy = "songs", fetch = FetchType.LAZY)
     private Set<Playlist> playlists = new HashSet<>();
 
     @Override

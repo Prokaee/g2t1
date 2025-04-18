@@ -2,7 +2,6 @@ package at.qe.skeleton.model;
 
 import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
-import jakarta.transaction.Transactional;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.domain.Persistable;
@@ -37,7 +36,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Network network;
 
     @ManyToOne
@@ -46,15 +45,11 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
     private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
     private Set<Room> rooms = new HashSet<>();
-
-    private boolean ecoModeEnabled;
-    private boolean timedPlaybackEnabled;
-
 
     @Override
     public int compareTo(Song o) {

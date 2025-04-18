@@ -34,7 +34,7 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
     private Set<Cluster> clusters = new HashSet<>();
 
     @DiffIgnore
