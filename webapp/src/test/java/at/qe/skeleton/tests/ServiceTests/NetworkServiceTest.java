@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.NetworkRepository;
@@ -11,12 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.Set;
 
 @SpringBootTest()
 @WebAppConfiguration
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class NetworkServiceTest {
 
     @Autowired

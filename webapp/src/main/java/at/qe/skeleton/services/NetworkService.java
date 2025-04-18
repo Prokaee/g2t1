@@ -30,7 +30,7 @@ public class NetworkService {
             throw new IllegalArgumentException("id cannot be null");
         }
 
-        return networkRepository.findById(id).orElseThrow(
+        return networkRepository.findByIdWithUsersAndClusters(id).orElseThrow(
                 () -> new EntityNotFoundException("Network with id " + id + " not found")
         );
     }

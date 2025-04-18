@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.loggerTests;
+package at.qe.skeleton.tests.LoggerTests;
 
 import at.qe.skeleton.logger.LogAspect;
 import at.qe.skeleton.logger.LogService;
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Set;
 
 @SpringBootTest
 @WebAppConfiguration
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class LoggerTest {
     @Autowired
     private LogAspect logAspect;

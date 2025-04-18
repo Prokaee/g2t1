@@ -34,7 +34,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
             joinColumns = @JoinColumn(name = "student_id"),
             inverseJoinColumns = @JoinColumn(name = "playlist_id")
     )
-    private List<Song> songs = new ArrayList<>();
+    private Set<Song> songs = new HashSet<>();
 
     @ManyToOne
     private Userx createdBy;

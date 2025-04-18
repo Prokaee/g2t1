@@ -2,6 +2,7 @@ package at.qe.skeleton.model;
 
 import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.domain.Persistable;
@@ -36,7 +37,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private Network network;
 
     @ManyToOne

@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -58,7 +59,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles = new HashSet<>();
 
-  @ManyToMany(mappedBy = "users")
+  @DiffIgnore
+  @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
   Set<Network> networks = new HashSet<>();
 
   boolean enabled;

@@ -1,7 +1,9 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Cluster;
+import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.ClusterRepository;
+import at.qe.skeleton.repositories.NetworkRepository;
 import at.qe.skeleton.services.ClusterService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
@@ -11,12 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.Set;
 
 @SpringBootTest()
 @WebAppConfiguration
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class ClusterServiceTest {
     
     @Autowired
@@ -25,16 +29,27 @@ public class ClusterServiceTest {
     @Autowired
     ClusterRepository clusterRepository;
 
+    @Autowired
+    NetworkRepository networkRepository;
+    Network network;
+
     @BeforeEach
     public void setUp() {
+        network = new Network();
+        network.setName("Network");
+        networkRepository.save(network);
+
         Cluster cluster1 = new Cluster();
         cluster1.setName("Zillertaler Trachtenwelt");
+        cluster1.setNetwork(network);
 
         Cluster cluster2 = new Cluster();
         cluster2.setName("Fahrstuhlsystem");
+        cluster2.setNetwork(network);
 
         Cluster cluster3 = new Cluster();
         cluster3.setName("Bedroom");
+        cluster3.setNetwork(network);
 
         clusterRepository.save(cluster1);
         clusterRepository.save(cluster2);
@@ -91,6 +106,7 @@ public class ClusterServiceTest {
 
         Cluster newCluster = new Cluster();
         newCluster.setName("Zillertaler Trachtenwelten II.");
+        newCluster.setNetwork(network);
 
         clusterService.saveCluster(newCluster);
 
@@ -146,8 +162,15 @@ public class ClusterServiceTest {
 
         Cluster clusterNullId = new Cluster();
         clusterNullId.setId(null);
+        clusterNullId.setNetwork(network);
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.deleteCluster(clusterNullId)
+        );
+
+        Cluster clusterNullNetwork = new Cluster();
+        clusterNullNetwork.setId(null);
+        Assertions.assertThrows(
+                IllegalStateException.class, () -> clusterService.deleteCluster(clusterNullNetwork)
         );
     }
 }

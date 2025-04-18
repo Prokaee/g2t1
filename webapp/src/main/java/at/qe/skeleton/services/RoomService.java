@@ -33,11 +33,7 @@ public class RoomService extends CommonService{
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<Room> findAll() {
-        Collection<Room> rooms = roomRepository.findAll();
-        if(rooms.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No rooms found");
-        }
-        return rooms;
+        return roomRepository.findAll();
     }
 
     @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
