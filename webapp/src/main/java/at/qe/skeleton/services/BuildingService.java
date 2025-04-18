@@ -21,26 +21,22 @@ import java.util.Optional;
 public class BuildingService {
     private final BuildingRepository buildingRepository;
 
-    private final RoomRepository roomRepository;
-
     @Autowired
-    public BuildingService(BuildingRepository buildingRepository, RoomRepository roomRepository) {
+    public BuildingService(BuildingRepository buildingRepository) {
         this.buildingRepository = buildingRepository;
-        this.roomRepository = roomRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<Building> findAll() {
-        Collection<Building> buildings = buildingRepository.findAll();
-        if(buildings.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No buildings found");
-        }
-        return buildings;
+        return buildingRepository.findAll();
     }
 
     @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN' , 'NET_ADMIN' , 'NET_USER')")
     public Building loadBuilding(Long id) {
-        return buildingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Building with id %s not found", id)));
+        if (id == null) {
+            throw new IllegalArgumentException("id cannot be null");
+        }
+        return buildingRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Building with id " + id + " not found"));
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -60,8 +56,12 @@ public class BuildingService {
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
-    public void deleteBuilding(Long id) {
+    private void deleteBuilding(Long id) {
         buildingRepository.delete(loadBuilding(id));
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+    public void deleteBuilding(Building building) {
+        buildingRepository.delete(loadBuilding(building.getId()));
+    }
 }

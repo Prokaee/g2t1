@@ -52,6 +52,5 @@ public class UserxController {
             return ResponseEntity.status(401).body("User not authenticated");
         }
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
-        
     }
 }

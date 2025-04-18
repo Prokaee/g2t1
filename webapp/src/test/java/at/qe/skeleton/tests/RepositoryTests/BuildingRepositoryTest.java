@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.repositoryTests;
+package at.qe.skeleton.tests.RepositoryTests;
 
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.model.Room;
@@ -10,13 +10,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.util.List;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class BuildingRepositoryTest {
     @Autowired
     BuildingRepository buildingRepository;
@@ -40,6 +41,7 @@ public class BuildingRepositoryTest {
         room2 = new Room();
         speaker1 = new Speaker();
         speaker2 = new Speaker();
+        System.out.println(buildingRepository.findAll());
     }
 
     @Test

@@ -1,10 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Room;
-import at.qe.skeleton.repositories.BuildingRepository;
-import at.qe.skeleton.repositories.ClusterRepository;
-import at.qe.skeleton.repositories.RoomRepository;
-import at.qe.skeleton.repositories.SpeakerRepository;
+import at.qe.skeleton.repositories.*;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,32 +12,28 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Collection;
 
 @Service
-public class RoomService {
+public class RoomService extends CommonService{
+
     private final RoomRepository roomRepository;
+
+    private final SpeakerRepository speakerRepository;
 
     private final BuildingRepository buildingRepository;
 
     private final ClusterRepository clusterRepository;
 
     @Autowired
-    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository, ClusterRepository clusterRepository) {
+    public RoomService(UserxRepository userRepository, BuildingRepository buildingRepository, RoomRepository roomRepository, SpeakerRepository speakerRepository, RaspberryPiRepository raspberryPiRepository, SensorStationRepository sensorStationRepository, ClusterRepository clusterRepository, NetworkRepository networkRepository, PlaylistRepository playlistRepository, SongRepository songRepository) {
+        super(userRepository, buildingRepository, roomRepository, speakerRepository, raspberryPiRepository, sensorStationRepository, clusterRepository, networkRepository, playlistRepository, songRepository);
         this.roomRepository = roomRepository;
+        this.speakerRepository = speakerRepository;
         this.buildingRepository = buildingRepository;
         this.clusterRepository = clusterRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<Room> findAll() {
-        Collection<Room> rooms = roomRepository.findAll();
-        if(rooms.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No rooms found");
-        }
-        return rooms;
-    }
-
-    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
-    public Room loadRoom(Long id) {
-        return roomRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Room with id %s not found", id)));
+        return roomRepository.findAll();
     }
 
     @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
@@ -71,13 +64,18 @@ public class RoomService {
     }
 
     @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
-    public void deleteRoom(Long id){
+    private void deleteRoom(Long id){
         Room room = loadRoom(id);
         room.getBuilding().getRooms().remove(room);
         room.getCluster().getRooms().remove(room);
         buildingRepository.save(room.getBuilding());
         clusterRepository.save(room.getCluster());
         roomRepository.delete(room);
+    }
+
+    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
+    public void deleteRoom(Room room){
+        deleteRoom(room.getId());
     }
 }
 

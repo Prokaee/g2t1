@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +16,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Cluster implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Cluster extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -35,7 +36,7 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private Network network;
 
     @ManyToOne
@@ -44,10 +45,10 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(mappedBy = "cluster")
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
     private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
-    @OneToMany(mappedBy = "cluster")
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
     private Set<Room> rooms = new HashSet<>();
 
     private boolean ecoModeEnabled;
@@ -72,6 +73,14 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     }
 
     @Override
+    public String toString() {
+        return "Cluster{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (obj == null) {
             return false;
@@ -80,5 +89,34 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            Network network = this.getNetwork();
+            if (!network.getUsers().contains(user)) {
+                throw new SecurityException(String.format("User %s is not authorized to load this cluster", user.getUsername()));
+            }
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this cluster", user.getUsername()));
+        UserxRole role = getHighestRole(user);
+        switch (role){
+            case SYSTEM_ADMIN:
+                break;
+            case NET_ADMIN:
+                Network network = this.getNetwork();
+                if (!network.getUsers().contains(user)) {
+                    throw e;
+                }
+                break;
+            default:
+                throw e;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -7,14 +8,12 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @Setter
 @Entity
-public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -32,8 +31,8 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
     @Column()
     private byte[] songData;
 
-    @ManyToMany(mappedBy = "songs")
-    private List<Playlist> playlists = new ArrayList<>();
+    @ManyToMany(mappedBy = "songs", fetch = FetchType.EAGER)
+    private Set<Playlist> playlists = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {
@@ -66,5 +65,14 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public String toString() {
+        return "Song{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", artist='" + artist + '\'' +
+                '}';
     }
 }

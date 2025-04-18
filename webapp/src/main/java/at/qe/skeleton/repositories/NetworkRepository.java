@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface NetworkRepository extends AbstractRepository<Network, Long> {
+
+    @Modifying
     void deleteById(Long id);
 
     @Modifying

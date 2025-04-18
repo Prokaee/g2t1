@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,7 +27,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails {
+public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails, Loggable {
 
   private static final long serialVersionUID = 1L;
   @Id
@@ -56,6 +57,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles = new HashSet<>();
+
+  @ManyToMany(mappedBy = "users")
+  Set<Network> networks = new HashSet<>();
 
   boolean enabled;
   
@@ -105,7 +109,10 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   @Override
   public String toString() {
-    return "at.qe.skeleton.model.User[ id=" + username + " ]";
+    return "Userx{" +
+            "id=" + id +
+            ", username='" + username + '\'' +
+            '}';
   }
 
   @Override
@@ -117,4 +124,5 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   public int compareTo(Userx o) {
     return this.id.compareTo(o.getId());
   }
+
 }

@@ -1,0 +1,50 @@
+package at.qe.skeleton.mappers;
+
+import at.qe.skeleton.dtos.NetworkCreateDTO;
+import at.qe.skeleton.model.Network;
+import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.UserxService;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.stream.Collectors;
+
+@Service
+public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO> {
+
+    private final ClusterService clusterService;
+    private final UserxService userxService;
+
+    @Autowired
+    public NetworkCreateMapper(ClusterService clusterService, UserxService userxService) {
+        this.clusterService = clusterService;
+        this.userxService = userxService;
+    }
+
+
+    @Override
+    public NetworkCreateDTO mapTo(Network entity) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public Network mapFrom(NetworkCreateDTO dto) {
+        if (dto == null) {
+            return null;
+        }
+
+        Network entity = new Network();
+
+        entity.setClusters(dto.clusters().stream()
+                .map(clusterService::loadCluster)
+                .collect(Collectors.toSet()));
+        entity.setUsers(dto.users().stream()
+                .map(userId -> userxService.loadUser(userId).orElseThrow(
+                        () -> new EntityNotFoundException("User with id " + userId + "not found"))
+                )
+                .collect(Collectors.toSet()));
+        entity.setName(dto.name());
+        return entity;
+    }
+}

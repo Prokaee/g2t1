@@ -24,7 +24,7 @@ public class SpeakerController {
     @ApiResponse(responseCode = "409", description = "User is not authenticated to fetch all speakers of the system")
     @GetMapping("")
     public ResponseEntity<Collection<SpeakerDTO>> getAllSpeakers(){
-        return ResponseEntity.ok(List.of(new SpeakerDTO(1L, 1L)));
+        return ResponseEntity.ok(List.of(new SpeakerDTO(1L, 1L, 1L)));
     }
 
     @Operation(summary = "Get all Speakers by room", description = "Fetch all speakers of a specific room by id")
@@ -34,7 +34,7 @@ public class SpeakerController {
     @GetMapping("/room/{id}")
     public ResponseEntity<Collection<SpeakerDTO>> getSpeakerByRoom(
             @Parameter(description = "Id of the room") @PathVariable Long id){
-        return ResponseEntity.ok(List.of(new SpeakerDTO(1L, id)));
+        return ResponseEntity.ok(List.of(new SpeakerDTO(1L, id, 1L)));
     }
     @Operation(summary = "Get a Speaker", description = "Fetch a speakers by id")
     @ApiResponse(responseCode = "200", description = "Fetched speaker successfully")
@@ -43,7 +43,7 @@ public class SpeakerController {
     @GetMapping("/{id}")
     public ResponseEntity<SpeakerDTO> getSpeaker(
             @Parameter(description = "Id of the speaker") @PathVariable Long id){
-        return ResponseEntity.ok(new SpeakerDTO(id, 1L));
+        return ResponseEntity.ok(new SpeakerDTO(id, 1L, 1L));
     }
 
     @Operation(summary = "update a speaker", description = "Update a specific speaker by id with a SpeakerDTO")
@@ -63,7 +63,7 @@ public class SpeakerController {
     @ApiResponse(responseCode = "400", description = "The given SpeakerCreateDTO was invalid")
     @ApiResponse(responseCode = "409", description = "The created Speaker violates one or more constraints") @PostMapping("")
     public ResponseEntity<SpeakerDTO> createSpeaker(@Valid @RequestBody SpeakerCreateDTO speakerCreateDTO){
-        return ResponseEntity.ok(new SpeakerDTO(1L, speakerCreateDTO.room()));
+        return ResponseEntity.ok(new SpeakerDTO(1L, speakerCreateDTO.room(), 1L));
     }
 
     @Operation(summary = "Delete a speaker", description = "Delete a specific speaker by id")

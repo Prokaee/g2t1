@@ -1,4 +1,4 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.PlaylistVisibility;
@@ -12,12 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.Set;
 
 @SpringBootTest()
 @WebAppConfiguration
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class PlaylistServiceTest {
 
     @Autowired
@@ -108,6 +110,7 @@ public class PlaylistServiceTest {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
         for (Playlist playlist : playlists) {
             playlist.setTitle("Oogie Boogie");
+            playlist.setVisibility(PlaylistVisibility.PUBLIC);
             playlistService.savePlaylist(playlist);
         }
 
@@ -116,6 +119,7 @@ public class PlaylistServiceTest {
             Assertions.assertNotNull(playlist.getId());
             Assertions.assertNotNull(playlist.getUpdatedBy());
             Assertions.assertEquals("Oogie Boogie", playlist.getTitle());
+            Assertions.assertEquals(PlaylistVisibility.PUBLIC, playlist.getVisibility());
         }
     }
 
@@ -147,8 +151,11 @@ public class PlaylistServiceTest {
                 IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)
         );
 
+
+        Playlist playlistNullId = new Playlist();
+        playlistNullId.setId(null);
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Long) null)
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist(playlistNullId)
         );
     }
 }

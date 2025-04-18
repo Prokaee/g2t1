@@ -88,7 +88,6 @@ public class UserxService implements UserDetailsService {
    */
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
-    // :TODO: write some audit log stating who and when this user was permanently deleted.
     Optional<Userx> userOpt = userRepository.findById(user.getId());
     userOpt.ifPresent(userx -> userRepository.delete(userx));
   }

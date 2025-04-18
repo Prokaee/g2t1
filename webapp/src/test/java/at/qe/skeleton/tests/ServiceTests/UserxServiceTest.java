@@ -1,8 +1,9 @@
-package at.qe.skeleton.tests.serviceTests;
+package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.services.UserxService;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.internal.util.collections.Sets;
@@ -11,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.Optional;
@@ -25,6 +27,7 @@ import java.util.Optional;
 
 @SpringBootTest()
 @WebAppConfiguration
+@Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class UserxServiceTest {
 
   @Autowired
@@ -113,7 +116,7 @@ public class UserxServiceTest {
           "Deleted User with id \"" + deleteUserId + "\" could still be loaded from test data source via UserService.getAllUsers");
     }
   }
-
+  @Transactional
   @DirtiesContext
   @Test
   @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
