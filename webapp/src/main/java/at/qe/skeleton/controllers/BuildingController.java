@@ -48,7 +48,7 @@ public class BuildingController {
     @ApiResponse(responseCode = "403", description = "User is not authenticated to update this building")
     @PatchMapping("/{id}")
     public ResponseEntity<BuildingDTO> updateBuilding(
-            @Parameter(name = "Id of the Building to update") @PathVariable Long id,
+            @Parameter(name = "id", description = "Id of the Building to update") @PathVariable Long id,
             @Valid @RequestBody BuildingDTO building) {
         return ResponseEntity.ok(building);
     }
@@ -71,7 +71,7 @@ public class BuildingController {
     @ApiResponse(responseCode = "403", description = "User is not authenticated to delete this building")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBuilding(
-            @Parameter(name = "Id of the building to delete") @PathVariable Long id
+            @Parameter(name = "id", description = "Id of the building to delete") @PathVariable Long id
     ){
         return ResponseEntity.ok().build();
     }
