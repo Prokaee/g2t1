@@ -8,6 +8,7 @@ import {
     PlaylistControllerApi,
     PlaylistDTO, PlaylistDTOPlaylistVisibilityEnum
 } from "../generated-skeleton-api";
+import playlist from "../views/Playlist";
 
 
 const PlaylistManagementComponent = () => {
@@ -64,6 +65,8 @@ const PlaylistManagementComponent = () => {
             <CreatePlaylistDialog
                 createDialogVisibility={createDialogVisibility}
                 setCreateDialogVisibility={setCreateDialogVisibility}
+                playlists={playlists}
+                setPlaylists={setPlaylists}
             />
 
             {/* Loop over playlists to create cards */}

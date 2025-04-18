@@ -3,38 +3,49 @@ import {InputText} from "primereact/inputtext";
 import {Dropdown} from "primereact/dropdown";
 import React, {useState} from "react";
 import {Button} from "primereact/button";
+import {
+    PlaylistControllerApi,
+    PlaylistCreateDTO,
+    PlaylistCreateDTOPlaylistVisibilityEnum, PlaylistDTO, UserxCreateDTO,
+} from '../generated-skeleton-api';
 
 interface CreatePlaylistDialogProps {
     createDialogVisibility: boolean;
     setCreateDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
+    playlists: PlaylistDTO[];
+    setPlaylists: React.Dispatch<React.SetStateAction<PlaylistDTO[]>>;
 }
 
 const CreatePlaylistDialog: React.FC<CreatePlaylistDialogProps> =
-    ({ createDialogVisibility, setCreateDialogVisibility })=> {
+    ({ createDialogVisibility, setCreateDialogVisibility, playlists, setPlaylists })=> {
 
     const [newPlaylistName, setNewPlaylistName] = useState<string>("");
-    const [newPlaylistVisibility, setNewPlaylistVisibility] = useState(null);
-
-    /*
-    different types of visibility levels of playlist
-     */
-        const visibilityOptions = [
-            { label: 'INTERN', value: 'INTERN' },
-            { label: 'PUBLIC', value: 'PUBLIC' },
-            { label: 'PRIVATE', value: 'PRIVATE' }
-        ];
-
+    const [newPlaylistVisibility, setNewPlaylistVisibility] = useState<keyof typeof PlaylistCreateDTOPlaylistVisibilityEnum | null>(null);
 
         const handleCancelCreate = () => {
             setCreateDialogVisibility(false);
         }
 
         // TODO: implement state management logic
-        const handleSaveCreate = () => {
+        const handleSaveCreate = async () => {
             // update state
+            const newPlaylistDTO: PlaylistCreateDTO = {
+                title: newPlaylistName,
+                playlistVisibility: newPlaylistVisibility as PlaylistCreateDTOPlaylistVisibilityEnum
+            }
 
             // only temporary logic
-            console.log("New Playlist: ", newPlaylistName, newPlaylistVisibility);
+            console.log("New Playlist: ", newPlaylistDTO);
+
+            try {
+                const playlistController = new PlaylistControllerApi();
+                const newPlaylist: PlaylistDTO = await playlistController.createPlaylist({playlistCreateDTO: newPlaylistDTO}).then(response => response.data)
+                setPlaylists([...playlists, newPlaylist]);
+            }
+            catch (error: any) {
+                console.error('Error saving user:', error);
+                // Add toast message for error
+            }
 
             setNewPlaylistName("");
             setNewPlaylistVisibility(null);
@@ -50,6 +61,12 @@ const CreatePlaylistDialog: React.FC<CreatePlaylistDialogProps> =
                 <Button label="Create" icon="pi pi-check" onClick={handleSaveCreate} autoFocus disabled={!newPlaylistName || !newPlaylistVisibility} />
             </div>
         );
+
+        const visibilityOptions = [
+            { label: 'INTERN', value: PlaylistCreateDTOPlaylistVisibilityEnum.INTERN },
+            { label: 'PUBLIC', value: PlaylistCreateDTOPlaylistVisibilityEnum.PUBLIC },
+            { label: 'PRIVATE', value: PlaylistCreateDTOPlaylistVisibilityEnum.PRIVATE },
+        ];
 
     return (
         <Dialog
