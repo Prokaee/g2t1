@@ -26,24 +26,28 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     @Column(unique = true)
     private String name;
     @Column
-    Boolean nightModeEnabled;
+    private Boolean nightModeEnabled;
     @Column
-    LocalTime startTime;
+    private LocalTime startTime;
     @Column
-    LocalTime endTime;
+    private LocalTime endTime;
 
     @ManyToOne(optional = false)
-    Building building;
+    private Building building;
 
     @ManyToOne
-    Cluster cluster;
+    private Cluster cluster;
 
-    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
-    Set<Speaker> speakers = new HashSet<>();
+    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    private Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room", fetch = FetchType.EAGER)
-    Set<SensorStation> sensorStations = new HashSet<>();
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    private Set<SensorStation> sensorStations = new HashSet<>();
 
+    @Column
+    private boolean ecoModeEnabled;
+    @Column
+    private boolean timedPlaybackEnabled;
 
     @Override
     public int hashCode() {

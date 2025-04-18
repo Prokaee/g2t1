@@ -10,11 +10,11 @@ values
     (2, 'playlist2', 3000, 'INTERN'),
     (3, 'playlist3', 3000, 'PUBLIC');
 
-INSERT INTO cluster(id, name, network_id, playlist1_id, playlist2_id, eco_mode_enabled, timed_playback_enabled)
+INSERT INTO cluster(id, name, network_id, playlist1_id, playlist2_id)
 VALUES
-    (1, 'Viktor-Franz-Hess-Cluster', 1, 1, 2, FALSE, FALSE),
-    (2, 'Architektur-Cluster', 2, 2, 3, FALSE, FALSE),
-    (3, 'Bauingenieur-Cluster', 1, 3, 1, FALSE, FALSE);
+    (1, 'Viktor-Franz-Hess-Cluster', 1, 1, 2),
+    (2, 'Architektur-Cluster', 2, 2, 3),
+    (3, 'Bauingenieur-Cluster', 1, 3, 1);
 
 INSERT INTO building(id, name)
 VALUES
@@ -22,12 +22,12 @@ VALUES
     (2, 'Bauingenieur-Gebäude'),
     (3, 'Architektur-Gebäude');
 
-INSERT into room(id, name, building_id, cluster_id)
+INSERT into room(id, name, building_id, cluster_id, eco_mode_enabled, timed_playback_enabled)
 values
-    (1, 'HSA', 1, 1),
-    (2, 'HSB', 1, 1),
-    (3, 'Gr-HS', 2, 3),
-    (4, 'RR-14', 3, 2);
+    (1, 'HSA', 1, 1, FALSE, FALSE),
+    (2, 'HSB', 1, 1, FALSE, FALSE),
+    (3, 'Gr-HS', 2, 3, FALSE, FALSE),
+    (4, 'RR-14', 3, 2, FALSE, FALSE);
 
 insert into raspberry_pi(id, cluster_id)
 VALUES (1, 1),

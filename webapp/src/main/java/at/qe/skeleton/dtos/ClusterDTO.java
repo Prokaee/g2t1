@@ -16,7 +16,5 @@ public record ClusterDTO (
         Set<Long> raspberryPis,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> rooms,
-        String name,
-        boolean ecoModeEnabled,
-        boolean timedPlaybackEnabled
+        String name
 ) {}

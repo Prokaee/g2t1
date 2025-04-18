@@ -31,7 +31,7 @@ public class SensorStation extends GrooveTrailDevice {
     @ManyToOne(optional = false)
     private RaspberryPi raspberryPi;
 
-    @OneToMany(mappedBy = "sensorStation")
+    @OneToMany(mappedBy = "sensorStation", fetch = FetchType.LAZY)
     private Set<Speaker> speakers;
 
     @PostPersist
