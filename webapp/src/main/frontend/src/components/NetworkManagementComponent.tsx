@@ -3,10 +3,14 @@ import {Button} from "primereact/button";
 import {useEffect, useState} from "react";
 import {NetworkControllerApi, NetworkDTO} from "../generated-skeleton-api";
 import {Tooltip} from "primereact/tooltip";
+import NetworkDialog from "./NetworkDialog";
 
 const NetworkManagementComponent = () => {
     const [networks, setNetworks] = useState<NetworkDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
+    const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
+    const [isNewNetwork, setIsNewNetwork] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchNetworks = async () => {
@@ -32,7 +36,22 @@ const NetworkManagementComponent = () => {
                 icon="pi pi-plus"
                 style={{ marginBottom: '10px' }}
                 tooltip="Create new Network"
+                onClick={() => {
+                    setIsNewNetwork(true);
+                    setSelectedNetwork(null);
+                    setDialogVisibility(true);
+                }
+                }
             />
+            <NetworkDialog
+                dialogVisibility={dialogVisibility}
+                setDialogVisibility={setDialogVisibility}
+                networks={networks}
+                setNetworks={setNetworks}
+                selectedNetwork={selectedNetwork}
+                isNewNetwork={isNewNetwork}
+            />
+
             {/* Loop over network to display information as cards */}
             {networks.map(network => (
                 <div key={network.id} className="p-col-12 p-md-4 p-lg-3">
@@ -45,7 +64,11 @@ const NetworkManagementComponent = () => {
                         style={{ width: '100%', marginBottom: '2rem', height: 'auto' }}
                     >
                         {/* TODO: might need to change buttons */}
-                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Network" />
+                        <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Network" onClick={() => {
+                            setSelectedNetwork(network);
+                            setIsNewNetwork(false);
+                            setDialogVisibility(true);
+                        }} />
                     </Card>
                 </div>
 
