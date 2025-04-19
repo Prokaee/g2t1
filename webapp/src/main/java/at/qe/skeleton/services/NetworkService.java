@@ -25,21 +25,17 @@ public class NetworkService {
         return Set.copyOf(networkRepository.findAll());
     }
 
-    public Network loadNetwork(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-
-        return networkRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Network with id " + id + " not found")
-        );
-    }
 
     public Network saveNetwork(Network network) {
         if (network == null) {
             throw new IllegalArgumentException("Network cannot be null");
         }
-
+        if(!network.isNew()){
+            commonService.loadNetwork(network.getId(), true);
+        }
+        else {
+            //TODO create access control: checkRights to create function!
+        }
         Userx currentUser = commonService.getAuthenticatedUser();
         if (network.isNew()) {
             network.setCreatedBy(currentUser);
@@ -53,6 +49,7 @@ public class NetworkService {
         if (id == null) {
             throw new IllegalArgumentException("Network id cannot be null");
         }
+        commonService.loadNetwork(id);
         networkRepository.deleteById(id);
     }
 

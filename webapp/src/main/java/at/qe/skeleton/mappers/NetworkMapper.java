@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import at.qe.skeleton.services.UserxService;
 import jakarta.persistence.EntityNotFoundException;
@@ -17,13 +18,13 @@ import java.util.stream.Collectors;
 public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
 
     private final NetworkService networkService;
-    private final ClusterService clusterService;
+    private final CommonService commonService;
     private final UserxService userxService;
 
     @Autowired
-    public NetworkMapper(NetworkService networkService, ClusterService clusterService, UserxService userxService) {
+    public NetworkMapper(NetworkService networkService, CommonService commonService, UserxService userxService) {
         this.networkService = networkService;
-        this.clusterService = clusterService;
+        this.commonService = commonService;
         this.userxService = userxService;
     }
 
@@ -52,11 +53,11 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
 
         Network entity = new Network();
         if (dto.id() != null) {
-            entity = networkService.loadNetwork(dto.id());
+            entity = commonService.loadNetwork(dto.id());
         }
 
         entity.setClusters(dto.clusters().stream()
-                .map(clusterService::loadCluster)
+                .map(commonService::loadCluster)
                 .collect(Collectors.toSet()));
         entity.setUsers(dto.users().stream()
                 .map(userId -> userxService.loadUser(userId).orElseThrow(

@@ -31,20 +31,11 @@ public class ClusterService {
         return Set.copyOf(clusterRepository.findAll());
     }
 
-    public Cluster loadCluster(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-
-        return clusterRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Cluster with id " + id + " not found"));
-    }
-
     public List<Playlist> getPlaylistsOfCluster(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("id cannot be null");
         }
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id);
         return List.of(cluster.getPlaylist1(), cluster.getPlaylist2());
     }
 
@@ -68,6 +59,8 @@ public class ClusterService {
         if (id == null) {
             throw new IllegalArgumentException("Cluster id cannot be null");
         }
+        //load cluster to verify action
+        commonService.loadCluster(id, true);
         clusterRepository.deleteById(id);
     }
 
@@ -89,8 +82,8 @@ public class ClusterService {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
 
-        Cluster intoCluster = loadCluster(id1);
-        Cluster fromCluster = loadCluster(id2);
+        Cluster intoCluster = commonService.loadCluster(id1, true);
+        Cluster fromCluster = commonService.loadCluster(id2, true);
 
         result.getRooms().forEach(room -> room.setCluster(result));
         result.getNetwork().getClusters().add(result);
@@ -107,8 +100,8 @@ public class ClusterService {
             throw new IllegalArgumentException("Id cannot be null");
         }
 
-        Cluster intoCluster = loadCluster(id1);
-        Cluster fromCluster = loadCluster(id2);
+        Cluster intoCluster = commonService.loadCluster(id1, true);
+        Cluster fromCluster = commonService.loadCluster(id2, true);
 
         intoCluster.setUpdatedBy(commonService.getAuthenticatedUser());
         intoCluster.getRooms().addAll(fromCluster.getRooms());
@@ -128,7 +121,7 @@ public class ClusterService {
             throw new IllegalArgumentException("Id and Cluster cannot be null");
         }
         saveCluster(splitCluster);
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id, true);
 
         cluster.getRooms().removeAll(splitCluster.getRooms());
         cluster.getRaspberryPis().removeAll(splitCluster.getRaspberryPis());
@@ -136,7 +129,7 @@ public class ClusterService {
     }
 
     public void activateEcoMode(Long id) {
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id, true);
         cluster.getRooms().forEach(r -> r.setEcoModeEnabled(true));
     }
 }

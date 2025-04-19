@@ -64,6 +64,22 @@ public class CommonService {
 
 
 
+    private <T> T loadEntity(AbstractRepository<T, Long> repository, Long id, Boolean manage){
+        if(id == null) {
+            throw new IllegalArgumentException("Id cannot be null");
+        }
+        T entity = repository.findById(id).orElseThrow(() -> new EntityNotFoundException(String.format("Entity of type %s with id %s was not found", repository.getClass().getName(), id)));
+        if(entity instanceof AccessControl){
+            if(manage){
+                ((AccessControl) entity).manageAccessControl(getAuthenticatedUser());
+            }
+            else {
+                ((AccessControl) entity).loadAccessControl(getAuthenticatedUser());
+            }
+        }
+        return entity;
+    }
+
     private <T> T loadEntity(AbstractRepository<T, Long> repository, Long id){
         if(id == null) {
             throw new IllegalArgumentException("Id cannot be null");
@@ -83,40 +99,62 @@ public class CommonService {
         return loadEntity(roomRepository, id);
     }
 
+    public Room loadRoom(Long id, Boolean manage) {
+        return loadEntity(roomRepository, id, manage);
+    }
+
     public Cluster loadCluster(Long id) {
         return loadEntity(clusterRepository, id);
     }
+
+    public Cluster loadCluster(Long id, Boolean manage) { return loadEntity(clusterRepository, id, manage); }
 
     public Network loadNetwork(Long id) {
         return loadEntity(networkRepository, id);
     }
 
+    public Network loadNetwork(Long id, Boolean manage) {return loadEntity(networkRepository, id, manage); }
+
     public Speaker loadSpeaker(Long id) {
         return loadEntity(speakerRepository, id);
     }
+
+    public Speaker loadSpeaker(Long id, Boolean manage) {return loadEntity(speakerRepository, id, manage); }
 
     public RaspberryPi loadRaspberryPi(Long id) {
         return loadEntity(raspberryPiRepository, id);
     }
 
+    public RaspberryPi loadRaspberryPi(Long id, Boolean manage) { return loadEntity(raspberryPiRepository, id, manage); }
+
     public SensorStation loadSensorStation(Long id) {
         return loadEntity(sensorStationRepository, id);
     }
+
+    public SensorStation loadSensorStation(Long id, Boolean manage) { return loadEntity(sensorStationRepository, id, manage); }
 
     public Building loadBuilding(Long id) {
         return loadEntity(buildingRepository, id);
     }
 
+    public Building loadBuilding(Long id, Boolean manage) { return loadEntity(buildingRepository, id, manage); }
+
     public Song loadSong(Long id) {
         return loadEntity(songRepository, id);
     }
+
+    public Song loadSong(Long id, Boolean manage) {return loadEntity(songRepository, id, manage); }
 
     public Userx loadUser(Long id) {
         return loadEntity(userRepository, id);
     }
 
+    public Userx loadUser(Long id, Boolean manage) {return loadEntity(userRepository, id, manage); }
+
     public Playlist loadPlaylist(Long id) {
         return loadEntity(playlistRepository, id);
     }
+
+    public Playlist loadPlaylist(Long id, Boolean manage) {return loadEntity(playlistRepository, id, manage); }
 
 }

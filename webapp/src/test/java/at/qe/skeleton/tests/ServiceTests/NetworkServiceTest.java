@@ -2,6 +2,7 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +27,9 @@ public class NetworkServiceTest {
 
     @Autowired
     NetworkRepository networkRepository;
+
+    @Autowired
+    CommonService commonService;
 
     @BeforeEach
     public void setUp() {
@@ -69,7 +73,7 @@ public class NetworkServiceTest {
 
         for (Network network : networks) {
             Assertions.assertDoesNotThrow(
-                    () -> networkService.loadNetwork(network.getId())
+                    () -> commonService.loadNetwork(network.getId())
             );
         }
     }
@@ -80,10 +84,10 @@ public class NetworkServiceTest {
         networkRepository.deleteAll();
 
         Assertions.assertThrows(
-                EntityNotFoundException.class, () -> networkService.loadNetwork(5000L)
+                EntityNotFoundException.class, () -> commonService.loadNetwork(5000L)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> networkService.loadNetwork(null)
+                IllegalArgumentException.class, () -> commonService.loadNetwork(null)
         );
     }
 

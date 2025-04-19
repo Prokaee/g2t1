@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.NetworkRepository;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -28,6 +29,9 @@ public class ClusterServiceTest {
 
     @Autowired
     ClusterRepository clusterRepository;
+
+    @Autowired
+    CommonService commonService;
 
     @Autowired
     NetworkRepository networkRepository;
@@ -82,7 +86,7 @@ public class ClusterServiceTest {
 
         for (Cluster cluster : clusters) {
             Assertions.assertDoesNotThrow(
-                    () -> clusterService.loadCluster(cluster.getId())
+                    () -> commonService.loadCluster(cluster.getId())
             );
         }
     }
@@ -93,10 +97,10 @@ public class ClusterServiceTest {
         clusterRepository.deleteAll();
 
         Assertions.assertThrows(
-                EntityNotFoundException.class, () -> clusterService.loadCluster(5000L)
+                EntityNotFoundException.class, () -> commonService.loadCluster(5000L)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.loadCluster(null)
+                IllegalArgumentException.class, () -> commonService.loadCluster(null)
         );
     }
 
