@@ -15,7 +15,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @SpringBootApplication
 @EnableMethodSecurity(prePostEnabled = true)
 public class Main extends SpringBootServletInitializer {
-
     public static void main(String[] args) {
             SpringApplication.run(Main.class, args);
     }

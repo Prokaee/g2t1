@@ -1,7 +1,3 @@
-/**
- * This code is part of the skeleton project provided for students of the course "Software
- * Architecture" offered by Innsbruck University.
- */
 import {useState} from "react";
 import {LoginCrud} from "../utilities/LoginCrud";
 import {InputText} from "primereact/inputtext";
@@ -58,36 +54,52 @@ const Login = () => {
         }
     };
 
+    /**
+     * Heavily inspired by https://codepen.io/Mohuth/pen/QWgrPvp (MIT-LICENSE (Included in THIRD-PARTY-LICENSES))
+     */
     return (
         <div className="login-container">
-            <div className="login-card">
-                <h2>Login</h2>
-                <form onSubmit={handleLogin}>
-                    <FloatLabel style={{marginTop: 50}}>
-                        <InputText
-                            id="username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                            className="input-field"
-                        />
-                        <label htmlFor="username">Benutzername:</label>
-                    </FloatLabel>
-
-                    <FloatLabel style={{marginTop: 25}}>
-                        <Password
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            feedback={false}
-                            className="input-field"
-                        />
-                        <label htmlFor="password">Passwort:</label>
-                    </FloatLabel>
-                    <Button type="submit" label="Login" className="loginButton"/>
-                </form>
-                {error && <p style={{color: 'red', marginTop: 25}}>{error}</p>}
+            <div className="login-screen">
+                <div className="login-screen-logo-wrapper">
+                    <img src="/logo900.png" alt="logo"/>
+                </div>
+                <div className="login-screen-content">
+                    <form className="login-form" onSubmit={handleLogin}>
+                        <div className="login-field">
+                            <InputText
+                                id="username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                                className="login-input"
+                                placeholder="Username"
+                            />
+                        </div>
+                        <div className="login-field">
+                            <Password
+                                id="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                feedback={false}
+                                inputClassName="login-input"
+                                placeholder="Password"
+                            />
+                        </div>
+                        <button type="submit" className="login-button login-submit">
+                            <span className="login-button-text">Login</span>
+                        </button>
+                    </form>
+                    <div className="login-error-wrapper">
+                        {error && <p className="login-error">{error}</p>}
+                    </div>
+                </div>
+                <div className="login-screen-background">
+                    <span className="login-screen-background-shape login-screen-background-shape4"></span>
+                    <span className="login-screen-background-shape login-screen-background-shape3"></span>
+                    <span className="login-screen-background-shape login-screen-background-shape2"></span>
+                    <span className="login-screen-background-shape login-screen-background-shape1"></span>
+                </div>
             </div>
         </div>
     );
