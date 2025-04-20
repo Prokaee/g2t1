@@ -6,6 +6,7 @@ import at.qe.skeleton.repositories.NetworkRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -21,6 +22,7 @@ public class NetworkService {
         this.commonService = commonService;
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Network> getAllNetworks() {
         return Set.copyOf(networkRepository.findAll());
     }
@@ -31,10 +33,10 @@ public class NetworkService {
             throw new IllegalArgumentException("Network cannot be null");
         }
         if(!network.isNew()){
-            commonService.loadNetwork(network.getId(), true);
+            commonService.loadNetwork(network.getId(), AccessControlOperation.UPDATE);
         }
         else {
-            //TODO create access control: checkRights to create function!
+            commonService.authorizeCreateOperation(network);
         }
         Userx currentUser = commonService.getAuthenticatedUser();
         if (network.isNew()) {
@@ -49,7 +51,7 @@ public class NetworkService {
         if (id == null) {
             throw new IllegalArgumentException("Network id cannot be null");
         }
-        commonService.loadNetwork(id);
+        commonService.loadNetwork(id, AccessControlOperation.DELETE);
         networkRepository.deleteById(id);
     }
 
@@ -59,4 +61,6 @@ public class NetworkService {
         }
         deleteNetwork(network.getId());
     }
+
+
 }

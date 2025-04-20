@@ -86,6 +86,8 @@ public class NetAdminAccessControlTest {
     public void buildingInNetwork() {
         assertDoesNotThrow(() -> vfhh.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class, () -> vfhh.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class, () -> vfhh.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class, () -> vfhh.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -93,6 +95,8 @@ public class NetAdminAccessControlTest {
     public void buildingNotInNetwork() {
         assertThrows(SecurityException.class, () -> architecture.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class, () -> architecture.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class, () -> architecture.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class, () -> architecture.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -100,6 +104,8 @@ public class NetAdminAccessControlTest {
     public void roomInNetwork() {
         assertDoesNotThrow(() -> hsa.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> hsa.manageAccessControl(netAdmin));
+        assertDoesNotThrow(() -> hsa.authorizeCreateOperation(netAdmin));
+        assertDoesNotThrow(() -> hsa.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -107,6 +113,8 @@ public class NetAdminAccessControlTest {
     public void roomNotInNetwork() {
         assertThrows(SecurityException.class,() -> rr14.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> rr14.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> rr14.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> rr14.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -114,6 +122,8 @@ public class NetAdminAccessControlTest {
     public void speakerInNetwork() {
         assertDoesNotThrow(() -> speakerHSA.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> speakerHSA.manageAccessControl(netAdmin));
+        assertDoesNotThrow(() -> speakerHSA.authorizeCreateOperation(netAdmin));
+        assertDoesNotThrow(() -> speakerHSA.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -121,6 +131,8 @@ public class NetAdminAccessControlTest {
     public void speakerNotInNetwork() {
         assertThrows(SecurityException.class,() -> speakerRR14.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> speakerRR14.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> speakerRR14.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> speakerRR14.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -128,6 +140,8 @@ public class NetAdminAccessControlTest {
     public void sensorStationInNetwork() {
         assertDoesNotThrow(() -> sensorStationHSA.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> sensorStationHSA.manageAccessControl(netAdmin));
+        assertDoesNotThrow(() -> sensorStationHSA.authorizeCreateOperation(netAdmin));
+        assertDoesNotThrow(() -> sensorStationHSA.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -135,6 +149,8 @@ public class NetAdminAccessControlTest {
     public void sensorStationNotInNetwork() {
         assertThrows(SecurityException.class,() -> sensorStationRR14.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> sensorStationRR14.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> sensorStationRR14.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> sensorStationRR14.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -142,6 +158,8 @@ public class NetAdminAccessControlTest {
     public void raspberryPiInNetwork() {
         assertDoesNotThrow(() -> raspberryPiTechnik.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> raspberryPiTechnik.manageAccessControl(netAdmin));
+        assertDoesNotThrow(() -> raspberryPiTechnik.authorizeCreateOperation(netAdmin));
+        assertDoesNotThrow(() -> raspberryPiTechnik.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -149,6 +167,8 @@ public class NetAdminAccessControlTest {
     public void raspberryPiNotInNetwork() {
         assertThrows(SecurityException.class,() -> raspberryPiSowi.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> raspberryPiSowi.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> raspberryPiSowi.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> raspberryPiSowi.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -156,6 +176,8 @@ public class NetAdminAccessControlTest {
     public void clusterInNetwork() {
         assertDoesNotThrow(() -> clusterVfhh.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> clusterVfhh.manageAccessControl(netAdmin));
+        assertDoesNotThrow(() -> clusterVfhh.authorizeCreateOperation(netAdmin));
+        assertDoesNotThrow(() -> clusterVfhh.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -163,6 +185,8 @@ public class NetAdminAccessControlTest {
     public void clusterNotInNetwork() {
         assertThrows(SecurityException.class,() -> clusterArchitecture.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> clusterArchitecture.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> clusterArchitecture.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> clusterArchitecture.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -170,6 +194,8 @@ public class NetAdminAccessControlTest {
     public void netAdminInNetwork() {
         assertDoesNotThrow(() -> networkTechnik.loadAccessControl(netAdmin));
         assertDoesNotThrow(() -> networkTechnik.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> networkTechnik.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> networkTechnik.authorizeDeleteOperation(netAdmin));
     }
 
     @Transactional
@@ -177,5 +203,7 @@ public class NetAdminAccessControlTest {
     public void netAdminNotInNetwork() {
         assertThrows(SecurityException.class,() -> networkSowi.loadAccessControl(netAdmin));
         assertThrows(SecurityException.class,() -> networkSowi.manageAccessControl(netAdmin));
+        assertThrows(SecurityException.class,() -> networkSowi.authorizeCreateOperation(netAdmin));
+        assertThrows(SecurityException.class,() -> networkSowi.authorizeDeleteOperation(netAdmin));
     }
 }

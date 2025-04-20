@@ -66,7 +66,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllClusters() {
         Set<Cluster> clusters = clusterService.getAllClusters();
         for (Cluster cluster : clusters) {
@@ -80,7 +80,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadCluster() {
         Set<Cluster> clusters = clusterService.getAllClusters();
 
@@ -92,7 +92,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadClusterExceptions() {
         clusterRepository.deleteAll();
 
@@ -105,7 +105,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterCreate() {
 
         Cluster newCluster = new Cluster();
@@ -120,7 +120,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterUpdate() {
         Set<Cluster> clusters = clusterService.getAllClusters();
         for (Cluster cluster : clusters) {
@@ -137,7 +137,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterExceptions() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.saveCluster(null)
@@ -145,7 +145,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteCluster() {
         Set<Cluster> clusters = clusterService.getAllClusters();
 
@@ -158,7 +158,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteClusterException() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.deleteCluster(null)

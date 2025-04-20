@@ -95,4 +95,12 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
             throw e;
         }
     }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.cluster.getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create this room", user.getUsername()));
+        }
+    }
 }

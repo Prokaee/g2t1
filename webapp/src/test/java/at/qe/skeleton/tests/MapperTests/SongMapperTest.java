@@ -4,6 +4,7 @@ import at.qe.skeleton.dtos.SongDTO;
 import at.qe.skeleton.mappers.SongMapper;
 import at.qe.skeleton.model.Song;
 import at.qe.skeleton.repositories.SongRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SongService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -31,6 +32,9 @@ public class SongMapperTest {
     @Autowired
     private SongService songService;
 
+    @Autowired
+    private CommonService commonService;
+
     @MockitoBean
     private SongRepository songRepository;
 
@@ -51,7 +55,7 @@ public class SongMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Song song = songService.loadSong(1L);
+        Song song = commonService.loadSong(1L);
 
         SongDTO dto = songMapper.mapTo(song);
 

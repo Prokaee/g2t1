@@ -82,4 +82,12 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
             throw new SecurityException(String.format("User %s is not authorized to manage this building", user.getUsername()));
         }
     }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN) {
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this building", user.getUsername()));
+        }
+    }
 }

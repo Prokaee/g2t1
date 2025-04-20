@@ -33,11 +33,11 @@ public class PlaylistService {
 
         Userx currentUser = commonService.getAuthenticatedUser();
         if (playlist.isNew()) {
-            //Todo: check if user is allowed to create new playlists
+            commonService.authorizeCreateOperation(playlist);
             playlist.setCreatedBy(currentUser);
         }
         else{
-            commonService.loadPlaylist(playlist.getId(),true);
+            commonService.loadPlaylist(playlist.getId(),AccessControlOperation.UPDATE);
         }
         playlist.setUpdatedBy(currentUser);
 
@@ -48,7 +48,7 @@ public class PlaylistService {
         if (id == null) {
             throw new IllegalArgumentException("Playlist id cannot be null");
         }
-        //Todo: check if user is allowed to delete playlist
+        commonService.loadPlaylist(id, AccessControlOperation.DELETE);
         playlistRepository.deleteById(id);
     }
 

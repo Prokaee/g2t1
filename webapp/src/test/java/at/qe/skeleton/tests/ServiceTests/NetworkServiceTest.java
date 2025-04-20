@@ -53,7 +53,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllNetworks() {
         Set<Network> networks = networkService.getAllNetworks();
         for (Network network : networks) {
@@ -67,7 +67,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadNetwork() {
         Set<Network> networks = networkService.getAllNetworks();
 
@@ -79,7 +79,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadNetworkExceptions() {
         networkRepository.deleteAll();
 
@@ -92,7 +92,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkCreate() {
 
         Network newNetwork = new Network();
@@ -106,7 +106,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkUpdate() {
         Set<Network> networks = networkService.getAllNetworks();
         for (Network network : networks) {
@@ -123,7 +123,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkExceptions() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> networkService.saveNetwork(null)
@@ -131,7 +131,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteNetwork() {
         Set<Network> networks = networkService.getAllNetworks();
 
@@ -144,7 +144,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteNetworkException() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> networkService.deleteNetwork((Network) null)

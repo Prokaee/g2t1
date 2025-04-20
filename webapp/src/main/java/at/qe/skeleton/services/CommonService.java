@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -64,17 +65,22 @@ public class CommonService {
 
 
 
-    private <T> T loadEntity(AbstractRepository<T, Long> repository, Long id, Boolean manage){
+    private <T> T loadEntity(AbstractRepository<T, Long> repository, Long id, AccessControlOperation operation){
         if(id == null) {
             throw new IllegalArgumentException("Id cannot be null");
         }
         T entity = repository.findById(id).orElseThrow(() -> new EntityNotFoundException(String.format("Entity of type %s with id %s was not found", repository.getClass().getName(), id)));
-        if(entity instanceof AccessControl){
-            if(manage){
-                ((AccessControl) entity).manageAccessControl(getAuthenticatedUser());
-            }
-            else {
-                ((AccessControl) entity).loadAccessControl(getAuthenticatedUser());
+        if(entity instanceof AccessControl accessControlEntity){
+            switch (operation) {
+                case UPDATE:
+                    accessControlEntity.manageAccessControl(getAuthenticatedUser());
+                    break;
+                case LOAD:
+                    accessControlEntity.loadAccessControl(getAuthenticatedUser());
+                    break;
+                case DELETE:
+                    accessControlEntity.authorizeDeleteOperation(getAuthenticatedUser());
+                    break;
             }
         }
         return entity;
@@ -91,6 +97,10 @@ public class CommonService {
         return entity;
     }
 
+    public void authorizeCreateOperation(AccessControl entity) {
+        entity.authorizeCreateOperation(getAuthenticatedUser());
+    }
+
     /**
      * Load functions:
      */
@@ -99,62 +109,62 @@ public class CommonService {
         return loadEntity(roomRepository, id);
     }
 
-    public Room loadRoom(Long id, Boolean manage) {
-        return loadEntity(roomRepository, id, manage);
+    public Room loadRoom(Long id, AccessControlOperation operation) {
+        return loadEntity(roomRepository, id, operation);
     }
 
     public Cluster loadCluster(Long id) {
-        return loadEntity(clusterRepository, id);
+        return loadEntity(clusterRepository, id, AccessControlOperation.LOAD);
     }
 
-    public Cluster loadCluster(Long id, Boolean manage) { return loadEntity(clusterRepository, id, manage); }
+    public Cluster loadCluster(Long id, AccessControlOperation operation) { return loadEntity(clusterRepository, id, operation); }
 
     public Network loadNetwork(Long id) {
-        return loadEntity(networkRepository, id);
+        return loadEntity(networkRepository, id ,AccessControlOperation.LOAD);
     }
 
-    public Network loadNetwork(Long id, Boolean manage) {return loadEntity(networkRepository, id, manage); }
+    public Network loadNetwork(Long id, AccessControlOperation operation) {return loadEntity(networkRepository, id, operation); }
 
     public Speaker loadSpeaker(Long id) {
-        return loadEntity(speakerRepository, id);
+        return loadEntity(speakerRepository, id,AccessControlOperation.LOAD);
     }
 
-    public Speaker loadSpeaker(Long id, Boolean manage) {return loadEntity(speakerRepository, id, manage); }
+    public Speaker loadSpeaker(Long id, AccessControlOperation operation) {return loadEntity(speakerRepository, id, operation); }
 
     public RaspberryPi loadRaspberryPi(Long id) {
-        return loadEntity(raspberryPiRepository, id);
+        return loadEntity(raspberryPiRepository, id ,AccessControlOperation.LOAD);
     }
 
-    public RaspberryPi loadRaspberryPi(Long id, Boolean manage) { return loadEntity(raspberryPiRepository, id, manage); }
+    public RaspberryPi loadRaspberryPi(Long id, AccessControlOperation operation) { return loadEntity(raspberryPiRepository, id, operation); }
 
     public SensorStation loadSensorStation(Long id) {
-        return loadEntity(sensorStationRepository, id);
+        return loadEntity(sensorStationRepository, id,AccessControlOperation.LOAD);
     }
 
-    public SensorStation loadSensorStation(Long id, Boolean manage) { return loadEntity(sensorStationRepository, id, manage); }
+    public SensorStation loadSensorStation(Long id, AccessControlOperation operation) { return loadEntity(sensorStationRepository, id, operation); }
 
     public Building loadBuilding(Long id) {
-        return loadEntity(buildingRepository, id);
+        return loadEntity(buildingRepository, id,AccessControlOperation.LOAD);
     }
 
-    public Building loadBuilding(Long id, Boolean manage) { return loadEntity(buildingRepository, id, manage); }
+    public Building loadBuilding(Long id, AccessControlOperation operation) { return loadEntity(buildingRepository, id, operation); }
 
     public Song loadSong(Long id) {
-        return loadEntity(songRepository, id);
+        return loadEntity(songRepository, id,AccessControlOperation.LOAD);
     }
 
-    public Song loadSong(Long id, Boolean manage) {return loadEntity(songRepository, id, manage); }
+    public Song loadSong(Long id, AccessControlOperation operation) {return loadEntity(songRepository, id, operation); }
 
     public Userx loadUser(Long id) {
-        return loadEntity(userRepository, id);
+        return loadEntity(userRepository, id,AccessControlOperation.LOAD);
     }
 
-    public Userx loadUser(Long id, Boolean manage) {return loadEntity(userRepository, id, manage); }
+    public Userx loadUser(Long id, AccessControlOperation operation) {return loadEntity(userRepository, id, operation); }
 
     public Playlist loadPlaylist(Long id) {
-        return loadEntity(playlistRepository, id);
+        return loadEntity(playlistRepository, id,AccessControlOperation.LOAD);
     }
 
-    public Playlist loadPlaylist(Long id, Boolean manage) {return loadEntity(playlistRepository, id, manage); }
+    public Playlist loadPlaylist(Long id, AccessControlOperation operation) {return loadEntity(playlistRepository, id, operation); }
 
 }

@@ -31,13 +31,14 @@ public class BuildingService {
         return buildingRepository.findAll();
     }
 
-
-    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Building save(Building building) {
         Building original = building;
         if(!building.isNew()){
-            original = commonService.loadBuilding(building.getId(), true);
+            original = commonService.loadBuilding(building.getId(), AccessControlOperation.UPDATE);
             original.setName(building.getName());
+        }
+        else {
+            commonService.authorizeCreateOperation(building);
         }
         try{
             buildingRepository.save(building);
@@ -49,10 +50,10 @@ public class BuildingService {
     }
 
     private void deleteBuilding(Long id) {
-        buildingRepository.delete(commonService.loadBuilding(id, true));
+        buildingRepository.delete(commonService.loadBuilding(id, AccessControlOperation.DELETE));
     }
 
     public void deleteBuilding(Building building) {
-        buildingRepository.delete(commonService.loadBuilding(building.getId(), true));
+        buildingRepository.delete(commonService.loadBuilding(building.getId(), AccessControlOperation.DELETE));
     }
 }

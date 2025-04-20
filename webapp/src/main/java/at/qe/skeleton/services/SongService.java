@@ -12,21 +12,15 @@ import java.util.Set;
 public class SongService {
     private final SongRepository songRepository;
 
+    private final CommonService commonService;
+
     @Autowired
-    public SongService(SongRepository songRepository) {
+    public SongService(SongRepository songRepository, CommonService commonService) {
         this.songRepository = songRepository;
+        this.commonService = commonService;
     }
 
     public Set<Song> getAllSongs() {
         return Set.copyOf(songRepository.findAll());
-    }
-
-    public Song loadSong(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Id cannot be null");
-        }
-        return songRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Song with id " + id + " not found")
-        );
     }
 }

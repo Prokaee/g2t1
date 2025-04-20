@@ -109,4 +109,20 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
             throw e;
         }
     }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && role != UserxRole.NET_ADMIN && role != UserxRole.NET_USER){
+            throw new SecurityException(String.format("User %s is not authorized to create this playlist", user.getUsername()));
+        }
+    }
+
+    @Override
+    public void authorizeDeleteOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && this.createdBy != user){
+            throw new SecurityException(String.format("User %s is not authorized to delete this playlist", user.getUsername()));
+        }
+    }
 }

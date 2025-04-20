@@ -72,47 +72,63 @@ public class SystemAdminAccessControlTest {
     public void buildingLoadSuccess() {
         assertDoesNotThrow(() -> vfhh.loadAccessControl(admin));
         assertDoesNotThrow(() -> vfhh.manageAccessControl(admin));
+        assertDoesNotThrow(() -> hsa.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> hsa.authorizeDeleteOperation(admin));
     }
     @Test
     public void roomLoadSuccess() {
         assertDoesNotThrow(() -> hsa.loadAccessControl(admin));
         assertDoesNotThrow(() -> hsa.manageAccessControl(admin));
+        assertDoesNotThrow(() -> hsa.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> hsa.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void speakerLoadSuccess() {
         assertDoesNotThrow(() -> speaker.loadAccessControl(admin));
         assertDoesNotThrow(() -> speaker.manageAccessControl(admin));
+        assertDoesNotThrow(() -> speaker.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> speaker.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void raspberryPiLoadSuccess() {
         assertDoesNotThrow(() -> raspberryPi.loadAccessControl(admin));
         assertDoesNotThrow(() -> raspberryPi.manageAccessControl(admin));
+        assertDoesNotThrow(() -> raspberryPi.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> raspberryPi.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void clusterLoadSuccess() {
         assertDoesNotThrow(() -> vfhhCluster.loadAccessControl(admin));
         assertDoesNotThrow(() -> vfhhCluster.manageAccessControl(admin));
+        assertDoesNotThrow(() -> vfhhCluster.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> vfhhCluster.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void networkLoadSuccess() {
         assertDoesNotThrow(() -> technikNetwork.loadAccessControl(admin));
         assertDoesNotThrow(() -> technikNetwork.manageAccessControl(admin));
+        assertDoesNotThrow(() -> technikNetwork.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> technikNetwork.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void playlistLoadSuccess() {
         assertDoesNotThrow(() -> playlist.loadAccessControl(admin));
         assertDoesNotThrow(() -> playlist.manageAccessControl(admin));
+        assertDoesNotThrow(() -> playlist.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> playlist.authorizeDeleteOperation(admin));
     }
 
     @Test
     public void sensorStationLoadSuccess() {
         assertDoesNotThrow(() -> sensorStation.loadAccessControl(admin));
         assertDoesNotThrow(() -> sensorStation.manageAccessControl(admin));
+        assertDoesNotThrow(() -> sensorStation.authorizeCreateOperation(admin));
+        assertDoesNotThrow(() -> sensorStation.authorizeDeleteOperation(admin));
     }
 
 }

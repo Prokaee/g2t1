@@ -20,7 +20,7 @@ public class LogFactory {
         logs.put(Room.class, new RoomLogger(commonService));
         logs.put(Song.class, new SongLogger(commonService));
         logs.put(Speaker.class, new SpeakerLogger(commonService));
-        logs.put(Userx.class, new UserxLogger(commonService));
+        logs.put(Userx.class, new UserxLogger(userxService));
     }
 
     public UpdateLogger getLog(Persistable<Long> persistable) {

@@ -6,6 +6,7 @@ import at.qe.skeleton.mappers.SpeakerCreateMapper;
 import at.qe.skeleton.mappers.SpeakerMapper;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.model.Speaker;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SpeakerService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -30,10 +31,13 @@ public class SpeakerMapperTest {
     @Autowired
     private SpeakerService speakerService;
 
+    @Autowired
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Speaker speaker = speakerService.loadSpeaker(1L);
+        Speaker speaker = commonService.loadSpeaker(1L);
         speaker.setSensorStation(new SensorStation());
         SpeakerDTO dto = speakerMapper.mapTo(speaker);
 

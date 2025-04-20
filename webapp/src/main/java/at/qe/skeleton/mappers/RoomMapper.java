@@ -56,7 +56,7 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         }
         Room room = new Room();
         if (dto.id() != null) {
-            room = roomService.loadRoom(dto.id());
+            room = commonService.loadRoom(dto.id());
         }
         room.setName(dto.name());
         room.setNightModeEnabled(dto.nightModeEnabled());
