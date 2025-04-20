@@ -9,7 +9,7 @@ import {Message} from 'primereact/message';
 import React from "react";
 import NavbarComponent from "../components/NavbarComponent";
 import {FooterComponent} from "../components/FooterComponent";
-
+import SidebarComponent from "../components/sidebar/SideBar";
 /**
  * The home page of the application.
  */
@@ -17,7 +17,7 @@ class HomePage extends React.Component {
     render() {
         return (
             <div>
-                <NavbarComponent/>
+                <SidebarComponent/>
                 <div className="App">
                     <header className="App-header">
                         <img src={logo} className="App-logo" alt="logo"/>
