@@ -16,11 +16,11 @@ public class LogFactory {
         logs.put(Building.class, new BuildingLogger(commonService));
         logs.put(Cluster.class, new ClusterLogger(commonService));
         logs.put(Network.class, new NetworkLogger(commonService));
-        logs.put(Playlist.class, new PlaylistLogger(playlistService));
-        logs.put(Room.class, new RoomLogger(roomService));
-        logs.put(Song.class, new SongLogger(SongService));
-        logs.put(Speaker.class, new SpeakerLogger(SpeakerService));
-        logs.put(Userx.class, new UserxLogger(userxService));
+        logs.put(Playlist.class, new PlaylistLogger(commonService));
+        logs.put(Room.class, new RoomLogger(commonService));
+        logs.put(Song.class, new SongLogger(commonService));
+        logs.put(Speaker.class, new SpeakerLogger(commonService));
+        logs.put(Userx.class, new UserxLogger(commonService));
     }
 
     public UpdateLogger getLog(Persistable<Long> persistable) {
