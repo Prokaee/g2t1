@@ -107,4 +107,11 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
                 throw e;
         }
     }
+
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this network", user.getUsername()));
+        }
+    }
 }

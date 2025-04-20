@@ -4,6 +4,7 @@ import at.qe.skeleton.dtos.RoomCreateDTO;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.services.BuildingService;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,15 +12,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class RoomCreateMapper implements DTOMapper<Room, RoomCreateDTO> {
 
-    private final RoomService roomService;
-    private final BuildingService buildingService;
-    private final ClusterService clusterService;
+    private final CommonService commonService;
 
     @Autowired
-    public RoomCreateMapper(RoomService roomService, BuildingService buildingService, ClusterService clusterService) {
-        this.roomService = roomService;
-        this.buildingService = buildingService;
-        this.clusterService = clusterService;
+    public RoomCreateMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -34,8 +31,8 @@ public class RoomCreateMapper implements DTOMapper<Room, RoomCreateDTO> {
         }
         Room room = new Room();
         room.setName(dto.name());
-        room.setBuilding(buildingService.loadBuilding(dto.building()));
-        room.setCluster(clusterService.loadCluster(dto.cluster()));
+        room.setBuilding(commonService.loadBuilding(dto.building()));
+        room.setCluster(commonService.loadCluster(dto.cluster()));
         return room;
     }
 }

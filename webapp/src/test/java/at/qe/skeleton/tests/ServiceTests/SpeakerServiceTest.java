@@ -6,6 +6,7 @@ import at.qe.skeleton.model.Speaker;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SpeakerRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SpeakerService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -33,6 +34,9 @@ public class SpeakerServiceTest {
 
     @Autowired
     RoomRepository roomRepository;
+
+    @Autowired
+    CommonService commonService;
 
     @Autowired
     private BuildingRepository buildingRepository;
@@ -79,7 +83,7 @@ public class SpeakerServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadSpeakersSuccess() {
-        assertEquals(speaker, speakerService.loadSpeaker(speakerRepository.findAll().getFirst().getId()));
+        assertEquals(speaker, commonService.loadSpeaker(speakerRepository.findAll().getFirst().getId()));
     }
 
     @Test
@@ -87,7 +91,7 @@ public class SpeakerServiceTest {
     public void loadSpeakersFailure() {
         Long id = speakerRepository.findAll().getFirst().getId();
         buildingRepository.delete(building);
-        assertThrows(EntityNotFoundException.class, () -> speakerService.loadSpeaker(id));
+        assertThrows(EntityNotFoundException.class, () -> commonService.loadSpeaker(id));
     }
 
     @Test

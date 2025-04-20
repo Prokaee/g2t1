@@ -1,6 +1,7 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.model.Song;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SongService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,14 +22,17 @@ import java.io.ByteArrayInputStream;
 public class SongController {
     private final SongService songService;
 
+    private final CommonService commonService;
+
     @Autowired
-    public SongController(SongService songService) {
+    public SongController(SongService songService, CommonService commonService) {
         this.songService = songService;
+        this.commonService = commonService;
     }
 
     @GetMapping("/download/{id}")
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
-        Song song = songService.loadSong(id);
+        Song song = commonService.loadSong(id);
 
         byte[] songData = song.getSongData();
         String filename = song.getTitle() + " - " + song.getArtist() + ".mp3";

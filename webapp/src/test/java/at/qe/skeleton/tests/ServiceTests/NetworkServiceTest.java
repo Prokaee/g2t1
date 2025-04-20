@@ -2,6 +2,7 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +28,9 @@ public class NetworkServiceTest {
     @Autowired
     NetworkRepository networkRepository;
 
+    @Autowired
+    CommonService commonService;
+
     @BeforeEach
     public void setUp() {
         Network network1 = new Network();
@@ -49,7 +53,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllNetworks() {
         Set<Network> networks = networkService.getAllNetworks();
         for (Network network : networks) {
@@ -63,32 +67,32 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadNetwork() {
         Set<Network> networks = networkService.getAllNetworks();
 
         for (Network network : networks) {
             Assertions.assertDoesNotThrow(
-                    () -> networkService.loadNetwork(network.getId())
+                    () -> commonService.loadNetwork(network.getId())
             );
         }
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadNetworkExceptions() {
         networkRepository.deleteAll();
 
         Assertions.assertThrows(
-                EntityNotFoundException.class, () -> networkService.loadNetwork(5000L)
+                EntityNotFoundException.class, () -> commonService.loadNetwork(5000L)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> networkService.loadNetwork(null)
+                IllegalArgumentException.class, () -> commonService.loadNetwork(null)
         );
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkCreate() {
 
         Network newNetwork = new Network();
@@ -102,7 +106,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkUpdate() {
         Set<Network> networks = networkService.getAllNetworks();
         for (Network network : networks) {
@@ -119,7 +123,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveNetworkExceptions() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> networkService.saveNetwork(null)
@@ -127,7 +131,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteNetwork() {
         Set<Network> networks = networkService.getAllNetworks();
 
@@ -140,7 +144,7 @@ public class NetworkServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteNetworkException() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> networkService.deleteNetwork((Network) null)

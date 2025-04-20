@@ -94,6 +94,8 @@ public class NetUserAccessControlTest {
     public void buildingInNetwork() {
         assertDoesNotThrow(() -> vfhh.loadAccessControl(netUser));
         assertThrows(SecurityException.class, () -> vfhh.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> vfhh.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> vfhh.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -101,6 +103,8 @@ public class NetUserAccessControlTest {
     public void buildingNotInNetwork() {
         assertThrows(SecurityException.class, () -> architecture.loadAccessControl(netUser));
         assertThrows(SecurityException.class, () -> architecture.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> architecture.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> architecture.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -108,6 +112,8 @@ public class NetUserAccessControlTest {
     public void roomInNetwork() {
         assertDoesNotThrow(() -> hsa.loadAccessControl(netUser));
         assertThrows(SecurityException.class, () -> hsa.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> hsa.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> hsa.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -115,6 +121,8 @@ public class NetUserAccessControlTest {
     public void roomNotInNetwork() {
         assertThrows(SecurityException.class,() -> rr14.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> rr14.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> rr14.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> rr14.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -122,6 +130,8 @@ public class NetUserAccessControlTest {
     public void speakerInNetwork() {
         assertDoesNotThrow(() -> speakerHSA.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> speakerHSA.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> speakerHSA.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> speakerHSA.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -129,6 +139,8 @@ public class NetUserAccessControlTest {
     public void speakerNotInNetwork() {
         assertThrows(SecurityException.class,() -> speakerRR14.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> speakerRR14.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> speakerRR14.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> speakerRR14.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -136,6 +148,8 @@ public class NetUserAccessControlTest {
     public void sensorStationInNetwork() {
         assertDoesNotThrow(() -> sensorStationHSA.loadAccessControl(netUser));
         assertThrows(SecurityException.class, () -> sensorStationHSA.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> sensorStationHSA.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> sensorStationHSA.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -143,6 +157,8 @@ public class NetUserAccessControlTest {
     public void sensorStationNotInNetwork() {
         assertThrows(SecurityException.class,() -> sensorStationRR14.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> sensorStationRR14.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> sensorStationRR14.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> sensorStationRR14.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -150,6 +166,8 @@ public class NetUserAccessControlTest {
     public void raspberryPiInNetwork() {
         assertDoesNotThrow(() -> raspberryPiTechnik.loadAccessControl(netUser));
         assertThrows(SecurityException.class, () -> raspberryPiTechnik.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> raspberryPiTechnik.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> raspberryPiTechnik.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -157,6 +175,8 @@ public class NetUserAccessControlTest {
     public void raspberryPiNotInNetwork() {
         assertThrows(SecurityException.class,() -> raspberryPiSowi.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> raspberryPiSowi.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> raspberryPiSowi.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class, () -> raspberryPiSowi.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -164,6 +184,8 @@ public class NetUserAccessControlTest {
     public void clusterInNetwork() {
         assertDoesNotThrow(() -> clusterVfhh.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> clusterVfhh.manageAccessControl(netUser));
+        assertThrows(SecurityException.class, () -> clusterVfhh.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> clusterVfhh.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -171,6 +193,8 @@ public class NetUserAccessControlTest {
     public void clusterNotInNetwork() {
         assertThrows(SecurityException.class,() -> clusterArchitecture.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> clusterArchitecture.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> clusterArchitecture.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> clusterArchitecture.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -178,6 +202,8 @@ public class NetUserAccessControlTest {
     public void netUserInNetwork() {
         assertDoesNotThrow(() -> networkTechnik.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> networkTechnik.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> networkTechnik.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> networkTechnik.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -185,6 +211,8 @@ public class NetUserAccessControlTest {
     public void netUserNotInNetwork() {
         assertThrows(SecurityException.class,() -> networkSowi.loadAccessControl(netUser));
         assertThrows(SecurityException.class,() -> networkSowi.manageAccessControl(netUser));
+        assertThrows(SecurityException.class,() -> networkSowi.authorizeCreateOperation(netUser));
+        assertThrows(SecurityException.class,() -> networkSowi.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -192,6 +220,7 @@ public class NetUserAccessControlTest {
     public void accessPrivatePlaylistSuccess(){
         assertDoesNotThrow(() -> playlistPrivate.loadAccessControl(netUser));
         assertDoesNotThrow(() -> playlistPrivate.manageAccessControl(netUser));
+        assertDoesNotThrow(() -> playlistPrivate.authorizeDeleteOperation(netUser));
     }
 
     @Transactional
@@ -201,6 +230,7 @@ public class NetUserAccessControlTest {
         elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertThrows(SecurityException.class,() -> playlistPrivate.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistPrivate.manageAccessControl(elvis));
+        assertThrows(SecurityException.class,() -> playlistPrivate.authorizeDeleteOperation(elvis));
     }
 
     @Transactional
@@ -209,6 +239,7 @@ public class NetUserAccessControlTest {
         Userx susi = userxRepository.findById(2000L).get();
         assertDoesNotThrow(() -> playlistInternTechnik.loadAccessControl(susi));
         assertThrows(SecurityException.class,() -> playlistInternTechnik.manageAccessControl(susi));
+        assertThrows(SecurityException.class,() -> playlistInternTechnik.authorizeDeleteOperation(susi));
     }
 
     @Transactional
@@ -218,6 +249,7 @@ public class NetUserAccessControlTest {
         elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertThrows(SecurityException.class,() -> playlistInternTechnik.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistInternTechnik.manageAccessControl(elvis));
+        assertThrows(SecurityException.class,() -> playlistInternTechnik.authorizeDeleteOperation(elvis));
     }
 
     @Transactional
@@ -227,5 +259,12 @@ public class NetUserAccessControlTest {
         elvis.setRoles(Set.of(UserxRole.NET_USER));
         assertDoesNotThrow(() -> playlistPublic.loadAccessControl(elvis));
         assertThrows(SecurityException.class,() -> playlistPublic.manageAccessControl(elvis));
+    }
+
+    @Transactional
+    @Test
+    public void createPlaylistSuccess(){
+        Playlist playlist = new Playlist();
+        assertDoesNotThrow(() -> playlist.authorizeCreateOperation(netUser));
     }
 }

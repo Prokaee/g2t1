@@ -8,6 +8,7 @@ import at.qe.skeleton.mappers.PlaylistMapper;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.PlaylistVisibility;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -34,10 +35,13 @@ public class PlaylistMapperTest {
     @Autowired
     private PlaylistService playlistService;
 
+    @Autowired
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Playlist playlist = playlistService.loadPlaylist(1L);
+        Playlist playlist = commonService.loadPlaylist(1L);
 
         PlaylistDTO dto = playlistMapper.mapTo(playlist);
 

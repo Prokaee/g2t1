@@ -3,6 +3,7 @@ package at.qe.skeleton.tests.ServiceTests;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.PlaylistVisibility;
 import at.qe.skeleton.repositories.PlaylistRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +28,9 @@ public class PlaylistServiceTest {
 
     @Autowired
     PlaylistRepository playlistRepository;
+
+    @Autowired
+    CommonService commonService;
 
     @BeforeEach
     public void setUp() {
@@ -53,7 +57,7 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllPlaylists() {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
 
@@ -65,32 +69,32 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadPlaylist() {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
 
         for (Playlist playlist : playlists) {
             Assertions.assertDoesNotThrow(
-                    () -> playlistService.loadPlaylist(playlist.getId())
+                    () -> commonService.loadPlaylist(playlist.getId())
             );
         }
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadPlaylistExceptions() {
         playlistRepository.deleteAll();
 
         Assertions.assertThrows(
-                EntityNotFoundException.class, () -> playlistService.loadPlaylist(5000L)
+                EntityNotFoundException.class, () -> commonService.loadPlaylist(5000L)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> playlistService.loadPlaylist(null)
+                IllegalArgumentException.class, () -> commonService.loadPlaylist(null)
         );
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSavePlaylistCreate() {
 
         Playlist newPlaylist = new Playlist();
@@ -105,7 +109,7 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSavePlaylistUpdate() {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
         for (Playlist playlist : playlists) {
@@ -124,7 +128,7 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSavePlaylistExceptions() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> playlistService.savePlaylist(null)
@@ -132,7 +136,7 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeletePlaylist() {
         Set<Playlist> playlists = playlistService.getAllPlaylists();
 
@@ -145,7 +149,7 @@ public class PlaylistServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeletePlaylistException() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)

@@ -7,6 +7,12 @@ public abstract class AccessControl {
 
     public abstract void manageAccessControl(Userx user);
 
+    public abstract void authorizeCreateOperation(Userx user);
+
+    public void authorizeDeleteOperation(Userx user){
+        authorizeCreateOperation(user);
+    }
+
     public UserxRole getHighestRole(Userx user) {
         return user.getRoles().stream().min(Comparator.comparingInt(UserxRole::ordinal)).get();
     }

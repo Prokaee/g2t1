@@ -18,10 +18,13 @@ public class SpeakerService {
 
     private final RoomRepository roomRepository;
 
+    private final CommonService commonService;
+
     @Autowired
-    public SpeakerService(SpeakerRepository speakerRepository, RoomRepository roomRepository) {
+    public SpeakerService(SpeakerRepository speakerRepository, RoomRepository roomRepository, CommonService commonService) {
         this.speakerRepository = speakerRepository;
         this.roomRepository = roomRepository;
+        this.commonService = commonService;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -29,29 +32,22 @@ public class SpeakerService {
         return speakerRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
-    public Speaker loadSpeaker(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Speaker id cannot be null");
-        }
-        return speakerRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Building with id " + id + " not found"));
-    }
-
-    @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
     public void saveSpeaker(Speaker speaker) {speakerRepository.delete(speaker);
         Speaker original = speaker;
         if(!speaker.isNew()) {
-            original = loadSpeaker(speaker.getId());
+            original = commonService.loadSpeaker(speaker.getId(), AccessControlOperation.UPDATE);
             original.setRoom(speaker.getRoom());
+        }
+        else {
+            commonService.authorizeCreateOperation(speaker);
         }
         speaker.getRoom().getSpeakers().add(original);
         speakerRepository.save(speaker);
         roomRepository.save(speaker.getRoom());
     }
 
-    @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
     private void deleteSpeaker(Long id) {
-        Speaker speaker = loadSpeaker(id);
+        Speaker speaker = commonService.loadSpeaker(id,AccessControlOperation.DELETE);
         speaker.getRoom().getSpeakers().remove(speaker);
         roomRepository.save(speaker.getRoom());
         speakerRepository.delete(speaker);
