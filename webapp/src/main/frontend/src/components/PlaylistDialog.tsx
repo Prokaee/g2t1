@@ -51,7 +51,8 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         if (isNewPlaylist) {
             const newPlaylistDTO: PlaylistCreateDTO = {
                 title: title,
-                playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum
+                playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
+                Songs: []  // initialize with empty song array
             };
             try {
                 const newPlaylist = await playlistController
@@ -69,7 +70,8 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             const updatedPlaylist: PlaylistDTO = {
                 ...selectedPlaylist,
                 title: title,
-                playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum
+                playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
+                Songs: selectedPlaylist.Songs
             };
 
             try {
