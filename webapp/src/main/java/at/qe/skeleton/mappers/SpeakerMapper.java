@@ -2,6 +2,7 @@ package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.SpeakerDTO;
 import at.qe.skeleton.model.Speaker;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RoomService;
 import at.qe.skeleton.services.SensorStationService;
 import at.qe.skeleton.services.SpeakerService;
@@ -10,15 +11,11 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class SpeakerMapper implements DTOMapper<Speaker, SpeakerDTO> {
-    private final SpeakerService speakerService;
-    private final RoomService roomService;
-    private final SensorStationService sensorStationService;
+    private final CommonService commonService;
 
     @Autowired
-    public SpeakerMapper(SpeakerService speakerService, RoomService roomService, SensorStationService sensorStationService) {
-        this.speakerService = speakerService;
-        this.roomService = roomService;
-        this.sensorStationService = sensorStationService;
+    public SpeakerMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -40,10 +37,10 @@ public class SpeakerMapper implements DTOMapper<Speaker, SpeakerDTO> {
         }
         Speaker speaker = new Speaker();
         if (dto.id() != null) {
-            speaker = speakerService.loadSpeaker(dto.id());
+            speaker = commonService.loadSpeaker(dto.id());
         }
-        speaker.setRoom(roomService.loadRoom(dto.room()));
-        speaker.setSensorStation(sensorStationService.loadSensorStation(dto.sensorStation()));
+        speaker.setRoom(commonService.loadRoom(dto.room()));
+        speaker.setSensorStation(commonService.loadSensorStation(dto.sensorStation()));
         return speaker;
     }
 }

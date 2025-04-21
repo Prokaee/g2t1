@@ -11,15 +11,11 @@ public class SensorStationService {
 
     private final SensorStationRepository sensorStationRepository;
 
-    @Autowired
-    public SensorStationService(SensorStationRepository sensorStationRepository) {
-        this.sensorStationRepository = sensorStationRepository;
-    }
+    private final CommonService commonService;
 
-    public SensorStation loadSensorStation(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("sensorStation cannot be null");
-        }
-        return sensorStationRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("SensorStation with id " + id + " not found"));
+    @Autowired
+    public SensorStationService(SensorStationRepository sensorStationRepository, CommonService commonService) {
+        this.sensorStationRepository = sensorStationRepository;
+        this.commonService = commonService;
     }
 }

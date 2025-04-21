@@ -34,10 +34,8 @@ public class RaspberryPi extends GrooveTrailDevice {
     @ManyToOne
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)
     private Set<SensorStation> sensorStations = new HashSet<>();
-
-    ///* implement later in service-classes
 
     @PostPersist
     public void generateId() {
@@ -74,6 +72,14 @@ public class RaspberryPi extends GrooveTrailDevice {
         SecurityException e = new SecurityException(String.format("User %s is not authorized to load this raspberryPi", user.getUsername()));
         if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
             throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.cluster.getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this raspberryPi", user.getUsername()));
         }
     }
 }

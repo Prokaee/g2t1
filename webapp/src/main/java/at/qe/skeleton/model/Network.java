@@ -4,6 +4,7 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
@@ -33,10 +34,11 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
     private Set<Cluster> clusters = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @DiffIgnore
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "Network_User",
             joinColumns = @JoinColumn(name = "network_id"),
@@ -103,6 +105,13 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
                 break;
             default:
                 throw e;
+        }
+    }
+
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this network", user.getUsername()));
         }
     }
 }

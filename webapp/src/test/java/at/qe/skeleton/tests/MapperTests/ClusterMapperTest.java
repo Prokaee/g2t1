@@ -6,6 +6,7 @@ import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -30,12 +31,15 @@ public class ClusterMapperTest {
     private ClusterCreateMapper clusterCreateMapper;
 
     @Autowired
+    private CommonService commonService;
+
+    @Autowired
     private ClusterService clusterService;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Cluster cluster = clusterService.loadCluster(1L);
+        Cluster cluster = commonService.loadCluster(1L);
 
         ClusterDTO dto = clusterMapper.mapTo(cluster);
 
@@ -56,9 +60,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "Existing Cluster",
-                true,
-                true
+                "Existing Cluster"
         );
 
         Cluster cluster = clusterMapper.mapFrom(clusterDTO);
@@ -79,9 +81,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "A brand new Cluster",
-                true,
-                true
+                "A brand new Cluster"
         );
 
         Cluster cluster = clusterMapper.mapFrom(clusterDTO);
@@ -152,9 +152,7 @@ public class ClusterMapperTest {
                 1L,
                 Set.of(),
                 Set.of(),
-                "Existing Cluster",
-                true,
-                true
+                "Existing Cluster"
         );
 
         Assertions.assertThrows(
@@ -165,7 +163,7 @@ public class ClusterMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDTOCollectionMapping() {
-        Cluster cluster = clusterService.loadCluster(1L);
+        Cluster cluster = commonService.loadCluster(1L);
         int rooms = cluster.getRooms().size();
         int raspberryPis = cluster.getRaspberryPis().size();
 

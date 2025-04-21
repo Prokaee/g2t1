@@ -3,6 +3,7 @@ package at.qe.skeleton.mappers;
 import at.qe.skeleton.dtos.SongDTO;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Song;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import at.qe.skeleton.services.SongService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,13 +13,11 @@ import java.util.stream.Collectors;
 
 @Service
 public class SongMapper implements DTOMapper<Song, SongDTO> {
-    private final SongService songService;
-    private final PlaylistService playlistService;
+    private final CommonService commonService;
 
     @Autowired
-    public SongMapper(SongService songService, PlaylistService playlistService) {
-        this.songService = songService;
-        this.playlistService = playlistService;
+    public SongMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -41,11 +40,11 @@ public class SongMapper implements DTOMapper<Song, SongDTO> {
         }
         Song song = new Song();
         if (dto.id() != null) {
-            song = songService.loadSong(dto.id());
+            song = commonService.loadSong(dto.id());
         }
         song.setTitle(dto.title());
         song.setArtist(dto.artist());
-        song.setPlaylists(dto.playlists().stream().map(playlistService::loadPlaylist).collect(Collectors.toSet()));
+        song.setPlaylists(dto.playlists().stream().map(commonService::loadPlaylist).collect(Collectors.toSet()));
         return song;
     }
 }

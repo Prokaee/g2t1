@@ -1,12 +1,8 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Building;
-import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.BuildingRepository;
-import at.qe.skeleton.repositories.RoomRepository;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.ConstraintViolationException;
-import org.hibernate.proxy.EntityNotFoundDelegate;
+import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -15,15 +11,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
-import java.util.Optional;
+
 
 @Service
 public class BuildingService {
+
     private final BuildingRepository buildingRepository;
 
+    private final CommonService commonService;
+
     @Autowired
-    public BuildingService(BuildingRepository buildingRepository) {
+    public BuildingService(BuildingRepository buildingRepository, UserxRepository userxRepository, CommonService commonService) {
         this.buildingRepository = buildingRepository;
+        this.commonService = commonService;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -31,20 +31,14 @@ public class BuildingService {
         return buildingRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN' , 'NET_ADMIN' , 'NET_USER')")
-    public Building loadBuilding(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-        return buildingRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Building with id " + id + " not found"));
-    }
-
-    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Building save(Building building) {
         Building original = building;
         if(!building.isNew()){
-            original = loadBuilding(building.getId());
+            original = commonService.loadBuilding(building.getId(), AccessControlOperation.UPDATE);
             original.setName(building.getName());
+        }
+        else {
+            commonService.authorizeCreateOperation(building);
         }
         try{
             buildingRepository.save(building);
@@ -55,13 +49,11 @@ public class BuildingService {
         return building;
     }
 
-    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     private void deleteBuilding(Long id) {
-        buildingRepository.delete(loadBuilding(id));
+        buildingRepository.delete(commonService.loadBuilding(id, AccessControlOperation.DELETE));
     }
 
-    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public void deleteBuilding(Building building) {
-        buildingRepository.delete(loadBuilding(building.getId()));
+        buildingRepository.delete(commonService.loadBuilding(building.getId(), AccessControlOperation.DELETE));
     }
 }

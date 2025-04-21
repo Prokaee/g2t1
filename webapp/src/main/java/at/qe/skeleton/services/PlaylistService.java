@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.PlaylistRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -20,16 +21,9 @@ public class PlaylistService {
         this.commonService = commonService;
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Playlist> getAllPlaylists() {
         return Set.copyOf(playlistRepository.findAll());
-    }
-
-    public Playlist loadPlaylist(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Playlist id cannot be null");
-        }
-        return playlistRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Playlist with id " + id + " not found"));
     }
 
     public Playlist savePlaylist(Playlist playlist) {
@@ -39,7 +33,11 @@ public class PlaylistService {
 
         Userx currentUser = commonService.getAuthenticatedUser();
         if (playlist.isNew()) {
+            commonService.authorizeCreateOperation(playlist);
             playlist.setCreatedBy(currentUser);
+        }
+        else{
+            commonService.loadPlaylist(playlist.getId(),AccessControlOperation.UPDATE);
         }
         playlist.setUpdatedBy(currentUser);
 
@@ -50,6 +48,7 @@ public class PlaylistService {
         if (id == null) {
             throw new IllegalArgumentException("Playlist id cannot be null");
         }
+        commonService.loadPlaylist(id, AccessControlOperation.DELETE);
         playlistRepository.deleteById(id);
     }
 

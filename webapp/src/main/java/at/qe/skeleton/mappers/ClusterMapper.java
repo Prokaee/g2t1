@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import at.qe.skeleton.services.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,15 +15,11 @@ import java.util.stream.Collectors;
 
 @Service
 public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
-    private final ClusterService clusterService;
-    private final RaspberryPiService raspberryPiService;
-    private final RoomService roomService;
+    private final CommonService commonService;
 
     @Autowired
-    public ClusterMapper(ClusterService clusterService, RaspberryPiService raspberryPiService, RoomService roomService) {
-        this.clusterService = clusterService;
-        this.raspberryPiService = raspberryPiService;
-        this.roomService = roomService;
+    public ClusterMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
 
@@ -43,9 +40,7 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
                 entity.getRooms().stream()
                         .map(Room::getId)
                         .collect(Collectors.toSet()),
-                entity.getName(),
-                entity.isEcoModeEnabled(),
-                entity.isTimedPlaybackEnabled()
+                entity.getName()
         );
     }
 
@@ -57,15 +52,13 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
 
         Cluster entity = new Cluster();
         if (dto.id() != null) {
-            entity = clusterService.loadCluster(dto.id());
+            entity = commonService.loadCluster(dto.id());
         }
 
         entity.setTimedPlaybackStart(dto.timedPlaybackStart());
-        entity.setRaspberryPis(dto.raspberryPis().stream().map(raspberryPiService::loadRaspberryPi).collect(Collectors.toSet()));
-        entity.setRooms(dto.rooms().stream().map(roomService::loadRoom).collect(Collectors.toSet()));
+        entity.setRaspberryPis(dto.raspberryPis().stream().map(commonService::loadRaspberryPi).collect(Collectors.toSet()));
+        entity.setRooms(dto.rooms().stream().map(commonService::loadRoom).collect(Collectors.toSet()));
         entity.setName(dto.name());
-        entity.setEcoModeEnabled(dto.ecoModeEnabled());
-        entity.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
         return entity;
     }
 }

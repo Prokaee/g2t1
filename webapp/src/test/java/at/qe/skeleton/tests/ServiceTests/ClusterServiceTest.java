@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Network;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.NetworkRepository;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -28,6 +29,9 @@ public class ClusterServiceTest {
 
     @Autowired
     ClusterRepository clusterRepository;
+
+    @Autowired
+    CommonService commonService;
 
     @Autowired
     NetworkRepository networkRepository;
@@ -62,7 +66,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllClusters() {
         Set<Cluster> clusters = clusterService.getAllClusters();
         for (Cluster cluster : clusters) {
@@ -76,32 +80,32 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadCluster() {
         Set<Cluster> clusters = clusterService.getAllClusters();
 
         for (Cluster cluster : clusters) {
             Assertions.assertDoesNotThrow(
-                    () -> clusterService.loadCluster(cluster.getId())
+                    () -> commonService.loadCluster(cluster.getId())
             );
         }
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testLoadClusterExceptions() {
         clusterRepository.deleteAll();
 
         Assertions.assertThrows(
-                EntityNotFoundException.class, () -> clusterService.loadCluster(5000L)
+                EntityNotFoundException.class, () -> commonService.loadCluster(5000L)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.loadCluster(null)
+                IllegalArgumentException.class, () -> commonService.loadCluster(null)
         );
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterCreate() {
 
         Cluster newCluster = new Cluster();
@@ -116,7 +120,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterUpdate() {
         Set<Cluster> clusters = clusterService.getAllClusters();
         for (Cluster cluster : clusters) {
@@ -133,7 +137,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterExceptions() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.saveCluster(null)
@@ -141,7 +145,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteCluster() {
         Set<Cluster> clusters = clusterService.getAllClusters();
 
@@ -154,7 +158,7 @@ public class ClusterServiceTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", authorities = {"ADMIN"})
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeleteClusterException() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.deleteCluster(null)

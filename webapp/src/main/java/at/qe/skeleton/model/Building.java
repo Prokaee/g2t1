@@ -26,7 +26,7 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
     @Column(unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     Set<Room> rooms = new HashSet<>();
 
     @Override
@@ -80,6 +80,14 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
     public void manageAccessControl(Userx user) {
         if(getHighestRole(user) != UserxRole.SYSTEM_ADMIN) {
             throw new SecurityException(String.format("User %s is not authorized to manage this building", user.getUsername()));
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN) {
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this building", user.getUsername()));
         }
     }
 }

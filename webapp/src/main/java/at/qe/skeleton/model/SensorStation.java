@@ -31,7 +31,7 @@ public class SensorStation extends GrooveTrailDevice {
     @ManyToOne(optional = false)
     private RaspberryPi raspberryPi;
 
-    @OneToMany(mappedBy = "sensorStation")
+    @OneToMany(mappedBy = "sensorStation", fetch = FetchType.LAZY)
     private Set<Speaker> speakers;
 
     @PostPersist
@@ -86,6 +86,14 @@ public class SensorStation extends GrooveTrailDevice {
         SecurityException e = new SecurityException(String.format("User %s is not authorized to load this sensorStation", user.getUsername()));
         if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.getRaspberryPi().getCluster().getNetwork().getUsers().contains(user)) {
             throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.raspberryPi.getCluster().getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create this sensorStation", user.getUsername()));
         }
     }
 }

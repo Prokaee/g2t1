@@ -2,6 +2,7 @@ package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.PlaylistCreateDTO;
 import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SongService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,12 +11,12 @@ import java.util.stream.Collectors;
 
 @Service
 public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateDTO> {
-    private final SongService songService;
+    private final CommonService commonService;
 
 
     @Autowired
-    public PlaylistCreateMapper(SongService songService) {
-        this.songService = songService;
+    public PlaylistCreateMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -29,7 +30,7 @@ public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateD
             return null;
         }
         Playlist entity = new Playlist();
-        entity.setSongs(dto.Songs().stream().map(songService::loadSong).collect(Collectors.toSet()));
+        entity.setSongs(dto.Songs().stream().map(commonService::loadSong).collect(Collectors.toSet()));
         entity.setTitle(dto.title());
         entity.setVisibility(dto.playlistVisibility());
         return entity;

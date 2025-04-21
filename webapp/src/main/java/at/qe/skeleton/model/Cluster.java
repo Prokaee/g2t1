@@ -36,7 +36,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Network network;
 
     @ManyToOne
@@ -45,15 +45,11 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
     private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
     private Set<Room> rooms = new HashSet<>();
-
-    private boolean ecoModeEnabled;
-    private boolean timedPlaybackEnabled;
-
 
     @Override
     public int compareTo(Song o) {
@@ -117,6 +113,14 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
                 break;
             default:
                 throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.getNetwork().getUsers().contains(user))){
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this cluster", user.getUsername()));
         }
     }
 }

@@ -14,13 +14,4 @@ public class RaspberryPiService {
     public RaspberryPiService(RaspberryPiRepository raspberryPiRepository) {
         this.raspberryPiRepository = raspberryPiRepository;
     }
-
-    public RaspberryPi loadRaspberryPi(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Id cannot be null");
-        }
-        return raspberryPiRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("RaspberryPi with id " + id + " not found")
-        );
-    }
 }

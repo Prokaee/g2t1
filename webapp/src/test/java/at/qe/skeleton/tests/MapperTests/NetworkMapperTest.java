@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.NetworkDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Network;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -31,10 +32,13 @@ public class NetworkMapperTest {
     @Autowired
     private NetworkService networkService;
 
+    @Autowired
+    CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Network network = networkService.loadNetwork(1L);
+        Network network = commonService.loadNetwork(1L);
 
         NetworkDTO dto = networkMapper.mapTo(network);
 
@@ -141,7 +145,7 @@ public class NetworkMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDTOCollectionMapping() {
-        Network network = networkService.loadNetwork(1L);
+        Network network = commonService.loadNetwork(1L);
         int users = network.getUsers().size();
         int clusters = network.getClusters().size();
 

@@ -3,6 +3,7 @@ package at.qe.skeleton.mappers;
 import at.qe.skeleton.dtos.NetworkCreateDTO;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.UserxService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,11 +14,13 @@ import java.util.stream.Collectors;
 @Service
 public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO> {
 
+    private final CommonService commonService;
     private final ClusterService clusterService;
     private final UserxService userxService;
 
     @Autowired
-    public NetworkCreateMapper(ClusterService clusterService, UserxService userxService) {
+    public NetworkCreateMapper(CommonService commonService, ClusterService clusterService, UserxService userxService) {
+        this.commonService = commonService;
         this.clusterService = clusterService;
         this.userxService = userxService;
     }
@@ -37,7 +40,7 @@ public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO>
         Network entity = new Network();
 
         entity.setClusters(dto.clusters().stream()
-                .map(clusterService::loadCluster)
+                .map(commonService::loadCluster)
                 .collect(Collectors.toSet()));
         entity.setUsers(dto.users().stream()
                 .map(userId -> userxService.loadUser(userId).orElseThrow(
