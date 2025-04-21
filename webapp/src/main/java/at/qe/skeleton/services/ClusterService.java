@@ -7,6 +7,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,24 +28,16 @@ public class ClusterService {
         this.commonService = commonService;
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Cluster> getAllClusters() {
         return Set.copyOf(clusterRepository.findAll());
-    }
-
-    public Cluster loadCluster(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-
-        return clusterRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Cluster with id " + id + " not found"));
     }
 
     public List<Playlist> getPlaylistsOfCluster(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("id cannot be null");
         }
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id);
         return List.of(cluster.getPlaylist1(), cluster.getPlaylist2());
     }
 
@@ -52,10 +45,13 @@ public class ClusterService {
         if(cluster == null) {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
-
         Userx currentUser = commonService.getAuthenticatedUser();
         if (cluster.isNew()) {
             cluster.setCreatedBy(currentUser);
+            commonService.authorizeCreateOperation(cluster);
+        }
+        else {
+            commonService.loadCluster(cluster.getId(), AccessControlOperation.UPDATE);
         }
         cluster.setUpdatedBy(currentUser);
         cluster.getRooms().forEach(r -> r.setCluster(cluster));
@@ -68,6 +64,8 @@ public class ClusterService {
         if (id == null) {
             throw new IllegalArgumentException("Cluster id cannot be null");
         }
+        //load cluster to verify action
+        commonService.loadCluster(id, AccessControlOperation.DELETE);
         clusterRepository.deleteById(id);
     }
 
@@ -89,8 +87,8 @@ public class ClusterService {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
 
-        Cluster intoCluster = loadCluster(id1);
-        Cluster fromCluster = loadCluster(id2);
+        Cluster intoCluster = commonService.loadCluster(id1, AccessControlOperation.UPDATE);
+        Cluster fromCluster = commonService.loadCluster(id2, AccessControlOperation.UPDATE);
 
         result.getRooms().forEach(room -> room.setCluster(result));
         result.getNetwork().getClusters().add(result);
@@ -107,8 +105,8 @@ public class ClusterService {
             throw new IllegalArgumentException("Id cannot be null");
         }
 
-        Cluster intoCluster = loadCluster(id1);
-        Cluster fromCluster = loadCluster(id2);
+        Cluster intoCluster = commonService.loadCluster(id1, AccessControlOperation.UPDATE);
+        Cluster fromCluster = commonService.loadCluster(id2, AccessControlOperation.UPDATE);
 
         intoCluster.setUpdatedBy(commonService.getAuthenticatedUser());
         intoCluster.getRooms().addAll(fromCluster.getRooms());
@@ -128,7 +126,7 @@ public class ClusterService {
             throw new IllegalArgumentException("Id and Cluster cannot be null");
         }
         saveCluster(splitCluster);
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
 
         cluster.getRooms().removeAll(splitCluster.getRooms());
         cluster.getRaspberryPis().removeAll(splitCluster.getRaspberryPis());
@@ -136,7 +134,7 @@ public class ClusterService {
     }
 
     public void activateEcoMode(Long id) {
-        Cluster cluster = loadCluster(id);
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
         cluster.getRooms().forEach(r -> r.setEcoModeEnabled(true));
     }
 }

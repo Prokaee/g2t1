@@ -115,4 +115,12 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
                 throw e;
         }
     }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.getNetwork().getUsers().contains(user))){
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this cluster", user.getUsername()));
+        }
+    }
 }

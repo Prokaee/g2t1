@@ -6,6 +6,7 @@ import at.qe.skeleton.repositories.NetworkRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -21,25 +22,22 @@ public class NetworkService {
         this.commonService = commonService;
     }
 
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Network> getAllNetworks() {
         return Set.copyOf(networkRepository.findAll());
     }
 
-    public Network loadNetwork(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-
-        return networkRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Network with id " + id + " not found")
-        );
-    }
 
     public Network saveNetwork(Network network) {
         if (network == null) {
             throw new IllegalArgumentException("Network cannot be null");
         }
-
+        if(!network.isNew()){
+            commonService.loadNetwork(network.getId(), AccessControlOperation.UPDATE);
+        }
+        else {
+            commonService.authorizeCreateOperation(network);
+        }
         Userx currentUser = commonService.getAuthenticatedUser();
         if (network.isNew()) {
             network.setCreatedBy(currentUser);
@@ -53,6 +51,7 @@ public class NetworkService {
         if (id == null) {
             throw new IllegalArgumentException("Network id cannot be null");
         }
+        commonService.loadNetwork(id, AccessControlOperation.DELETE);
         networkRepository.deleteById(id);
     }
 
@@ -62,4 +61,6 @@ public class NetworkService {
         }
         deleteNetwork(network.getId());
     }
+
+
 }

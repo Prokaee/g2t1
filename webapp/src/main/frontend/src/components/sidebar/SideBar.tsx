@@ -1,0 +1,119 @@
+import React from 'react';
+import '../../styles/SideBar.css';
+import SideBarButton from './SideBarButton';
+import {useUser} from "../../Contexts/AuthenticatedUserContext";
+import {UserxRole} from "../../generated-skeleton-api";
+import {
+    BuildingRoute,
+    ClusterRoute,
+    ManageUsersRoute,
+    NetworkRoute,
+    NotificationRoute,
+    RoomRoute,
+    SetupRoute
+} from "../../routes";
+
+interface SidebarOption {
+    text: string;
+    icon: string;
+    focused?: boolean;
+    canSee: UserxRole[];
+    url?: string;
+}
+
+const SidebarComponent: React.FC = () => {
+    const userCtx = useUser();
+
+    const sidebarOptions: SidebarOption[] = [
+        {
+            text: "Networks",
+            icon: "pi-sitemap",
+            focused: true,
+            canSee: [UserxRole.SYSTEM_ADMIN],
+            url: NetworkRoute.url,
+        },
+        {
+            text: "Playlists",
+            icon: "pi-list",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+        },
+        {
+            text: "Buildings",
+            icon: "pi-building",
+            canSee: [UserxRole.SYSTEM_ADMIN],
+            url: BuildingRoute.url
+        },
+        {
+            text: "Users",
+            icon: "pi-user-edit",
+            canSee: [UserxRole.SYSTEM_ADMIN],
+            url: ManageUsersRoute.url,
+        },
+        {
+            text: "Rooms",
+            icon: "pi pi-th-large",
+            canSee: [UserxRole.NET_ADMIN],
+            url: RoomRoute.url,
+        },
+        {
+            text: "Cluster",
+            icon: "pi pi-server",
+            canSee: [UserxRole.NET_ADMIN, UserxRole.NET_USER],
+            url: ClusterRoute.url
+        },
+        {
+            text: "Notifications",
+            icon: "pi pi-bell",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: NotificationRoute.url
+        },
+        {
+            text: "Setup",
+            icon: "pi pi-cog",
+            canSee: [UserxRole.NET_ADMIN],
+            url: SetupRoute.url
+        },
+        {
+            text: "Logout",
+            icon: "pi pi-sign-out",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN, UserxRole.SYSTEM_ADMIN],
+            url: "/logout"
+        }
+    ];
+
+    const hasPermission = (roles: UserxRole[]): boolean => {
+        return roles.some(role => {
+            switch (role) {
+                case UserxRole.SYSTEM_ADMIN:
+                    return userCtx.isAdmin();
+                case UserxRole.NET_ADMIN:
+                    return userCtx.isManager();
+                case UserxRole.NET_USER:
+                    return userCtx.isEmployee();
+                default:
+                    return false;
+            }
+        });
+    };
+
+    return (
+        <div className="sidebar-container">
+            <div className="sidebar-logo-wrapper">
+                <img src="/logo900.png" alt="logo"/>
+            </div>
+            {sidebarOptions
+                .filter(option => hasPermission(option.canSee))
+                .map((option, index) => (
+                    <SideBarButton
+                        key={index}
+                        text={option.text}
+                        icon={option.icon}
+                        focused={option.focused}
+                        url={option.url}
+                    />
+                ))}
+        </div>
+    );
+}
+
+export default SidebarComponent;

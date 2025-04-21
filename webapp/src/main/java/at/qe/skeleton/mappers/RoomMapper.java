@@ -17,14 +17,16 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
     private final ClusterService clusterService;
     private final SensorStationService sensorStationService;
     private final SpeakerService speakerService;
+    private final CommonService commonService;
 
     @Autowired
-    public RoomMapper(RoomService roomService, BuildingService buildingService, ClusterService clusterService, SensorStationService sensorStationService, SpeakerService speakerService) {
+    public RoomMapper(RoomService roomService, BuildingService buildingService, ClusterService clusterService, SensorStationService sensorStationService, SpeakerService speakerService, CommonService commonService) {
         this.roomService = roomService;
         this.buildingService = buildingService;
         this.clusterService = clusterService;
         this.sensorStationService = sensorStationService;
         this.speakerService = speakerService;
+        this.commonService = commonService;
     }
 
     @Override
@@ -54,16 +56,16 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         }
         Room room = new Room();
         if (dto.id() != null) {
-            room = roomService.loadRoom(dto.id());
+            room = commonService.loadRoom(dto.id());
         }
         room.setName(dto.name());
         room.setNightModeEnabled(dto.nightModeEnabled());
         room.setStartTime(dto.startTime());
         room.setEndTime(dto.endTime());
-        room.setBuilding(buildingService.loadBuilding(dto.building()));
-        room.setCluster(clusterService.loadCluster(dto.cluster()));
-        room.setSensorStations(dto.sensorStations().stream().map(sensorStationService::loadSensorStation).collect(Collectors.toSet()));
-        room.setSpeakers(dto.speakers().stream().map(speakerService::loadSpeaker).collect(Collectors.toSet()));
+        room.setBuilding(commonService.loadBuilding(dto.building()));
+        room.setCluster(commonService.loadCluster(dto.cluster()));
+        room.setSensorStations(dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet()));
+        room.setSpeakers(dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()));
         room.setEcoModeEnabled(dto.ecoModeEnabled());
         room.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
         return room;

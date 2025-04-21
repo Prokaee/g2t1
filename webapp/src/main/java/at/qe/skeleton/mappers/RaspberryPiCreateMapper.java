@@ -4,17 +4,16 @@ import at.qe.skeleton.dtos.RaspberryPiCreateDTO;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SensorStationService;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RaspberryPiCreateMapper implements DTOMapper<RaspberryPi, RaspberryPiCreateDTO> {
-    private final ClusterService clusterService;
-    private final SensorStationService sensorStationService;
+    private final CommonService commonService;
 
-    public RaspberryPiCreateMapper(ClusterService clusterService, SensorStationService sensorStationService) {
-        this.clusterService = clusterService;
-        this.sensorStationService = sensorStationService;
+    public RaspberryPiCreateMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -29,7 +28,7 @@ public class RaspberryPiCreateMapper implements DTOMapper<RaspberryPi, Raspberry
         }
 
         RaspberryPi entity = new RaspberryPi();
-        entity.setCluster(clusterService.loadCluster(dto.cluster()));
+        entity.setCluster(commonService.loadCluster(dto.cluster()));
         return entity;
     }
 }

@@ -7,6 +7,7 @@ import at.qe.skeleton.mappers.RoomCreateMapper;
 import at.qe.skeleton.mappers.RoomMapper;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.Room;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RoomService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -34,10 +35,13 @@ public class RoomMapperTest {
     @Autowired
     private RoomService roomService;
 
+    @Autowired
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Room room = roomService.loadRoom(1L);
+        Room room = commonService.loadRoom(1L);
 
         RoomDTO dto = roomMapper.mapTo(room);
 
@@ -179,7 +183,7 @@ public class RoomMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDTOCollectionMapping() {
-        Room room = roomService.loadRoom(1L);
+        Room room = commonService.loadRoom(1L);
         int sensorStations = room.getSensorStations().size();
         int speakers = room.getSpeakers().size();
 

@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.ClusterDTO;
 import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,13 +23,15 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/cluster")
 public class ClusterController {
+    private final CommonService commonService;
     private final ClusterService clusterService;
     private final ClusterMapper clusterMapper;
     private final NetworkService networkService;
     private final ClusterCreateMapper clusterCreateMapper;
 
     @Autowired
-    public ClusterController(ClusterService clusterService, ClusterMapper clusterMapper, NetworkService networkService, ClusterCreateMapper clusterCreateMapper) {
+    public ClusterController(CommonService commonService, ClusterService clusterService, ClusterMapper clusterMapper, NetworkService networkService, ClusterCreateMapper clusterCreateMapper) {
+        this.commonService = commonService;
         this.clusterService = clusterService;
         this.clusterMapper = clusterMapper;
         this.networkService = networkService;
@@ -43,7 +46,7 @@ public class ClusterController {
             @Parameter(name = "id", description = "The id of the Network to get Clusters from.")
             @PathVariable Long id) {
         return ResponseEntity
-                .ok(networkService.loadNetwork(id).getClusters().stream()
+                .ok(commonService.loadNetwork(id).getClusters().stream()
                         .map(clusterMapper::mapTo)
                         .collect(Collectors.toSet()));
     }
@@ -92,7 +95,7 @@ public class ClusterController {
     public ResponseEntity<Void> deleteCluster(
             @Parameter(name = "id", description = "Cluster deleted.")
             @PathVariable Long id) {
-        clusterService.deleteCluster(clusterService.loadCluster(id));
+        clusterService.deleteCluster(commonService.loadCluster(id));
         return ResponseEntity.noContent().build();
     }
 
