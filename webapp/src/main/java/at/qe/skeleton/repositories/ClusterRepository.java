@@ -21,4 +21,6 @@ public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
     @Modifying
     @Query("DELETE FROM Cluster")
     void deleteAll();
+
+    Optional<Cluster> findByName(String name);
 }

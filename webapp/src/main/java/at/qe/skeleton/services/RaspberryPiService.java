@@ -1,17 +1,64 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+
+import java.util.Collection;
 
 @Service
 public class RaspberryPiService {
     private final RaspberryPiRepository raspberryPiRepository;
 
+    private final ClusterRepository clusterRepository;
+
+    private final CommonService commonService;
+
     @Autowired
-    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository) {
+    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository, ClusterRepository clusterRepository, CommonService commonService) {
         this.raspberryPiRepository = raspberryPiRepository;
+        this.clusterRepository = clusterRepository;
+        this.commonService = commonService;
+    }
+
+    @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+    public Collection<RaspberryPi> findAll() {
+        return raspberryPiRepository.findAll();
+    }
+
+    public RaspberryPi save(RaspberryPi raspberryPi) {
+        RaspberryPi original;
+        if(raspberryPi.isNew()){
+            commonService.authorizeCreateOperation(raspberryPi);
+            original = raspberryPi;
+        }
+        else{
+            original = commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+            original.setCluster(raspberryPi.getCluster());
+            original.setSensorStations(raspberryPi.getSensorStations());
+        }
+        Cluster cluster = commonService.loadCluster(original.getCluster().getId());
+        cluster.getRaspberryPis().add(original);
+        raspberryPiRepository.save(original);
+        clusterRepository.save(cluster);
+        return original;
+    }
+
+    private void deleteRaspberryPi(Long id) {
+        RaspberryPi raspberryPi = commonService.loadRaspberryPi(id, AccessControlOperation.DELETE);
+        Cluster cluster = commonService.loadCluster(raspberryPi.getCluster().getId());
+        cluster.getRaspberryPis().remove(raspberryPi);
+        raspberryPiRepository.delete(raspberryPi);
+        clusterRepository.save(cluster);
+    }
+
+    public void deleteRaspberryPi(RaspberryPi raspberryPi) {
+        deleteRaspberryPi(raspberryPi.getId());
     }
 }

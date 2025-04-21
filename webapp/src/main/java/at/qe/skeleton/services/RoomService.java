@@ -1,5 +1,7 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.model.Building;
+import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.*;
 import jakarta.validation.ConstraintViolationException;
@@ -36,7 +38,7 @@ public class RoomService{
     }
 
     public Room save(Room room) {
-        Room original = room;
+        Room original;
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
             original.setName(room.getName());
@@ -45,32 +47,35 @@ public class RoomService{
             original.setEndTime(room.getEndTime());
             original.setBuilding(room.getBuilding());
             original.setCluster(room.getCluster());
+            original.setSpeakers(room.getSpeakers());
+            original.setSensorStations(room.getSensorStations());
         }
         else{
+            original = room;
             commonService.authorizeCreateOperation(original);
         }
-        original.getCluster().getRooms().add(original);
-        original.getBuilding().getRooms().add(original);
+        Cluster cluster = commonService.loadCluster(original.getCluster().getId());
+        Building building = commonService.loadBuilding(original.getBuilding().getId());
 
-        try{
-            roomRepository.save(original);
-        }
-        catch (ConstraintViolationException c){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Room violates some constraints: " + c.getConstraintViolations().toString());
-        }
+        //cluster.getRooms().add(original);
+        //building.getRooms().add(original);
 
-        buildingRepository.save(original.getBuilding());
-        clusterRepository.save(original.getCluster());
+        roomRepository.save(original);
+        //clusterRepository.save(cluster);
+        //buildingRepository.save(building);
+
         return original;
     }
 
     private void deleteRoom(Long id){
         Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
-        room.getBuilding().getRooms().remove(room);
-        room.getCluster().getRooms().remove(room);
-        buildingRepository.save(room.getBuilding());
-        clusterRepository.save(room.getCluster());
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
+        building.getRooms().remove(room);
+        cluster.getRooms().remove(room);
         roomRepository.delete(room);
+        clusterRepository.save(room.getCluster());
+        buildingRepository.save(building);
     }
 
     public void deleteRoom(Room room){
