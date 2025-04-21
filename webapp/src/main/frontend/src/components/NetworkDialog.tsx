@@ -1,9 +1,19 @@
 import React, {useEffect, useState} from "react";
 import {Dialog} from "primereact/dialog";
-import {NetworkControllerApi, NetworkDTO} from "../generated-skeleton-api";
+import {
+    AdminControllerApi,
+    NetworkControllerApi,
+    NetworkCreateDTO,
+    NetworkDTO,
+    UserxDTO
+} from "../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
+import {DataTable} from "primereact/datatable";
+import {Column} from "primereact/column";
+import {MultiSelect} from "primereact/multiselect";
 
+/** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
     dialogVisibility: boolean;
     setDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
@@ -13,13 +23,18 @@ interface NetworkDialogProps {
     isNewNetwork: boolean;
 }
 
+/** Dialog component for creating or editing a network */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
     dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork}) => {
 
     const [name, setName] = useState<string>("");
     const [resetName, setResetName] = useState<boolean>(false);
+    const [allUsers, setAllUsers] = useState<UserxDTO[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [networkUsers, setNetworkUsers] = useState<UserxDTO[]>([]);
+    const [selectedUsers, setSelectedUsers] = useState<UserxDTO[]>([]);
 
-
+    /** Pre-fill name field when editing or clear it when creating */
     useEffect(() => {
         if (!isNewNetwork && selectedNetwork) {
             setName(selectedNetwork.name || "")
@@ -28,23 +43,82 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         }
     }, [selectedNetwork, isNewNetwork, resetName])
 
-    // TODO: create useEffect hook to fetch members of network
+    /** Sync users in network and selected users when selected network changes */
+    useEffect(() => {
+        if (isNewNetwork) {
+            setNetworkUsers([]);
+            setSelectedUsers([]);
+            setName("");
+        } else if (selectedNetwork) {
+            setName(selectedNetwork.name || "");
+            const matchedUsers = allUsers.filter(user =>
+                selectedNetwork.users?.includes(user.id?.valueOf() as number)
+            );
+            setNetworkUsers(matchedUsers);
+            setSelectedUsers(matchedUsers);
+        }
+    }, [selectedNetwork, allUsers, isNewNetwork, resetName]);
 
+    /** Fetch all existing users on component mount */
+    useEffect(() => {
+        const fetchAllUsers = async () => {
+            try {
+                const adminController = new AdminControllerApi();
+                const allUsersData = await adminController.getAllUsers({withCredentials: true}).then(response => response.data);
+                console.log(allUsersData);
+                setAllUsers(allUsersData);
+            } catch (error: any) {
+                console.error('Error fetching users:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchAllUsers();
+    }, []);
+
+    // TODO: create useEffect hook to fetch members of network
+    useEffect(() => {
+        const fetchUsersOfNetwork = async () => {
+            setLoading(true);
+            try {
+                // TODO: add fetching logic once the controller is implemented
+                setNetworkUsers(allUsers.slice(0, 3));
+            } catch (error: any) {
+                console.error('Error fetching users of network:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchUsersOfNetwork();
+    }, [selectedNetwork, allUsers]);
+
+    /** Handle cancel button: close dialog and reset fields */
     const handleCancel = () => {
         setDialogVisibility(false);
         setResetName(!resetName);
     }
 
+    /** Handle save: create or update a network depending on isNewNetwork */
     const handleSave = async () => {
         const networkController = new NetworkControllerApi();
 
+        /** Create a new network */
         if (isNewNetwork) {
-            const newNetworkDTO: NetworkDTO = {
-                name: name
+            const newNetworkDTO: NetworkCreateDTO = {
+                name: name,
+                clusters: [],
+                users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
             try {
+                console.log("create", newNetworkDTO);
                 const newNetwork = await networkController
-                    .createNetwork({ networkCreateDTO: newNetworkDTO })
+                    .createNetwork({ networkCreateDTO: newNetworkDTO },
+                        {
+                            headers: { "Content-Type": "application/json" },
+                            withCredentials: true
+                        })
                     .then((response) => response.data);
 
                 setNetworks([...networks, newNetwork]);
@@ -53,15 +127,22 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 // TODO: Toast message
             }
         } else {
+            /** Update existing network */
             if (!selectedNetwork?.id) return;
+            console.log("update", selectedNetwork);
 
             const updatedNetwork: NetworkDTO = {
-                ...selectedNetwork,
-                name: name
+                id: selectedNetwork.id,
+                name: name,
+                clusters: [],
+                users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
 
             try {
-                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork });
+                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {
+                    headers: { "Content-Type": "application/json" },
+                    withCredentials: true
+                });
 
                 setNetworks(
                     networks.map((network) =>
@@ -78,6 +159,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     };
 
 
+    /** Handle delete: remove a network */
     const handleDelete = async () => {
         console.log("delete", selectedNetwork?.id);
         if (!selectedNetwork?.id) return;
@@ -95,7 +177,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         setDialogVisibility(false);
     };
 
-
+    /** Footer buttons for the Dialog */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
@@ -122,6 +204,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             onHide={handleCancel}
             modal
         >
+            {/* Input field for network name */}
             <div className="p-field">
                 <InputText
                     id="networkName"
@@ -133,7 +216,46 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 />
             </div>
 
+            {/* temporary logic to display ids of users in network until controller is ready */}
+            <div className="p-field">
+                {selectedNetwork?.users?.map((user, index) => (
+                    <ul key={index}>
+                        <li>{user}</li>
+                    </ul>
+                ))}
+            </div>
+
             {/* TODO: list of all users in network and option to add/remove users */}
+            {/* list of all users in network */}
+            {!isNewNetwork && (
+                <div className="p-field" style={{ marginTop: "20px" }}>
+                    <h3>Users in Network:</h3>
+                    {networkUsers && networkUsers.length > 0 ? (
+                        <DataTable value={networkUsers} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
+                            <Column field="firstName" header="First Name" />
+                            <Column field="lastName" header="Last Name" />
+                        </DataTable>
+                    ) : (
+                        <p>No users in this network.</p>
+                    )}
+                </div>
+            )}
+
+            {/* multiselect to add/remove users of network */}
+            <MultiSelect
+                value={selectedUsers}
+                options={allUsers}
+                onChange={(e) => setSelectedUsers(e.value)}
+                optionLabel="username"
+                placeholder="Select users"
+                display="chip"
+                loading={loading}
+                style={{ width: '100%', marginTop: '10px' }}
+                filter
+            />
+
+            {/* TODO: list of all clusters in network */}
+
 
 
         </Dialog>
