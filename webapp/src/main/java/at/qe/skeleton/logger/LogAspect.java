@@ -131,7 +131,7 @@ public class LogAspect {
         Userx currentUser;
         try {
             currentUser = commonService.getAuthenticatedUser();
-        } catch (Exception e) {
+        } catch (Throwable e) {
             currentUser = null;
         }
 
