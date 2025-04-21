@@ -28,7 +28,7 @@ public class RoomController {
     @ApiResponse(responseCode = "403", description = "User is not authenticated to fetch all rooms of the system")
     @GetMapping("")
     public ResponseEntity<Collection<RoomDTO>> getAllRooms(){
-        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>())));
+        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>(), false, false)));
     }
 
     @Operation(summary = "Get all Rooms of a cluster", description = "Get all Rooms of a specific cluster by id")
@@ -38,7 +38,7 @@ public class RoomController {
     @GetMapping("/cluster/{id}")
     public ResponseEntity<Collection<RoomDTO>> getRoomByCluster(
             @Parameter(description = "Id of the cluster") @PathVariable Long id) {
-        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, id, new HashSet<>(), new HashSet<>())));
+        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, id, new HashSet<>(), new HashSet<>(), false, false)));
     }
 
     @Operation(summary = "Get a Room", description = "Fetch a specific Room by id")
@@ -48,7 +48,7 @@ public class RoomController {
     @GetMapping("/{id}")
     public ResponseEntity<RoomDTO> getRoom(
             @Parameter(description = "Id of the room") @PathVariable Long id){
-        return ResponseEntity.ok(new RoomDTO(id, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>()));
+        return ResponseEntity.ok(new RoomDTO(id, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>(), false, false));
     }
 
     @Operation(summary = "update a room", description = "Update a specific room by id with a RoomDTO")
@@ -70,7 +70,7 @@ public class RoomController {
     @ApiResponse(responseCode = "409", description = "The created Room violates one or more constraints")
     @PostMapping("")
     public ResponseEntity<RoomDTO> createRoom(@Valid @RequestBody RoomCreateDTO roomCreateDTO){
-        return ResponseEntity.ok(new RoomDTO(1L, roomCreateDTO.name(), false, null, null, roomCreateDTO.building(), roomCreateDTO.cluster(), new HashSet<>(), new HashSet<>()));
+        return ResponseEntity.ok(new RoomDTO(1L, roomCreateDTO.name(), false, null, null, roomCreateDTO.building(), roomCreateDTO.cluster(), new HashSet<>(), new HashSet<>(), false, false));
     }
 
     @Operation(summary = "Delete a room", description = "Delete a specific room by id")

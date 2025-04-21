@@ -85,4 +85,16 @@ public class RaspberryPiController {
     ){
         return ResponseEntity.ok().build();
     }
+
+    @Operation(summary = "Registration of a raspberryPi", description = "Register a raspberryPi by its id")
+    @ApiResponse(responseCode = "200", description = "The RaspberryPi was registered successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id no RaspberryPi was found")
+    @ApiResponse(responseCode = "403", description = "The generated raspberryPiID does not match with the provided one")
+    @ApiResponse(responseCode = "400", description = "The given RaspberryPiDTO was invalid")
+    @PatchMapping("/register/{id}")
+    public ResponseEntity<Void> registerRaspberryPi(
+            @Parameter(description = "Id of the raspberryPi")@PathVariable Long id,
+            @Valid @RequestBody RaspberryPiDTO raspberryPiDTO){
+        return ResponseEntity.ok().build();
+    }
 }

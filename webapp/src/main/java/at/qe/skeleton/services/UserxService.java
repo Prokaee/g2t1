@@ -29,10 +29,13 @@ public class UserxService implements UserDetailsService {
 
   private final PasswordEncoder passwordEncoder;
 
+  private final CommonService commonService;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
+      this.commonService = commonService;
   }
 
   /**
@@ -71,9 +74,9 @@ public class UserxService implements UserDetailsService {
         throw new UsernameDuplicateException("Username " + user.getUsername() + " not available");
       }
       user.setPassword(passwordEncoder.encode(user.getPassword()));
-      user.setCreateUser(getAuthenticatedUser());
+      user.setCreateUser(commonService.getAuthenticatedUser());
     } else {
-      user.setUpdateUser(getAuthenticatedUser());
+      user.setUpdateUser(commonService.getAuthenticatedUser());
     }
     return userRepository.save(user);
   }
@@ -85,23 +88,12 @@ public class UserxService implements UserDetailsService {
    */
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
-    // :TODO: write some audit log stating who and when this user was permanently deleted.
     Optional<Userx> userOpt = userRepository.findById(user.getId());
     userOpt.ifPresent(userx -> userRepository.delete(userx));
   }
 
   public Userx getUserByUsername(String username) {
     return userRepository.findFirstByUsername(username).orElse(null);
-  }
-
-  /**
-   * Returns the currently authenticated user.
-   *
-   * @return the authenticated user or null
-   */
-  public Userx getAuthenticatedUser() {
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    return userRepository.findFirstByUsername(auth.getName()).orElse(null);
   }
 
   /**
@@ -115,5 +107,14 @@ public class UserxService implements UserDetailsService {
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     return userRepository.findFirstByUsername(username)
         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+  }
+
+  /**
+   * Returns the currently authenticated user.
+   *
+   * @return the authenticated user or null
+   */
+  public Userx getAuthenticatedUser() {
+    return commonService.getAuthenticatedUser();
   }
 }

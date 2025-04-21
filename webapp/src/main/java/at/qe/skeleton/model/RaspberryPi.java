@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +15,7 @@ import java.util.Set;
 @Entity
 @Getter
 @Setter
-public class RaspberryPi extends GrooveTrailDevice implements Serializable, Persistable<Long> {
+public class RaspberryPi extends GrooveTrailDevice {
 
     private static final long serialVersionUID = 1L;
 
@@ -27,13 +28,14 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @Column
     private Long generateId;
 
+    @Column
+    private String ipAddress;
+
     @ManyToOne
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi")
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)
     private Set<SensorStation> sensorStations = new HashSet<>();
-
-    ///* implement later in service-classes
 
     @PostPersist
     public void generateId() {
@@ -45,5 +47,39 @@ public class RaspberryPi extends GrooveTrailDevice implements Serializable, Pers
     @Override
     public boolean isNew() {
         return false;
+    }
+
+    @Override
+    public String toString() {
+        return "RaspberryPi{" +
+                "id=" + id +
+                ", generateId=" + generateId +
+                '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this raspberryPi", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this raspberryPi", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.cluster.getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this raspberryPi", user.getUsername()));
+        }
     }
 }

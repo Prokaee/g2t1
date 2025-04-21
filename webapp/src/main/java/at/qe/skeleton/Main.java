@@ -3,6 +3,7 @@ package at.qe.skeleton;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 /**
@@ -12,6 +13,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
  * This class is part of the skeleton project provided for students of the
  * course "Software Engineering" offered by the University of Innsbruck.
 */
+@EnableAspectJAutoProxy
 @SpringBootApplication
 @EnableMethodSecurity(prePostEnabled = true)
 public class Main extends SpringBootServletInitializer {

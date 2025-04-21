@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,13 +9,14 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
 @Getter
 @Setter
 @Entity
-public class Cluster implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Cluster extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -34,18 +36,20 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     @ManyToOne
     private Playlist playlist2;
 
-    @ManyToOne
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Network network;
 
-    @OneToMany(mappedBy = "cluster")
-    private Set<RaspberryPi> raspberryPis;
+    @ManyToOne
+    private Userx createdBy;
 
-    @OneToMany(mappedBy = "cluster")
-    private Set<Room> rooms;
+    @ManyToOne
+    private Userx updatedBy;
 
-    private boolean ecoModeEnabled;
-    private boolean timedPlaybackEnabled;
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    private Set<Room> rooms = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {
@@ -65,6 +69,14 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
     }
 
     @Override
+    public String toString() {
+        return "Cluster{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (obj == null) {
             return false;
@@ -73,5 +85,42 @@ public class Cluster implements Persistable<Long>, Serializable, Comparable<Song
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            Network network = this.getNetwork();
+            if (!network.getUsers().contains(user)) {
+                throw new SecurityException(String.format("User %s is not authorized to load this cluster", user.getUsername()));
+            }
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this cluster", user.getUsername()));
+        UserxRole role = getHighestRole(user);
+        switch (role){
+            case SYSTEM_ADMIN:
+                break;
+            case NET_ADMIN:
+                Network network = this.getNetwork();
+                if (!network.getUsers().contains(user)) {
+                    throw e;
+                }
+                break;
+            default:
+                throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.getNetwork().getUsers().contains(user))){
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this cluster", user.getUsername()));
+        }
     }
 }

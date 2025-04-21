@@ -1,6 +1,7 @@
 package at.qe.skeleton.model;
 
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +16,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Room implements Persistable<Long>, Serializable {
+public class Room extends AccessControl implements Persistable<Long>, Serializable, Loggable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -25,24 +26,28 @@ public class Room implements Persistable<Long>, Serializable {
     @Column(unique = true)
     private String name;
     @Column
-    Boolean nightModeEnabled;
+    private Boolean nightModeEnabled;
     @Column
-    LocalTime startTime;
+    private LocalTime startTime;
     @Column
-    LocalTime endTime;
+    private LocalTime endTime;
 
     @ManyToOne(optional = false)
-    Building building;
+    private Building building;
 
     @ManyToOne
-    Cluster cluster;
+    private Cluster cluster;
 
-    @OneToMany(mappedBy = "room")
-    Set<Speaker> speakers = new HashSet<>();
+    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    private Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room")
-    Set<SensorStation> sensorStations = new HashSet<>();
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    private Set<SensorStation> sensorStations = new HashSet<>();
 
+    @Column
+    private boolean ecoModeEnabled;
+    @Column
+    private boolean timedPlaybackEnabled;
 
     @Override
     public int hashCode() {
@@ -63,5 +68,39 @@ public class Room implements Persistable<Long>, Serializable {
     @Override
     public boolean isNew() {
         return id == null;
+    }
+
+    @Override
+    public String toString() {
+        return "Room{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this room", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.cluster.getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this room", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.cluster.getNetwork().getUsers().contains(user) ) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.cluster.getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create this room", user.getUsername()));
+        }
     }
 }
