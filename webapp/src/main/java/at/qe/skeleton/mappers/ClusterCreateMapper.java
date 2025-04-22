@@ -28,7 +28,6 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
             return null;
         }
         Cluster entity = new Cluster();
-        entity.setTimedPlaybackStart(dto.timedPlaybackStart());
         entity.setPlaylist1(commonService.loadPlaylist(dto.playlist1()));
         entity.setPlaylist2(commonService.loadPlaylist(dto.playlist2()));
         entity.setNetwork(commonService.loadNetwork(dto.network()));

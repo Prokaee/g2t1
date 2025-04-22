@@ -54,7 +54,6 @@ public class ClusterMapperTest {
         Long existingId = 1L;
         ClusterDTO clusterDTO = new ClusterDTO(
                 existingId,
-                LocalTime.of(0, 0, 0),
                 1L,
                 2L,
                 1L,
@@ -75,7 +74,6 @@ public class ClusterMapperTest {
     public void testMapFromNewDTO() {
         ClusterDTO clusterDTO = new ClusterDTO(
                 null,
-                LocalTime.of(0, 0, 0),
                 1L,
                 2L,
                 1L,
@@ -105,7 +103,6 @@ public class ClusterMapperTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapFromExistingCreateDTO() {
         ClusterCreateDTO clusterCreateDTO = new ClusterCreateDTO(
-                LocalTime.of(0, 0, 0),
                 1L,
                 2L,
                 1L,
@@ -125,7 +122,6 @@ public class ClusterMapperTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapFromNewCreateDTO() {
         ClusterCreateDTO clusterCreateDTO = new ClusterCreateDTO(
-                LocalTime.of(0, 0, 0),
                 1L,
                 2L,
                 1L,
@@ -146,7 +142,6 @@ public class ClusterMapperTest {
         Long nonExistingId = 3000L;
         ClusterDTO clusterDTO = new ClusterDTO(
                 nonExistingId,
-                LocalTime.of(0, 0, 0),
                 1L,
                 2L,
                 1L,

@@ -30,7 +30,6 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
         }
         return new ClusterDTO(
                 entity.getId(),
-                entity.getTimedPlaybackStart(),
                 entity.getPlaylist1().getId(),
                 entity.getPlaylist2().getId(),
                 entity.getNetwork().getId(),
@@ -55,7 +54,6 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
             entity = commonService.loadCluster(dto.id());
         }
 
-        entity.setTimedPlaybackStart(dto.timedPlaybackStart());
         entity.getRaspberryPis().clear();
         entity.getRaspberryPis().addAll(
                 dto.raspberryPis().stream()
