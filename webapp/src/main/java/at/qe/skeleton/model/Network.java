@@ -28,16 +28,17 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     @Column()
     private String name;
 
+    @DiffIgnore
     @ManyToOne
     private Userx createdBy;
 
+    @DiffIgnore
     @ManyToOne
     private Userx updatedBy;
 
     @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
     private Set<Cluster> clusters = new HashSet<>();
 
-    @DiffIgnore
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "Network_User",
