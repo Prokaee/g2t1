@@ -56,7 +56,9 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
             entity = commonService.loadNetwork(dto.id());
         }
 
-        entity.setClusters(dto.clusters().stream()
+        entity.getClusters().clear();  // This clears the existing clusters (without causing orphan removal)
+        entity.getClusters().addAll(
+                dto.clusters().stream()
                 .map(commonService::loadCluster)
                 .collect(Collectors.toSet()));
         entity.setUsers(dto.users().stream()

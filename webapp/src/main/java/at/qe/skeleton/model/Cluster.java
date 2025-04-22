@@ -4,6 +4,7 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
@@ -39,9 +40,11 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Network network;
 
+    @DiffIgnore
     @ManyToOne
     private Userx createdBy;
 
+    @DiffIgnore
     @ManyToOne
     private Userx updatedBy;
 
