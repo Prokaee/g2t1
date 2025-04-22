@@ -186,13 +186,24 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             )}
             <Button
                 label={isNewNetwork ? "Create" : "Save"}
-                icon="pi pi-check"
+                icon="pi pi-save"
                 onClick={handleSave}
                 disabled={!name}
                 autoFocus
             />
         </div>
     );
+
+    /** Custom template for displaying user roles nicely */
+    const rolesBodyTemplate = (rowData: UserxDTO) => {
+        if (!rowData.roles || rowData.roles.length === 0) return <span style={{ color: '#aaa' }}>No roles</span>;
+
+        return (
+            <div style={{ fontSize: '0.85rem', color: '#888' }}>
+                {rowData.roles.join(', ')}
+            </div>
+        );
+    };
 
 
     return (
@@ -234,6 +245,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         <DataTable value={networkUsers} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
                             <Column field="firstName" header="First Name" />
                             <Column field="lastName" header="Last Name" />
+                            <Column header="Roles" body={rolesBodyTemplate} />
                         </DataTable>
                     ) : (
                         <p>No users in this network.</p>
@@ -246,7 +258,23 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 value={selectedUsers}
                 options={allUsers}
                 onChange={(e) => setSelectedUsers(e.value)}
-                optionLabel="username"
+                itemTemplate={(user) => (
+                    <div>
+                        <div><strong>{user.username}</strong></div>
+                        <small style={{ color: '#888' }}>{user.roles?.join(', ')}</small>
+                    </div>
+                )}
+                selectedItemTemplate={(user) => {
+                    if (!user) return null; // <--- ADD THIS CHECK
+                    return (
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <span>{user.username}</span>
+                            <small style={{ marginLeft: 5, color: '#aaa' }}>
+                                ({user.roles?.join(', ')})
+                            </small>
+                        </div>
+                    );
+                }}
                 placeholder="Select users"
                 display="chip"
                 loading={loading}
