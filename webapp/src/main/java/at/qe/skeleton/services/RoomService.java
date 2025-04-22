@@ -57,12 +57,12 @@ public class RoomService{
         Cluster cluster = commonService.loadCluster(original.getCluster().getId());
         Building building = commonService.loadBuilding(original.getBuilding().getId());
 
-        //cluster.getRooms().add(original);
-        //building.getRooms().add(original);
+        cluster.getRooms().add(original);
+        building.getRooms().add(original);
 
         roomRepository.save(original);
-        //clusterRepository.save(cluster);
-        //buildingRepository.save(building);
+        clusterRepository.save(cluster);
+        buildingRepository.save(building);
 
         return original;
     }
