@@ -9,6 +9,7 @@ import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,6 +61,8 @@ public class NetworkControllerTest {
 
     @MockitoBean
     private UserxService userxService;
+    @Autowired
+    private CommonService commonService;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -247,7 +250,7 @@ public class NetworkControllerTest {
                 .doNothing()
                 .when(networkService).deleteNetwork(Mockito.any(Network.class));
         Mockito
-                .when(networkService.loadNetwork(Mockito.any(Long.class)))
+                .when(commonService.loadNetwork(Mockito.any(Long.class)))
                 .thenReturn(network);
 
         mockMvc

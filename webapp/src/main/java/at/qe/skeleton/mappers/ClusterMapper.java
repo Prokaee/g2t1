@@ -56,8 +56,17 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
         }
 
         entity.setTimedPlaybackStart(dto.timedPlaybackStart());
-        entity.setRaspberryPis(dto.raspberryPis().stream().map(commonService::loadRaspberryPi).collect(Collectors.toSet()));
-        entity.setRooms(dto.rooms().stream().map(commonService::loadRoom).collect(Collectors.toSet()));
+        entity.getRaspberryPis().clear();
+        entity.getRaspberryPis().addAll(
+                dto.raspberryPis().stream()
+                        .map(commonService::loadRaspberryPi)
+                        .collect(Collectors.toSet()));
+        entity.getRooms().clear();
+        entity.getRooms().addAll(
+                dto.rooms().stream()
+                        .map(commonService::loadRoom)
+                        .collect(Collectors.toSet())
+        );
         entity.setName(dto.name());
         return entity;
     }

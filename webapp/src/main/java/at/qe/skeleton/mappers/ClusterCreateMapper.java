@@ -32,8 +32,20 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
         entity.setPlaylist1(commonService.loadPlaylist(dto.playlist1()));
         entity.setPlaylist2(commonService.loadPlaylist(dto.playlist2()));
         entity.setNetwork(commonService.loadNetwork(dto.network()));
-        entity.setRaspberryPis(dto.raspberryPis().stream().map(commonService::loadRaspberryPi).collect(Collectors.toSet()));
-        entity.setRooms(dto.rooms().stream().map(commonService::loadRoom).collect(Collectors.toSet()));
+
+        entity.getRaspberryPis().clear();
+        entity.getRaspberryPis().addAll(
+                dto.raspberryPis().stream()
+                        .map(commonService::loadRaspberryPi)
+                        .collect(Collectors.toSet())
+        );
+
+        entity.getRooms().clear();
+        entity.getRooms().addAll(
+                dto.rooms().stream()
+                        .map(commonService::loadRoom)
+                        .collect(Collectors.toSet())
+        );
         entity.setName(dto.name());
         return entity;
     }
