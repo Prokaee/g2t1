@@ -64,8 +64,14 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         room.setEndTime(dto.endTime());
         room.setBuilding(commonService.loadBuilding(dto.building()));
         room.setCluster(commonService.loadCluster(dto.cluster()));
-        room.setSensorStations(dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet()));
-        room.setSpeakers(dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()));
+        room.getSensorStations().clear();
+        room.getSensorStations().addAll(
+                dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet())
+        );
+        room.getSpeakers().clear();
+        room.getSpeakers().addAll(
+                (dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()))
+        );
         room.setEcoModeEnabled(dto.ecoModeEnabled());
         room.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
         return room;
