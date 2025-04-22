@@ -61,7 +61,8 @@ public class NetworkControllerTest {
 
     @MockitoBean
     private UserxService userxService;
-    @Autowired
+
+    @MockitoBean
     private CommonService commonService;
 
     @BeforeEach
