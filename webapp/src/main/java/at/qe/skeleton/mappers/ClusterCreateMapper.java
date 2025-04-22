@@ -11,16 +11,10 @@ import java.util.stream.Collectors;
 
 @Service
 public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO> {
-    private final RaspberryPiService raspberryPiService;
-    private final RoomService roomService;
-    private final PlaylistService playlistService;
-    private final NetworkService networkService;
+    private final CommonService commonService;
 
-    public ClusterCreateMapper(RaspberryPiService raspberryPiService, RoomService roomService, PlaylistService playlistService, NetworkService networkService) {
-        this.raspberryPiService = raspberryPiService;
-        this.roomService = roomService;
-        this.playlistService = playlistService;
-        this.networkService = networkService;
+    public ClusterCreateMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -35,11 +29,11 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
         }
         Cluster entity = new Cluster();
         entity.setTimedPlaybackStart(dto.timedPlaybackStart());
-        entity.setPlaylist1(playlistService.loadPlaylist(dto.playlist1()));
-        entity.setPlaylist2(playlistService.loadPlaylist(dto.playlist2()));
-        entity.setNetwork(networkService.loadNetwork(dto.network()));
-        entity.setRaspberryPis(dto.raspberryPis().stream().map(raspberryPiService::loadRaspberryPi).collect(Collectors.toSet()));
-        entity.setRooms(dto.rooms().stream().map(roomService::loadRoom).collect(Collectors.toSet()));
+        entity.setPlaylist1(commonService.loadPlaylist(dto.playlist1()));
+        entity.setPlaylist2(commonService.loadPlaylist(dto.playlist2()));
+        entity.setNetwork(commonService.loadNetwork(dto.network()));
+        entity.setRaspberryPis(dto.raspberryPis().stream().map(commonService::loadRaspberryPi).collect(Collectors.toSet()));
+        entity.setRooms(dto.rooms().stream().map(commonService::loadRoom).collect(Collectors.toSet()));
         entity.setName(dto.name());
         return entity;
     }

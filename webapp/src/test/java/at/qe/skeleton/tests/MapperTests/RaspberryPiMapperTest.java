@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.RaspberryPiDTO;
 import at.qe.skeleton.mappers.RaspberryPiCreateMapper;
 import at.qe.skeleton.mappers.RaspberryPiMapper;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -31,10 +32,13 @@ public class RaspberryPiMapperTest {
     @Autowired
     private RaspberryPiService raspberryPiService;
 
+    @Autowired
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        RaspberryPi raspberryPi = raspberryPiService.loadRaspberryPi(1L);
+        RaspberryPi raspberryPi = commonService.loadRaspberryPi(1L);
 
         RaspberryPiDTO dto = raspberryPiMapper.mapTo(raspberryPi);
 
@@ -138,7 +142,7 @@ public class RaspberryPiMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDTOCollectionMapping() {
-        RaspberryPi raspberryPi = raspberryPiService.loadRaspberryPi(1L);
+        RaspberryPi raspberryPi = commonService.loadRaspberryPi(1L);
         int sensorStations = raspberryPi.getSensorStations().size();
 
         RaspberryPiDTO dto = raspberryPiMapper.mapTo(raspberryPi);

@@ -12,14 +12,14 @@ import java.util.Map;
 public class LogFactory {
     private final Map<Class<? extends Persistable<Long>>, UpdateLogger> logs = new HashMap<>();
 
-    public LogFactory(BuildingService buildingService, ClusterService clusterService, PlaylistService playlistService, UserxService userxService, NetworkService networkService, RoomService roomService, SpeakerService SpeakerService, SongService SongService) {
-        logs.put(Building.class, new BuildingLogger(buildingService));
-        logs.put(Cluster.class, new ClusterLogger(clusterService));
-        logs.put(Network.class, new NetworkLogger(networkService));
-        logs.put(Playlist.class, new PlaylistLogger(playlistService));
-        logs.put(Room.class, new RoomLogger(roomService));
-        logs.put(Song.class, new SongLogger(SongService));
-        logs.put(Speaker.class, new SpeakerLogger(SpeakerService));
+    public LogFactory(BuildingService buildingService, CommonService commonService, PlaylistService playlistService, UserxService userxService, NetworkService networkService, RoomService roomService, SpeakerService SpeakerService, SongService SongService) {
+        logs.put(Building.class, new BuildingLogger(commonService));
+        logs.put(Cluster.class, new ClusterLogger(commonService));
+        logs.put(Network.class, new NetworkLogger(commonService));
+        logs.put(Playlist.class, new PlaylistLogger(commonService));
+        logs.put(Room.class, new RoomLogger(commonService));
+        logs.put(Song.class, new SongLogger(commonService));
+        logs.put(Speaker.class, new SpeakerLogger(commonService));
         logs.put(Userx.class, new UserxLogger(userxService));
     }
 

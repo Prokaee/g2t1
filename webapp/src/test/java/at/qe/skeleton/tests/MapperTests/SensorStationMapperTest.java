@@ -7,6 +7,7 @@ import at.qe.skeleton.mappers.SensorStationCreateMapper;
 import at.qe.skeleton.mappers.SensorStationMapper;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.SensorStation;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SensorStationService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
@@ -31,10 +32,13 @@ public class SensorStationMapperTest {
     @Autowired
     private SensorStationService sensorStationService;
 
+    @Autowired
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        SensorStation sensorStation = sensorStationService.loadSensorStation(1L);
+        SensorStation sensorStation = commonService.loadSensorStation(1L);
 
         SensorStationDTO dto = sensorStationMapper.mapTo(sensorStation);
 

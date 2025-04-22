@@ -2,6 +2,7 @@ package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.SensorStationDTO;
 import at.qe.skeleton.model.SensorStation;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import at.qe.skeleton.services.RoomService;
 import at.qe.skeleton.services.SensorStationService;
@@ -10,15 +11,11 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class SensorStationMapper implements DTOMapper<SensorStation, SensorStationDTO> {
-    private final SensorStationService sensorStationService;
-    private final RoomService roomService;
-    private final RaspberryPiService raspberryPiService;
+    private final CommonService commonService;
 
     @Autowired
-    public SensorStationMapper(SensorStationService sensorStationService, RoomService roomService, RaspberryPiService raspberryPiService) {
-        this.sensorStationService = sensorStationService;
-        this.roomService = roomService;
-        this.raspberryPiService = raspberryPiService;
+    public SensorStationMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
 
     @Override
@@ -40,10 +37,10 @@ public class SensorStationMapper implements DTOMapper<SensorStation, SensorStati
         }
         SensorStation sensorStation = new SensorStation();
         if (dto.id() != null) {
-            sensorStation = sensorStationService.loadSensorStation(dto.id());
+            sensorStation = commonService.loadSensorStation(dto.id());
         }
-        sensorStation.setRoom(roomService.loadRoom(dto.room()));
-        sensorStation.setRaspberryPi(raspberryPiService.loadRaspberryPi(dto.raspberryPi()));
+        sensorStation.setRoom(commonService.loadRoom(dto.room()));
+        sensorStation.setRaspberryPi(commonService.loadRaspberryPi(dto.raspberryPi()));
         return sensorStation;
     }
 }

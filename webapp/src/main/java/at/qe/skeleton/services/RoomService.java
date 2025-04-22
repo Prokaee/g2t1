@@ -12,23 +12,22 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Collection;
 
 @Service
-public class RoomService extends CommonService{
+public class RoomService{
 
     private final RoomRepository roomRepository;
-
-    private final SpeakerRepository speakerRepository;
 
     private final BuildingRepository buildingRepository;
 
     private final ClusterRepository clusterRepository;
 
+    private final CommonService commonService;
+
     @Autowired
-    public RoomService(UserxRepository userRepository, BuildingRepository buildingRepository, RoomRepository roomRepository, SpeakerRepository speakerRepository, RaspberryPiRepository raspberryPiRepository, SensorStationRepository sensorStationRepository, ClusterRepository clusterRepository, NetworkRepository networkRepository, PlaylistRepository playlistRepository, SongRepository songRepository) {
-        super(userRepository, buildingRepository, roomRepository, speakerRepository, raspberryPiRepository, sensorStationRepository, clusterRepository, networkRepository, playlistRepository, songRepository);
+    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository, ClusterRepository clusterRepository, CommonService commonService) {
         this.roomRepository = roomRepository;
-        this.speakerRepository = speakerRepository;
         this.buildingRepository = buildingRepository;
         this.clusterRepository = clusterRepository;
+        this.commonService = commonService;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -36,17 +35,19 @@ public class RoomService extends CommonService{
         return roomRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
     public Room save(Room room) {
         Room original = room;
         if(!room.isNew()) {
-            original = loadRoom(room.getId());
+            original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
             original.setName(room.getName());
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
             original.setBuilding(room.getBuilding());
             original.setCluster(room.getCluster());
+        }
+        else{
+            commonService.authorizeCreateOperation(original);
         }
         original.getCluster().getRooms().add(original);
         original.getBuilding().getRooms().add(original);
@@ -63,9 +64,8 @@ public class RoomService extends CommonService{
         return original;
     }
 
-    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
     private void deleteRoom(Long id){
-        Room room = loadRoom(id);
+        Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
         room.getBuilding().getRooms().remove(room);
         room.getCluster().getRooms().remove(room);
         buildingRepository.save(room.getBuilding());
@@ -73,7 +73,6 @@ public class RoomService extends CommonService{
         roomRepository.delete(room);
     }
 
-    @PreAuthorize("hasAnyAuthority('SYSTEM_ADMIN', 'NET_ADMIN')")
     public void deleteRoom(Room room){
         deleteRoom(room.getId());
     }

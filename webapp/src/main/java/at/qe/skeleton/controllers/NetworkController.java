@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.NetworkDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import at.qe.skeleton.services.UserxService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,12 +29,14 @@ public class NetworkController {
     private final NetworkMapper networkMapper;
     private final NetworkService networkService;
     private final NetworkCreateMapper networkCreateMapper;
+    private final CommonService commonService;
 
-    public NetworkController(UserxService userxService, NetworkMapper networkMapper, NetworkService networkService, NetworkCreateMapper networkCreateMapper) {
+    public NetworkController(UserxService userxService, NetworkMapper networkMapper, NetworkService networkService, NetworkCreateMapper networkCreateMapper, CommonService commonService) {
         this.userxService = userxService;
         this.networkMapper = networkMapper;
         this.networkService = networkService;
         this.networkCreateMapper = networkCreateMapper;
+        this.commonService = commonService;
     }
 
     @Operation(summary = "Get all Networks by User", description = "Get all Networks by User id.")
@@ -97,7 +100,7 @@ public class NetworkController {
     public ResponseEntity<Void> deleteNetwork(
             @Parameter(name = "id", description = "Network deleted.")
             @PathVariable Long id) {
-        networkService.deleteNetwork(networkService.loadNetwork(id));
+        networkService.deleteNetwork(commonService.loadNetwork(id));
         return ResponseEntity.noContent().build();
     }
 }

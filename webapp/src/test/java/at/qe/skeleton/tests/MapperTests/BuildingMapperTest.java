@@ -6,6 +6,7 @@ import at.qe.skeleton.mappers.BuildingCreateMapper;
 import at.qe.skeleton.mappers.BuildingMapper;
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.services.BuildingService;
+import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -29,12 +30,12 @@ public class BuildingMapperTest {
     private BuildingCreateMapper buildingCreateMapper;
 
     @Autowired
-    private BuildingService buildingService;
+    private CommonService commonService;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapToDTO() {
-        Building building = buildingService.loadBuilding(1L);
+        Building building = commonService.loadBuilding(1L);
 
         BuildingDTO dto = buildingMapper.mapTo(building);
 
@@ -131,7 +132,7 @@ public class BuildingMapperTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDTOCollectionMapping() {
-        Building building = buildingService.loadBuilding(1L);
+        Building building = commonService.loadBuilding(1L);
         int rooms = building.getRooms().size();
 
         BuildingDTO dto = buildingMapper.mapTo(building);

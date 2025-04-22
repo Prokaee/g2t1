@@ -5,6 +5,7 @@ import at.qe.skeleton.dtos.PlaylistDTO;
 import at.qe.skeleton.mappers.PlaylistCreateMapper;
 import at.qe.skeleton.mappers.PlaylistMapper;
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,13 +29,15 @@ public class PlaylistController {
     private final PlaylistCreateMapper playlistCreateMapper;
     private final PlaylistService playlistService;
     private final ClusterService clusterService;
+    private final CommonService commonService;
 
     @Autowired
-    public PlaylistController(PlaylistMapper playlistMapper, PlaylistCreateMapper playlistCreateMapper, PlaylistService playlistService, ClusterService clusterService) {
+    public PlaylistController(PlaylistMapper playlistMapper, PlaylistCreateMapper playlistCreateMapper, PlaylistService playlistService, ClusterService clusterService, CommonService commonService) {
         this.playlistMapper = playlistMapper;
         this.playlistCreateMapper = playlistCreateMapper;
         this.playlistService = playlistService;
         this.clusterService = clusterService;
+        this.commonService = commonService;
     }
 
     @Operation(summary = "Get all Playlists", description = "Query all existing Playlists.")
@@ -67,7 +70,7 @@ public class PlaylistController {
     public ResponseEntity<PlaylistDTO> getPlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to get.") @PathVariable Long id) {
         return ResponseEntity
-                .ok(playlistMapper.mapTo(playlistService.loadPlaylist(id)));
+                .ok(playlistMapper.mapTo(commonService.loadPlaylist(id)));
     }
 
     @Operation(summary = "Create Playlist", description = "Create a new Playlist.")
@@ -100,7 +103,7 @@ public class PlaylistController {
     public ResponseEntity<Void> deletePlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to be updated.")
             @PathVariable Long id) {
-        playlistService.deletePlaylist(playlistService.loadPlaylist(id));
+        playlistService.deletePlaylist(commonService.loadPlaylist(id));
         return ResponseEntity.noContent().build();
     }
 }

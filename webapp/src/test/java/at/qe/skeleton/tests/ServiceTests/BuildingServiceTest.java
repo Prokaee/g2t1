@@ -3,6 +3,7 @@ package at.qe.skeleton.tests.ServiceTests;
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.services.BuildingService;
+import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +30,9 @@ public class BuildingServiceTest {
     @Autowired
     BuildingRepository buildingRepository;
 
+    @Autowired
+    CommonService commonService;
+
     Building building;
 
     @BeforeEach
@@ -54,13 +58,13 @@ public class BuildingServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadBuildingSuccess() {
         buildingRepository.save(building);
-        assertEquals(building, buildingService.loadBuilding(buildingRepository.findAll().getFirst().getId()));
+        assertEquals(building, commonService.loadBuilding(buildingRepository.findAll().getFirst().getId()));
     }
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadBuildingFailure() {
-        assertThrows(EntityNotFoundException.class, () -> buildingService.loadBuilding(12L));
+        assertThrows(EntityNotFoundException.class, () -> commonService.loadBuilding(12L));
     }
 
     @Test
