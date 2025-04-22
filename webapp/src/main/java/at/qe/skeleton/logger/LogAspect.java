@@ -85,7 +85,6 @@ public class LogAspect {
         if (persistable == null || persistable.isNew()) {
             return;
         }
-
         if (!(persistable instanceof Loggable loggable)) {
             throw new NotLoggableException(persistable + " is not a loggable");
         }

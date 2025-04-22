@@ -30,7 +30,7 @@ public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateD
             return null;
         }
         Playlist entity = new Playlist();
-        entity.setSongs(dto.Songs().stream().map(commonService::loadSong).collect(Collectors.toSet()));
+        entity.setSongs(dto.songs().stream().map(commonService::loadSong).collect(Collectors.toSet()));
         entity.setTitle(dto.title());
         entity.setVisibility(dto.playlistVisibility());
         return entity;

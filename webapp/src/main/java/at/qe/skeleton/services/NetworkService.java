@@ -27,7 +27,6 @@ public class NetworkService {
         return Set.copyOf(networkRepository.findAll());
     }
 
-
     public Network saveNetwork(Network network) {
         if (network == null) {
             throw new IllegalArgumentException("Network cannot be null");
