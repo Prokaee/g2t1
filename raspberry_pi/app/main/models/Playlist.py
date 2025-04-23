@@ -3,6 +3,16 @@ from sqlalchemy import Column, Integer, String, Boolean
 from .Base import Base
 
 class Playlist(Base):
+    """
+    Represents a music playlist.
+
+    Attributes:
+        playlist_id (int): Primary key.
+        is_favorite (bool): Marks the playlist as a favorite.
+        playlist_name (str): Name of the playlist.
+        songs (List[Song]): List of songs in this playlist.
+    """
+
     __tablename__ = "playlist"
 
     playlist_id = Column(Integer, primary_key=True)
