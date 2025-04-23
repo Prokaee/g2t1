@@ -70,7 +70,8 @@ public class SongMapperTest {
                 existingId,
                 Set.of(),
                 "Song",
-                "Someone"
+                "Someone",
+                180
         );
 
         Song song = songMapper.mapFrom(songDTO);
@@ -89,7 +90,8 @@ public class SongMapperTest {
                 null,
                 Set.of(),
                 "Song",
-                "Someone"
+                "Someone",
+                180
         );
 
         Song song = songMapper.mapFrom(songDTO);
@@ -108,7 +110,8 @@ public class SongMapperTest {
                 nonExistingId,
                 Set.of(),
                 "Song",
-                "Someone"
+                "Someone",
+                180
         );
 
         Assertions.assertThrows(

@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
+import java.time.Duration;
 import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.Objects;
@@ -46,8 +47,15 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
 
     @Column
     private boolean ecoModeEnabled;
+
+    @Column
+    private Duration ecoModeCooldown;
+
     @Column
     private boolean timedPlaybackEnabled;
+
+    @Column
+    private LocalTime timedPlaybackStart;
 
     @Override
     public int hashCode() {

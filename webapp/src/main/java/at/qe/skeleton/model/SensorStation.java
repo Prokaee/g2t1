@@ -22,7 +22,7 @@ public class SensorStation extends GrooveTrailDevice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(unique = true)
     private Long generateId;
 
     @ManyToOne

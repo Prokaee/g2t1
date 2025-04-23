@@ -41,7 +41,10 @@ public class RaspberryPiMapper implements DTOMapper<RaspberryPi, RaspberryPiDTO>
             entity = commonService.loadRaspberryPi(dto.id());
         }
         entity.setCluster(commonService.loadCluster(dto.cluster()));
-        entity.setSensorStations(dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet()));
+        entity.getSensorStations().clear();
+        entity.getSensorStations().addAll(
+                dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet())
+        );
         return entity;
     }
 }

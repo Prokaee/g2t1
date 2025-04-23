@@ -8,7 +8,6 @@ import java.util.Set;
 
 public record ClusterDTO (
         Long id,
-        LocalTime timedPlaybackStart,
         Long playlist1,
         Long playlist2,
         Long network,

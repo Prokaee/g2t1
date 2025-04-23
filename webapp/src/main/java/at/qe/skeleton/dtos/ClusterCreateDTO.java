@@ -7,7 +7,6 @@ import java.time.LocalTime;
 import java.util.Set;
 
 public record ClusterCreateDTO (
-        LocalTime timedPlaybackStart,
         Long playlist1,
         Long playlist2,
         Long network,

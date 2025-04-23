@@ -18,6 +18,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Set;
 
@@ -64,7 +65,9 @@ public class RoomMapperTest {
                 Set.of(),
                 Set.of(),
                 false,
-                true
+                Duration.ZERO,
+                true,
+                LocalTime.of(0, 0, 0)
         );
 
         Room room = roomMapper.mapFrom(roomDTO);
@@ -93,7 +96,9 @@ public class RoomMapperTest {
                 Set.of(),
                 Set.of(),
                 true,
-                false
+                Duration.ZERO,
+                false,
+                LocalTime.of(0, 0, 0)
         );
 
         Room room = roomMapper.mapFrom(roomDTO);
@@ -171,7 +176,9 @@ public class RoomMapperTest {
                 Set.of(),
                 Set.of(),
                 false,
-                false
+                Duration.ZERO,
+                false,
+                LocalTime.of(0, 0, 0)
         );
 
 

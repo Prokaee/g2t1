@@ -2,6 +2,9 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.RaspberryPiCreateDTO;
 import at.qe.skeleton.dtos.RaspberryPiDTO;
+import at.qe.skeleton.mappers.RaspberryPiMapper;
+import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.services.RaspberryPiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,6 +21,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/raspberryPi")
 public class RaspberryPiController {
+
+    private final RaspberryPiService raspberryPiService;
+    private final RaspberryPiMapper raspberryPiMapper;
+
+    public RaspberryPiController(RaspberryPiService raspberryPiService, RaspberryPiMapper raspberryPiMapper) {
+        this.raspberryPiService = raspberryPiService;
+        this.raspberryPiMapper = raspberryPiMapper;
+    }
 
     @Operation(summary = "Get all RaspberryPis", description = "Fetch all RaspberryPis of the system")
     @ApiResponse(responseCode = "200", description = "Fetched all RaspberryPis successfully")
@@ -83,18 +94,6 @@ public class RaspberryPiController {
     public ResponseEntity<Void> deleteRaspberryPi(
             @Parameter(description = "id of the RaspberryPi") @PathVariable Long id
     ){
-        return ResponseEntity.ok().build();
-    }
-
-    @Operation(summary = "Registration of a raspberryPi", description = "Register a raspberryPi by its id")
-    @ApiResponse(responseCode = "200", description = "The RaspberryPi was registered successfully")
-    @ApiResponse(responseCode = "404", description = "For the given id no RaspberryPi was found")
-    @ApiResponse(responseCode = "403", description = "The generated raspberryPiID does not match with the provided one")
-    @ApiResponse(responseCode = "400", description = "The given RaspberryPiDTO was invalid")
-    @PatchMapping("/register/{id}")
-    public ResponseEntity<Void> registerRaspberryPi(
-            @Parameter(description = "Id of the raspberryPi")@PathVariable Long id,
-            @Valid @RequestBody RaspberryPiDTO raspberryPiDTO){
         return ResponseEntity.ok().build();
     }
 }
