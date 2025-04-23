@@ -1,8 +1,5 @@
 package at.qe.skeleton.tests.ControllerTests;
 
-import at.qe.skeleton.configs.JwtConfig;
-import at.qe.skeleton.configs.JwtTokenProvider;
-import at.qe.skeleton.configs.TokenAuthenticationFilter;
 import at.qe.skeleton.dtos.NetworkCreateDTO;
 import at.qe.skeleton.dtos.NetworkDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
@@ -13,12 +10,6 @@ import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import at.qe.skeleton.services.UserxService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jws;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -41,14 +31,8 @@ public class NetworkControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
-    private JwtTokenProvider jwtTokenProvider;
-
-    @MockitoSpyBean
-    private TokenAuthenticationFilter tokenAuthenticationFilter;
-
-    @MockitoBean
-    private JwtConfig jwtConfig;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockitoBean
     private NetworkService networkService;
@@ -64,29 +48,6 @@ public class NetworkControllerTest {
 
     @MockitoBean
     private CommonService commonService;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // mock setup of the Authentication Filter
-        Mockito.doAnswer(invocation -> {
-            HttpServletRequest request = invocation.getArgument(0);
-            HttpServletResponse response = invocation.getArgument(1);
-            FilterChain chain = invocation.getArgument(2);
-            chain.doFilter(request, response);
-            return null;
-        }).when(tokenAuthenticationFilter).doFilterInternal(
-                Mockito.any(HttpServletRequest.class),
-                Mockito.any(HttpServletResponse.class),
-                Mockito.any(FilterChain.class)
-        );
-
-        Jws<Claims> mockJws = Mockito.mock(Jws.class);
-        Claims mockClaims = Mockito.mock(Claims.class);
-        Mockito.when(mockClaims.getSubject()).thenReturn("admin");
-        Mockito.when(mockJws.getPayload()).thenReturn(mockClaims);
-        Mockito.when(jwtTokenProvider.validateTokenAndGetJws(Mockito.anyString()))
-                .thenReturn(Optional.of(mockJws));
-    }
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
@@ -158,6 +119,48 @@ public class NetworkControllerTest {
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    void testGetNetworksByUserNotFound() throws Exception {
+        Long userId = 1L;
+        Mockito
+                .when(userxService.loadUser(userId))
+                .thenReturn(Optional.empty());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.get("/api/network/user/" + userId))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    void testGetNetwork() throws Exception {
+        Long id = 1L;
+        String name = "Technik";
+        Network network = new Network();
+        network.setId(id);
+        network.setName(name);
+
+        Mockito
+                .when(commonService.loadNetwork(id))
+                .thenReturn(network);
+
+        Mockito
+                .when(networkMapper.mapTo(Mockito.any(Network.class)))
+                .thenReturn(new NetworkDTO(
+                        id,
+                        Set.of(),
+                        Set.of(),
+                        name
+                ));
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.get("/api/network/" + id))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(id))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value(name));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void testCreateNetwork() throws Exception {
         Long id = 1L;
         String name = "Technik";
@@ -184,7 +187,6 @@ public class NetworkControllerTest {
                         network
                 );
 
-        ObjectMapper objectMapper = new ObjectMapper();
         String json = objectMapper.writeValueAsString(new NetworkCreateDTO(null, null, "Technik"));
 
         mockMvc
@@ -225,7 +227,6 @@ public class NetworkControllerTest {
                         network
                 );
 
-        ObjectMapper objectMapper = new ObjectMapper();
         String json = objectMapper.writeValueAsString(new NetworkDTO(id, null, null, "Technik"));
 
         mockMvc
@@ -240,6 +241,25 @@ public class NetworkControllerTest {
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    void testUpdateNetworkBadRequest() throws Exception {
+        Long notMatchingId = 10000L;
+        String name = "Technik";
+        Network network = new Network();
+        network.setId(notMatchingId);
+        network.setName(name);
+
+        String json = objectMapper.writeValueAsString(new NetworkDTO(notMatchingId, null, null, "Technik"));
+
+        mockMvc
+                .perform(MockMvcRequestBuilders
+                        .patch("/api/network/" + 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void testDeleteNetwork() throws Exception {
         Long id = 1L;
         String name = "Technik";
@@ -250,6 +270,7 @@ public class NetworkControllerTest {
         Mockito
                 .doNothing()
                 .when(networkService).deleteNetwork(Mockito.any(Network.class));
+
         Mockito
                 .when(commonService.loadNetwork(Mockito.any(Long.class)))
                 .thenReturn(network);
@@ -262,5 +283,83 @@ public class NetworkControllerTest {
         Mockito
                 .verify(networkService, Mockito.times(1))
                 .deleteNetwork(Mockito.any(Network.class));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateEcoMode() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).activateEcoMode(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/eco-mode/activate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateEcoMode() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).deactivateEcoMode(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/eco-mode/deactivate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateNightMode() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).activateNightMode(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/night-mode/activate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateNightMode() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).deactivateNightMode(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/night-mode/deactivate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateTimedPlayback() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).activateTimedPlayback(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/timed-playback/activate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateTimedPlayback() throws Exception {
+
+        Mockito
+                .doNothing()
+                .when(networkService).deactivateTimedPlayback(Mockito.anyLong());
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.patch("/api/network/timed-playback/deactivate/1"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
     }
 }

@@ -3,45 +3,46 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PlaybackService {
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
     private final CommonService commonService;
 
     @Autowired
-    public PlaybackService(CommonService commonService) {
+    public PlaybackService(RestTemplate restTemplate, CommonService commonService) {
+        this.restTemplate = restTemplate;
         this.commonService = commonService;
     }
 
-    public List<String> startPlayback(Long id) {
+    public Map<Long, String> startPlayback(Long id) {
         return playbackRequest(id, PlaybackAction.START);
     }
 
-    public List<String> stopPlayback(Long id) {
+    public Map<Long, String> stopPlayback(Long id) {
         return playbackRequest(id, PlaybackAction.STOP);
     }
 
-    public List<String> skipPlayback(Long id) {
+    public Map<Long, String> skipPlayback(Long id) {
         return playbackRequest(id, PlaybackAction.SKIP);
     }
 
-    public List<String> playbackRequest(Long id, PlaybackAction action) {
-        List<String> conflicts = new ArrayList<>();
+    public Map<Long, String> playbackRequest(Long id, PlaybackAction action) {
+        Map<Long, String> conflicts = new HashMap<>();
         String url = "http://%s:5000/playback/" + action.toString().toLowerCase();
         Cluster cluster = commonService.loadCluster(id);
 
         for (RaspberryPi raspberryPi : cluster.getRaspberryPis()) {
             String response = restTemplate.postForObject(url.formatted(raspberryPi.getIpAddress()), raspberryPi, String.class);
-            if (response != null && response.startsWith("2")) {
-                continue;
-            }
-            conflicts.add(response);
+            conflicts.put(id, response);
         }
         return conflicts;
     }

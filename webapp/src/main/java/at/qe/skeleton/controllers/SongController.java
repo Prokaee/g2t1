@@ -2,20 +2,14 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.SongDTO;
 import at.qe.skeleton.mappers.SongMapper;
-import at.qe.skeleton.model.Song;
-import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SongService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.ByteArrayInputStream;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,13 +19,11 @@ import java.util.stream.Collectors;
 public class SongController {
     private final SongService songService;
 
-    private final CommonService commonService;
     private final SongMapper songMapper;
 
     @Autowired
-    public SongController(SongService songService, CommonService commonService, SongMapper songMapper) {
+    public SongController(SongService songService, SongMapper songMapper) {
         this.songService = songService;
-        this.commonService = commonService;
         this.songMapper = songMapper;
     }
 
