@@ -59,6 +59,16 @@ public class ClusterController {
                         .collect(Collectors.toSet()));
     }
 
+    @Operation(summary = "Get a Cluster", description = "Get an existing Cluster.")
+    @ApiResponse(responseCode = "200", description = "Cluster returned.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @GetMapping("/{id}")
+    public ResponseEntity<ClusterDTO> getCluster(
+            @Parameter(name = "id", description = "id of the cluster to get.") @PathVariable Long id) {
+        return ResponseEntity
+                .ok(clusterMapper.mapTo(commonService.loadCluster(id)));
+    }
+
     @Operation(summary = "Create a Cluster", description = "Create a new Cluster.")
     @ApiResponse(responseCode = "201", description = "Cluster created.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
@@ -134,9 +144,9 @@ public class ClusterController {
     public ResponseEntity<ClusterDTO> splitCluster(
             @Parameter(name = "id", description = "Cluster to be split.")
             @PathVariable Long id,
-            @RequestBody ClusterCreateDTO clustercreateDTO) {
+            @RequestBody ClusterCreateDTO clusterCreateDTO) {
         return ResponseEntity
-                .ok(clusterMapper.mapTo(clusterService.splitCluster(id, clusterCreateMapper.mapFrom(clustercreateDTO))));
+                .ok(clusterMapper.mapTo(clusterService.splitCluster(id, clusterCreateMapper.mapFrom(clusterCreateDTO))));
     }
 
     @Operation(summary = "Activate EcoMode settings", description = "Activate EcoMode settings for Cluster by id.")
@@ -153,7 +163,7 @@ public class ClusterController {
     @Operation(summary = "Deactivate EcoMode settings", description = "Deactivate EcoMode settings for Cluster by id.")
     @ApiResponse(responseCode = "204", description = "deactivated.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
-    @PatchMapping("/eco-mode/deactivated/{id}")
+    @PatchMapping("/eco-mode/deactivate/{id}")
     public ResponseEntity<Void> deactivateEcoMode(
             @Parameter(name = "id", description = "The id of the cluster to deactivate EcoMode for.")
             @PathVariable Long id) {
