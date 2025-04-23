@@ -9,6 +9,7 @@ import at.qe.skeleton.services.RaspberryPiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -91,7 +92,11 @@ public class GrooveTrailDeviceController {
     }
 
     @PostMapping("/{id}/register")
-    public ResponseEntity<RaspberryPiDTO> registerRaspberryPi() {
-        raspberryPiService.
+    public ResponseEntity<RaspberryPiDTO> registerRaspberryPi(
+            @PathVariable Long id,
+            HttpServletRequest request
+    ) {
+        return ResponseEntity
+                .ok(raspberryPiMapper.mapTo(raspberryPiService.registerRaspberryPi(id, request.getRemoteAddr())));
     }
 }
