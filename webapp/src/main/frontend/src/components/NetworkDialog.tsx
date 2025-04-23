@@ -129,11 +129,12 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         } else {
             /** Update existing network */
             if (!selectedNetwork?.id) return;
+            console.log("update", selectedNetwork);
 
             const updatedNetwork: NetworkDTO = {
                 id: selectedNetwork.id,
                 name: name,
-                clusters: selectedNetwork.clusters,
+                clusters: [],
                 users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
 
