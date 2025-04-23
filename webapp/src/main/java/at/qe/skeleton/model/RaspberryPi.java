@@ -31,7 +31,7 @@ public class RaspberryPi extends GrooveTrailDevice {
     @Column
     private String ipAddress;
 
-    @ManyToOne
+    @ManyToOne()
     private Cluster cluster;
 
     @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)

@@ -46,18 +46,4 @@ public class SongController {
                         .map(songMapper::mapTo)
                         .collect(Collectors.toSet()));
     }
-
-    @GetMapping("/download/{id}")
-    public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
-        Song song = commonService.loadSong(id);
-
-        byte[] songData = song.getSongData();
-        String filename = song.getTitle() + " - " + song.getArtist() + ".mp3";
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(songData.length)
-                .body(new InputStreamResource(new ByteArrayInputStream(songData)));
-    }
 }
