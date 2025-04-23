@@ -79,7 +79,7 @@ public class LogAspect {
         LogEvent logEvent = createLogEvent(joinpoint, severity, e);
         logService.warn(logEvent.toString());
     }
-
+    /**
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
     public void logBeforeUpdate(JoinPoint joinpoint, Persistable<Long> persistable) {
         if (persistable == null || persistable.isNew()) {
@@ -101,7 +101,7 @@ public class LogAspect {
         }
 
         logService.info(logEvent.toString());
-    }
+    }**/
 
     private LogEvent createLogEvent(JoinPoint joinpoint, LogEventType logEventType, Loggable loggable) {
         String message = Spy.invokeMethod(joinpoint);

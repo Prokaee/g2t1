@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Spy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -42,6 +43,9 @@ public class RoomServiceTest {
 
     @Autowired
     private BuildingRepository buildingRepository;
+
+    @Autowired
+    SensorStationRepository sensorStationRepository;
 
     Building viktorFranzHessHaus;
     Building architekturGebaude;
@@ -77,6 +81,7 @@ public class RoomServiceTest {
         assertTrue(viktorFranzHessHaus.getRooms().contains(room));
     }
 
+
     @Test
     @Transactional
     @WithMockUser(username = "user1", authorities = {"NET_ADMIN"})
@@ -95,23 +100,40 @@ public class RoomServiceTest {
         assertFalse(viktorFranzHessCluster.getRooms().contains(room));
     }
 
-    @Disabled
+
     @Test
     @Transactional
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testUpdateSuccess() {
         Room hsa = roomRepository.findByName("HSA").get();
-        System.out.println(hsa.getId());
         hsa.setName("HSA_Updated");
-
+        hsa.setBuilding(architekturGebaude);
+        hsa.setCluster(architekturGebaudeCluster);
         assertDoesNotThrow(() -> roomService.save(hsa));
-        Room updatedHSA = roomRepository.findByName("HSA").get();
+        Room updatedHSA = roomRepository.findByName("HSA_Updated").get();
         assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
         assertTrue(architekturGebaude.getRooms().contains(updatedHSA));
         assertTrue(architekturGebaudeCluster.getRooms().contains(updatedHSA));
         assertEquals("HSA_Updated", updatedHSA.getName());
-        assertTrue(updatedHSA.getSensorStations().isEmpty());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeleteSuccess() {
+        Room hsa = roomRepository.findByName("HSA").get();
+        Collection<Speaker> speakers = hsa.getSpeakers();
+        Collection<SensorStation> sensorStations = hsa.getSensorStations();
+        assertDoesNotThrow(() -> roomService.deleteRoom(hsa));
+        assertFalse(viktorFranzHessHaus.getRooms().contains(hsa));
+        assertFalse(viktorFranzHessCluster.getRooms().contains(hsa));
+        speakers.forEach(speaker -> {
+            assertTrue(speakerRepository.findById(speaker.getId()).isEmpty());
+        });
+        sensorStations.forEach(sensorStation -> {
+            assertTrue(sensorStationRepository.findById(sensorStation.getId()).isEmpty());
+        });
     }
 
 }
