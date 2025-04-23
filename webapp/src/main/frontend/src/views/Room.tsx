@@ -3,12 +3,13 @@ import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React from "react";
 import NavbarComponent from "../components/NavbarComponent";
 import {FooterComponent} from "../components/FooterComponent";
+import RoomManagementComponent from "../components/RoomManagementComponent";
 
 const Room = () => {
     return (
         <>
             <NavbarComponent />
-            <h1>TODO: IMPLEMENT ROOM VIEW</h1>
+            <RoomManagementComponent />
             <FooterComponent />
         </>
     )
