@@ -19,15 +19,16 @@ const char* MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_UUID = "00002BA5-0000-1000-800
 BLEService mscService(MCS_SERVICE_UUID); // Create the Media Control Service
 BLECharacteristic playerNameChar(PLAYER_NAME_UUID, BLERead, 20); // Media Player Name Characteristic - Type: String
 BLECharacteristic trackChangedChar(TRACK_CHANGED_UUID, BLENotify, 1); // Track Changed Characteristic - Type: Boolean
-BLECharacteristic trackTitleChar(TRACK_TITLE_UUID, BLERead, 20); // Track Title Characteristic - Type: String
-BLECharacteristic trackDurationChar(TRACK_DURATION_UUID, BLERead, 4); // Track Duration Characteristic - Type: signed Integer
-BLECharacteristic trackPositionChar(TRACK_POSITION_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 4); // Track Position Characteristic - Type: signed Integer
-BLECharacteristic mediaStateChar(MEDIA_STATE_UUID, BLERead | BLENotify, 1); // Media State Characteristic - Type: 8-bit unsigned integer
+BLECharacteristic trackTitleChar(TRACK_TITLE_UUID, BLERead | BLEWrite, 20); // Track Title Characteristic - Type: String
+BLECharacteristic trackDurationChar(TRACK_DURATION_UUID, BLERead | BLEWrite, 4); // Track Duration Characteristic - Type: signed Integer 
+BLECharacteristic trackPositionChar(TRACK_POSITION_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 4); // Track Position in Playlist Characteristic - Type: signed Integer
+BLECharacteristic mediaStateChar(MEDIA_STATE_UUID, BLERead | BLEWrite | BLENotify, 1); // Media State Characteristic - Type: 8-bit unsigned integer
 BLECharacteristic contentControlIdChar(CONTENT_CONTROL_ID_UUID, BLERead | BLENotify, 1); // Content Control ID Characteristic - 
 // Media Control Point Characteristic - Type: 8-bit unsigned integer
 BLECharacteristic mediaControlPointChar(MEDIA_CONTROL_POINT_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 1); 
 // Media Control Point Opcodes Supported Characteristic - 32 bits where the nth bit indicates if the opcode is supported
 BLECharacteristic mediaControlPointOpcodesSupportedChar(MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_UUID, BLERead, 4); 
+
 
 // Pin definitions
 #define MOTION_PIN D2
@@ -45,11 +46,24 @@ BLECharacteristic mediaControlPointOpcodesSupportedChar(MEDIA_CONTROL_POINT_OPCO
 #define DEBOUNCE_DELAY 50
 #define MOTION_REFRESH_INTERVAL 200
 
+
 // Global variables
+
 rgb_lcd lcd;
 bool lastMotionState = false;
 unsigned long lastDebounceTime[5] = {0, 0, 0, 0, 0};
 unsigned long lastMotionUpdate = 0;
+bool isEcoMode = false; // Flag for Eco Mode
+bool isNightMode = false; // Flag for Night Mode
+
+// initial values for characteristics
+char *playerName = "GrooveTrail Sensorstation"; // Player name
+char *currentTrackTitle = "Waiting...";
+int32_t trackDuration = 18000; // 3 minutes in 0.01s steps
+int32_t trackPosition = 0;
+uint8_t mediaState = 0x00; // 0 = Inactive
+uint8_t contentControlId = 1;
+uint8_t supportedOpcodes[] = { 0b00000011, 0, 0, 0 }; // Play, Pause
 
 // Button state tracking
 bool lastButtonState[5] = {HIGH, HIGH, HIGH, HIGH, HIGH}; // Initialize to HIGH (not pressed) for INPUT_PULLUP
@@ -57,6 +71,8 @@ bool lastButtonState[5] = {HIGH, HIGH, HIGH, HIGH, HIGH}; // Initialize to HIGH 
 // Local Function Prototypes
 void checkButtons();
 void handleButtonAction(int buttonIndex);
+void handleMediaControl();
+
 
 // Button indexes
 enum ButtonIndex {
@@ -120,12 +136,20 @@ void setup() {
   lcd.println("BLE device is now advertising...");
   BLE.advertise();
 
+  //initial values for characteristics
+  playerNameChar.setValue(playerName);
+  trackTitleChar.setValue(currentTrackTitle);
+  trackDurationChar.setValue((uint8_t*)&trackDuration, sizeof(trackDuration));
+  trackPositionChar.setValue((uint8_t*)&trackPosition, sizeof(trackPosition));
+  mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+  contentControlIdChar.setValue(&contentControlId, sizeof(contentControlId));
+  mediaControlPointOpcodesSupportedChar.setValue(supportedOpcodes, sizeof(supportedOpcodes));
+
   delay(1000); // Reduced delay
   lcd.clear();
 }
 
 void loop() {
-
   // Check for a central device connection
   BLEDevice central = BLE.central();
 
@@ -134,32 +158,43 @@ void loop() {
     Serial.print("Connected to central: ");
     Serial.println(central.address());
 
-
     // Perform actions while connected
     while (central.connected()) {
-      // Handle BLE communication here
-   
+
+      // checks if raspberry pi has sent a command to the device
+      if(mediaControlPointChar.written()) {
+        // Read the value of the media control point characteristic
+        Serial.print("Media Control Point written: ");
+        Serial.println(mediaControlPointChar.value()[0], HEX);
+        
+        handleMediaControl(); // Handle the media control command
+      }
+
+      // Button handling with edge detection
+      checkButtons();
+
       // Motion detection with refresh interval to avoid LCD flicker
       bool currentMotionState = digitalRead(MOTION_PIN);
       unsigned long currentTime = millis();
       
+
+      /*
       if (currentMotionState != lastMotionState && 
           currentTime - lastMotionUpdate > MOTION_REFRESH_INTERVAL) {
-        
-        lcd.setCursor(0, 0);
-        if (currentMotionState) {
-          lcd.print("Motion Detected!");
-          Serial.println("Motion detected");
-        } else {
-          lcd.print("No Motion");
-        }
-        
+            
+          mediaState = 0x01;
+          mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+
         lastMotionState = currentMotionState;
         lastMotionUpdate = currentTime;
-      }
-  
-      // Button handling with edge detection
-      checkButtons();
+      }*/
+
+      // Update the LCD display with the current track title
+      currentTrackTitle = (char *) trackTitleChar.value();
+      lcd.setCursor(0, 0);
+      lcd.print("Song Name: ");
+      lcd.setCursor(0, 1);
+      lcd.print(currentTrackTitle);
     }
 
     // Central device disconnected
@@ -199,22 +234,50 @@ void checkButtons() {
 }
 
 void handleButtonAction(int buttonIndex) {
-  // Implement button-specific functionality here
   switch (buttonIndex) {
     case PLAY:
-      // Add play functionality
+      mediaState = 0x01; // Playing
+      mediaStateChar.setValue(&mediaState, sizeof(mediaState));
       break;
     case STOP:
-      // Add stop functionality
+      mediaState = 0x02; // Paused
+      mediaStateChar.setValue(&mediaState, sizeof(mediaState));
       break;
-    case SKIP:
-      // Add skip functionality
+    case SKIP: {
+      // Skip to next track by sending a notification to the raspberry pi
+      uint8_t trackChangedFlag = 1;
+      trackChangedChar.setValue(&trackChangedFlag, 1); // Track Changed
+      trackChangedFlag = 0;
+      trackChangedChar.setValue(&trackChangedFlag, 1); //reset flag to 0
       break;
+    }
     case NIGHT_MODE:
-      // Add night mode functionality
+      //TODO Toggle Nachtmodus (z.B. als Flag)
       break;
     case CHANGE_DISPLAY:
-      // Add display change functionality
+      //TODO LCD-Infos durchrotieren
       break;
+  }
+}
+
+
+
+void handleMediaControl() {
+  // Read the operation code send from the raspberry pi
+  // and set the media state accordingly
+  uint8_t opcode = mediaControlPointChar.value()[0];
+
+  switch (opcode) {
+    case 0x01: // Play
+      mediaState = 0x01; // Playing
+      Serial.println("BLE CMD: Play");
+      break;
+    case 0x02: // Pause (as Stop)
+      mediaState = 0x02; // Paused
+      Serial.println("BLE CMD: Pause");
+      break;
+    default:
+      Serial.print("Unknown opcode: ");
+      Serial.println(opcode);
   }
 }
