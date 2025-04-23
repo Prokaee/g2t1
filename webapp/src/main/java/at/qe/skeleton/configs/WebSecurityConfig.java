@@ -82,6 +82,7 @@ public class WebSecurityConfig {
               authorize -> authorize.requestMatchers("/h2-console/**").permitAll()
                   .requestMatchers("/error/**").permitAll().requestMatchers("/api/admin/**")
                   .hasAnyAuthority("SYSTEM_ADMIN").requestMatchers("/api/**").authenticated()
+                      .requestMatchers("/device/**").permitAll()
                   // swagger
                   .requestMatchers(new AntPathRequestMatcher("/api-docs/**")).permitAll()
                   .requestMatchers(new AntPathRequestMatcher("/swagger-ui/**")).permitAll()

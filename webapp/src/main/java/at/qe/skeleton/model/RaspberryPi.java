@@ -31,10 +31,10 @@ public class RaspberryPi extends GrooveTrailDevice {
     @Column
     private String ipAddress;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @PostPersist
