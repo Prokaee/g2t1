@@ -1,23 +1,77 @@
 import {Card} from "primereact/card";
 import {useEffect, useState} from "react";
-import {RoomControllerApi, RoomDTO} from "../generated-skeleton-api";
+import {
+    BuildingControllerApi, ClusterControllerApi,
+    RoomControllerApi,
+    RoomDTO, SpeakerControllerApi,
+    UserxControllerApi,
+    UserxDTO
+} from "../generated-skeleton-api";
 import {Button} from "primereact/button";
 import room from "../views/Room";
+import RoomDialog from "./RoomDialog";
 
 const RoomManagementComponent = () => {
 
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const [dialogVisible, setDialogVisible] = useState<boolean>(false);
+    const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
     const [selectedRoom, setSelectedRoom] = useState<RoomDTO| null>(null);
     const [isNewRoom, setIsNewRoom] = useState<boolean>(false);
+    const [currentUser, setCurrentUser] = useState<UserxDTO | null>(null);
 
     /**
      * fetch all rooms on mount
      */
+    // TODO: fetch all buildings, clusters, sensorstations and speakers user has access to
     useEffect(() => {
+        const fetchCurrentUser = async () => {
+            try {
+                const userController = new UserxControllerApi();
+                const currentUserData = await userController.getCurrentUser({withCredentials: true}).then(response => response.data);
+                setCurrentUser(currentUserData);
+            } catch (error : any) {
+                console.error("Error fetching current user " + error);
+            }
+        }
+
+        const fetchSpeakers = async () => {
+            try {
+                const speakerController = new SpeakerControllerApi();
+                // TODO: fetch all speakers user has access to
+            } catch (error : any) {
+                console.error("Error fetching speakers " + error);
+            }
+        }
+
+        const fetchSensorStations = async () => {
+            try {
+                // TODO: fetch all sensor stations user has access to
+            } catch (error : any) {
+                console.error("Error fetching sensor stations " + error);
+            }
+        }
+
+        const fetchClusters = async () => {
+            try {
+                const clusterController = new ClusterControllerApi();
+                // TODO: fetch all clusters user has access to
+            } catch (error : any) {
+                console.error("Error fetching clusters " + error);
+            }
+        }
+
+        const fetchBuildings = async () => {
+            try {
+                const buildingController = new BuildingControllerApi();
+                // TODO: fetch all buildings user has access to
+
+            } catch (error : any) {
+                console.error("Error fetching buildings " + error);
+            }
+        }
+
         const fetchRooms = async () =>{
-            setLoading(true);
             try {
                 const roomController = new RoomControllerApi();
                 const roomData = await roomController.getAllRooms({withCredentials: true}).then(response => response.data);
@@ -25,12 +79,15 @@ const RoomManagementComponent = () => {
                 setRooms(roomData);
             } catch (error : any) {
                 console.error("Error fetching rooms " + error);
-            } finally {
-                setLoading(false);
             }
         }
 
+        setLoading(true);
+        fetchCurrentUser();
         fetchRooms();
+        fetchClusters();
+        fetchBuildings();
+        setLoading(false);
     }, []);
 
     return (
@@ -43,9 +100,18 @@ const RoomManagementComponent = () => {
                 onClick={() => {
                         setIsNewRoom(true);
                         setSelectedRoom(null);
-                        setDialogVisible(true);
+                        setDialogVisibility(true);
                     }
                 }
+            />
+
+            <RoomDialog
+                dialogVisibility={dialogVisibility}
+                setDialogVisibility={setDialogVisibility}
+                rooms={rooms}
+                setRooms={setRooms}
+                selectedRoom={selectedRoom}
+                isNewRoom={isNewRoom}
             />
 
             {/* Loop over all rooms to display info as cards */}
@@ -67,7 +133,7 @@ const RoomManagementComponent = () => {
                             onClick={() => {
                                 setSelectedRoom(room);
                                 setIsNewRoom(false);
-                                setDialogVisible(true);
+                                setDialogVisibility(true);
                             }}
                         />
                     </Card>
