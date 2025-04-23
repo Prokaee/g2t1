@@ -34,12 +34,16 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  
+
+  @DiffIgnore
   @ManyToOne(optional = false)
   private Userx createUser;
+
   @Column(nullable = false)
   @CreationTimestamp
   private LocalDateTime createDate;
+
+  @DiffIgnore
   @ManyToOne(optional = true)
   private Userx updateUser;
   @UpdateTimestamp
@@ -59,7 +63,6 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @Enumerated(EnumType.STRING)
   private Set<UserxRole> roles = new HashSet<>();
 
-  @DiffIgnore
   @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
   Set<Network> networks = new HashSet<>();
 

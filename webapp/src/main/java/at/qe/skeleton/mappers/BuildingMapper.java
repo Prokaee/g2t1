@@ -45,7 +45,11 @@ public class BuildingMapper implements DTOMapper<Building, BuildingDTO> {
             entity = commonService.loadBuilding(dto.id());
         }
         entity.setName(dto.name());
-        entity.setRooms(dto.rooms().stream().map(commonService::loadRoom).collect(Collectors.toSet()));
+        entity.getRooms().clear();
+        entity.getRooms().addAll(
+                dto.rooms().stream()
+                        .map(commonService::loadRoom)
+                        .collect(Collectors.toSet()));
         return entity;
     }
 }

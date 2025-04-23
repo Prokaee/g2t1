@@ -6,7 +6,6 @@ import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.NetworkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -26,15 +25,13 @@ public class ClusterController {
     private final CommonService commonService;
     private final ClusterService clusterService;
     private final ClusterMapper clusterMapper;
-    private final NetworkService networkService;
     private final ClusterCreateMapper clusterCreateMapper;
 
     @Autowired
-    public ClusterController(CommonService commonService, ClusterService clusterService, ClusterMapper clusterMapper, NetworkService networkService, ClusterCreateMapper clusterCreateMapper) {
+    public ClusterController(CommonService commonService, ClusterService clusterService, ClusterMapper clusterMapper, ClusterCreateMapper clusterCreateMapper) {
         this.commonService = commonService;
         this.clusterService = clusterService;
         this.clusterMapper = clusterMapper;
-        this.networkService = networkService;
         this.clusterCreateMapper = clusterCreateMapper;
     }
 
@@ -140,5 +137,71 @@ public class ClusterController {
             @RequestBody ClusterCreateDTO clustercreateDTO) {
         return ResponseEntity
                 .ok(clusterMapper.mapTo(clusterService.splitCluster(id, clusterCreateMapper.mapFrom(clustercreateDTO))));
+    }
+
+    @Operation(summary = "Activate EcoMode settings", description = "Activate EcoMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/eco-mode/activate/{id}")
+    public ResponseEntity<Void> activateEcoMode(
+            @Parameter(name = "id", description = "The id of the cluster to activate EcoMode for.")
+            @PathVariable Long id) {
+        clusterService.activateEcoMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate EcoMode settings", description = "Deactivate EcoMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/eco-mode/deactivated/{id}")
+    public ResponseEntity<Void> deactivateEcoMode(
+            @Parameter(name = "id", description = "The id of the cluster to deactivate EcoMode for.")
+            @PathVariable Long id) {
+        clusterService.deactivateEcoMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate TimedPlayback settings", description = "Activate TimedPlayback settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/timed-playback/activate/{id}")
+    public ResponseEntity<Void> activateTimedPlayback(
+            @Parameter(name = "id", description = "The id of the cluster to activate TimedPlayback for.")
+            @PathVariable Long id) {
+        clusterService.activateTimedPlayback(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate TimedPlayback settings", description = "Deactivate TimedPlayback settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/timed-playback/deactivate/{id}")
+    public ResponseEntity<Void> deactivateTimedPlayback(
+            @Parameter(name = "id", description = "The id of the cluster to deactivate TimedPlayback for.")
+            @PathVariable Long id) {
+        clusterService.deactivateTimedPlayback(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate NightMode settings", description = "Activate NightMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/night-mode/activate/{id}")
+    public ResponseEntity<Void> activateNightMode(
+            @Parameter(name = "id", description = "The id of the cluster to activate NightMode for.")
+            @PathVariable Long id) {
+        clusterService.activateNightMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate NightMode settings", description = "Deactivate NightMode settings for Cluster by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PatchMapping("/night-mode/deactivate/{id}")
+    public ResponseEntity<Void> deactivateNightMode(
+            @Parameter(name = "id", description = "The id of the cluster to deactivate NightMode for.")
+            @PathVariable Long id) {
+        clusterService.deactivateNightMode(id);
+        return ResponseEntity.noContent().build();
     }
 }

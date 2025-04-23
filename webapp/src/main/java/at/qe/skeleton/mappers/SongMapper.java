@@ -29,7 +29,8 @@ public class SongMapper implements DTOMapper<Song, SongDTO> {
                 entity.getId(),
                 entity.getPlaylists().stream().map(Playlist::getId).collect(Collectors.toSet()),
                 entity.getTitle(),
-                entity.getArtist()
+                entity.getArtist(),
+                entity.getSeconds()
         );
     }
 
@@ -44,7 +45,11 @@ public class SongMapper implements DTOMapper<Song, SongDTO> {
         }
         song.setTitle(dto.title());
         song.setArtist(dto.artist());
-        song.setPlaylists(dto.playlists().stream().map(commonService::loadPlaylist).collect(Collectors.toSet()));
+        song.getPlaylists().clear();
+        song.getPlaylists().addAll(
+                dto.playlists().stream().map(commonService::loadPlaylist).collect(Collectors.toSet())
+        );
+        song.setSeconds(dto.duration());
         return song;
     }
 }
