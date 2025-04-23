@@ -45,9 +45,12 @@ public class PlaylistMapper implements DTOMapper<Playlist, PlaylistDTO> {
         if (dto.id() != null) {
             entity = commonService.loadPlaylist(dto.id());
         }
-        entity.setSongs(dto.Songs().stream()
-                .map(commonService::loadSong)
-                .collect(Collectors.toSet()));
+        entity.getSongs().clear();
+        entity.getSongs().addAll(
+                dto.Songs().stream()
+                        .map(commonService::loadSong)
+                        .collect(Collectors.toSet())
+        );
         entity.setTitle(dto.title());
         entity.setVisibility(dto.playlistVisibility());
         return entity;

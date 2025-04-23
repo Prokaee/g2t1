@@ -2,6 +2,7 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.NetworkCreateDTO;
 import at.qe.skeleton.dtos.NetworkDTO;
+import at.qe.skeleton.dtos.NightModeSettingsDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Userx;
@@ -101,6 +102,72 @@ public class NetworkController {
             @Parameter(name = "id", description = "Network deleted.")
             @PathVariable Long id) {
         networkService.deleteNetwork(commonService.loadNetwork(id));
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate EcoMode settings", description = "Activate EcoMode settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/eco-mode/activate/{id}")
+    public ResponseEntity<Void> activateEcoMode(
+            @Parameter(name = "id", description = "The id of the network to activate EcoMode for.")
+            @PathVariable Long id) {
+        networkService.activateEcoMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate EcoMode settings", description = "Deactivate EcoMode settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/eco-mode/deactivated/{id}")
+    public ResponseEntity<Void> deactivateEcoMode(
+            @Parameter(name = "id", description = "The id of the network to deactivate EcoMode for.")
+            @PathVariable Long id) {
+        networkService.deactivateEcoMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate TimedPlayback settings", description = "Activate TimedPlayback settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/timed-playback/activate/{id}")
+    public ResponseEntity<Void> activateTimedPlayback(
+            @Parameter(name = "id", description = "The id of the network to activate TimedPlayback for.")
+            @PathVariable Long id) {
+        networkService.activateTimedPlayback(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate TimedPlayback settings", description = "Deactivate TimedPlayback settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/timed-playback/deactivate/{id}")
+    public ResponseEntity<Void> deactivateTimedPlayback(
+            @Parameter(name = "id", description = "The id of the network to deactivate TimedPlayback for.")
+            @PathVariable Long id) {
+        networkService.deactivateTimedPlayback(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Activate NightMode settings", description = "Activate NightMode settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "activated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/night-mode/activate/{id}")
+    public ResponseEntity<Void> activateNightMode(
+            @Parameter(name = "id", description = "The id of the network to activate NightMode for.")
+            @PathVariable Long id) {
+        networkService.activateNightMode(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Deactivate NightMode settings", description = "Deactivate NightMode settings for Network by id.")
+    @ApiResponse(responseCode = "204", description = "deactivated.")
+    @ApiResponse(responseCode = "404", description = "Network not found.")
+    @PatchMapping("/night-mode/deactivate/{id}")
+    public ResponseEntity<Void> deactivateNightMode(
+            @Parameter(name = "id", description = "The id of the network to deactivate NightMode for.")
+            @PathVariable Long id) {
+        networkService.deactivateNightMode(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -11,5 +11,6 @@ public record SongDTO (
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> playlists,
         String title,
-        String artist
+        String artist,
+        int duration
 ) {}
