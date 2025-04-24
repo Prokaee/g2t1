@@ -1,5 +1,7 @@
 .sidebar-container {
     width: 200px;
+    min-width: 200px;
+    max-width: 200px;
     height: 100vh;
     background: linear-gradient(90deg, #5D54A4, #7C78B8);
     display: flex;
