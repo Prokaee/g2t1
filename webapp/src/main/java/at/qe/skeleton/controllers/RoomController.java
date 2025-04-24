@@ -1,0 +1,86 @@
+package at.qe.skeleton.controllers;
+
+import at.qe.skeleton.dtos.RoomCreateDTO;
+import at.qe.skeleton.dtos.RoomDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Null;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+
+@Tag(name = "Room Controller")
+@RestController
+@RequestMapping("/api/room")
+public class RoomController {
+
+    @Operation(summary = "Get all Rooms", description = "Get all Rooms of the system")
+    @ApiResponse(responseCode = "200", description = "Fetched all Rooms successfully")
+    @ApiResponse(responseCode = "404", description = "No rooms found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to fetch all rooms of the system")
+    @GetMapping("")
+    public ResponseEntity<Collection<RoomDTO>> getAllRooms(){
+        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>(), false, null, false, null)));
+    }
+
+    @Operation(summary = "Get all Rooms of a cluster", description = "Get all Rooms of a specific cluster by id")
+    @ApiResponse(responseCode = "200", description = "Fetched all Rooms of the cluster successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id there was no cluster found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to access information for the given cluster")
+    @GetMapping("/cluster/{id}")
+    public ResponseEntity<Collection<RoomDTO>> getRoomByCluster(
+            @Parameter(description = "Id of the cluster") @PathVariable Long id) {
+        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, id, new HashSet<>(), new HashSet<>(), false, null, false, null)));
+    }
+
+    @Operation(summary = "Get a Room", description = "Fetch a specific Room by id")
+    @ApiResponse(responseCode = "200", description = "Fetched Room successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id no room was found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to access information for the given room")
+    @GetMapping("/{id}")
+    public ResponseEntity<RoomDTO> getRoom(
+            @Parameter(description = "Id of the room") @PathVariable Long id){
+        return ResponseEntity.ok(new RoomDTO(id, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>(), false, null, false, null));
+    }
+
+    @Operation(summary = "update a room", description = "Update a specific room by id with a RoomDTO")
+    @ApiResponse(responseCode = "200", description = "Updated Room successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id no room was found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to update the given room")
+    @ApiResponse(responseCode = "400", description = "The given RoomDTO was invalid")
+    @ApiResponse(responseCode = "409", description = "The updated Room violates one or more constraints")
+    @PatchMapping("/{id}")
+    public ResponseEntity<RoomDTO> updateRoom(
+            @Parameter(description = "id of the room") @PathVariable Long id,
+            @RequestBody RoomDTO roomDTO){
+        return ResponseEntity.ok(roomDTO);
+    }
+
+    @Operation(summary = "Create a room", description = "Create a room with a RoomCreateDTO")
+    @ApiResponse(responseCode = "200", description = "Created Room successfully")
+    @ApiResponse(responseCode = "400", description = "The given RoomCreateDTO was invalid")
+    @ApiResponse(responseCode = "409", description = "The created Room violates one or more constraints")
+    @PostMapping("")
+    public ResponseEntity<RoomDTO> createRoom(@Valid @RequestBody RoomCreateDTO roomCreateDTO){
+        return ResponseEntity.ok(new RoomDTO(1L, roomCreateDTO.name(), false, null, null, roomCreateDTO.building(), roomCreateDTO.cluster(), new HashSet<>(), new HashSet<>(), false, null, false, null));
+    }
+
+    @Operation(summary = "Delete a room", description = "Delete a specific room by id")
+    @ApiResponse(responseCode = "200", description = "Deleted Room successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id no room was found")
+    @ApiResponse(responseCode = "409", description = "The given Room could not be deleted")
+    @ApiResponse(responseCode = "403", description = "The user is not authenticated to delete the given room")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRoom(
+            @Parameter(description = "id of the room") @PathVariable Long id){
+        return ResponseEntity.ok().build();
+    }
+}

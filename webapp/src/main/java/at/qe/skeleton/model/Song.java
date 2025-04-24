@@ -1,0 +1,81 @@
+package at.qe.skeleton.model;
+
+import at.qe.skeleton.logger.Loggable;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.domain.Persistable;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.*;
+
+@Getter
+@Setter
+@Entity
+public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private Long id;
+
+    @Column()
+    private String title;
+
+    @Column()
+    private String artist;
+
+    @Column()
+    private byte[] songData;
+
+    @Column()
+    private int seconds;
+
+    @ManyToMany(mappedBy = "songs", fetch = FetchType.LAZY)
+    private Set<Playlist> playlists = new HashSet<>();
+
+    @Override
+    public int compareTo(Song o) {
+        return this.id.compareTo(o.id);
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return id == null;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 59 * hash + Objects.hashCode(this.getId());
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null) {
+            return false;
+        }
+        if (!(obj instanceof Song other)) {
+            return false;
+        }
+        return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public String toString() {
+        return "Song{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", artist='" + artist + '\'' +
+                '}';
+    }
+}
