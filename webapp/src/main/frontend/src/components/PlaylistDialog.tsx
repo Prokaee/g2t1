@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useRef, useState} from "react";
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
@@ -12,6 +12,7 @@ import {
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
+import {Toast} from "primereact/toast";
 
 interface PlaylistDialogProps {
     dialogVisibility: boolean;
@@ -30,6 +31,9 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                                                            selectedPlaylist,
                                                            isNewPlaylist
                                                        }) => {
+
+    const toastRef = useRef<Toast>(null);
+
     const [title, setTitle] = useState<string>("");
     const [visibility, setVisibility] = useState<PlaylistCreateDTOPlaylistVisibilityEnum | null>(null);
     const [allSongs, setAllSongs] = useState<SongDTO[]>([]);
@@ -111,10 +115,27 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                     .createPlaylist({ playlistCreateDTO: newPlaylistDTO })
                     .then((response) => response.data);
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Playlist Created',
+                        detail: `Playlist "${newPlaylist.title}" has been created successfully.`,
+                        life: 3000
+                    });
+                }
+
+
                 setPlaylists([...playlists, newPlaylist]);
             } catch (error) {
                 console.error("Error creating playlist:", error);
-                // TODO: Toast message
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Playlist Creation Failed',
+                        detail: 'There was an error while creating the playlist.',
+                        life: 3000
+                    });
+                }
             }
         } else {
             if (!selectedPlaylist?.id) return;
@@ -129,6 +150,15 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             try {
                 await playlistController.updatePlaylist({ id: selectedPlaylist.id, playlistDTO: updatedPlaylist });
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Playlist Updated',
+                        detail: `Playlist "${updatedPlaylist.title}" has been updated successfully.`,
+                        life: 3000
+                    });
+                }
+
                 setPlaylists(
                     playlists.map((playlist) =>
                         playlist.id === selectedPlaylist.id ? updatedPlaylist : playlist
@@ -136,7 +166,14 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 );
             } catch (error) {
                 console.error("Error updating playlist:", error);
-                // TODO: Toast message
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Playlist Update Failed',
+                        detail: 'There was an error while updating the playlist.',
+                        life: 3000
+                    });
+                }
             }
         }
 
@@ -183,70 +220,74 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     );
 
     return (
-        <Dialog
-            header={isNewPlaylist ? "Create New Playlist" : `Edit "${selectedPlaylist?.title}"`}
-            visible={dialogVisibility}
-            style={{ width: "90%", maxWidth: "500px" }}
-            footer={footer}
-            onHide={handleCancel}
-            modal
-        >
-            <div className="p-field">
-                <h3>Playlist Name</h3>
-                <InputText
-                    id="playlistName"
-                    value={title}
-                    placeholder="Playlist Name"
-                    onChange={(e) => setTitle(e.target.value)}
-                    autoFocus
-                    style={{ width: "100%", marginBottom: "10px" }}
-                />
-            </div>
-            <div className="p-field">
-                <h3>Playlist Visibility</h3>
-                <Dropdown
-                    id="playlistVisibility"
-                    value={visibility}
-                    options={visibilityOptions}
-                    onChange={(e) => setVisibility(e.value)}
-                    placeholder="Select Visibility"
-                    style={{ width: "100%" }}
-                />
-            </div>
-
-            {/* Overview of songs in playlist */}
-            {!isNewPlaylist && (
-                <div className="p-field" style={{ marginTop: "20px" }}>
-                    <h3>Songs in Playlist:</h3>
-                    {playlistSongs && playlistSongs.length > 0 ? (
-                        <DataTable value={playlistSongs} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
-                            <Column field="seconds" header="Length" />
-                            <Column field="title" header="Title" />
-                            <Column field="artist" header="Artist" />
-                        </DataTable>
-                    ) : (
-                        <p>No songs in this playlist.</p>
-                    )}
+        <>
+            <Dialog
+                header={isNewPlaylist ? "Create New Playlist" : `Edit "${selectedPlaylist?.title}"`}
+                visible={dialogVisibility}
+                style={{ width: "90%", maxWidth: "500px" }}
+                footer={footer}
+                onHide={handleCancel}
+                modal
+            >
+                <div className="p-field">
+                    <h3>Playlist Name</h3>
+                    <InputText
+                        id="playlistName"
+                        value={title}
+                        placeholder="Playlist Name"
+                        onChange={(e) => setTitle(e.target.value)}
+                        autoFocus
+                        style={{ width: "100%", marginBottom: "10px" }}
+                    />
+                </div>
+                <div className="p-field">
+                    <h3>Playlist Visibility</h3>
+                    <Dropdown
+                        id="playlistVisibility"
+                        value={visibility}
+                        options={visibilityOptions}
+                        onChange={(e) => setVisibility(e.value)}
+                        placeholder="Select Visibility"
+                        style={{ width: "100%" }}
+                    />
                 </div>
 
-            )}
+                {/* Overview of songs in playlist */}
+                {!isNewPlaylist && (
+                    <div className="p-field" style={{ marginTop: "20px" }}>
+                        <h3>Songs in Playlist:</h3>
+                        {playlistSongs && playlistSongs.length > 0 ? (
+                            <DataTable value={playlistSongs} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
+                                <Column field="seconds" header="Length" />
+                                <Column field="title" header="Title" />
+                                <Column field="artist" header="Artist" />
+                            </DataTable>
+                        ) : (
+                            <p>No songs in this playlist.</p>
+                        )}
+                    </div>
 
-            {/* Multiselect for choosing songs */}
-            <div className="p-field">
-                <h3>Select songs</h3>
-                <MultiSelect
-                    value={selectedSongs}
-                    options={allSongs}
-                    onChange={(e) => setSelectedSongs(e.value)}
-                    style={{ width: "100%" }}
-                    placeholder="Select Songs"
-                    filter={true}
-                    filterPlaceholder="Search Songs"
-                    optionLabel="title"
-                    optionValue="id"
-                />
-            </div>
-        </Dialog>
+                )}
+
+                {/* Multiselect for choosing songs */}
+                <div className="p-field">
+                    <h3>Select songs</h3>
+                    <MultiSelect
+                        value={selectedSongs}
+                        options={allSongs}
+                        onChange={(e) => setSelectedSongs(e.value)}
+                        style={{ width: "100%" }}
+                        placeholder="Select Songs"
+                        filter={true}
+                        filterPlaceholder="Search Songs"
+                        optionLabel="title"
+                        optionValue="id"
+                    />
+                </div>
+            </Dialog>
+
+            <Toast ref={toastRef} />
+        </>
     );
 };
 
