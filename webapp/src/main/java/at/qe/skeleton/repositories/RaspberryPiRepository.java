@@ -2,13 +2,19 @@ package at.qe.skeleton.repositories;
 
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.List;
-
-///Repository for RaspberryPi-Model, all methods are implemented by Spring - therefore no testing
+import java.util.Optional;
 
 public interface RaspberryPiRepository extends AbstractRepository<RaspberryPi, Long> {
+    @EntityGraph(attributePaths = {"sensorStations"})
+    Optional<RaspberryPi> findById(Long id);
+
+    @EntityGraph(attributePaths = {"sensorStations"})
+    List<RaspberryPi> findAll();
 
     List<RaspberryPi> findByCluster(Cluster cluster);
 
+    Optional<RaspberryPi> findByGenerateId(Long id);
 }

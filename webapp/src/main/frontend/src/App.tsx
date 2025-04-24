@@ -6,9 +6,18 @@ import './styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import {HomePageRoute, LoginsRoute, LogoutsRoute, ManageUsersRoute} from "./routes";
+import {
+    BuildingRoute,
+    ClusterRoute,
+    HomePageRoute,
+    LoginsRoute,
+    LogoutsRoute,
+    ManageUsersRoute,
+    NetworkRoute, NotificationRoute, PlaylistRoute, RoomRoute, SetupRoute
+} from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
+import Setup from "./views/Setup";
 
 const App: React.FC = () => {
     return (
@@ -24,6 +33,13 @@ const App: React.FC = () => {
                             <Route path={ManageUsersRoute.url}
                                    Component={ManageUsersRoute.component}/>
                             <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>
+                            <Route path={BuildingRoute.url} Component={BuildingRoute.component} />
+                            <Route path={ClusterRoute.url} Component={ClusterRoute.component}/>
+                            <Route path={NetworkRoute.url} Component={NetworkRoute.component}/>
+                            <Route path={PlaylistRoute.url} Component={PlaylistRoute.component}/>
+                            <Route path={RoomRoute.url} Component={RoomRoute.component}/>
+                            <Route path={NotificationRoute.url} Component={NotificationRoute.component} />
+                            <Route path={SetupRoute.url} Component={SetupRoute.component} />
                         </Route>
                         {/* end of protected routes */}
                     </Routes>

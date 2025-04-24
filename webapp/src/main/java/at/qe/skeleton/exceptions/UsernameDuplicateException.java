@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 * course "Software Engineering" offered by Innsbruck University.
  */
 @ResponseStatus(HttpStatus.CONFLICT)
-public class UsernameDuplicateException extends RuntimeException {
+public class UsernameDuplicateException extends ErrorException {
     public UsernameDuplicateException(String message) {
         super(message);
     }

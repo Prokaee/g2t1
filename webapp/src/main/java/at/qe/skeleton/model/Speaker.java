@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,15 +12,18 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-public class Speaker implements Serializable, Persistable<Long> {
+public class Speaker extends AccessControl implements Serializable, Persistable<Long>, Loggable {
     private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private Room room;
+
+    @ManyToOne(optional = true)
+    private SensorStation sensorStation;
 
     @Override
     public boolean isNew() {
@@ -40,5 +44,38 @@ public class Speaker implements Serializable, Persistable<Long> {
     @Override
     public int hashCode() {
         return Objects.hashCode(this.id);
+    }
+
+    @Override
+    public String toString() {
+        return "Speaker{" +
+                "id=" + id +
+                '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to load this speaker", user.getUsername()));
+        if(role != UserxRole.SYSTEM_ADMIN && !this.getRoom().getCluster().getNetwork().getUsers().contains(user)) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this speaker", user.getUsername()));
+        if(role == UserxRole.NET_USER || role == UserxRole.NET_ADMIN && !this.getRoom().getCluster().getNetwork().getUsers().contains(user) ) {
+            throw e;
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.getRoom().getCluster().getNetwork().getUsers().contains(user))) {
+            throw new SecurityException(String.format("User %s is not authorized to create this speaker", user.getUsername()));
+        }
     }
 }

@@ -1,11 +1,13 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.logger.Loggable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -25,18 +28,22 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails {
+public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails, Loggable {
 
   private static final long serialVersionUID = 1L;
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  
+
+  @DiffIgnore
   @ManyToOne(optional = false)
   private Userx createUser;
+
   @Column(nullable = false)
   @CreationTimestamp
   private LocalDateTime createDate;
+
+  @DiffIgnore
   @ManyToOne(optional = true)
   private Userx updateUser;
   @UpdateTimestamp
@@ -54,7 +61,10 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ElementCollection(targetClass = UserxRole.class, fetch = FetchType.EAGER)
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
-  private Set<UserxRole> roles;
+  private Set<UserxRole> roles = new HashSet<>();
+
+  @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
+  Set<Network> networks = new HashSet<>();
 
   boolean enabled;
   
@@ -104,7 +114,10 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   @Override
   public String toString() {
-    return "at.qe.skeleton.model.User[ id=" + username + " ]";
+    return "Userx{" +
+            "id=" + id +
+            ", username='" + username + '\'' +
+            '}';
   }
 
   @Override
@@ -116,4 +129,5 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   public int compareTo(Userx o) {
     return this.id.compareTo(o.getId());
   }
+
 }

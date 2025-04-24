@@ -7,6 +7,13 @@ import HomePage from "./views/HomePage";
 import ManageUsers from "./views/ManageUsers";
 import Login from "./views/Login";
 import Logout from "./views/Logout";
+import Building from "./views/Building";
+import Network from "./views/Network";
+import Cluster from "./views/Cluster";
+import Playlist from "./views/Playlist";
+import Room from "./views/Room";
+import Notification from "./views/Notification";
+import Setup from "./views/Setup";
 
 /**
  * Define the routes of the application.
@@ -29,4 +36,31 @@ export const LogoutsRoute = {
     url: '/logout',
     component: Logout
 }
-
+export const BuildingRoute = {
+    url: '/building',
+    component: Building
+}
+export const ClusterRoute = {
+    url: '/cluster',
+    component: Cluster
+}
+export const NetworkRoute = {
+    url: '/network',
+    component: Network
+}
+export const PlaylistRoute = {
+    url: '/playlist',
+    component: Playlist
+}
+export const RoomRoute = {
+    url: '/room',
+    component: Room
+}
+export const NotificationRoute = {
+    url: '/notification',
+    component: Notification
+}
+export const SetupRoute = {
+    url: '/setup',
+    component: Setup
+}

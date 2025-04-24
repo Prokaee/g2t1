@@ -1,6 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
+import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Service for accessing and manipulating user data.
@@ -29,10 +32,13 @@ public class UserxService implements UserDetailsService {
 
   private final PasswordEncoder passwordEncoder;
 
+  private final CommonService commonService;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
+    this.commonService = commonService;
   }
 
   /**
@@ -71,9 +77,9 @@ public class UserxService implements UserDetailsService {
         throw new UsernameDuplicateException("Username " + user.getUsername() + " not available");
       }
       user.setPassword(passwordEncoder.encode(user.getPassword()));
-      user.setCreateUser(getAuthenticatedUser());
+      user.setCreateUser(commonService.getAuthenticatedUser());
     } else {
-      user.setUpdateUser(getAuthenticatedUser());
+      user.setUpdateUser(commonService.getAuthenticatedUser());
     }
     return userRepository.save(user);
   }
@@ -85,23 +91,12 @@ public class UserxService implements UserDetailsService {
    */
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
-    // :TODO: write some audit log stating who and when this user was permanently deleted.
     Optional<Userx> userOpt = userRepository.findById(user.getId());
     userOpt.ifPresent(userx -> userRepository.delete(userx));
   }
 
   public Userx getUserByUsername(String username) {
     return userRepository.findFirstByUsername(username).orElse(null);
-  }
-
-  /**
-   * Returns the currently authenticated user.
-   *
-   * @return the authenticated user or null
-   */
-  public Userx getAuthenticatedUser() {
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    return userRepository.findFirstByUsername(auth.getName()).orElse(null);
   }
 
   /**
@@ -114,6 +109,34 @@ public class UserxService implements UserDetailsService {
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     return userRepository.findFirstByUsername(username)
-        .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
   }
+
+  /**
+   * Returns the currently authenticated user.
+   *
+   * @return the authenticated user or null
+   */
+  public Userx getAuthenticatedUser() {
+    return commonService.getAuthenticatedUser();
+  }
+
+  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  public Set<Userx> getAllUsersByNetwork(Long id) {
+    if (id == null) {
+      return new HashSet<>();
+    }
+    Set<Userx> users = Set.copyOf(getAllUsers());
+    Set<Userx> filteredUsers = new HashSet<>();
+
+    Network network = commonService.loadNetwork(id);
+
+    for (Userx user : users) {
+      if (user.getNetworks().contains(network)) {
+        filteredUsers.add(user);
+      }
+    }
+    return filteredUsers;
+  }
+
 }

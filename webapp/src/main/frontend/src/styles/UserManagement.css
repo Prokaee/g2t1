@@ -1,0 +1,41 @@
+.user-table-wrapper {
+    flex-grow: 1;
+    overflow: hidden;
+    max-height: 100vh;
+}
+
+.user-management-edit-button {
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: white;
+}
+
+.user-management-edit-button:hover {
+    cursor: pointer;
+    border-color: white;
+}
+
+.user-dialog-content {
+    background-color: #7875B5;
+    padding: 4vh 4vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    border-radius: 10px;
+    min-width: 25vw;
+}
+
+.user-dialog-buttons {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2vh;
+}
+
+.user-dialog-buttons button {
+    width: 48%;
+}
