@@ -5,7 +5,6 @@ from main.models import Playlist, Song, StateFile
 from main.database.database_helpers import (
     get_next_song_in_playlist,
     set_statefile_field,
-    get_statefile_field,
 )
 
 @pytest.mark.asyncio

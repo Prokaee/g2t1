@@ -51,7 +51,7 @@ async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> 
     await session.commit()
     return True
 
-
+#TODO WRITE TESTS
 async def update_nightmode_for_all_stations(session: AsyncSession, state: bool, starttime: str, endtime: str) -> bool:
     """
     Updates nightmode settings for all sensory stations.

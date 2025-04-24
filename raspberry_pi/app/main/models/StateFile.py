@@ -48,13 +48,15 @@ class StateFile(Base):
     web_server_port = Column(Integer)
     cluster_id = Column(Integer)
     cluster_play = Column(Boolean)
+    
     echo_mode_settings = Column(Boolean)
-    echo_mode_start = Column(String)
     echo_mode_end = Column(String)
     echo_mode_timeout = Column(Integer)
+
     timed_playback_settings = Column(Boolean)
-    timed_playback_start = Column(String)
-    timed_playback_end = Column(String)
+    timed_playback_start = Column(String) 
+
+
     default_playlist_id = Column(Integer, ForeignKey("playlist.playlist_id"), unique=True)
     currently_running_playlist_id = Column(Integer, ForeignKey("playlist.playlist_id"), unique=True)
     currently_running_song_id = Column(Integer, ForeignKey("song.song_id"), unique=True)

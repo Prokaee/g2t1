@@ -23,11 +23,10 @@ class SensoryStation(Base):
 
     __tablename__ = "sensory_station"
 
-    # Room-wide play configuration from Arduino 
-    room_play = Column(Boolean, default=False)
 
-    # NightMode configuration from Arduino
+    room_play = Column(Boolean, default=False)
     nightmode_state = Column(Boolean, default=False)
+
     nightmode_start_time = Column(String)
     nightmode_end_time = Column(String)
 

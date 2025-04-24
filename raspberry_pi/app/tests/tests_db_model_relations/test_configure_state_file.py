@@ -38,10 +38,8 @@ class TestStateFileInit:
         assert result.echo_mode_timeout == 30
         assert result.echo_mode_settings is False
         assert result.timed_playback_settings is False
-        assert result.echo_mode_start == "00:00"
         assert result.echo_mode_end == "00:00"
         assert result.timed_playback_start == "00:00"
-        assert result.timed_playback_end == "00:00"
         assert result.cluster_play is False
 
     @patch.dict(os.environ, {

@@ -23,11 +23,9 @@ async def init_state_file():
 
             cluster_play=False,
             echo_mode_settings=False,
-            echo_mode_start="00:00",
             echo_mode_end="00:00",
             timed_playback_settings=False,
             timed_playback_start="00:00",
-            timed_playback_end="00:00",
         )
         session.add(statefile)
         await session.commit()
