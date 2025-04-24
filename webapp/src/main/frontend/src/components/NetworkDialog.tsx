@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {
     AdminControllerApi,
@@ -12,6 +12,7 @@ import {InputText} from "primereact/inputtext";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
+import {Toast} from "primereact/toast";
 
 /** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
@@ -26,6 +27,8 @@ interface NetworkDialogProps {
 /** Dialog component for creating or editing a network */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
     dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork}) => {
+
+    const toastRef = useRef<Toast>(null);
 
     const [name, setName] = useState<string>("");
     const [resetName, setResetName] = useState<boolean>(false);
@@ -98,8 +101,27 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         setResetName(!resetName);
     }
 
+    /** Validates the network form before saving */
+    const validate = (): boolean => {
+        const hasNetAdmin = selectedUsers.some(user => user.roles?.includes("NET_ADMIN"));
+        if (!hasNetAdmin) {
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'warn',
+                    summary: 'Validation Error',
+                    detail: 'Please select at least one user with the role "NET_ADMIN".',
+                    life: 3000
+                });
+            }
+            return false;
+        }
+        return true;
+    };
+
     /** Handle save: create or update a network depending on isNewNetwork */
     const handleSave = async () => {
+        if (!validate()) return;
+
         const networkController = new NetworkControllerApi();
 
         /** Create a new network */
@@ -119,10 +141,26 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         })
                     .then((response) => response.data);
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Network Created',
+                        detail: `Network "${newNetwork.name}" has been created successfully.`,
+                        life: 3000
+                    });
+                }
+
                 setNetworks([...networks, newNetwork]);
             } catch (error) {
                 console.error("Error creating network:", error);
-                // TODO: Toast message
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Network Creation Failed',
+                        detail: 'There was an error while creating the network.',
+                        life: 3000
+                    });
+                }
             }
         } else {
             /** Update existing network */
@@ -147,8 +185,15 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                     )
                 );
             } catch (error) {
-                console.error("Error updating playlist:", error);
-                // TODO: Toast message
+                console.error("Error updating network:", error);
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Network Update Failed',
+                        detail: 'There was an error while updating the network.',
+                        life: 3000
+                    });
+                }
             }
         }
 
@@ -204,81 +249,84 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
 
 
     return (
-        <Dialog
-            header={isNewNetwork ? "Create New Network" : "Edit \"" + selectedNetwork?.name + "\"" }
-            visible={dialogVisibility}
-            style={{ width: "90%", maxWidth: "500px" }}
-            footer={footer}
-            onHide={handleCancel}
-            modal
-        >
-            {/* Input field for network name */}
-            <div className="p-field">
-                <h3>Network name</h3>
-                <InputText
-                    id="networkName"
-                    value={name}
-                    placeholder="Network Name"
-                    onChange={(e) => setName(e.target.value)}
-                    autoFocus
-                    style={{ width: "100%", marginBottom: "10px" }}
-                />
-            </div>
+        <>
+            <Dialog
+                header={isNewNetwork ? "Create New Network" : "Edit \"" + selectedNetwork?.name + "\"" }
+                visible={dialogVisibility}
+                style={{ width: "90%", maxWidth: "500px" }}
+                footer={footer}
+                onHide={handleCancel}
+                modal
+            >
 
-            {/* TODO: list of all users in network and option to add/remove users */}
-            {/* list of all users in network */}
-            {!isNewNetwork && (
-                <div className="p-field" style={{ marginTop: "20px" }}>
-                    <h3>Users in Network:</h3>
-                    {networkUsers && networkUsers.length > 0 ? (
-                        <DataTable value={networkUsers} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
-                            <Column field="firstName" header="First Name" />
-                            <Column field="lastName" header="Last Name" />
-                            <Column header="Roles" body={rolesBodyTemplate} />
-                        </DataTable>
-                    ) : (
-                        <p>No users in this network.</p>
-                    )}
+                {/* Input field for network name */}
+                <div className="p-field">
+                    <h3>Network name</h3>
+                    <InputText
+                        id="networkName"
+                        value={name}
+                        placeholder="Network Name"
+                        onChange={(e) => setName(e.target.value)}
+                        autoFocus
+                        style={{ width: "100%", marginBottom: "10px" }}
+                    />
                 </div>
-            )}
 
-            {/* multiselect to add/remove users of network */}
-            <div className="p-field" >
-                <h3>Select users</h3>
-                <MultiSelect
-                    value={selectedUsers}
-                    options={allUsers}
-                    onChange={(e) => setSelectedUsers(e.value)}
-                    itemTemplate={(user) => (
-                        <div>
-                            <div><strong>{user.username}</strong></div>
-                            <small style={{ color: '#888' }}>{user.roles?.join(', ')}</small>
-                        </div>
-                    )}
-                    selectedItemTemplate={(user) => {
-                        if (!user) return null;
-                        return (
-                            <div style={{ display: 'flex', alignItems: 'center' }}>
-                                <span>{user.username}</span>
-                                <small style={{ marginLeft: 5, color: '#aaa' }}>
-                                    ({user.roles?.join(', ')})
-                                </small>
+                {/* TODO: list of all users in network and option to add/remove users */}
+                {/* list of all users in network */}
+                {!isNewNetwork && (
+                    <div className="p-field" style={{ marginTop: "20px" }}>
+                        <h3>Users in Network:</h3>
+                        {networkUsers && networkUsers.length > 0 ? (
+                            <DataTable value={networkUsers} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
+                                <Column field="firstName" header="First Name" />
+                                <Column field="lastName" header="Last Name" />
+                                <Column header="Roles" body={rolesBodyTemplate} />
+                            </DataTable>
+                        ) : (
+                            <p>No users in this network.</p>
+                        )}
+                    </div>
+                )}
+
+                {/* multiselect to add/remove users of network */}
+                <div className="p-field" >
+                    <h3>Select users</h3>
+                    <MultiSelect
+                        value={selectedUsers}
+                        options={allUsers}
+                        onChange={(e) => setSelectedUsers(e.value)}
+                        itemTemplate={(user) => (
+                            <div>
+                                <div><strong>{user.username}</strong></div>
+                                <small style={{ color: '#888' }}>{user.roles?.join(', ')}</small>
                             </div>
-                        );
-                    }}
-                    placeholder="Select users"
-                    display="chip"
-                    loading={loading}
-                    style={{ width: '100%', marginTop: '10px' }}
-                    filter
-                />
-            </div>
+                        )}
+                        selectedItemTemplate={(user) => {
+                            if (!user) return null;
+                            return (
+                                <div style={{ display: 'flex', alignItems: 'center' }}>
+                                    <span>{user.username}</span>
+                                    <small style={{ marginLeft: 5, color: '#aaa' }}>
+                                        ({user.roles?.join(', ')})
+                                    </small>
+                                </div>
+                            );
+                        }}
+                        placeholder="Select users"
+                        display="chip"
+                        loading={loading}
+                        style={{ width: '100%', marginTop: '10px' }}
+                        filter
+                    />
+                </div>
 
-            {/* TODO: list of all clusters in network */}
+                {/* TODO: list of all clusters in network */}
 
+            </Dialog>
 
-
-        </Dialog>
+            <Toast ref={toastRef} />
+        </>
     )
 }
 
