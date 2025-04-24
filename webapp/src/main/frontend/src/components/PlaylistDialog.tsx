@@ -7,8 +7,11 @@ import {
     PlaylistControllerApi,
     PlaylistCreateDTO,
     PlaylistCreateDTOPlaylistVisibilityEnum,
-    PlaylistDTO
+    PlaylistDTO, SongControllerApi, SongDTO
 } from "../generated-skeleton-api";
+import {DataTable} from "primereact/datatable";
+import {Column} from "primereact/column";
+import {MultiSelect} from "primereact/multiselect";
 
 interface PlaylistDialogProps {
     dialogVisibility: boolean;
@@ -29,20 +32,68 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                                                        }) => {
     const [title, setTitle] = useState<string>("");
     const [visibility, setVisibility] = useState<PlaylistCreateDTOPlaylistVisibilityEnum | null>(null);
+    const [allSongs, setAllSongs] = useState<SongDTO[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [playlistSongs, setPlaylistSongs] = useState<SongDTO[]>([]);
+    const [selectedSongs, setSelectedSongs] = useState<SongDTO[]>([]);
+
+    /**
+     * fetches all available songs on mount
+     */
+    useEffect(() => {
+        const fetchAllSongs = async () => {
+            setLoading(true);
+            try {
+                const songController = new SongControllerApi();
+                const response = await songController.getAllSongs({withCredentials: true});
+                const songData = Array.from(response.data);
+                setAllSongs(songData);
+                console.log("Songs:", songData);
+            } catch (error : any) {
+                console.error("Error fetching songs" + error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchAllSongs();
+    }, []);
+
+
+    /**
+     * fetches all songs of selected playlist
+     */
+    useEffect(() => {
+        const fetchSongsOfPlaylist = async () => {
+            setLoading(true);
+            try {
+                // TODO: needs specific controller
+            } catch (error : any) {
+                console.error("Error fetching songs" + error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchSongsOfPlaylist();
+    }, [selectedPlaylist]);
 
 
     useEffect(() => {
         if (!isNewPlaylist && selectedPlaylist) {
             setTitle(selectedPlaylist.title || "");
             setVisibility(selectedPlaylist.playlistVisibility || null);
+            // TODO: set songs correctly for existing playlist
+            // setPlaylistSongs(selectedPlaylist.Songs || []);
         } else {
             setTitle("");
             setVisibility(null);
+            setPlaylistSongs([]);
         }
     }, [selectedPlaylist, isNewPlaylist, dialogVisibility]);
 
     const handleCancel = () => {
-        setDialogVisibility(false);
+        setDialogVisibility(false);// Set the label for the song to be displayed
     };
 
     const handleSave = async () => {
@@ -52,8 +103,9 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             const newPlaylistDTO: PlaylistCreateDTO = {
                 title: title,
                 playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
-                Songs: []  // initialize with empty song array
+                songs: []  // initialize with empty song array
             };
+            console.log("create", newPlaylistDTO);
             try {
                 const newPlaylist = await playlistController
                     .createPlaylist({ playlistCreateDTO: newPlaylistDTO })
@@ -71,7 +123,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 ...selectedPlaylist,
                 title: title,
                 playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
-                Songs: selectedPlaylist.Songs
+                Songs: selectedSongs as number[]
             };
 
             try {
@@ -140,6 +192,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             modal
         >
             <div className="p-field">
+                <h3>Playlist Name</h3>
                 <InputText
                     id="playlistName"
                     value={title}
@@ -150,6 +203,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 />
             </div>
             <div className="p-field">
+                <h3>Playlist Visibility</h3>
                 <Dropdown
                     id="playlistVisibility"
                     value={visibility}
@@ -159,8 +213,39 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                     style={{ width: "100%" }}
                 />
             </div>
-            {/* TODO: Multiselect for choosing songs */}
-            {/* TODO: Overview of songs with options to add/delete */}
+
+            {/* Overview of songs in playlist */}
+            {!isNewPlaylist && (
+                <div className="p-field" style={{ marginTop: "20px" }}>
+                    <h3>Songs in Playlist:</h3>
+                    {playlistSongs && playlistSongs.length > 0 ? (
+                        <DataTable value={playlistSongs} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
+                            <Column field="seconds" header="Length" />
+                            <Column field="title" header="Title" />
+                            <Column field="artist" header="Artist" />
+                        </DataTable>
+                    ) : (
+                        <p>No songs in this playlist.</p>
+                    )}
+                </div>
+
+            )}
+
+            {/* Multiselect for choosing songs */}
+            <div className="p-field">
+                <h3>Select songs</h3>
+                <MultiSelect
+                    value={selectedSongs}
+                    options={allSongs}
+                    onChange={(e) => setSelectedSongs(e.value)}
+                    style={{ width: "100%" }}
+                    placeholder="Select Songs"
+                    filter={true}
+                    filterPlaceholder="Search Songs"
+                    optionLabel="title"
+                    optionValue="id"
+                />
+            </div>
         </Dialog>
     );
 };
