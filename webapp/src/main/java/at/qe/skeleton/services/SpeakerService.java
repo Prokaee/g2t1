@@ -1,5 +1,6 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.Speaker;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SpeakerRepository;
@@ -33,29 +34,30 @@ public class SpeakerService {
     }
 
     public void saveSpeaker(Speaker speaker) {speakerRepository.delete(speaker);
-        Speaker original = speaker;
+        Speaker original;
         if(!speaker.isNew()) {
             original = commonService.loadSpeaker(speaker.getId(), AccessControlOperation.UPDATE);
             original.setRoom(speaker.getRoom());
         }
         else {
             commonService.authorizeCreateOperation(speaker);
+            original = speaker;
         }
-        speaker.getRoom().getSpeakers().add(original);
+        Room room = commonService.loadRoom(speaker.getRoom().getId());
+        room.getSpeakers().add(original);
         speakerRepository.save(speaker);
-        roomRepository.save(speaker.getRoom());
+        roomRepository.save(room);
     }
 
     private void deleteSpeaker(Long id) {
         Speaker speaker = commonService.loadSpeaker(id,AccessControlOperation.DELETE);
-        speaker.getRoom().getSpeakers().remove(speaker);
-        roomRepository.save(speaker.getRoom());
+        Room room = commonService.loadRoom(speaker.getRoom().getId());
+        room.getSpeakers().remove(speaker);
+        roomRepository.save(room);
         speakerRepository.delete(speaker);
     }
 
-    @PreAuthorize("hasAnyAuthority('NET_ADMIN', 'SYSTEM_ADMIN')")
     public void deleteSpeaker(Speaker speaker) {
         deleteSpeaker(speaker.getId());
     }
-
 }

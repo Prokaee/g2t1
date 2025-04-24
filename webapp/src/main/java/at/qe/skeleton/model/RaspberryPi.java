@@ -34,7 +34,7 @@ public class RaspberryPi extends GrooveTrailDevice {
     @ManyToOne()
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @PostPersist
@@ -46,7 +46,19 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @Override
     public boolean isNew() {
-        return false;
+        return id == null;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof RaspberryPi other)) return false;
+        return this.getId() != null && this.getId().equals(other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getId() != null ? getId().hashCode() : 0;
     }
 
     @Override

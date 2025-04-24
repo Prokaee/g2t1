@@ -32,21 +32,18 @@ public class BuildingService {
     }
 
     public Building save(Building building) {
-        Building original = building;
+        Building original;
         if(!building.isNew()){
             original = commonService.loadBuilding(building.getId(), AccessControlOperation.UPDATE);
             original.setName(building.getName());
+            original.setRooms(building.getRooms());
         }
         else {
             commonService.authorizeCreateOperation(building);
+            original = building;
         }
-        try{
-            buildingRepository.save(building);
-        }
-        catch (DataIntegrityViolationException d){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("A Building with the name %s already exists", building.getName()));
-        }
-        return building;
+        buildingRepository.save(original);
+        return original;
     }
 
     private void deleteBuilding(Long id) {
@@ -54,6 +51,6 @@ public class BuildingService {
     }
 
     public void deleteBuilding(Building building) {
-        buildingRepository.delete(commonService.loadBuilding(building.getId(), AccessControlOperation.DELETE));
+        deleteBuilding(building.getId());
     }
 }

@@ -3,6 +3,8 @@ package at.qe.skeleton.logger;
 import at.qe.skeleton.exceptions.FatalException;
 import at.qe.skeleton.exceptions.NotLoggableException;
 import at.qe.skeleton.exceptions.WarningException;
+import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.*;
 import org.aspectj.lang.JoinPoint;
@@ -69,7 +71,7 @@ public class LogAspect {
 
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
     public void logBeforeUpdate(JoinPoint joinpoint, Persistable<Long> persistable) {
-        if (persistable == null || persistable.isNew()) {
+        if (persistable == null || persistable.isNew() || persistable instanceof SensorStation || persistable instanceof RaspberryPi) {
             return;
         }
         if (!(persistable instanceof Loggable loggable)) {
