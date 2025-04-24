@@ -1,6 +1,6 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Boolean
-from .Base import Base
+from main.models.Base import Base
 
 class Room(Base):
 

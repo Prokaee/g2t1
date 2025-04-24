@@ -1,6 +1,6 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
-from .Base import Base
+from main.models.Base import Base
 
 class StateFile(Base):
     """

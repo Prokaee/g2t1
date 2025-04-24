@@ -5,9 +5,7 @@ set -e
 GREEN="\033[0;32m"
 NC="\033[0m" # No Color
 
-sudo python -m venv .venv
-
-sudo bash "./install.sh"
+bash "./install.sh"
 
 source .venv/bin/activate
 
