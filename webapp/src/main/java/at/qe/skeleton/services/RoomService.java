@@ -2,8 +2,10 @@ package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.model.Cluster;
+import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.*;
+import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,10 +39,22 @@ public class RoomService{
         return roomRepository.findAll();
     }
 
+
     public Room save(Room room) {
         Room original;
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
+
+            Cluster originalCluster = original.getCluster();
+            originalCluster.getRooms().remove(original);
+            clusterRepository.save(originalCluster);
+
+            Building originalBuilding = original.getBuilding();
+            originalBuilding.getRooms().remove(original);
+            buildingRepository.save(originalBuilding);
+
             original.setName(room.getName());
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
@@ -54,8 +68,6 @@ public class RoomService{
             original = room;
             commonService.authorizeCreateOperation(original);
         }
-        Cluster cluster = commonService.loadCluster(original.getCluster().getId());
-        Building building = commonService.loadBuilding(original.getBuilding().getId());
 
         cluster.getRooms().add(original);
         building.getRooms().add(original);

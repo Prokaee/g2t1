@@ -6,7 +6,6 @@ import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SensorStationRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -38,37 +37,43 @@ public class SensorStationService {
 
     public SensorStation save(SensorStation sensorStation) {
         SensorStation original;
+        Room newRoom = commonService.loadRoom(sensorStation.getRoom().getId());
+        RaspberryPi newRaspberryPi = commonService.loadRaspberryPi(sensorStation.getRaspberryPi().getId());
         if(sensorStation.isNew()){
             original = sensorStation;
             commonService.authorizeCreateOperation(original);
         }
         else{
             original = commonService.loadSensorStation(sensorStation.getId(), AccessControlOperation.UPDATE);
-            System.out.println("sensorStation: " + sensorStation);
+            Room originalRoom = original.getRoom();
+            RaspberryPi originalRaspberryPi = original.getRaspberryPi();
 
-            RaspberryPi oldRaspberryPi = original.getRaspberryPi();
-            System.out.println("raspberrypi: " + original.getRaspberryPi().getSensorStations());
+            originalRoom.getSensorStations().remove(original);
+            originalRaspberryPi.getSensorStations().remove(original);
+            sensorStationRepository.save(original);
+            raspberryPiRepository.save(newRaspberryPi);
 
-
-            oldRaspberryPi.getSensorStations().remove(original);
-            raspberryPiRepository.save(oldRaspberryPi);
-            System.out.println("Raspberry Pi: " + oldRaspberryPi);
-            System.out.println(oldRaspberryPi.getSensorStations());
             original.setRoom(sensorStation.getRoom());
             original.setRaspberryPi(sensorStation.getRaspberryPi());
         }
-        Room room = commonService.loadRoom(original.getRoom().getId());
-        RaspberryPi raspberryPi = commonService.loadRaspberryPi(original.getRaspberryPi().getId());
         sensorStationRepository.save(original);
-        room.getSensorStations().add(original);
-        raspberryPi.getSensorStations().add(original);
-        roomRepository.save(room);
-        raspberryPiRepository.save(raspberryPi);
+
+        newRoom.getSensorStations().add(original);
+        newRaspberryPi.getSensorStations().add(original);
+        roomRepository.save(newRoom);
+        raspberryPiRepository.save(newRaspberryPi);
         return original;
     }
 
     private void deleteSensorStation(Long id){
-        sensorStationRepository.delete(commonService.loadSensorStation(id, AccessControlOperation.DELETE));
+        SensorStation sensorStation = commonService.loadSensorStation(id, AccessControlOperation.DELETE);
+        RaspberryPi raspberryPi = sensorStation.getRaspberryPi();
+        Room room = sensorStation.getRoom();
+        room.getSensorStations().remove(sensorStation);
+        raspberryPi.getSensorStations().remove(sensorStation);
+        roomRepository.save(room);
+        raspberryPiRepository.save(raspberryPi);
+        sensorStationRepository.delete(sensorStation);
     }
 
     public void deleteSensorStation(SensorStation sensorStation){

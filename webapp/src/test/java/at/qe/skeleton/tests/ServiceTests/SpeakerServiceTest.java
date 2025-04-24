@@ -131,9 +131,12 @@ public class SpeakerServiceTest {
     }
 
     @Test
+    @Transactional
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void deleteSpeakerSuccess() {
-
+        assertDoesNotThrow(() -> speakerService.deleteSpeaker(speaker));
+        assertTrue(speakerRepository.findById(speaker.getId()).isEmpty());
+        assertFalse(roomRepository.findByName("Test Room").get().getSpeakers().contains(speaker));
     }
 
 

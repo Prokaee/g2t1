@@ -6,7 +6,6 @@ import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -37,19 +36,24 @@ public class RaspberryPiService {
 
     public RaspberryPi save(RaspberryPi raspberryPi) {
         RaspberryPi original;
+        Cluster newCluster = commonService.loadCluster(raspberryPi.getCluster().getId());
         if(raspberryPi.isNew()){
             commonService.authorizeCreateOperation(raspberryPi);
             original = raspberryPi;
         }
         else{
             original = commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+
+            Cluster originalCluster = original.getCluster();
+            originalCluster.getRaspberryPis().remove(original);
+            clusterRepository.save(originalCluster);
+
             original.setCluster(raspberryPi.getCluster());
             original.setSensorStations(raspberryPi.getSensorStations());
         }
-        Cluster cluster = commonService.loadCluster(original.getCluster().getId());
-        cluster.getRaspberryPis().add(original);
+        newCluster.getRaspberryPis().add(original);
         raspberryPiRepository.save(original);
-        clusterRepository.save(cluster);
+        clusterRepository.save(newCluster);
         return original;
     }
 

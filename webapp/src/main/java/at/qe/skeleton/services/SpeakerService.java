@@ -53,8 +53,8 @@ public class SpeakerService {
         Speaker speaker = commonService.loadSpeaker(id,AccessControlOperation.DELETE);
         Room room = commonService.loadRoom(speaker.getRoom().getId());
         room.getSpeakers().remove(speaker);
+        roomRepository.save(room);
         speakerRepository.delete(speaker);
-        roomRepository.save(speaker.getRoom());
     }
 
     public void deleteSpeaker(Speaker speaker) {
