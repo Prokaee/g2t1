@@ -110,6 +110,10 @@
             <version>3.19</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
         <!-- swagger io dependencies -->
         <dependency>
             <groupId>org.springdoc</groupId>

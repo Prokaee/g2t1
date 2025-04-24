@@ -20,7 +20,7 @@ import java.util.Set;
 @SpringBootTest()
 @WebAppConfiguration
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
-public class NetworkServiceTest {
+public class NetworkServiceIntegrationTest {
 
     @Autowired
     NetworkService networkService;
