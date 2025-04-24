@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 app/main/database/groovetrail.db
 TestProjekte
+logs/

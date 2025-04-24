@@ -9,31 +9,20 @@ GREEN="\033[0;32m"
 NC="\033[0m" # No Color
 
 echo -e "${GREEN}>>> Überprüfe virtuelle Umgebung...${NC}"
-if [ -d ".venv" ]; then
-    read -p "Eine virtuelle Umgebung (.venv) wurde gefunden. Möchtest du sie löschen (benötigt Internetzugang)? (j/n) " answer
-    if [ "$answer" != "j" ]; then
-        echo "Alte virtuelle Umgebung bleibt bestehen. Skript wird abgebrochen."
-        exit 0
-    fi
-    echo " Lösche alte virtuelle Umgebung..."
-    rm -rf .venv
+if [ ! -d ".venv" ]; then
+    echo -e "${GREEN}>>> Erstelle neue virtuelle Umgebung...${NC}"
+    python3 -m venv .venv
+else
+    echo "Virtuelle Umgebung bereits vorhanden. Überspringe Erstellung."
 fi
 
-echo -e "${GREEN}>>> Erstelle neue virtuelle Umgebung...${NC}"
-python3 -m venv .venv
-
 echo -e "${GREEN}>>> Aktiviere virtuelle Umgebung...${NC}"
-
 source .venv/bin/activate
 
 echo -e "${GREEN}>>> Aktualisiere pip...${NC}"
 pip install --upgrade pip
 
-
 echo -e "${GREEN}>>> Installiere Pakete aus requirements.txt...${NC}"
 pip install -r requirements.txt
 
-
-echo -e "${GREEN}Setup abgeschlossen!${NC}"
-echo "Um die virtuelle Umgebung später wieder zu aktivieren, verwende:"
-echo ">> source .venv/bin/activate <<"
+echo -e "${GREEN}>>> Installation abgeschlossen!${NC}"

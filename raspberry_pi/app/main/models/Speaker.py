@@ -1,6 +1,6 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, ForeignKey
-from .Base import Base
+from main.models.Base import Base
 
 class Speaker(Base):
     """

@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from contextlib import asynccontextmanager
 from pathlib import Path
-from ..models import Base
+from main.models import Base
 
 # Datenbankpfad relativ zur Datei selbst
 db_path = Path(__file__).parent / "groovetrail.db"
