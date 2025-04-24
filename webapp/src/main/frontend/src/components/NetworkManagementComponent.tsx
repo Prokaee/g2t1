@@ -12,6 +12,7 @@ const NetworkManagementComponent = () => {
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [isNewNetwork, setIsNewNetwork] = useState<boolean>(false);
 
+    /** Fetch the list of networks on component mount */
     useEffect(() => {
         const fetchNetworks = async () => {
             try {
@@ -32,6 +33,8 @@ const NetworkManagementComponent = () => {
 
     return (
         <Card title="Network Overview" className="m-4" style={{ height: 'auto'}}>
+
+            {/* Button to open dialog for creating a new network */}
             <Button
                 icon="pi pi-plus"
                 style={{ marginBottom: '10px' }}
@@ -43,6 +46,8 @@ const NetworkManagementComponent = () => {
                 }
                 }
             />
+
+            {/* Dialog for creating/editing a network */}
             <NetworkDialog
                 dialogVisibility={dialogVisibility}
                 setDialogVisibility={setDialogVisibility}
@@ -63,7 +68,7 @@ const NetworkManagementComponent = () => {
                         }
                         style={{ width: '100%', marginBottom: '2rem', height: 'auto' }}
                     >
-                        {/* TODO: might need to change buttons */}
+                        {/* Edit button for a specific network */}
                         <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Network" onClick={() => {
                             setSelectedNetwork(network);
                             setIsNewNetwork(false);
