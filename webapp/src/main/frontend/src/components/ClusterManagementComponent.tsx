@@ -2,6 +2,7 @@ import {Card} from "primereact/card";
 import {Button} from "primereact/button";
 import {useEffect, useState} from "react";
 import {ClusterControllerApi, ClusterDTO} from "../generated-skeleton-api";
+import ClusterDialog from "./ClusterDialog";
 
 const ClusterManagementComponent = () => {
 
@@ -45,6 +46,15 @@ const ClusterManagementComponent = () => {
                     setDialogVisibility(true);
                 }
                 }
+            />
+
+            <ClusterDialog
+                dialogVisibility={dialogVisibility}
+                setDialogVisibility={setDialogVisibility}
+                clusters={clusters}
+                setClusters={setClusters}
+                selectedCluster={selectedCluster}
+                isNewCluster={isNewCluster}
             />
 
             {/* Loop over all clusters to display info as cards */}
