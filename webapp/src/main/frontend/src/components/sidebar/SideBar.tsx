@@ -1,8 +1,8 @@
 import React from 'react';
 import '../../styles/SideBar.css';
 import SideBarButton from './SideBarButton';
-import {useUser} from "../../Contexts/AuthenticatedUserContext";
-import {UserxRole} from "../../generated-skeleton-api";
+import { useUser } from "../../Contexts/AuthenticatedUserContext";
+import { UserxRole } from "../../generated-skeleton-api";
 import {
     BuildingRoute,
     ClusterRoute,
@@ -12,23 +12,23 @@ import {
     RoomRoute,
     SetupRoute
 } from "../../routes";
+import { useLocation } from 'react-router-dom';
 
 interface SidebarOption {
     text: string;
     icon: string;
-    focused?: boolean;
     canSee: UserxRole[];
     url?: string;
 }
 
 const SidebarComponent: React.FC = () => {
     const userCtx = useUser();
+    const location = useLocation();
 
     const sidebarOptions: SidebarOption[] = [
         {
             text: "Networks",
             icon: "pi-sitemap",
-            focused: true,
             canSee: [UserxRole.SYSTEM_ADMIN],
             url: NetworkRoute.url,
         },
@@ -108,7 +108,7 @@ const SidebarComponent: React.FC = () => {
                         key={index}
                         text={option.text}
                         icon={option.icon}
-                        focused={option.focused}
+                        focused={!!option.url && location.pathname === option.url}
                         url={option.url}
                     />
                 ))}

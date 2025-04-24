@@ -24,9 +24,6 @@ public class LogAspect {
     @Pointcut("within(at.qe.skeleton.services..*) || within(at.qe.skeleton.mappers..*) || within(at.qe.skeleton.controllers..*)")
     public void pointcuts(){}
 
-    @Pointcut("within(at.qe.skeleton.logger..*)")
-    public void loggableExceptions(){}
-
     @Autowired
     public LogAspect(LogService logService, LogFactory logFactory, CommonService commonService) {
         this.logService = logService;
@@ -70,16 +67,6 @@ public class LogAspect {
         logService.error(logEvent.toString());
     }
 
-    @AfterThrowing(pointcut = "loggableExceptions()", throwing = "e")
-    public void logAfterLoggableException(JoinPoint joinpoint, Throwable e) {
-        LogSeverity severity = LogSeverity.ERROR;
-        if (e instanceof WarningException) {
-            severity = LogSeverity.WARNING;
-        }
-        LogEvent logEvent = createLogEvent(joinpoint, severity, e);
-        logService.warn(logEvent.toString());
-    }
-    /**
     @Before(value = "execution(* at.qe.skeleton.services.*.save*(..)) && args(persistable)")
     public void logBeforeUpdate(JoinPoint joinpoint, Persistable<Long> persistable) {
         if (persistable == null || persistable.isNew()) {
@@ -101,7 +88,7 @@ public class LogAspect {
         }
 
         logService.info(logEvent.toString());
-    }**/
+    }
 
     private LogEvent createLogEvent(JoinPoint joinpoint, LogEventType logEventType, Loggable loggable) {
         String message = Spy.invokeMethod(joinpoint);
@@ -127,15 +114,9 @@ public class LogAspect {
     private LogEvent createLogEvent(JoinPoint joinpoint, LogSeverity logSeverity, Throwable throwable) {
         String message = Spy.invokeMethod(joinpoint);
         LocalDateTime now = LocalDateTime.now();
-        Userx currentUser;
-        try {
-            currentUser = commonService.getAuthenticatedUser();
-        } catch (Throwable e) {
-            currentUser = null;
-        }
 
         return new LogEvent(
-                currentUser,
+                null,
                 logSeverity,
                 LogEventType.EXCEPTION,
                 now.toLocalDate(),

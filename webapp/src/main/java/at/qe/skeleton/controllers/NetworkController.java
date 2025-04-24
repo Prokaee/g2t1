@@ -47,9 +47,7 @@ public class NetworkController {
     public ResponseEntity<Collection<NetworkDTO>> getNetworksByUser(
             @Parameter(name = "id", description = "The id of the User to get Networks from.")
             @PathVariable Long id) {
-        Userx user = userxService.loadUser(id).orElseThrow(
-                () -> new EntityNotFoundException("User with id " + id + " not found.")
-        );
+        Userx user = userxService.loadUser(id).orElseThrow(() -> new EntityNotFoundException("user with id " + id + " not found"));
         return ResponseEntity
                 .ok(user.getNetworks().stream()
                         .map(networkMapper::mapTo)
@@ -65,6 +63,16 @@ public class NetworkController {
                 .ok(networkService.getAllNetworks().stream()
                         .map(networkMapper::mapTo)
                         .collect(Collectors.toSet()));
+    }
+
+    @Operation(summary = "Get a Network", description = "Get an existing Network.")
+    @ApiResponse(responseCode = "200", description = "Network returned.")
+    @ApiResponse(responseCode = "404", description = "No Network found.")
+    @GetMapping("/{id}")
+    public ResponseEntity<NetworkDTO> getNetwork(
+            @Parameter(name = "id", description = "The id of the network to get.") @PathVariable Long id) {
+        return ResponseEntity
+                .ok(networkMapper.mapTo(commonService.loadNetwork(id)));
     }
 
     @Operation(summary = "Create a Network", description = "Create a new Network.")
@@ -119,7 +127,7 @@ public class NetworkController {
     @Operation(summary = "Deactivate EcoMode settings", description = "Deactivate EcoMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "deactivated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
-    @PatchMapping("/eco-mode/deactivated/{id}")
+    @PatchMapping("/eco-mode/deactivate/{id}")
     public ResponseEntity<Void> deactivateEcoMode(
             @Parameter(name = "id", description = "The id of the network to deactivate EcoMode for.")
             @PathVariable Long id) {

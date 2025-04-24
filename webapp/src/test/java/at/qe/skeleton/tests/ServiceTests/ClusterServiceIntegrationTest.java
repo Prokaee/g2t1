@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
@@ -22,7 +23,7 @@ import java.util.Set;
 @SpringBootTest()
 @WebAppConfiguration
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
-public class ClusterServiceTest {
+public class ClusterServiceIntegrationTest {
     
     @Autowired
     ClusterService clusterService;
@@ -30,12 +31,16 @@ public class ClusterServiceTest {
     @Autowired
     ClusterRepository clusterRepository;
 
-    @Autowired
+    @MockitoSpyBean
     CommonService commonService;
 
     @Autowired
     NetworkRepository networkRepository;
-    Network network;
+
+    private Network network;
+    private Cluster cluster1;
+    private Cluster cluster2;
+    private Cluster cluster3;
 
     @BeforeEach
     public void setUp() {
@@ -43,15 +48,15 @@ public class ClusterServiceTest {
         network.setName("Network");
         networkRepository.save(network);
 
-        Cluster cluster1 = new Cluster();
+        cluster1 = new Cluster();
         cluster1.setName("Zillertaler Trachtenwelt");
         cluster1.setNetwork(network);
 
-        Cluster cluster2 = new Cluster();
+        cluster2 = new Cluster();
         cluster2.setName("Fahrstuhlsystem");
         cluster2.setNetwork(network);
 
-        Cluster cluster3 = new Cluster();
+        cluster3 = new Cluster();
         cluster3.setName("Bedroom");
         cluster3.setNetwork(network);
 

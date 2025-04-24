@@ -1,0 +1,48 @@
+.widget-label {
+    color: #fff;
+    margin-left: 2px;
+    margin-bottom: 3px;
+    margin-top: 6px;
+}
+
+.widget-text-input {
+    border: none;
+    border-bottom: 2px solid #D1D1D4;
+    border-radius: 6px;
+    outline: none;
+    border-bottom-color: #6A679E;
+    background-color: #fff;
+    padding: 10px 10px 10px 24px;
+    font-weight: 700;
+    width: 100%;
+    transition: 0.2s;
+}
+
+.widget-multiselect {
+    border: none;
+    border-bottom: 2px solid #D1D1D4;
+    border-radius: 6px;
+    outline: none;
+    border-bottom-color: #6A679E;
+    background-color: #fff;
+    font-weight: 700;
+    width: 100%;
+}
+
+.widget-groovy-button {
+    padding: 10px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background-color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.widget-groovy-button:hover {
+    cursor: pointer;
+    border-color: #c2e9f0;
+}
