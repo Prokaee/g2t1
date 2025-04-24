@@ -47,7 +47,7 @@ public class LogEvent {
 
     @Override
     public String toString() {
-        String userStr = user == null ? "unauthorized" : user.toString();
+        String userStr = user == null ? "No User available" : user.toString();
         return String.format("%s - %s: %s %s [%s %s]\t\t%s", severity, userStr, eventType, loggable.toString(), getFormattedDate(), getFormattedTime(), getMessage());
     }
 }

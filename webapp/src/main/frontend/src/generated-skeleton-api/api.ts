@@ -69,12 +69,6 @@ export interface BuildingDTO {
 export interface ClusterCreateDTO {
     /**
      * 
-     * @type {LocalTime}
-     * @memberof ClusterCreateDTO
-     */
-    'timedPlaybackStart'?: LocalTime;
-    /**
-     * 
      * @type {number}
      * @memberof ClusterCreateDTO
      */
@@ -124,12 +118,6 @@ export interface ClusterDTO {
     'id'?: number;
     /**
      * 
-     * @type {LocalTime}
-     * @memberof ClusterDTO
-     */
-    'timedPlaybackStart'?: LocalTime;
-    /**
-     * 
      * @type {number}
      * @memberof ClusterDTO
      */
@@ -164,18 +152,6 @@ export interface ClusterDTO {
      * @memberof ClusterDTO
      */
     'name'?: string;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ClusterDTO
-     */
-    'ecoModeEnabled'?: boolean;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof ClusterDTO
-     */
-    'timedPlaybackEnabled'?: boolean;
 }
 /**
  * 
@@ -450,7 +426,7 @@ export interface PlaylistCreateDTO {
      * @type {Array<number>}
      * @memberof PlaylistCreateDTO
      */
-    'Songs'?: Array<number>;
+    'songs'?: Array<number>;
     /**
      * 
      * @type {string}
@@ -642,6 +618,135 @@ export interface RoomDTO {
      * @memberof RoomDTO
      */
     'sensorStations'?: Array<number>;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTO
+     */
+    'ecoModeEnabled'?: boolean;
+    /**
+     * 
+     * @type {RoomDTOEcoModeCooldown}
+     * @memberof RoomDTO
+     */
+    'ecoModeCooldown'?: RoomDTOEcoModeCooldown;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTO
+     */
+    'timedPlaybackEnabled'?: boolean;
+    /**
+     * 
+     * @type {LocalTime}
+     * @memberof RoomDTO
+     */
+    'timedPlaybackStart'?: LocalTime;
+}
+/**
+ * 
+ * @export
+ * @interface RoomDTOEcoModeCooldown
+ */
+export interface RoomDTOEcoModeCooldown {
+    /**
+     * 
+     * @type {number}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'seconds'?: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'zero'?: boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'nano'?: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'negative'?: boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'positive'?: boolean;
+    /**
+     * 
+     * @type {Array<RoomDTOEcoModeCooldownUnitsInner>}
+     * @memberof RoomDTOEcoModeCooldown
+     */
+    'units'?: Array<RoomDTOEcoModeCooldownUnitsInner>;
+}
+/**
+ * 
+ * @export
+ * @interface RoomDTOEcoModeCooldownUnitsInner
+ */
+export interface RoomDTOEcoModeCooldownUnitsInner {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldownUnitsInner
+     */
+    'durationEstimated'?: boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldownUnitsInner
+     */
+    'timeBased'?: boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof RoomDTOEcoModeCooldownUnitsInner
+     */
+    'dateBased'?: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface SongDTO
+ */
+export interface SongDTO {
+    /**
+     * 
+     * @type {number}
+     * @memberof SongDTO
+     */
+    'id'?: number;
+    /**
+     * 
+     * @type {Array<number>}
+     * @memberof SongDTO
+     */
+    'playlists'?: Array<number>;
+    /**
+     * 
+     * @type {string}
+     * @memberof SongDTO
+     */
+    'title'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SongDTO
+     */
+    'artist'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SongDTO
+     */
+    'duration'?: number;
 }
 /**
  * 
@@ -1875,6 +1980,146 @@ export class BuildingControllerApi extends BaseAPI {
 export const ClusterControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Activate EcoMode settings for Cluster by id.
+         * @summary Activate EcoMode settings
+         * @param {number} id The id of the cluster to activate EcoMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateEcoMode1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateEcoMode1', 'id', id)
+            const localVarPath = `/api/cluster/eco-mode/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Activate NightMode settings for Cluster by id.
+         * @summary Activate NightMode settings
+         * @param {number} id The id of the cluster to activate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateNightMode1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateNightMode1', 'id', id)
+            const localVarPath = `/api/cluster/night-mode/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Activate TimedPlayback settings for Cluster by id.
+         * @summary Activate TimedPlayback settings
+         * @param {number} id The id of the cluster to activate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateTimedPlayback1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateTimedPlayback1', 'id', id)
+            const localVarPath = `/api/cluster/timed-playback/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Automatically merge two Clusters by id.
+         * @summary AutoMerge two Clusters
+         * @param {number} id1 The id of the Cluster to be merged into.
+         * @param {number} id2 The id of the Cluster to be merged from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        autoMergeClusters: async (id1: number, id2: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id1' is not null or undefined
+            assertParamExists('autoMergeClusters', 'id1', id1)
+            // verify required parameter 'id2' is not null or undefined
+            assertParamExists('autoMergeClusters', 'id2', id2)
+            const localVarPath = `/api/cluster/auto-merge/{id1}/{id2}`
+                .replace(`{${"id1"}}`, encodeURIComponent(String(id1)))
+                .replace(`{${"id2"}}`, encodeURIComponent(String(id2)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Create a new Cluster.
          * @summary Create a Cluster
          * @param {ClusterCreateDTO} clusterCreateDTO 
@@ -1911,18 +2156,117 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * Delete a Cluster by id.
-         * @summary Delete a Cluster
-         * @param {number} id Cluster deleted.
-         * @param {ClusterDTO} clusterDTO 
+         * Deactivate EcoMode settings for Cluster by id.
+         * @summary Deactivate EcoMode settings
+         * @param {number} id The id of the cluster to deactivate EcoMode for.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        deleteCluster: async (id: number, clusterDTO: ClusterDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        deactivateEcoMode1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateEcoMode1', 'id', id)
+            const localVarPath = `/api/cluster/eco-mode/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deactivate NightMode settings for Cluster by id.
+         * @summary Deactivate NightMode settings
+         * @param {number} id The id of the cluster to deactivate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateNightMode1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateNightMode1', 'id', id)
+            const localVarPath = `/api/cluster/night-mode/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deactivate TimedPlayback settings for Cluster by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {number} id The id of the cluster to deactivate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateTimedPlayback1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateTimedPlayback1', 'id', id)
+            const localVarPath = `/api/cluster/timed-playback/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Delete a Cluster by id.
+         * @summary Delete a Cluster
+         * @param {number} id Cluster deleted.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteCluster: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('deleteCluster', 'id', id)
-            // verify required parameter 'clusterDTO' is not null or undefined
-            assertParamExists('deleteCluster', 'clusterDTO', clusterDTO)
             const localVarPath = `/api/cluster/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -1938,12 +2282,9 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
 
 
     
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(clusterDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -1956,8 +2297,42 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getClusters: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getAllClusters: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/cluster`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get an existing Cluster.
+         * @summary Get a Cluster
+         * @param {number} id id of the cluster to get.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCluster: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getCluster', 'id', id)
+            const localVarPath = `/api/cluster/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2015,6 +2390,90 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * Merge two Clusters by id.
+         * @summary Merge two Clusters
+         * @param {number} id1 First Cluster to be merged.
+         * @param {number} id2 Second Cluster to be merged.
+         * @param {ClusterDTO} clusterDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mergeClusters: async (id1: number, id2: number, clusterDTO: ClusterDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id1' is not null or undefined
+            assertParamExists('mergeClusters', 'id1', id1)
+            // verify required parameter 'id2' is not null or undefined
+            assertParamExists('mergeClusters', 'id2', id2)
+            // verify required parameter 'clusterDTO' is not null or undefined
+            assertParamExists('mergeClusters', 'clusterDTO', clusterDTO)
+            const localVarPath = `/api/cluster/merge/{id1}/{id2}`
+                .replace(`{${"id1"}}`, encodeURIComponent(String(id1)))
+                .replace(`{${"id2"}}`, encodeURIComponent(String(id2)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(clusterDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Split Cluster by id.
+         * @summary Split Cluster
+         * @param {number} id Cluster to be split.
+         * @param {ClusterCreateDTO} clusterCreateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        splitCluster: async (id: number, clusterCreateDTO: ClusterCreateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('splitCluster', 'id', id)
+            // verify required parameter 'clusterCreateDTO' is not null or undefined
+            assertParamExists('splitCluster', 'clusterCreateDTO', clusterCreateDTO)
+            const localVarPath = `/api/cluster/split/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(clusterCreateDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a Cluster by id.
          * @summary Update a Cluster
          * @param {number} id Cluster updated.
@@ -2065,6 +2524,59 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ClusterControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * Activate EcoMode settings for Cluster by id.
+         * @summary Activate EcoMode settings
+         * @param {number} id The id of the cluster to activate EcoMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateEcoMode1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateEcoMode1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.activateEcoMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Activate NightMode settings for Cluster by id.
+         * @summary Activate NightMode settings
+         * @param {number} id The id of the cluster to activate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateNightMode1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateNightMode1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.activateNightMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Activate TimedPlayback settings for Cluster by id.
+         * @summary Activate TimedPlayback settings
+         * @param {number} id The id of the cluster to activate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateTimedPlayback1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateTimedPlayback1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.activateTimedPlayback1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Automatically merge two Clusters by id.
+         * @summary AutoMerge two Clusters
+         * @param {number} id1 The id of the Cluster to be merged into.
+         * @param {number} id2 The id of the Cluster to be merged from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async autoMergeClusters(id1: number, id2: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.autoMergeClusters(id1, id2, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.autoMergeClusters']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Create a new Cluster.
          * @summary Create a Cluster
          * @param {ClusterCreateDTO} clusterCreateDTO 
@@ -2078,15 +2590,53 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Delete a Cluster by id.
-         * @summary Delete a Cluster
-         * @param {number} id Cluster deleted.
-         * @param {ClusterDTO} clusterDTO 
+         * Deactivate EcoMode settings for Cluster by id.
+         * @summary Deactivate EcoMode settings
+         * @param {number} id The id of the cluster to deactivate EcoMode for.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async deleteCluster(id: number, clusterDTO: ClusterDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteCluster(id, clusterDTO, options);
+        async deactivateEcoMode1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateEcoMode1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.deactivateEcoMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deactivate NightMode settings for Cluster by id.
+         * @summary Deactivate NightMode settings
+         * @param {number} id The id of the cluster to deactivate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deactivateNightMode1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateNightMode1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.deactivateNightMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deactivate TimedPlayback settings for Cluster by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {number} id The id of the cluster to deactivate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deactivateTimedPlayback1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateTimedPlayback1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.deactivateTimedPlayback1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Delete a Cluster by id.
+         * @summary Delete a Cluster
+         * @param {number} id Cluster deleted.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteCluster(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteCluster(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.deleteCluster']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -2097,10 +2647,23 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getClusters(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ClusterDTO>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getClusters(options);
+        async getAllClusters(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ClusterDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllClusters(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getClusters']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getAllClusters']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get an existing Cluster.
+         * @summary Get a Cluster
+         * @param {number} id id of the cluster to get.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getCluster(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getCluster(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getCluster']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -2114,6 +2677,35 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getClustersByNetwork(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getClustersByNetwork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Merge two Clusters by id.
+         * @summary Merge two Clusters
+         * @param {number} id1 First Cluster to be merged.
+         * @param {number} id2 Second Cluster to be merged.
+         * @param {ClusterDTO} clusterDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async mergeClusters(id1: number, id2: number, clusterDTO: ClusterDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mergeClusters(id1, id2, clusterDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.mergeClusters']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Split Cluster by id.
+         * @summary Split Cluster
+         * @param {number} id Cluster to be split.
+         * @param {ClusterCreateDTO} clusterCreateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async splitCluster(id: number, clusterCreateDTO: ClusterCreateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.splitCluster(id, clusterCreateDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.splitCluster']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -2141,6 +2733,46 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
     const localVarFp = ClusterControllerApiFp(configuration)
     return {
         /**
+         * Activate EcoMode settings for Cluster by id.
+         * @summary Activate EcoMode settings
+         * @param {ClusterControllerApiActivateEcoMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateEcoMode1(requestParameters: ClusterControllerApiActivateEcoMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateEcoMode1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Activate NightMode settings for Cluster by id.
+         * @summary Activate NightMode settings
+         * @param {ClusterControllerApiActivateNightMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateNightMode1(requestParameters: ClusterControllerApiActivateNightMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateNightMode1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Activate TimedPlayback settings for Cluster by id.
+         * @summary Activate TimedPlayback settings
+         * @param {ClusterControllerApiActivateTimedPlayback1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateTimedPlayback1(requestParameters: ClusterControllerApiActivateTimedPlayback1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateTimedPlayback1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Automatically merge two Clusters by id.
+         * @summary AutoMerge two Clusters
+         * @param {ClusterControllerApiAutoMergeClustersRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        autoMergeClusters(requestParameters: ClusterControllerApiAutoMergeClustersRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
+            return localVarFp.autoMergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Create a new Cluster.
          * @summary Create a Cluster
          * @param {ClusterControllerApiCreateClusterRequest} requestParameters Request parameters.
@@ -2151,6 +2783,36 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
             return localVarFp.createCluster(requestParameters.clusterCreateDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * Deactivate EcoMode settings for Cluster by id.
+         * @summary Deactivate EcoMode settings
+         * @param {ClusterControllerApiDeactivateEcoMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateEcoMode1(requestParameters: ClusterControllerApiDeactivateEcoMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateEcoMode1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deactivate NightMode settings for Cluster by id.
+         * @summary Deactivate NightMode settings
+         * @param {ClusterControllerApiDeactivateNightMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateNightMode1(requestParameters: ClusterControllerApiDeactivateNightMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateNightMode1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deactivate TimedPlayback settings for Cluster by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {ClusterControllerApiDeactivateTimedPlayback1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateTimedPlayback1(requestParameters: ClusterControllerApiDeactivateTimedPlayback1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateTimedPlayback1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Delete a Cluster by id.
          * @summary Delete a Cluster
          * @param {ClusterControllerApiDeleteClusterRequest} requestParameters Request parameters.
@@ -2158,7 +2820,7 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         deleteCluster(requestParameters: ClusterControllerApiDeleteClusterRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.deleteCluster(requestParameters.id, requestParameters.clusterDTO, options).then((request) => request(axios, basePath));
+            return localVarFp.deleteCluster(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Get all existing Clusters.
@@ -2166,8 +2828,18 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getClusters(options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
-            return localVarFp.getClusters(options).then((request) => request(axios, basePath));
+        getAllClusters(options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
+            return localVarFp.getAllClusters(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get an existing Cluster.
+         * @summary Get a Cluster
+         * @param {ClusterControllerApiGetClusterRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCluster(requestParameters: ClusterControllerApiGetClusterRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
+            return localVarFp.getCluster(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Get all Clusters by Network id.
@@ -2178,6 +2850,26 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          */
         getClustersByNetwork(requestParameters: ClusterControllerApiGetClustersByNetworkRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
             return localVarFp.getClustersByNetwork(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Merge two Clusters by id.
+         * @summary Merge two Clusters
+         * @param {ClusterControllerApiMergeClustersRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
+            return localVarFp.mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Split Cluster by id.
+         * @summary Split Cluster
+         * @param {ClusterControllerApiSplitClusterRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        splitCluster(requestParameters: ClusterControllerApiSplitClusterRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
+            return localVarFp.splitCluster(requestParameters.id, requestParameters.clusterCreateDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * Update a Cluster by id.
@@ -2191,6 +2883,69 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
         },
     };
 };
+
+/**
+ * Request parameters for activateEcoMode1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiActivateEcoMode1Request
+ */
+export interface ClusterControllerApiActivateEcoMode1Request {
+    /**
+     * The id of the cluster to activate EcoMode for.
+     * @type {number}
+     * @memberof ClusterControllerApiActivateEcoMode1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for activateNightMode1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiActivateNightMode1Request
+ */
+export interface ClusterControllerApiActivateNightMode1Request {
+    /**
+     * The id of the cluster to activate NightMode for.
+     * @type {number}
+     * @memberof ClusterControllerApiActivateNightMode1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for activateTimedPlayback1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiActivateTimedPlayback1Request
+ */
+export interface ClusterControllerApiActivateTimedPlayback1Request {
+    /**
+     * The id of the cluster to activate TimedPlayback for.
+     * @type {number}
+     * @memberof ClusterControllerApiActivateTimedPlayback1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for autoMergeClusters operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiAutoMergeClustersRequest
+ */
+export interface ClusterControllerApiAutoMergeClustersRequest {
+    /**
+     * The id of the Cluster to be merged into.
+     * @type {number}
+     * @memberof ClusterControllerApiAutoMergeClusters
+     */
+    readonly id1: number
+
+    /**
+     * The id of the Cluster to be merged from.
+     * @type {number}
+     * @memberof ClusterControllerApiAutoMergeClusters
+     */
+    readonly id2: number
+}
 
 /**
  * Request parameters for createCluster operation in ClusterControllerApi.
@@ -2207,6 +2962,48 @@ export interface ClusterControllerApiCreateClusterRequest {
 }
 
 /**
+ * Request parameters for deactivateEcoMode1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiDeactivateEcoMode1Request
+ */
+export interface ClusterControllerApiDeactivateEcoMode1Request {
+    /**
+     * The id of the cluster to deactivate EcoMode for.
+     * @type {number}
+     * @memberof ClusterControllerApiDeactivateEcoMode1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for deactivateNightMode1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiDeactivateNightMode1Request
+ */
+export interface ClusterControllerApiDeactivateNightMode1Request {
+    /**
+     * The id of the cluster to deactivate NightMode for.
+     * @type {number}
+     * @memberof ClusterControllerApiDeactivateNightMode1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for deactivateTimedPlayback1 operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiDeactivateTimedPlayback1Request
+ */
+export interface ClusterControllerApiDeactivateTimedPlayback1Request {
+    /**
+     * The id of the cluster to deactivate TimedPlayback for.
+     * @type {number}
+     * @memberof ClusterControllerApiDeactivateTimedPlayback1
+     */
+    readonly id: number
+}
+
+/**
  * Request parameters for deleteCluster operation in ClusterControllerApi.
  * @export
  * @interface ClusterControllerApiDeleteClusterRequest
@@ -2218,13 +3015,20 @@ export interface ClusterControllerApiDeleteClusterRequest {
      * @memberof ClusterControllerApiDeleteCluster
      */
     readonly id: number
+}
 
+/**
+ * Request parameters for getCluster operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiGetClusterRequest
+ */
+export interface ClusterControllerApiGetClusterRequest {
     /**
-     * 
-     * @type {ClusterDTO}
-     * @memberof ClusterControllerApiDeleteCluster
+     * id of the cluster to get.
+     * @type {number}
+     * @memberof ClusterControllerApiGetCluster
      */
-    readonly clusterDTO: ClusterDTO
+    readonly id: number
 }
 
 /**
@@ -2239,6 +3043,55 @@ export interface ClusterControllerApiGetClustersByNetworkRequest {
      * @memberof ClusterControllerApiGetClustersByNetwork
      */
     readonly id: number
+}
+
+/**
+ * Request parameters for mergeClusters operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiMergeClustersRequest
+ */
+export interface ClusterControllerApiMergeClustersRequest {
+    /**
+     * First Cluster to be merged.
+     * @type {number}
+     * @memberof ClusterControllerApiMergeClusters
+     */
+    readonly id1: number
+
+    /**
+     * Second Cluster to be merged.
+     * @type {number}
+     * @memberof ClusterControllerApiMergeClusters
+     */
+    readonly id2: number
+
+    /**
+     * 
+     * @type {ClusterDTO}
+     * @memberof ClusterControllerApiMergeClusters
+     */
+    readonly clusterDTO: ClusterDTO
+}
+
+/**
+ * Request parameters for splitCluster operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiSplitClusterRequest
+ */
+export interface ClusterControllerApiSplitClusterRequest {
+    /**
+     * Cluster to be split.
+     * @type {number}
+     * @memberof ClusterControllerApiSplitCluster
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {ClusterCreateDTO}
+     * @memberof ClusterControllerApiSplitCluster
+     */
+    readonly clusterCreateDTO: ClusterCreateDTO
 }
 
 /**
@@ -2270,6 +3123,54 @@ export interface ClusterControllerApiUpdateClusterRequest {
  */
 export class ClusterControllerApi extends BaseAPI {
     /**
+     * Activate EcoMode settings for Cluster by id.
+     * @summary Activate EcoMode settings
+     * @param {ClusterControllerApiActivateEcoMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public activateEcoMode1(requestParameters: ClusterControllerApiActivateEcoMode1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).activateEcoMode1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Activate NightMode settings for Cluster by id.
+     * @summary Activate NightMode settings
+     * @param {ClusterControllerApiActivateNightMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public activateNightMode1(requestParameters: ClusterControllerApiActivateNightMode1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).activateNightMode1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Activate TimedPlayback settings for Cluster by id.
+     * @summary Activate TimedPlayback settings
+     * @param {ClusterControllerApiActivateTimedPlayback1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public activateTimedPlayback1(requestParameters: ClusterControllerApiActivateTimedPlayback1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).activateTimedPlayback1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Automatically merge two Clusters by id.
+     * @summary AutoMerge two Clusters
+     * @param {ClusterControllerApiAutoMergeClustersRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public autoMergeClusters(requestParameters: ClusterControllerApiAutoMergeClustersRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).autoMergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Create a new Cluster.
      * @summary Create a Cluster
      * @param {ClusterControllerApiCreateClusterRequest} requestParameters Request parameters.
@@ -2282,6 +3183,42 @@ export class ClusterControllerApi extends BaseAPI {
     }
 
     /**
+     * Deactivate EcoMode settings for Cluster by id.
+     * @summary Deactivate EcoMode settings
+     * @param {ClusterControllerApiDeactivateEcoMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public deactivateEcoMode1(requestParameters: ClusterControllerApiDeactivateEcoMode1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).deactivateEcoMode1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deactivate NightMode settings for Cluster by id.
+     * @summary Deactivate NightMode settings
+     * @param {ClusterControllerApiDeactivateNightMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public deactivateNightMode1(requestParameters: ClusterControllerApiDeactivateNightMode1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).deactivateNightMode1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deactivate TimedPlayback settings for Cluster by id.
+     * @summary Deactivate TimedPlayback settings
+     * @param {ClusterControllerApiDeactivateTimedPlayback1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public deactivateTimedPlayback1(requestParameters: ClusterControllerApiDeactivateTimedPlayback1Request, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).deactivateTimedPlayback1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Delete a Cluster by id.
      * @summary Delete a Cluster
      * @param {ClusterControllerApiDeleteClusterRequest} requestParameters Request parameters.
@@ -2290,7 +3227,7 @@ export class ClusterControllerApi extends BaseAPI {
      * @memberof ClusterControllerApi
      */
     public deleteCluster(requestParameters: ClusterControllerApiDeleteClusterRequest, options?: RawAxiosRequestConfig) {
-        return ClusterControllerApiFp(this.configuration).deleteCluster(requestParameters.id, requestParameters.clusterDTO, options).then((request) => request(this.axios, this.basePath));
+        return ClusterControllerApiFp(this.configuration).deleteCluster(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -2300,8 +3237,20 @@ export class ClusterControllerApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof ClusterControllerApi
      */
-    public getClusters(options?: RawAxiosRequestConfig) {
-        return ClusterControllerApiFp(this.configuration).getClusters(options).then((request) => request(this.axios, this.basePath));
+    public getAllClusters(options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).getAllClusters(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get an existing Cluster.
+     * @summary Get a Cluster
+     * @param {ClusterControllerApiGetClusterRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public getCluster(requestParameters: ClusterControllerApiGetClusterRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).getCluster(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -2314,6 +3263,30 @@ export class ClusterControllerApi extends BaseAPI {
      */
     public getClustersByNetwork(requestParameters: ClusterControllerApiGetClustersByNetworkRequest, options?: RawAxiosRequestConfig) {
         return ClusterControllerApiFp(this.configuration).getClustersByNetwork(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Merge two Clusters by id.
+     * @summary Merge two Clusters
+     * @param {ClusterControllerApiMergeClustersRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Split Cluster by id.
+     * @summary Split Cluster
+     * @param {ClusterControllerApiSplitClusterRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public splitCluster(requestParameters: ClusterControllerApiSplitClusterRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).splitCluster(requestParameters.id, requestParameters.clusterCreateDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -2332,11 +3305,705 @@ export class ClusterControllerApi extends BaseAPI {
 
 
 /**
+ * GrooveTrailDeviceControllerApi - axios parameter creator
+ * @export
+ */
+export const GrooveTrailDeviceControllerApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        download: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('download', 'id', id)
+            const localVarPath = `/device/raspberry-pi/download/song/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getClusterDetails: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getClusterDetails', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/cluster`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaylist1: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getPlaylist1', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/playlist1`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaylist2: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getPlaylist2', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/playlist2`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRaspberryPiDetails: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getRaspberryPiDetails', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRooms: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getRooms', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/rooms`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        registerRaspberryPi: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('registerRaspberryPi', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/register`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * GrooveTrailDeviceControllerApi - functional programming interface
+ * @export
+ */
+export const GrooveTrailDeviceControllerApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = GrooveTrailDeviceControllerApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async download(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.download(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.download']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getClusterDetails(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getClusterDetails(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.getClusterDetails']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPlaylist1(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PlaylistDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPlaylist1(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.getPlaylist1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPlaylist2(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PlaylistDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPlaylist2(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.getPlaylist2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getRaspberryPiDetails(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RaspberryPiDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getRaspberryPiDetails(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.getRaspberryPiDetails']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getRooms(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<RoomDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getRooms(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.getRooms']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async registerRaspberryPi(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RaspberryPiDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.registerRaspberryPi(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.registerRaspberryPi']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * GrooveTrailDeviceControllerApi - factory interface
+ * @export
+ */
+export const GrooveTrailDeviceControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = GrooveTrailDeviceControllerApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        download(requestParameters: GrooveTrailDeviceControllerApiDownloadRequest, options?: RawAxiosRequestConfig): AxiosPromise<File> {
+            return localVarFp.download(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiGetClusterDetailsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getClusterDetails(requestParameters: GrooveTrailDeviceControllerApiGetClusterDetailsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
+            return localVarFp.getClusterDetails(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiGetPlaylist1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaylist1(requestParameters: GrooveTrailDeviceControllerApiGetPlaylist1Request, options?: RawAxiosRequestConfig): AxiosPromise<PlaylistDTO> {
+            return localVarFp.getPlaylist1(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiGetPlaylist2Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaylist2(requestParameters: GrooveTrailDeviceControllerApiGetPlaylist2Request, options?: RawAxiosRequestConfig): AxiosPromise<PlaylistDTO> {
+            return localVarFp.getPlaylist2(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRaspberryPiDetails(requestParameters: GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest, options?: RawAxiosRequestConfig): AxiosPromise<RaspberryPiDTO> {
+            return localVarFp.getRaspberryPiDetails(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiGetRoomsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getRooms(requestParameters: GrooveTrailDeviceControllerApiGetRoomsRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<RoomDTO>> {
+            return localVarFp.getRooms(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        registerRaspberryPi(requestParameters: GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest, options?: RawAxiosRequestConfig): AxiosPromise<RaspberryPiDTO> {
+            return localVarFp.registerRaspberryPi(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for download operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiDownloadRequest
+ */
+export interface GrooveTrailDeviceControllerApiDownloadRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiDownload
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getClusterDetails operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiGetClusterDetailsRequest
+ */
+export interface GrooveTrailDeviceControllerApiGetClusterDetailsRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiGetClusterDetails
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getPlaylist1 operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiGetPlaylist1Request
+ */
+export interface GrooveTrailDeviceControllerApiGetPlaylist1Request {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiGetPlaylist1
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getPlaylist2 operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiGetPlaylist2Request
+ */
+export interface GrooveTrailDeviceControllerApiGetPlaylist2Request {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiGetPlaylist2
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getRaspberryPiDetails operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest
+ */
+export interface GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiGetRaspberryPiDetails
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getRooms operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiGetRoomsRequest
+ */
+export interface GrooveTrailDeviceControllerApiGetRoomsRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiGetRooms
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for registerRaspberryPi operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest
+ */
+export interface GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiRegisterRaspberryPi
+     */
+    readonly id: number
+}
+
+/**
+ * GrooveTrailDeviceControllerApi - object-oriented interface
+ * @export
+ * @class GrooveTrailDeviceControllerApi
+ * @extends {BaseAPI}
+ */
+export class GrooveTrailDeviceControllerApi extends BaseAPI {
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public download(requestParameters: GrooveTrailDeviceControllerApiDownloadRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).download(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiGetClusterDetailsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public getClusterDetails(requestParameters: GrooveTrailDeviceControllerApiGetClusterDetailsRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).getClusterDetails(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiGetPlaylist1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public getPlaylist1(requestParameters: GrooveTrailDeviceControllerApiGetPlaylist1Request, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).getPlaylist1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiGetPlaylist2Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public getPlaylist2(requestParameters: GrooveTrailDeviceControllerApiGetPlaylist2Request, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).getPlaylist2(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public getRaspberryPiDetails(requestParameters: GrooveTrailDeviceControllerApiGetRaspberryPiDetailsRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).getRaspberryPiDetails(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiGetRoomsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public getRooms(requestParameters: GrooveTrailDeviceControllerApiGetRoomsRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).getRooms(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public registerRaspberryPi(requestParameters: GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).registerRaspberryPi(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * NetworkControllerApi - axios parameter creator
  * @export
  */
 export const NetworkControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * Activate EcoMode settings for Network by id.
+         * @summary Activate EcoMode settings
+         * @param {number} id The id of the network to activate EcoMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateEcoMode: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateEcoMode', 'id', id)
+            const localVarPath = `/api/network/eco-mode/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Activate NightMode settings for Network by id.
+         * @summary Activate NightMode settings
+         * @param {number} id The id of the network to activate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateNightMode: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateNightMode', 'id', id)
+            const localVarPath = `/api/network/night-mode/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Activate TimedPlayback settings for Network by id.
+         * @summary Activate TimedPlayback settings
+         * @param {number} id The id of the network to activate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateTimedPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('activateTimedPlayback', 'id', id)
+            const localVarPath = `/api/network/timed-playback/activate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * Create a new Network.
          * @summary Create a Network
@@ -2374,18 +4041,117 @@ export const NetworkControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * Delete a Network by id.
-         * @summary Delete a Network
-         * @param {number} id Network deleted.
-         * @param {NetworkDTO} networkDTO 
+         * Deactivate EcoMode settings for Network by id.
+         * @summary Deactivate EcoMode settings
+         * @param {number} id The id of the network to deactivate EcoMode for.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        deleteNetwork: async (id: number, networkDTO: NetworkDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        deactivateEcoMode: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateEcoMode', 'id', id)
+            const localVarPath = `/api/network/eco-mode/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deactivate NightMode settings for Network by id.
+         * @summary Deactivate NightMode settings
+         * @param {number} id The id of the network to deactivate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateNightMode: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateNightMode', 'id', id)
+            const localVarPath = `/api/network/night-mode/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Deactivate TimedPlayback settings for Network by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {number} id The id of the network to deactivate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateTimedPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deactivateTimedPlayback', 'id', id)
+            const localVarPath = `/api/network/timed-playback/deactivate/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Delete a Network by id.
+         * @summary Delete a Network
+         * @param {number} id Network deleted.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteNetwork: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('deleteNetwork', 'id', id)
-            // verify required parameter 'networkDTO' is not null or undefined
-            assertParamExists('deleteNetwork', 'networkDTO', networkDTO)
             const localVarPath = `/api/network/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2401,12 +4167,43 @@ export const NetworkControllerApiAxiosParamCreator = function (configuration?: C
 
 
     
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(networkDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get an existing Network.
+         * @summary Get a Network
+         * @param {number} id The id of the network to get.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNetwork: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getNetwork', 'id', id)
+            const localVarPath = `/api/network/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -2528,6 +4325,45 @@ export const NetworkControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = NetworkControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * Activate EcoMode settings for Network by id.
+         * @summary Activate EcoMode settings
+         * @param {number} id The id of the network to activate EcoMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateEcoMode(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateEcoMode(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.activateEcoMode']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Activate NightMode settings for Network by id.
+         * @summary Activate NightMode settings
+         * @param {number} id The id of the network to activate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateNightMode(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateNightMode(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.activateNightMode']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Activate TimedPlayback settings for Network by id.
+         * @summary Activate TimedPlayback settings
+         * @param {number} id The id of the network to activate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async activateTimedPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.activateTimedPlayback(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.activateTimedPlayback']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Create a new Network.
          * @summary Create a Network
          * @param {NetworkCreateDTO} networkCreateDTO 
@@ -2541,17 +4377,68 @@ export const NetworkControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Delete a Network by id.
-         * @summary Delete a Network
-         * @param {number} id Network deleted.
-         * @param {NetworkDTO} networkDTO 
+         * Deactivate EcoMode settings for Network by id.
+         * @summary Deactivate EcoMode settings
+         * @param {number} id The id of the network to deactivate EcoMode for.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async deleteNetwork(id: number, networkDTO: NetworkDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteNetwork(id, networkDTO, options);
+        async deactivateEcoMode(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateEcoMode(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.deactivateEcoMode']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deactivate NightMode settings for Network by id.
+         * @summary Deactivate NightMode settings
+         * @param {number} id The id of the network to deactivate NightMode for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deactivateNightMode(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateNightMode(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.deactivateNightMode']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Deactivate TimedPlayback settings for Network by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {number} id The id of the network to deactivate TimedPlayback for.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deactivateTimedPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deactivateTimedPlayback(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.deactivateTimedPlayback']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Delete a Network by id.
+         * @summary Delete a Network
+         * @param {number} id Network deleted.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteNetwork(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteNetwork(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.deleteNetwork']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get an existing Network.
+         * @summary Get a Network
+         * @param {number} id The id of the network to get.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getNetwork(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NetworkDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getNetwork(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.getNetwork']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -2604,6 +4491,36 @@ export const NetworkControllerApiFactory = function (configuration?: Configurati
     const localVarFp = NetworkControllerApiFp(configuration)
     return {
         /**
+         * Activate EcoMode settings for Network by id.
+         * @summary Activate EcoMode settings
+         * @param {NetworkControllerApiActivateEcoModeRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateEcoMode(requestParameters: NetworkControllerApiActivateEcoModeRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateEcoMode(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Activate NightMode settings for Network by id.
+         * @summary Activate NightMode settings
+         * @param {NetworkControllerApiActivateNightModeRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateNightMode(requestParameters: NetworkControllerApiActivateNightModeRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateNightMode(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Activate TimedPlayback settings for Network by id.
+         * @summary Activate TimedPlayback settings
+         * @param {NetworkControllerApiActivateTimedPlaybackRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        activateTimedPlayback(requestParameters: NetworkControllerApiActivateTimedPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.activateTimedPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Create a new Network.
          * @summary Create a Network
          * @param {NetworkControllerApiCreateNetworkRequest} requestParameters Request parameters.
@@ -2614,6 +4531,36 @@ export const NetworkControllerApiFactory = function (configuration?: Configurati
             return localVarFp.createNetwork(requestParameters.networkCreateDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * Deactivate EcoMode settings for Network by id.
+         * @summary Deactivate EcoMode settings
+         * @param {NetworkControllerApiDeactivateEcoModeRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateEcoMode(requestParameters: NetworkControllerApiDeactivateEcoModeRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateEcoMode(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deactivate NightMode settings for Network by id.
+         * @summary Deactivate NightMode settings
+         * @param {NetworkControllerApiDeactivateNightModeRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateNightMode(requestParameters: NetworkControllerApiDeactivateNightModeRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateNightMode(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Deactivate TimedPlayback settings for Network by id.
+         * @summary Deactivate TimedPlayback settings
+         * @param {NetworkControllerApiDeactivateTimedPlaybackRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deactivateTimedPlayback(requestParameters: NetworkControllerApiDeactivateTimedPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deactivateTimedPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Delete a Network by id.
          * @summary Delete a Network
          * @param {NetworkControllerApiDeleteNetworkRequest} requestParameters Request parameters.
@@ -2621,7 +4568,17 @@ export const NetworkControllerApiFactory = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         deleteNetwork(requestParameters: NetworkControllerApiDeleteNetworkRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.deleteNetwork(requestParameters.id, requestParameters.networkDTO, options).then((request) => request(axios, basePath));
+            return localVarFp.deleteNetwork(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get an existing Network.
+         * @summary Get a Network
+         * @param {NetworkControllerApiGetNetworkRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNetwork(requestParameters: NetworkControllerApiGetNetworkRequest, options?: RawAxiosRequestConfig): AxiosPromise<NetworkDTO> {
+            return localVarFp.getNetwork(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Get all existing Networks.
@@ -2656,6 +4613,48 @@ export const NetworkControllerApiFactory = function (configuration?: Configurati
 };
 
 /**
+ * Request parameters for activateEcoMode operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiActivateEcoModeRequest
+ */
+export interface NetworkControllerApiActivateEcoModeRequest {
+    /**
+     * The id of the network to activate EcoMode for.
+     * @type {number}
+     * @memberof NetworkControllerApiActivateEcoMode
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for activateNightMode operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiActivateNightModeRequest
+ */
+export interface NetworkControllerApiActivateNightModeRequest {
+    /**
+     * The id of the network to activate NightMode for.
+     * @type {number}
+     * @memberof NetworkControllerApiActivateNightMode
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for activateTimedPlayback operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiActivateTimedPlaybackRequest
+ */
+export interface NetworkControllerApiActivateTimedPlaybackRequest {
+    /**
+     * The id of the network to activate TimedPlayback for.
+     * @type {number}
+     * @memberof NetworkControllerApiActivateTimedPlayback
+     */
+    readonly id: number
+}
+
+/**
  * Request parameters for createNetwork operation in NetworkControllerApi.
  * @export
  * @interface NetworkControllerApiCreateNetworkRequest
@@ -2670,6 +4669,48 @@ export interface NetworkControllerApiCreateNetworkRequest {
 }
 
 /**
+ * Request parameters for deactivateEcoMode operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiDeactivateEcoModeRequest
+ */
+export interface NetworkControllerApiDeactivateEcoModeRequest {
+    /**
+     * The id of the network to deactivate EcoMode for.
+     * @type {number}
+     * @memberof NetworkControllerApiDeactivateEcoMode
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for deactivateNightMode operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiDeactivateNightModeRequest
+ */
+export interface NetworkControllerApiDeactivateNightModeRequest {
+    /**
+     * The id of the network to deactivate NightMode for.
+     * @type {number}
+     * @memberof NetworkControllerApiDeactivateNightMode
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for deactivateTimedPlayback operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiDeactivateTimedPlaybackRequest
+ */
+export interface NetworkControllerApiDeactivateTimedPlaybackRequest {
+    /**
+     * The id of the network to deactivate TimedPlayback for.
+     * @type {number}
+     * @memberof NetworkControllerApiDeactivateTimedPlayback
+     */
+    readonly id: number
+}
+
+/**
  * Request parameters for deleteNetwork operation in NetworkControllerApi.
  * @export
  * @interface NetworkControllerApiDeleteNetworkRequest
@@ -2681,13 +4722,20 @@ export interface NetworkControllerApiDeleteNetworkRequest {
      * @memberof NetworkControllerApiDeleteNetwork
      */
     readonly id: number
+}
 
+/**
+ * Request parameters for getNetwork operation in NetworkControllerApi.
+ * @export
+ * @interface NetworkControllerApiGetNetworkRequest
+ */
+export interface NetworkControllerApiGetNetworkRequest {
     /**
-     * 
-     * @type {NetworkDTO}
-     * @memberof NetworkControllerApiDeleteNetwork
+     * The id of the network to get.
+     * @type {number}
+     * @memberof NetworkControllerApiGetNetwork
      */
-    readonly networkDTO: NetworkDTO
+    readonly id: number
 }
 
 /**
@@ -2733,6 +4781,42 @@ export interface NetworkControllerApiUpdateNetworkRequest {
  */
 export class NetworkControllerApi extends BaseAPI {
     /**
+     * Activate EcoMode settings for Network by id.
+     * @summary Activate EcoMode settings
+     * @param {NetworkControllerApiActivateEcoModeRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public activateEcoMode(requestParameters: NetworkControllerApiActivateEcoModeRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).activateEcoMode(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Activate NightMode settings for Network by id.
+     * @summary Activate NightMode settings
+     * @param {NetworkControllerApiActivateNightModeRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public activateNightMode(requestParameters: NetworkControllerApiActivateNightModeRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).activateNightMode(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Activate TimedPlayback settings for Network by id.
+     * @summary Activate TimedPlayback settings
+     * @param {NetworkControllerApiActivateTimedPlaybackRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public activateTimedPlayback(requestParameters: NetworkControllerApiActivateTimedPlaybackRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).activateTimedPlayback(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Create a new Network.
      * @summary Create a Network
      * @param {NetworkControllerApiCreateNetworkRequest} requestParameters Request parameters.
@@ -2745,6 +4829,42 @@ export class NetworkControllerApi extends BaseAPI {
     }
 
     /**
+     * Deactivate EcoMode settings for Network by id.
+     * @summary Deactivate EcoMode settings
+     * @param {NetworkControllerApiDeactivateEcoModeRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public deactivateEcoMode(requestParameters: NetworkControllerApiDeactivateEcoModeRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).deactivateEcoMode(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deactivate NightMode settings for Network by id.
+     * @summary Deactivate NightMode settings
+     * @param {NetworkControllerApiDeactivateNightModeRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public deactivateNightMode(requestParameters: NetworkControllerApiDeactivateNightModeRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).deactivateNightMode(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Deactivate TimedPlayback settings for Network by id.
+     * @summary Deactivate TimedPlayback settings
+     * @param {NetworkControllerApiDeactivateTimedPlaybackRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public deactivateTimedPlayback(requestParameters: NetworkControllerApiDeactivateTimedPlaybackRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).deactivateTimedPlayback(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Delete a Network by id.
      * @summary Delete a Network
      * @param {NetworkControllerApiDeleteNetworkRequest} requestParameters Request parameters.
@@ -2753,7 +4873,19 @@ export class NetworkControllerApi extends BaseAPI {
      * @memberof NetworkControllerApi
      */
     public deleteNetwork(requestParameters: NetworkControllerApiDeleteNetworkRequest, options?: RawAxiosRequestConfig) {
-        return NetworkControllerApiFp(this.configuration).deleteNetwork(requestParameters.id, requestParameters.networkDTO, options).then((request) => request(this.axios, this.basePath));
+        return NetworkControllerApiFp(this.configuration).deleteNetwork(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get an existing Network.
+     * @summary Get a Network
+     * @param {NetworkControllerApiGetNetworkRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public getNetwork(requestParameters: NetworkControllerApiGetNetworkRequest, options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).getNetwork(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -2803,14 +4935,15 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
         /**
          * Skip Playback in Cluster by id.
          * @summary Skip Playback
-         * @param {string} id The id of the Cluster to skip Playback in.
+         * @param {number} id The id of the Cluster to skip Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        skipPlayback: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        skipPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('skipPlayback', 'id', id)
-            const localVarPath = `/api/playback/skip`;
+            const localVarPath = `/api/playback/skip/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2821,10 +4954,6 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            if (id !== undefined) {
-                localVarQueryParameter['id'] = id;
-            }
 
 
     
@@ -2840,14 +4969,15 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
         /**
          * Start Playback in Cluster by id.
          * @summary Start Playback
-         * @param {string} id The id of the Cluster to start Playback in.
+         * @param {number} id The id of the Cluster to start Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        startPlayback: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        startPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('startPlayback', 'id', id)
-            const localVarPath = `/api/playback/start`;
+            const localVarPath = `/api/playback/start/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2858,10 +4988,6 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            if (id !== undefined) {
-                localVarQueryParameter['id'] = id;
-            }
 
 
     
@@ -2877,14 +5003,15 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
         /**
          * Stop Playback in Cluster by id.
          * @summary Stop Playback
-         * @param {string} id The id of the Cluster to stop Playback in.
+         * @param {number} id The id of the Cluster to stop Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stopPlayback: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        stopPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('stopPlayback', 'id', id)
-            const localVarPath = `/api/playback/stop`;
+            const localVarPath = `/api/playback/stop/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2895,10 +5022,6 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            if (id !== undefined) {
-                localVarQueryParameter['id'] = id;
-            }
 
 
     
@@ -2924,11 +5047,11 @@ export const PlaybackControllerApiFp = function(configuration?: Configuration) {
         /**
          * Skip Playback in Cluster by id.
          * @summary Skip Playback
-         * @param {string} id The id of the Cluster to skip Playback in.
+         * @param {number} id The id of the Cluster to skip Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async skipPlayback(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async skipPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.skipPlayback(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.skipPlayback']?.[localVarOperationServerIndex]?.url;
@@ -2937,11 +5060,11 @@ export const PlaybackControllerApiFp = function(configuration?: Configuration) {
         /**
          * Start Playback in Cluster by id.
          * @summary Start Playback
-         * @param {string} id The id of the Cluster to start Playback in.
+         * @param {number} id The id of the Cluster to start Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async startPlayback(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async startPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.startPlayback(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.startPlayback']?.[localVarOperationServerIndex]?.url;
@@ -2950,11 +5073,11 @@ export const PlaybackControllerApiFp = function(configuration?: Configuration) {
         /**
          * Stop Playback in Cluster by id.
          * @summary Stop Playback
-         * @param {string} id The id of the Cluster to stop Playback in.
+         * @param {number} id The id of the Cluster to stop Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async stopPlayback(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async stopPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.stopPlayback(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.stopPlayback']?.[localVarOperationServerIndex]?.url;
@@ -2977,7 +5100,7 @@ export const PlaybackControllerApiFactory = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        skipPlayback(requestParameters: PlaybackControllerApiSkipPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        skipPlayback(requestParameters: PlaybackControllerApiSkipPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
             return localVarFp.skipPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2987,7 +5110,7 @@ export const PlaybackControllerApiFactory = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        startPlayback(requestParameters: PlaybackControllerApiStartPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        startPlayback(requestParameters: PlaybackControllerApiStartPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
             return localVarFp.startPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -2997,7 +5120,7 @@ export const PlaybackControllerApiFactory = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stopPlayback(requestParameters: PlaybackControllerApiStopPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        stopPlayback(requestParameters: PlaybackControllerApiStopPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
             return localVarFp.stopPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
         },
     };
@@ -3011,10 +5134,10 @@ export const PlaybackControllerApiFactory = function (configuration?: Configurat
 export interface PlaybackControllerApiSkipPlaybackRequest {
     /**
      * The id of the Cluster to skip Playback in.
-     * @type {string}
+     * @type {number}
      * @memberof PlaybackControllerApiSkipPlayback
      */
-    readonly id: string
+    readonly id: number
 }
 
 /**
@@ -3025,10 +5148,10 @@ export interface PlaybackControllerApiSkipPlaybackRequest {
 export interface PlaybackControllerApiStartPlaybackRequest {
     /**
      * The id of the Cluster to start Playback in.
-     * @type {string}
+     * @type {number}
      * @memberof PlaybackControllerApiStartPlayback
      */
-    readonly id: string
+    readonly id: number
 }
 
 /**
@@ -3039,10 +5162,10 @@ export interface PlaybackControllerApiStartPlaybackRequest {
 export interface PlaybackControllerApiStopPlaybackRequest {
     /**
      * The id of the Cluster to stop Playback in.
-     * @type {string}
+     * @type {number}
      * @memberof PlaybackControllerApiStopPlayback
      */
-    readonly id: string
+    readonly id: number
 }
 
 /**
@@ -3715,46 +5838,6 @@ export const RaspberryPiControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * Register a raspberryPi by its id
-         * @summary Registration of a raspberryPi
-         * @param {number} id Id of the raspberryPi
-         * @param {RaspberryPiDTO} raspberryPiDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        registerRaspberryPi: async (id: number, raspberryPiDTO: RaspberryPiDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('registerRaspberryPi', 'id', id)
-            // verify required parameter 'raspberryPiDTO' is not null or undefined
-            assertParamExists('registerRaspberryPi', 'raspberryPiDTO', raspberryPiDTO)
-            const localVarPath = `/api/raspberryPi/register/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(raspberryPiDTO, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -3869,20 +5952,6 @@ export const RaspberryPiControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Register a raspberryPi by its id
-         * @summary Registration of a raspberryPi
-         * @param {number} id Id of the raspberryPi
-         * @param {RaspberryPiDTO} raspberryPiDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async registerRaspberryPi(id: number, raspberryPiDTO: RaspberryPiDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.registerRaspberryPi(id, raspberryPiDTO, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['RaspberryPiControllerApi.registerRaspberryPi']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -3956,16 +6025,6 @@ export const RaspberryPiControllerApiFactory = function (configuration?: Configu
             return localVarFp.getRaspberryPi(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Register a raspberryPi by its id
-         * @summary Registration of a raspberryPi
-         * @param {RaspberryPiControllerApiRegisterRaspberryPiRequest} requestParameters Request parameters.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        registerRaspberryPi(requestParameters: RaspberryPiControllerApiRegisterRaspberryPiRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.registerRaspberryPi(requestParameters.id, requestParameters.raspberryPiDTO, options).then((request) => request(axios, basePath));
-        },
-        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {RaspberryPiControllerApiUpdateRaspberryPiRequest} requestParameters Request parameters.
@@ -4032,27 +6091,6 @@ export interface RaspberryPiControllerApiGetRaspberryPiRequest {
      * @memberof RaspberryPiControllerApiGetRaspberryPi
      */
     readonly id: number
-}
-
-/**
- * Request parameters for registerRaspberryPi operation in RaspberryPiControllerApi.
- * @export
- * @interface RaspberryPiControllerApiRegisterRaspberryPiRequest
- */
-export interface RaspberryPiControllerApiRegisterRaspberryPiRequest {
-    /**
-     * Id of the raspberryPi
-     * @type {number}
-     * @memberof RaspberryPiControllerApiRegisterRaspberryPi
-     */
-    readonly id: number
-
-    /**
-     * 
-     * @type {RaspberryPiDTO}
-     * @memberof RaspberryPiControllerApiRegisterRaspberryPi
-     */
-    readonly raspberryPiDTO: RaspberryPiDTO
 }
 
 /**
@@ -4140,18 +6178,6 @@ export class RaspberryPiControllerApi extends BaseAPI {
      */
     public getRaspberryPi(requestParameters: RaspberryPiControllerApiGetRaspberryPiRequest, options?: RawAxiosRequestConfig) {
         return RaspberryPiControllerApiFp(this.configuration).getRaspberryPi(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Register a raspberryPi by its id
-     * @summary Registration of a raspberryPi
-     * @param {RaspberryPiControllerApiRegisterRaspberryPiRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof RaspberryPiControllerApi
-     */
-    public registerRaspberryPi(requestParameters: RaspberryPiControllerApiRegisterRaspberryPiRequest, options?: RawAxiosRequestConfig) {
-        return RaspberryPiControllerApiFp(this.configuration).registerRaspberryPi(requestParameters.id, requestParameters.raspberryPiDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -4708,7 +6734,7 @@ export class RoomControllerApi extends BaseAPI {
 export const SettingsControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Configure EcoMode settings for Cluster by id.
+         * Configure EcoMode settings for Network by id.
          * @summary Configure EcoMode settings
          * @param {number} id The id of the cluster to configure EcoMode settings for.
          * @param {EcoModeSettingsDTO} ecoModeSettingsDTO 
@@ -4720,7 +6746,7 @@ export const SettingsControllerApiAxiosParamCreator = function (configuration?: 
             assertParamExists('configureEcoMode', 'id', id)
             // verify required parameter 'ecoModeSettingsDTO' is not null or undefined
             assertParamExists('configureEcoMode', 'ecoModeSettingsDTO', ecoModeSettingsDTO)
-            const localVarPath = `/api/settings/eco-mode/{id}`
+            const localVarPath = `/api/network-settings/eco-mode/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -4748,9 +6774,49 @@ export const SettingsControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * Configure NightMode settings for Cluster by id.
+         * Configure EcoMode settings for Cluster by id.
+         * @summary Configure EcoMode settings
+         * @param {number} id The id of the cluster to configure EcoMode settings for.
+         * @param {EcoModeSettingsDTO} ecoModeSettingsDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureEcoMode1: async (id: number, ecoModeSettingsDTO: EcoModeSettingsDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('configureEcoMode1', 'id', id)
+            // verify required parameter 'ecoModeSettingsDTO' is not null or undefined
+            assertParamExists('configureEcoMode1', 'ecoModeSettingsDTO', ecoModeSettingsDTO)
+            const localVarPath = `/api/cluster-settings/eco-mode/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(ecoModeSettingsDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Configure NightMode settings for Network by id.
          * @summary Configure NightMode settings
-         * @param {number} id The id of the cluster to configure NightMode settings for.
+         * @param {number} id The id of the Network to configure NightMode settings for.
          * @param {NightModeSettingsDTO} nightModeSettingsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4760,7 +6826,7 @@ export const SettingsControllerApiAxiosParamCreator = function (configuration?: 
             assertParamExists('configureNightMode', 'id', id)
             // verify required parameter 'nightModeSettingsDTO' is not null or undefined
             assertParamExists('configureNightMode', 'nightModeSettingsDTO', nightModeSettingsDTO)
-            const localVarPath = `/api/settings/night-mode/{id}`
+            const localVarPath = `/api/network-settings/night-mode/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -4788,7 +6854,47 @@ export const SettingsControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * Configure TimedPlayback settings for Cluster by id.
+         * Configure NightMode settings for Cluster by id.
+         * @summary Configure NightMode settings
+         * @param {number} id The id of the cluster to configure NightMode settings for.
+         * @param {NightModeSettingsDTO} nightModeSettingsDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureNightMode1: async (id: number, nightModeSettingsDTO: NightModeSettingsDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('configureNightMode1', 'id', id)
+            // verify required parameter 'nightModeSettingsDTO' is not null or undefined
+            assertParamExists('configureNightMode1', 'nightModeSettingsDTO', nightModeSettingsDTO)
+            const localVarPath = `/api/cluster-settings/night-mode/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(nightModeSettingsDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Configure TimedPlayback settings for Network by id.
          * @summary Configure TimedPlayback settings
          * @param {number} id The id of the cluster to configure TimedPlayback settings for.
          * @param {TimedPlaybackDTO} timedPlaybackDTO 
@@ -4800,7 +6906,47 @@ export const SettingsControllerApiAxiosParamCreator = function (configuration?: 
             assertParamExists('configureTimedPlayback', 'id', id)
             // verify required parameter 'timedPlaybackDTO' is not null or undefined
             assertParamExists('configureTimedPlayback', 'timedPlaybackDTO', timedPlaybackDTO)
-            const localVarPath = `/api/settings/timed-playback/{id}`
+            const localVarPath = `/api/network-settings/timed-playback/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(timedPlaybackDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Configure TimedPlayback settings for Cluster by id.
+         * @summary Configure TimedPlayback settings
+         * @param {number} id The id of the cluster to configure TimedPlayback settings for.
+         * @param {TimedPlaybackDTO} timedPlaybackDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureTimedPlayback1: async (id: number, timedPlaybackDTO: TimedPlaybackDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('configureTimedPlayback1', 'id', id)
+            // verify required parameter 'timedPlaybackDTO' is not null or undefined
+            assertParamExists('configureTimedPlayback1', 'timedPlaybackDTO', timedPlaybackDTO)
+            const localVarPath = `/api/cluster-settings/timed-playback/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -4838,7 +6984,7 @@ export const SettingsControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SettingsControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * Configure EcoMode settings for Cluster by id.
+         * Configure EcoMode settings for Network by id.
          * @summary Configure EcoMode settings
          * @param {number} id The id of the cluster to configure EcoMode settings for.
          * @param {EcoModeSettingsDTO} ecoModeSettingsDTO 
@@ -4852,9 +6998,23 @@ export const SettingsControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Configure NightMode settings for Cluster by id.
+         * Configure EcoMode settings for Cluster by id.
+         * @summary Configure EcoMode settings
+         * @param {number} id The id of the cluster to configure EcoMode settings for.
+         * @param {EcoModeSettingsDTO} ecoModeSettingsDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async configureEcoMode1(id: number, ecoModeSettingsDTO: EcoModeSettingsDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configureEcoMode1(id, ecoModeSettingsDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingsControllerApi.configureEcoMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Configure NightMode settings for Network by id.
          * @summary Configure NightMode settings
-         * @param {number} id The id of the cluster to configure NightMode settings for.
+         * @param {number} id The id of the Network to configure NightMode settings for.
          * @param {NightModeSettingsDTO} nightModeSettingsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4866,7 +7026,21 @@ export const SettingsControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Configure TimedPlayback settings for Cluster by id.
+         * Configure NightMode settings for Cluster by id.
+         * @summary Configure NightMode settings
+         * @param {number} id The id of the cluster to configure NightMode settings for.
+         * @param {NightModeSettingsDTO} nightModeSettingsDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async configureNightMode1(id: number, nightModeSettingsDTO: NightModeSettingsDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configureNightMode1(id, nightModeSettingsDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingsControllerApi.configureNightMode1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Configure TimedPlayback settings for Network by id.
          * @summary Configure TimedPlayback settings
          * @param {number} id The id of the cluster to configure TimedPlayback settings for.
          * @param {TimedPlaybackDTO} timedPlaybackDTO 
@@ -4877,6 +7051,20 @@ export const SettingsControllerApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.configureTimedPlayback(id, timedPlaybackDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SettingsControllerApi.configureTimedPlayback']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Configure TimedPlayback settings for Cluster by id.
+         * @summary Configure TimedPlayback settings
+         * @param {number} id The id of the cluster to configure TimedPlayback settings for.
+         * @param {TimedPlaybackDTO} timedPlaybackDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async configureTimedPlayback1(id: number, timedPlaybackDTO: TimedPlaybackDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configureTimedPlayback1(id, timedPlaybackDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SettingsControllerApi.configureTimedPlayback1']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -4890,7 +7078,7 @@ export const SettingsControllerApiFactory = function (configuration?: Configurat
     const localVarFp = SettingsControllerApiFp(configuration)
     return {
         /**
-         * Configure EcoMode settings for Cluster by id.
+         * Configure EcoMode settings for Network by id.
          * @summary Configure EcoMode settings
          * @param {SettingsControllerApiConfigureEcoModeRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -4900,7 +7088,17 @@ export const SettingsControllerApiFactory = function (configuration?: Configurat
             return localVarFp.configureEcoMode(requestParameters.id, requestParameters.ecoModeSettingsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * Configure NightMode settings for Cluster by id.
+         * Configure EcoMode settings for Cluster by id.
+         * @summary Configure EcoMode settings
+         * @param {SettingsControllerApiConfigureEcoMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureEcoMode1(requestParameters: SettingsControllerApiConfigureEcoMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.configureEcoMode1(requestParameters.id, requestParameters.ecoModeSettingsDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Configure NightMode settings for Network by id.
          * @summary Configure NightMode settings
          * @param {SettingsControllerApiConfigureNightModeRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -4910,7 +7108,17 @@ export const SettingsControllerApiFactory = function (configuration?: Configurat
             return localVarFp.configureNightMode(requestParameters.id, requestParameters.nightModeSettingsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * Configure TimedPlayback settings for Cluster by id.
+         * Configure NightMode settings for Cluster by id.
+         * @summary Configure NightMode settings
+         * @param {SettingsControllerApiConfigureNightMode1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureNightMode1(requestParameters: SettingsControllerApiConfigureNightMode1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.configureNightMode1(requestParameters.id, requestParameters.nightModeSettingsDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Configure TimedPlayback settings for Network by id.
          * @summary Configure TimedPlayback settings
          * @param {SettingsControllerApiConfigureTimedPlaybackRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -4918,6 +7126,16 @@ export const SettingsControllerApiFactory = function (configuration?: Configurat
          */
         configureTimedPlayback(requestParameters: SettingsControllerApiConfigureTimedPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.configureTimedPlayback(requestParameters.id, requestParameters.timedPlaybackDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Configure TimedPlayback settings for Cluster by id.
+         * @summary Configure TimedPlayback settings
+         * @param {SettingsControllerApiConfigureTimedPlayback1Request} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        configureTimedPlayback1(requestParameters: SettingsControllerApiConfigureTimedPlayback1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.configureTimedPlayback1(requestParameters.id, requestParameters.timedPlaybackDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -4944,13 +7162,34 @@ export interface SettingsControllerApiConfigureEcoModeRequest {
 }
 
 /**
+ * Request parameters for configureEcoMode1 operation in SettingsControllerApi.
+ * @export
+ * @interface SettingsControllerApiConfigureEcoMode1Request
+ */
+export interface SettingsControllerApiConfigureEcoMode1Request {
+    /**
+     * The id of the cluster to configure EcoMode settings for.
+     * @type {number}
+     * @memberof SettingsControllerApiConfigureEcoMode1
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {EcoModeSettingsDTO}
+     * @memberof SettingsControllerApiConfigureEcoMode1
+     */
+    readonly ecoModeSettingsDTO: EcoModeSettingsDTO
+}
+
+/**
  * Request parameters for configureNightMode operation in SettingsControllerApi.
  * @export
  * @interface SettingsControllerApiConfigureNightModeRequest
  */
 export interface SettingsControllerApiConfigureNightModeRequest {
     /**
-     * The id of the cluster to configure NightMode settings for.
+     * The id of the Network to configure NightMode settings for.
      * @type {number}
      * @memberof SettingsControllerApiConfigureNightMode
      */
@@ -4960,6 +7199,27 @@ export interface SettingsControllerApiConfigureNightModeRequest {
      * 
      * @type {NightModeSettingsDTO}
      * @memberof SettingsControllerApiConfigureNightMode
+     */
+    readonly nightModeSettingsDTO: NightModeSettingsDTO
+}
+
+/**
+ * Request parameters for configureNightMode1 operation in SettingsControllerApi.
+ * @export
+ * @interface SettingsControllerApiConfigureNightMode1Request
+ */
+export interface SettingsControllerApiConfigureNightMode1Request {
+    /**
+     * The id of the cluster to configure NightMode settings for.
+     * @type {number}
+     * @memberof SettingsControllerApiConfigureNightMode1
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {NightModeSettingsDTO}
+     * @memberof SettingsControllerApiConfigureNightMode1
      */
     readonly nightModeSettingsDTO: NightModeSettingsDTO
 }
@@ -4986,6 +7246,27 @@ export interface SettingsControllerApiConfigureTimedPlaybackRequest {
 }
 
 /**
+ * Request parameters for configureTimedPlayback1 operation in SettingsControllerApi.
+ * @export
+ * @interface SettingsControllerApiConfigureTimedPlayback1Request
+ */
+export interface SettingsControllerApiConfigureTimedPlayback1Request {
+    /**
+     * The id of the cluster to configure TimedPlayback settings for.
+     * @type {number}
+     * @memberof SettingsControllerApiConfigureTimedPlayback1
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {TimedPlaybackDTO}
+     * @memberof SettingsControllerApiConfigureTimedPlayback1
+     */
+    readonly timedPlaybackDTO: TimedPlaybackDTO
+}
+
+/**
  * SettingsControllerApi - object-oriented interface
  * @export
  * @class SettingsControllerApi
@@ -4993,7 +7274,7 @@ export interface SettingsControllerApiConfigureTimedPlaybackRequest {
  */
 export class SettingsControllerApi extends BaseAPI {
     /**
-     * Configure EcoMode settings for Cluster by id.
+     * Configure EcoMode settings for Network by id.
      * @summary Configure EcoMode settings
      * @param {SettingsControllerApiConfigureEcoModeRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -5005,7 +7286,19 @@ export class SettingsControllerApi extends BaseAPI {
     }
 
     /**
-     * Configure NightMode settings for Cluster by id.
+     * Configure EcoMode settings for Cluster by id.
+     * @summary Configure EcoMode settings
+     * @param {SettingsControllerApiConfigureEcoMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SettingsControllerApi
+     */
+    public configureEcoMode1(requestParameters: SettingsControllerApiConfigureEcoMode1Request, options?: RawAxiosRequestConfig) {
+        return SettingsControllerApiFp(this.configuration).configureEcoMode1(requestParameters.id, requestParameters.ecoModeSettingsDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Configure NightMode settings for Network by id.
      * @summary Configure NightMode settings
      * @param {SettingsControllerApiConfigureNightModeRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -5017,7 +7310,19 @@ export class SettingsControllerApi extends BaseAPI {
     }
 
     /**
-     * Configure TimedPlayback settings for Cluster by id.
+     * Configure NightMode settings for Cluster by id.
+     * @summary Configure NightMode settings
+     * @param {SettingsControllerApiConfigureNightMode1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SettingsControllerApi
+     */
+    public configureNightMode1(requestParameters: SettingsControllerApiConfigureNightMode1Request, options?: RawAxiosRequestConfig) {
+        return SettingsControllerApiFp(this.configuration).configureNightMode1(requestParameters.id, requestParameters.nightModeSettingsDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Configure TimedPlayback settings for Network by id.
      * @summary Configure TimedPlayback settings
      * @param {SettingsControllerApiConfigureTimedPlaybackRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -5026,6 +7331,18 @@ export class SettingsControllerApi extends BaseAPI {
      */
     public configureTimedPlayback(requestParameters: SettingsControllerApiConfigureTimedPlaybackRequest, options?: RawAxiosRequestConfig) {
         return SettingsControllerApiFp(this.configuration).configureTimedPlayback(requestParameters.id, requestParameters.timedPlaybackDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Configure TimedPlayback settings for Cluster by id.
+     * @summary Configure TimedPlayback settings
+     * @param {SettingsControllerApiConfigureTimedPlayback1Request} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SettingsControllerApi
+     */
+    public configureTimedPlayback1(requestParameters: SettingsControllerApiConfigureTimedPlayback1Request, options?: RawAxiosRequestConfig) {
+        return SettingsControllerApiFp(this.configuration).configureTimedPlayback1(requestParameters.id, requestParameters.timedPlaybackDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -5038,16 +7355,13 @@ export class SettingsControllerApi extends BaseAPI {
 export const SongControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
-         * @param {number} id 
+         * Get all existing Songs.
+         * @summary Get all Songs
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        download: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('download', 'id', id)
-            const localVarPath = `/api/song/download/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+        getAllSongs: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/song`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -5081,15 +7395,15 @@ export const SongControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SongControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
-         * @param {number} id 
+         * Get all existing Songs.
+         * @summary Get all Songs
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async download(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.download(id, options);
+        async getAllSongs(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<SongDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSongs(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['SongControllerApi.download']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['SongControllerApi.getAllSongs']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -5103,30 +7417,16 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
     const localVarFp = SongControllerApiFp(configuration)
     return {
         /**
-         * 
-         * @param {SongControllerApiDownloadRequest} requestParameters Request parameters.
+         * Get all existing Songs.
+         * @summary Get all Songs
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        download(requestParameters: SongControllerApiDownloadRequest, options?: RawAxiosRequestConfig): AxiosPromise<File> {
-            return localVarFp.download(requestParameters.id, options).then((request) => request(axios, basePath));
+        getAllSongs(options?: RawAxiosRequestConfig): AxiosPromise<Set<SongDTO>> {
+            return localVarFp.getAllSongs(options).then((request) => request(axios, basePath));
         },
     };
 };
-
-/**
- * Request parameters for download operation in SongControllerApi.
- * @export
- * @interface SongControllerApiDownloadRequest
- */
-export interface SongControllerApiDownloadRequest {
-    /**
-     * 
-     * @type {number}
-     * @memberof SongControllerApiDownload
-     */
-    readonly id: number
-}
 
 /**
  * SongControllerApi - object-oriented interface
@@ -5136,14 +7436,14 @@ export interface SongControllerApiDownloadRequest {
  */
 export class SongControllerApi extends BaseAPI {
     /**
-     * 
-     * @param {SongControllerApiDownloadRequest} requestParameters Request parameters.
+     * Get all existing Songs.
+     * @summary Get all Songs
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof SongControllerApi
      */
-    public download(requestParameters: SongControllerApiDownloadRequest, options?: RawAxiosRequestConfig) {
-        return SongControllerApiFp(this.configuration).download(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    public getAllSongs(options?: RawAxiosRequestConfig) {
+        return SongControllerApiFp(this.configuration).getAllSongs(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -5718,6 +8018,40 @@ export const UserxControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
+         * Get all Users by a Networks id.
+         * @summary Get Users by Network
+         * @param {number} id The id of the Network to get its users from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserByNetworkId: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getUserByNetworkId', 'id', id)
+            const localVarPath = `/api/users/network/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Check if the user is authenticated.
          * @summary Check if user is authenticated
          * @param {*} [options] Override http request option.
@@ -5770,6 +8104,19 @@ export const UserxControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all Users by a Networks id.
+         * @summary Get Users by Network
+         * @param {number} id The id of the Network to get its users from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getUserByNetworkId(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<UserxDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getUserByNetworkId(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UserxControllerApi.getUserByNetworkId']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Check if the user is authenticated.
          * @summary Check if user is authenticated
          * @param {*} [options] Override http request option.
@@ -5801,6 +8148,16 @@ export const UserxControllerApiFactory = function (configuration?: Configuration
             return localVarFp.getCurrentUser(options).then((request) => request(axios, basePath));
         },
         /**
+         * Get all Users by a Networks id.
+         * @summary Get Users by Network
+         * @param {UserxControllerApiGetUserByNetworkIdRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getUserByNetworkId(requestParameters: UserxControllerApiGetUserByNetworkIdRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<UserxDTO>> {
+            return localVarFp.getUserByNetworkId(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Check if the user is authenticated.
          * @summary Check if user is authenticated
          * @param {*} [options] Override http request option.
@@ -5811,6 +8168,20 @@ export const UserxControllerApiFactory = function (configuration?: Configuration
         },
     };
 };
+
+/**
+ * Request parameters for getUserByNetworkId operation in UserxControllerApi.
+ * @export
+ * @interface UserxControllerApiGetUserByNetworkIdRequest
+ */
+export interface UserxControllerApiGetUserByNetworkIdRequest {
+    /**
+     * The id of the Network to get its users from.
+     * @type {number}
+     * @memberof UserxControllerApiGetUserByNetworkId
+     */
+    readonly id: number
+}
 
 /**
  * UserxControllerApi - object-oriented interface
@@ -5828,6 +8199,18 @@ export class UserxControllerApi extends BaseAPI {
      */
     public getCurrentUser(options?: RawAxiosRequestConfig) {
         return UserxControllerApiFp(this.configuration).getCurrentUser(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all Users by a Networks id.
+     * @summary Get Users by Network
+     * @param {UserxControllerApiGetUserByNetworkIdRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserxControllerApi
+     */
+    public getUserByNetworkId(requestParameters: UserxControllerApiGetUserByNetworkIdRequest, options?: RawAxiosRequestConfig) {
+        return UserxControllerApiFp(this.configuration).getUserByNetworkId(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
