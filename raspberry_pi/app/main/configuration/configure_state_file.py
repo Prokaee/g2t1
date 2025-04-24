@@ -12,24 +12,22 @@ async def init_state_file():
             await session.delete(existing_statefile)
             await session.commit()
 
-        stateFile = StateFile(
+        statefile = StateFile(
             stateFile_id=1,
-            webapp_assigned_device_id= os.getenv("DEVICE_ID"),
-            device_room_id= os.getenv("DEVICE_ROOM_ID"),
-            cluster_id= os.getenv("CLUSTER_ID"),
-            web_server_address= os.getenv("WEB_SERVER_ADDRESS"),
+            webapp_assigned_device_id=os.getenv("DEVICE_ID"),
+            device_room_id=int(os.getenv("DEVICE_ROOM_ID")),
+            cluster_id=int(os.getenv("CLUSTER_ID")),
+            web_server_address=os.getenv("WEB_SERVER_ADDRESS"),
+            web_server_port=int(os.getenv("WEB_SERVER_PORT")),
+            echo_mode_timeout=os.getenv("ECHO_MODE_TIMEOUT"),
 
-            is_playing=False,
-
+            cluster_play=False,
             echo_mode_settings=False,
-            echo_mode_start="0",
-            echo_mode_end="0",
-
+            echo_mode_end="00:00",
             timed_playback_settings=False,
-            timed_playback_start="0",
-            timed_playback_end="0",
+            timed_playback_start="00:00",
         )
-        session.add(stateFile)
+        session.add(statefile)
         await session.commit()
 
 if __name__ == "__main__":
