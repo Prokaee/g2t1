@@ -26,3 +26,22 @@ export const createUserxRoleArrayFromStrings = (roles: string[]): UserxRole[] =>
         }
     });
 }
+
+/**
+ * Beautify a role to a human readable string
+ * @param role
+ *
+ * @returns string
+ */
+export const beautifyRole = (role: UserxRole) => {
+    switch (role) {
+        case UserxRole.SYSTEM_ADMIN:
+            return "System Admin";
+        case UserxRole.NET_ADMIN:
+            return "Network Admin";
+        case UserxRole.NET_USER:
+            return "User";
+        default:
+            return "Unknown";
+    }
+}

@@ -41,3 +41,10 @@
         transform: rotate(360deg);
     }
 }
+
+.page-with-sidebar {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 100vh;
+}

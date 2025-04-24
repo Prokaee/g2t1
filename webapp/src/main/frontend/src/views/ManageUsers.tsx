@@ -5,22 +5,20 @@
 import '../styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React from "react";
-import NavbarComponent from "../components/NavbarComponent";
-import UserTableComponent from "../components/UserTableComponent";
 import {FooterComponent} from "../components/FooterComponent";
+import SidebarComponent from "../components/sidebar/SideBar";
+import UserTable from '../components/user-management/UserTable';
 
 /**
  * Component / View for managing users.
  */
 
 class ManageUsers extends React.Component {
-
     render() {
         return (
-            <div>
-                <NavbarComponent/>
-                <UserTableComponent/>
-                <FooterComponent/>
+            <div className="page-with-sidebar">
+                <SidebarComponent/>
+                <UserTable/>
             </div>
         );
     }
