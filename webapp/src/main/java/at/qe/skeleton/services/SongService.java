@@ -10,12 +10,9 @@ import java.util.Set;
 public class SongService {
     private final SongRepository songRepository;
 
-    private final CommonService commonService;
-
     @Autowired
-    public SongService(SongRepository songRepository, CommonService commonService) {
+    public SongService(SongRepository songRepository) {
         this.songRepository = songRepository;
-        this.commonService = commonService;
     }
     
     public Set<Song> getAllSongs() {

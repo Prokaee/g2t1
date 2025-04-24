@@ -51,18 +51,6 @@ public class PlaylistController {
                         .collect(Collectors.toSet()));
     }
 
-    @Operation(summary = "Get all Playlists", description = "Query all existing Playlists.")
-    @ApiResponse(responseCode = "200", description = "All playlists returned.")
-    @ApiResponse(responseCode = "404", description = "No Playlists found.")
-    @GetMapping("/raspberry-pi/{id}")
-    public ResponseEntity<Collection<PlaylistDTO>> getAllPlaylistsOfCluster(
-            @Parameter(name = "id", description = "The id of the Cluster to get playlists from.") @PathVariable Long id) {
-        return ResponseEntity
-                .ok(clusterService.getPlaylistsOfCluster(id).stream()
-                        .map(playlistMapper::mapTo)
-                        .collect(Collectors.toList()));
-    }
-
     @Operation(summary = "Get a Playlist", description = "Get a Playlist by id.")
     @ApiResponse(responseCode = "200", description = "Playlist found.")
     @ApiResponse(responseCode = "404", description = "No Playlist found.")
