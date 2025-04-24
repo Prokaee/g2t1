@@ -45,7 +45,9 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
                 entity.getSpeakers().stream().map(Speaker::getId).collect(Collectors.toSet()),
                 entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet()),
                 entity.isEcoModeEnabled(),
-                entity.isTimedPlaybackEnabled()
+                entity.getEcoModeCooldown(),
+                entity.isTimedPlaybackEnabled(),
+                entity.getTimedPlaybackStart()
         );
     }
 
@@ -64,10 +66,18 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         room.setEndTime(dto.endTime());
         room.setBuilding(commonService.loadBuilding(dto.building()));
         room.setCluster(commonService.loadCluster(dto.cluster()));
-        room.setSensorStations(dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet()));
-        room.setSpeakers(dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()));
+        room.getSensorStations().clear();
+        room.getSensorStations().addAll(
+                dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet())
+        );
+        room.getSpeakers().clear();
+        room.getSpeakers().addAll(
+                (dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()))
+        );
         room.setEcoModeEnabled(dto.ecoModeEnabled());
+        room.setEcoModeCooldown(dto.ecoModeCooldown());
         room.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
+        room.setTimedPlaybackStart(dto.timedPlaybackStart());
         return room;
     }
 }

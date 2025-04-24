@@ -85,6 +85,14 @@
             <version>7.8.0</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.apache.tika/tika -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika</artifactId>
+            <version>3.1.0</version>
+            <type>pom</type>
+        </dependency>
+
         <!-- special test dependencies -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -101,6 +109,10 @@
             <artifactId>equalsverifier</artifactId>
             <version>3.19</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
         <!-- swagger io dependencies -->
         <dependency>

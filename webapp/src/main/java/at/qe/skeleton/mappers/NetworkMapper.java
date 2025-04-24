@@ -56,14 +56,19 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
             entity = commonService.loadNetwork(dto.id());
         }
 
-        entity.setClusters(dto.clusters().stream()
+        entity.getClusters().clear();  // This clears the existing clusters (without causing orphan removal)
+        entity.getClusters().addAll(
+                dto.clusters().stream()
                 .map(commonService::loadCluster)
                 .collect(Collectors.toSet()));
-        entity.setUsers(dto.users().stream()
-                .map(userId -> userxService.loadUser(userId).orElseThrow(
-                        () -> new EntityNotFoundException("User with id " + userId + "not found"))
-                )
-                .collect(Collectors.toSet()));
+        entity.getUsers().clear();
+        entity.getUsers().addAll(
+                dto.users().stream()
+                        .map(userId -> userxService.loadUser(userId).orElseThrow(
+                                () -> new EntityNotFoundException("User with id " + userId + "not found"))
+                        )
+                        .collect(Collectors.toSet())
+        );
         entity.setName(dto.name());
         return entity;
     }

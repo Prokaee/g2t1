@@ -25,13 +25,13 @@ public class RaspberryPi extends GrooveTrailDevice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(unique = true)
     private Long generateId;
 
     @Column
     private String ipAddress;
 
-    @ManyToOne
+    @ManyToOne()
     private Cluster cluster;
 
     @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY)

@@ -3,14 +3,13 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.NetworkRepository;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.Set;
 
 @Service
@@ -31,14 +30,6 @@ public class ClusterService {
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Cluster> getAllClusters() {
         return Set.copyOf(clusterRepository.findAll());
-    }
-
-    public List<Playlist> getPlaylistsOfCluster(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("id cannot be null");
-        }
-        Cluster cluster = commonService.loadCluster(id);
-        return List.of(cluster.getPlaylist1(), cluster.getPlaylist2());
     }
 
     public Cluster saveCluster(Cluster cluster) {
@@ -83,7 +74,7 @@ public class ClusterService {
     }
 
     public Cluster mergeClusters(Long id1, Long id2, Cluster result) {
-        if (id1 == null || id2 == null) {
+        if (id1 == null || id2 == null || result == null) {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
 
@@ -136,5 +127,55 @@ public class ClusterService {
     public void activateEcoMode(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
         cluster.getRooms().forEach(r -> r.setEcoModeEnabled(true));
+    }
+
+    public void deactivateEcoMode(Long id) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms().forEach(r -> r.setEcoModeEnabled(false));
+    }
+
+    public void activateTimedPlayback(Long id) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms().forEach(r -> r.setTimedPlaybackEnabled(true));
+    }
+
+    public void deactivateTimedPlayback(Long id) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms().forEach(r -> r.setTimedPlaybackEnabled(false));
+    }
+
+    public void activateNightMode(Long id) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms().forEach(r -> r.setNightModeEnabled(true));
+    }
+
+    public void deactivateNightMode(Long id) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms().forEach(r -> r.setNightModeEnabled(false));
+    }
+
+    public void configureNightMode(Long id, LocalTime start, LocalTime end) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms()
+                .forEach(room -> {
+                    room.setStartTime(start);
+                    room.setEndTime(end);
+                });
+    }
+
+    public void configureTimedPlayback(Long id, LocalTime start) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms()
+                .forEach(room -> {
+                    room.setTimedPlaybackStart(start);
+                });
+    }
+
+    public void configureEcoMode(Long id, Duration duration) {
+        Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
+        cluster.getRooms()
+                .forEach(room -> {
+                    room.setEcoModeCooldown(duration);
+                });
     }
 }

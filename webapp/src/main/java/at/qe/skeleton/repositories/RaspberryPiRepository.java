@@ -1,7 +1,6 @@
 package at.qe.skeleton.repositories;
 
 import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.RaspberryPi;
 import org.springframework.data.jpa.repository.EntityGraph;
 
@@ -17,4 +16,5 @@ public interface RaspberryPiRepository extends AbstractRepository<RaspberryPi, L
 
     List<RaspberryPi> findByCluster(Cluster cluster);
 
+    Optional<RaspberryPi> findByGenerateId(Long id);
 }

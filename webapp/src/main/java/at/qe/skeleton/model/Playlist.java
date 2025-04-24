@@ -4,6 +4,7 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
@@ -36,9 +37,11 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     )
     private Set<Song> songs = new HashSet<>();
 
+    @DiffIgnore
     @ManyToOne
     private Userx createdBy;
 
+    @DiffIgnore
     @ManyToOne
     private Userx updatedBy;
 

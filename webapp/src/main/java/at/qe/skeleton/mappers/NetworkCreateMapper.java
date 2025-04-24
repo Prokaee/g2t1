@@ -38,15 +38,20 @@ public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO>
         }
 
         Network entity = new Network();
-
-        entity.setClusters(dto.clusters().stream()
-                .map(commonService::loadCluster)
-                .collect(Collectors.toSet()));
-        entity.setUsers(dto.users().stream()
-                .map(userId -> userxService.loadUser(userId).orElseThrow(
-                        () -> new EntityNotFoundException("User with id " + userId + "not found"))
-                )
-                .collect(Collectors.toSet()));
+        entity.getClusters().clear();
+        entity.getClusters().addAll(
+                dto.clusters().stream()
+                        .map(commonService::loadCluster)
+                        .collect(Collectors.toSet())
+        );
+        entity.getUsers().clear();
+        entity.getUsers().addAll(
+                dto.users().stream()
+                        .map(userId -> userxService.loadUser(userId).orElseThrow(
+                                () -> new EntityNotFoundException("User with id " + userId + "not found"))
+                        )
+                        .collect(Collectors.toSet())
+        );
         entity.setName(dto.name());
         return entity;
     }
