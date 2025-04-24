@@ -1,5 +1,12 @@
 import React, {useEffect, useState} from "react";
-import {BuildingDTO, ClusterDTO, RoomControllerApi, RoomDTO, SpeakerDTO} from "../generated-skeleton-api";
+import {
+    BuildingDTO,
+    ClusterDTO,
+    RoomControllerApi,
+    RoomCreateDTO,
+    RoomDTO,
+    SpeakerDTO
+} from "../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
@@ -7,6 +14,7 @@ import {InputSwitch} from "primereact/inputswitch";
 import {InputMask} from "primereact/inputmask";
 import {Dropdown} from "primereact/dropdown";
 import building from "../views/Building";
+import Room from "../views/Room";
 
 /**
  * Props passed to RoomDialog
@@ -38,11 +46,20 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
 
 
     /**
-     * Sync values of room
+     * Sync values of room based on selected room or if it's a new room
      */
     useEffect(() => {
         if (isNewRoom) {
             setName("");
+            setNightMode(false);
+            setStartTime("");
+            setEndTime("");
+            setSelectedBuilding(null);
+            setClusters([]);
+            setSelectedCluster(null);
+            setEcoModeEnabled(false);
+            setTimedPlaybackEnabled(false);
+            setTimedPlaybackStart("");
         } else if (selectedRoom) {
             setName(selectedRoom.name || "");
             setNightMode(selectedRoom.nightModeEnabled ?? false);
@@ -60,12 +77,15 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         }
     }, [selectedRoom, resetName]);
 
+
+    /** Handles dialog cancellation */
     const handleCancel = () => {
         setDialogVisibility(false);
         setResetName(!resetName);
         console.log("Cancel");
     }
 
+    /** Handles room deletion */
     const handleDelete = async () => {
         console.log("Delete", selectedRoom);
         if (!selectedRoom?.id) return;
@@ -83,28 +103,73 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
     }
 
     // TODO: finish saving logic for creating and updating room
-    const handleSave = () => {
-        const newRoom : RoomDTO = {
-            name: name,
-            nightModeEnabled: nightMode,
-            startTime: startTime ? {  // parse to LocalTime
-                hour: parseInt(startTime.split(':')[0]),
-                minute: parseInt(startTime.split(':')[1]),
-                second: 0,
-                nano: 0
-            } : undefined,
-            endTime: endTime ? {  // parse to LocalTime
-                hour: parseInt(endTime.split(':')[0]),
-                minute: parseInt(endTime.split(':')[1]),
-                second: 0,
-                nano: 0
-            } : undefined,
-            building: selectedBuilding ? selectedBuilding.id : undefined,
-            cluster: selectedCluster ? selectedCluster.id : undefined,
-            speakers: [],
-            sensorStations: [],
+    /** Handles room creation or update */
+    const handleSave = async () => {
+        const roomController = new RoomControllerApi();
+
+        /** Create new room */
+        if (isNewRoom) {
+            const newRoomDTO : RoomCreateDTO = {
+                name: name,
+                building: selectedBuilding ? selectedBuilding.id : undefined,
+                cluster: selectedCluster ? selectedCluster.id : undefined,
+            };
+            try {
+                console.log("Create", newRoomDTO);
+                const newRoom = await roomController.createRoom({roomCreateDTO: newRoomDTO},
+                    {
+                        headers: { "Content-Type": "application/json" },
+                        withCredentials: true
+
+                    })
+                    .then(response => response.data);
+
+                setRooms([...rooms, newRoom]);
+            } catch (error : any) {
+                console.error("Error creating room " + error);
+            }
+        } else {
+            /** Update existing room */
+            if (!selectedRoom?.id) return;
+
+            // TODO; figure out how to handle speakers, sensorStations, ecoModeCooldown, timedPlaybackEnabled, timePlaybackStart
+            const updatedRoom : RoomDTO = {
+                name: name,
+                nightModeEnabled: nightMode,
+                startTime: startTime ? {  // parse to LocalTime
+                    hour: parseInt(startTime.split(':')[0]),
+                    minute: parseInt(startTime.split(':')[1]),
+                    second: 0,
+                    nano: 0
+                } : undefined,
+                endTime: endTime ? {  // parse to LocalTime
+                    hour: parseInt(endTime.split(':')[0]),
+                    minute: parseInt(endTime.split(':')[1]),
+                    second: 0,
+                    nano: 0
+                } : undefined,
+                building: selectedBuilding ? selectedBuilding.id : undefined,
+                cluster: selectedCluster ? selectedCluster.id : undefined,
+                speakers: [],
+                sensorStations: [],
+            };
+
+            try {
+                console.log("Update", updatedRoom);
+                await roomController.updateRoom({id: selectedRoom.id, roomDTO: updatedRoom},
+                    {
+                        headers: { "Content-Type": "application/json" },
+                        withCredentials: true
+                    })
+                    .then(response => response.data);
+
+                setRooms(rooms.map(room => room.id === selectedRoom.id ? updatedRoom : room));
+            } catch (error : any) {
+                console.error("Error updating room " + error);
+            }
         }
-        console.log("Save ", newRoom);
+
+        setDialogVisibility(false);
     }
 
 
@@ -128,7 +193,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
 
     return (
         <Dialog
-            header={isNewRoom ? "Create New Room" : "Edit Room"}
+            header={isNewRoom ? "Create New Room" : "Edit \"" + selectedRoom?.name + "\""}
             visible={dialogVisibility}
             style={{ width: "90%", maxWidth: "500px" }}
             footer={footer}
@@ -137,6 +202,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         >
             {/* Input field for building name */}
             <div className="p-field">
+                <h3>Room name</h3>
                 <InputText
                     id="roomName"
                     value={name}
@@ -148,52 +214,10 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
             </div>
 
 
-            {/* TODO: figure out how to handle speakers, sensorStations, ecoModeCooldown, timedPlaybackEnabled, timePlaybackStart */}
-            {/* Night Mode Switch */}
-            <div className="flex items-center gap-3">
-                <label htmlFor="nightMode" className="font-semibold" style={{ marginRight: "10px" }}>
-                    Night Mode
-                </label>
-                <InputSwitch id="nightMode" checked={nightMode} onChange={(e) => setNightMode(e.value)} />
-            </div>
-
-            {/* Show Times only if Night Mode is active */}
-            {nightMode && (
-                <div className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="startTime" className="font-semibold" style={{ marginRight: "10px" }}>
-                            Start Time
-                        </label>
-                        <InputMask
-                            id="startTime"
-                            mask="99:99"
-                            placeholder="HH:MM"
-                            value={startTime}
-                            onChange={(e) => setStartTime(e.target.value || "")}
-                            slotChar="__"
-                            className="w-full"
-                        />
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="endTime" className="font-semibold" style={{ marginRight: "10px" }}>
-                            End Time
-                        </label>
-                        <InputMask
-                            id="endTime"
-                            mask="99:99"
-                            placeholder="HH:MM"
-                            value={endTime}
-                            onChange={(e) => setEndTime(e.target.value || "")}
-                            slotChar="__"
-                            className="w-full"
-                        />
-                    </div>
-                </div>
-            )}
 
             {/* Dropdown to select building */}
             <div className="p-field" style={{ marginTop: "10px" }}>
+                <h3>Selected Building</h3>
                 <Dropdown
                     id="building"
                     value={selectedBuilding}
@@ -208,6 +232,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
 
             {/* Dropdown to select cluster */}
             <div className="p-field" style={{ marginTop: "10px" }}>
+                <h3>Selected Cluster</h3>
                 <Dropdown
                     id="cluster"
                     value={selectedCluster}
@@ -220,40 +245,88 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                 />
             </div>
 
-            {/* Eco Mode Switch */}
-            <div className="flex items-center gap-3">
-                <label htmlFor="ecoMode" className="font-semibold" style={{ marginRight: "10px" }}>
-                    Eco Mode
-                </label>
-                <InputSwitch id="ecoMode" checked={ecoModeEnabled} onChange={(e) => setEcoModeEnabled(e.value)} />
-            </div>
-
-            {/* Timed Playback Switch */}
-            <div className="flex items-center gap-3">
-                <label htmlFor="timedPlayback" className="font-semibold" style={{ marginRight: "10px" }}>
-                    Timed Playback
-                </label>
-                <InputSwitch id="timedPlayback" checked={timedPlaybackEnabled} onChange={(e) => setTimedPlaybackEnabled(e.value)} />
-            </div>
-
-            {/* Show Time only if Timed Playback is active */}
-            {timedPlaybackEnabled && (
-                <div className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="startTime" className="font-semibold" style={{ marginRight: "10px" }}>
-                            Start Time
+            {!isNewRoom && (
+                <>
+                    {/* TODO: figure out how to handle speakers, sensorStations, ecoModeCooldown, timedPlaybackEnabled, timePlaybackStart */}
+                    {/* Night Mode Switch */}
+                    <div className="flex items-center gap-3">
+                        <label htmlFor="nightMode" className="font-semibold" style={{ marginRight: "10px" }}>
+                            Night Mode
                         </label>
-                        <InputMask
-                            id="startTime"
-                            mask="99:99"
-                            placeholder="HH:MM"
-                            value={timedPlaybackStart}
-                            onChange={(e) => setTimedPlaybackStart(e.target.value || "")}
-                            slotChar="__"
-                            className="w-full"
-                        />
+                        <InputSwitch id="nightMode" checked={nightMode} onChange={(e) => setNightMode(e.value)} />
                     </div>
-                </div>
+
+                    {/* Show Times only if Night Mode is active */}
+                    {nightMode && (
+                        <div className="flex flex-col gap-4">
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="startTime" className="font-semibold" style={{ marginRight: "10px" }}>
+                                    Start Time
+                                </label>
+                                <InputMask
+                                    id="startTime"
+                                    mask="99:99"
+                                    placeholder="HH:MM"
+                                    value={startTime}
+                                    onChange={(e) => setStartTime(e.target.value || "")}
+                                    slotChar="__"
+                                    className="w-full"
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="endTime" className="font-semibold" style={{ marginRight: "10px" }}>
+                                    End Time
+                                </label>
+                                <InputMask
+                                    id="endTime"
+                                    mask="99:99"
+                                    placeholder="HH:MM"
+                                    value={endTime}
+                                    onChange={(e) => setEndTime(e.target.value || "")}
+                                    slotChar="__"
+                                    className="w-full"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Eco Mode Switch */}
+                    <div className="flex items-center gap-3">
+                        <label htmlFor="ecoMode" className="font-semibold" style={{ marginRight: "10px" }}>
+                            Eco Mode
+                        </label>
+                        <InputSwitch id="ecoMode" checked={ecoModeEnabled} onChange={(e) => setEcoModeEnabled(e.value)} />
+                    </div>
+
+                    {/* Timed Playback Switch */}
+                    <div className="flex items-center gap-3">
+                        <label htmlFor="timedPlayback" className="font-semibold" style={{ marginRight: "10px" }}>
+                            Timed Playback
+                        </label>
+                        <InputSwitch id="timedPlayback" checked={timedPlaybackEnabled} onChange={(e) => setTimedPlaybackEnabled(e.value)} />
+                    </div>
+
+                    {/* Show Time only if Timed Playback is active */}
+                    {timedPlaybackEnabled && (
+                        <div className="flex flex-col gap-4">
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="startTime" className="font-semibold" style={{ marginRight: "10px" }}>
+                                    Start Time
+                                </label>
+                                <InputMask
+                                    id="startTime"
+                                    mask="99:99"
+                                    placeholder="HH:MM"
+                                    value={timedPlaybackStart}
+                                    onChange={(e) => setTimedPlaybackStart(e.target.value || "")}
+                                    slotChar="__"
+                                    className="w-full"
+                                />
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
         </Dialog>
     )
