@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {
     BuildingControllerApi, BuildingCreateDTO,
@@ -10,6 +10,7 @@ import {
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
 import building from "../views/Building";
+import {Toast} from "primereact/toast";
 
 /**
  * Props passed to the BuildingDialog component.
@@ -26,6 +27,8 @@ interface BuildingDialogProps {
 const BuildingDialog : React.FC<BuildingDialogProps> = ({
     dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
 ) => {
+
+    const toastRef = useRef<Toast>(null);
 
     const [name, setName] = useState<string>("");
     const [resetName, setResetName] = useState<boolean>(false);
@@ -52,12 +55,32 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         if (!selectedBuilding?.id) return;
 
         try {
+            let buildingName = selectedBuilding.name;
+
             const buildingController = new BuildingControllerApi();
             await buildingController.deleteBuilding({id: selectedBuilding.id});
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'info',
+                    summary: 'Building Deleted',
+                    detail: `Building "${buildingName}" has been deleted successfully.`,
+                    life: 3000
+                });
+            }
 
             setBuildings(buildings.filter((building) => building.id !== selectedBuilding.id));
         } catch (error: any) {
             console.error("Error deleting building: " + error);
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'error',
+                    summary: 'Building Deletion Failed',
+                    detail: 'There was an error while deleting the building.',
+                    life: 3000
+                });
+            }
+
         }
 
         setDialogVisibility(false);
@@ -82,9 +105,28 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                     })
                     .then(response => response.data);
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Building Created',
+                        detail: `Building "${newBuilding.name}" has been created successfully.`,
+                        life: 3000
+                    });
+                }
+
+
                 setBuildings([...buildings, newBuilding]);
             } catch (error : any) {
                 console.error("Error creating building " + error);
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Building Creation Failed',
+                        detail: 'There was an error while creating the building.',
+                        life: 3000
+                    });
+                }
+
             }
         } else {  // update existing building
             if (!selectedBuilding?.id) return;
@@ -100,9 +142,27 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                         withCredentials: true
                     });
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Building Updated',
+                        detail: `Building "${updatedBuilding.name}" has been updated successfully.`,
+                        life: 3000
+                    });
+                }
+
                 setBuildings(buildings.map((building) => building.id === selectedBuilding.id ? updatedBuilding : building));
             } catch (error : any) {
                 console.error("Error updating building " + error);
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Playlist Update Failed',
+                        detail: 'There was an error while updating the building.',
+                        life: 3000
+                    });
+                }
+
             }
         }
 
@@ -129,29 +189,32 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
 
 
     return (
-        <Dialog
-            header={isNewBuilding ? "Create new Building" : "Edit \"" + selectedBuilding?.name + "\""}
-            visible={dialogVisibility}
-            style={{ width: "90%", maxWidth: "500px" }}
-            footer={footer}
-            onHide={handleCancel}
-            modal
-        >
-            {/* Input field for building name */}
-            <div className="p-field">
-                <InputText
-                    id="buildingName"
-                    value={name}
-                    placeholder="Building Name"
-                    onChange={(e) => setName(e.target.value)}
-                    autoFocus
-                    style={{ width: "100%", marginBottom: "10px" }}
-                />
-            </div>
+        <>
+            <Dialog
+                header={isNewBuilding ? "Create new Building" : "Edit \"" + selectedBuilding?.name + "\""}
+                visible={dialogVisibility}
+                style={{ width: "90%", maxWidth: "500px" }}
+                footer={footer}
+                onHide={handleCancel}
+                modal
+            >
+                {/* Input field for building name */}
+                <div className="p-field">
+                    <InputText
+                        id="buildingName"
+                        value={name}
+                        placeholder="Building Name"
+                        onChange={(e) => setName(e.target.value)}
+                        autoFocus
+                        style={{ width: "100%", marginBottom: "10px" }}
+                    />
+                </div>
 
-        </Dialog>
+            </Dialog>
 
-)
+            <Toast ref={toastRef} />
+        </>
+    )
 }
 
 export default BuildingDialog;
