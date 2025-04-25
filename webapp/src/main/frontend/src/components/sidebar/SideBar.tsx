@@ -8,7 +8,7 @@ import {
     ClusterRoute,
     ManageUsersRoute,
     NetworkRoute,
-    NotificationRoute,
+    NotificationRoute, PlaylistRoute,
     RoomRoute,
     SetupRoute
 } from "../../routes";
@@ -55,6 +55,7 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
             text: "Playlists",
             icon: "pi-list",
             canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: PlaylistRoute.url
         },
         {
             text: "Buildings",
