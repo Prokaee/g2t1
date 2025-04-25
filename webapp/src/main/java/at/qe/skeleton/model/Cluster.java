@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
@@ -38,6 +40,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     private Playlist playlist2;
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Network network;
 
     @DiffIgnore
@@ -48,10 +51,10 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @ManyToOne
     private Userx updatedBy;
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private Set<Room> rooms = new HashSet<>();
 
     @Override

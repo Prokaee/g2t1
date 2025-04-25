@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
@@ -67,6 +69,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   Set<Network> networks = new HashSet<>();
 
   boolean enabled;
+
+  @OneToMany(mappedBy = "createdBy", fetch = FetchType.LAZY)
+  Set<Playlist> createdPlaylists = new HashSet<>();
   
   @Override
   public boolean isAccountNonExpired() {

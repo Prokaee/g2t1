@@ -3,7 +3,9 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +21,14 @@ public class NetworkService {
     private final NetworkRepository networkRepository;
     private final CommonService commonService;
     private final ClusterService clusterService;
+    private final UserxRepository userxRepository;
 
     @Autowired
-    public NetworkService(NetworkRepository networkRepository, CommonService commonService, ClusterService clusterService) {
+    public NetworkService(NetworkRepository networkRepository, CommonService commonService, ClusterService clusterService, UserxRepository userxRepository) {
         this.networkRepository = networkRepository;
         this.commonService = commonService;
         this.clusterService = clusterService;
+        this.userxRepository = userxRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -55,7 +59,11 @@ public class NetworkService {
         if (id == null) {
             throw new IllegalArgumentException("Network id cannot be null");
         }
-        commonService.loadNetwork(id, AccessControlOperation.DELETE);
+        Network network = commonService.loadNetwork(id, AccessControlOperation.DELETE);
+        network.getUsers().forEach(userx -> {
+            userx.getNetworks().remove(network);
+            userxRepository.save(userx);
+        });
         networkRepository.deleteById(id);
     }
 

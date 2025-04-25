@@ -75,7 +75,7 @@ public class RoomServiceTest {
         assertDoesNotThrow(() -> roomService.save(room));
         assertTrue(roomRepository.findByName("test").isPresent());
         assertTrue(viktorFranzHessCluster.getRooms().contains(room));
-        assertTrue(viktorFranzHessHaus.getRooms().contains(room));
+        assertTrue(buildingRepository.findByName("Viktor-Franz-Hess-Haus").get().getRooms().contains(room));
     }
 
 

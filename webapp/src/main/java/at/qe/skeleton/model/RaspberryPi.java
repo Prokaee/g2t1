@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -32,9 +34,10 @@ public class RaspberryPi extends GrooveTrailDevice {
     private String ipAddress;
 
     @ManyToOne()
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @PostPersist

@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
@@ -39,10 +41,12 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
 
     @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Userx createdBy;
 
     @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
 
     @Override

@@ -42,6 +42,12 @@ public class BuildingService {
             commonService.authorizeCreateOperation(building);
             original = building;
         }
+        building.getRooms().forEach(room -> {
+            Building oldRoomBuilding = room.getBuilding();
+            oldRoomBuilding.getRooms().remove(room);
+            buildingRepository.save(oldRoomBuilding);
+            room.setBuilding(original);
+        });
         buildingRepository.save(original);
         return original;
     }

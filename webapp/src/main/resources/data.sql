@@ -153,14 +153,7 @@ INSERT INTO cluster (TIMED_PLAYBACK_START, CREATED_BY_ID, NETWORK_ID, PLAYLIST1_
                                                                                                             ('22:00:00', 2, 3, 9, 10, 'Late Night Grooves');
 
 
--- insert network-clusters into NETWORK_CLUSTER table
--- TODO: this might break at any point when one network_cluster gets deleted
-INSERT INTO network_clusters (CLUSTERS_ID, NETWORK_ID) VALUES
-                                                           (1, 1),
-                                                           (2, 1),
-                                                           (3, 2),
-                                                           (4, 2),
-                                                           (5, 3);
+
 
 -- insert buildings into BUILDING table
 INSERT INTO building (NAME) VALUES
