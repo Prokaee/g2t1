@@ -1,8 +1,8 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import '../../styles/SideBar.css';
 import SideBarButton from './SideBarButton';
-import { useUser } from "../../Contexts/AuthenticatedUserContext";
-import { UserxRole } from "../../generated-skeleton-api";
+import {useUser} from "../../Contexts/AuthenticatedUserContext";
+import {UserxRole} from "../../generated-skeleton-api";
 import {
     BuildingRoute,
     ClusterRoute,
@@ -12,7 +12,9 @@ import {
     RoomRoute,
     SetupRoute
 } from "../../routes";
-import { useLocation } from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
+import {rolesBodyTemplate} from "../rolesBodyTemplate";
+import {beautifyRole} from "../../utilities/userUtilities";
 
 interface SidebarOption {
     text: string;
@@ -21,9 +23,26 @@ interface SidebarOption {
     url?: string;
 }
 
-const SidebarComponent: React.FC = () => {
+interface SidebarComponentProps {
+    hideWhenSmall?: number;
+}
+
+const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}) => {
     const userCtx = useUser();
+    const currentUser = userCtx.getCurrentUser();
     const location = useLocation();
+    const [isVisible, setIsVisible] = useState(true);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsVisible(hideWhenSmall === 0 || window.innerWidth > hideWhenSmall);
+        };
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [hideWhenSmall]);
+
+    if (!isVisible) return null;
 
     const sidebarOptions: SidebarOption[] = [
         {
@@ -112,6 +131,14 @@ const SidebarComponent: React.FC = () => {
                         url={option.url}
                     />
                 ))}
+            <div className="sidebar-info-wrapper">
+                <span>Logged in as:</span>
+                <span
+                    className="sidebar-info-name-wrapper">{currentUser?.firstName} {currentUser?.lastName} ({currentUser?.username})</span>
+                <span className="sidebar-info-roles-wrapper">{
+                    currentUser?.roles?.map(role => beautifyRole(role)).join(', ')
+                }</span>
+            </div>
         </div>
     );
 }
