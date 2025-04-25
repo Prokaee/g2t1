@@ -9,9 +9,11 @@ import React, {
 } from 'react';
 import '../../styles/DataTable.css';
 
+type ColumnHeader = { node: ReactNode; hideWhenSmall?: number | null };
+
 interface DataTableProps {
     topLeft?: ReactNode;
-    header?: ReactNode[];
+    header?: ColumnHeader[];
     data?: ReactNode[][];
     filterable?: boolean;
 }
@@ -58,6 +60,7 @@ const DataTable: React.FC<DataTableProps> = ({
     const [currentPage, setCurrentPage] = useState(1);
     const [numEmptyRows, setNumEmptyRows] = useState(0);
     const [rowHeight, setRowHeight] = useState<number>(0);
+    const [vw, setVw] = useState<number>(() => window.innerWidth);
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const tableRef = useRef<HTMLTableElement>(null);
@@ -93,6 +96,12 @@ const DataTable: React.FC<DataTableProps> = ({
     }, [measure]);
 
     useEffect(() => {
+        const onResize = () => setVw(window.innerWidth);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+
+    useEffect(() => {
         if (rowsPerPage <= 0) {
             setNumEmptyRows(0);
             setCurrentPage(1);
@@ -112,6 +121,16 @@ const DataTable: React.FC<DataTableProps> = ({
             ? sortedData.slice(startIndex, startIndex + rowsPerPage)
             : sortedData;
 
+    const colSmall: (number | null)[] = useMemo(() => {
+        if (header.length > 0) return header.map(h => h.hideWhenSmall ?? null);
+        return Array(numCols).fill(null);
+    }, [header, numCols]);
+
+    const hide = (idx: number) => {
+        const bp = colSmall[idx];
+        return bp != null && vw < bp;
+    };
+
     const emptyRows = Array.from({length: numEmptyRows}, (_, i) => (
         <tr
             key={`empty-${i}`}
@@ -119,7 +138,7 @@ const DataTable: React.FC<DataTableProps> = ({
             style={rowHeight > 0 ? {height: `${rowHeight}px`} : undefined}
         >
             {Array.from({length: numCols}).map((_, ci) => (
-                <td key={`empty-${i}-${ci}`}></td>
+                <td key={`empty-${i}-${ci}`} style={hide(ci) ? {display: 'none'} : undefined}></td>
             ))}
         </tr>
     ));
@@ -169,7 +188,7 @@ const DataTable: React.FC<DataTableProps> = ({
                 {header.length > 0 && (
                     <thead ref={headerRef}>
                     <tr>
-                        {header.map((cell, idx) => {
+                        {header.map((col, idx) => {
                             const isSorted = sortConfig?.column === idx;
                             const arrow = isSorted
                                 ? sortConfig!.direction === 'asc' ? ' ▲' : ' ▼'
@@ -178,9 +197,13 @@ const DataTable: React.FC<DataTableProps> = ({
                                 <th
                                     key={idx}
                                     onClick={() => handleSort(idx)}
-                                    style={{cursor: 'pointer', userSelect: 'none'}}
+                                    style={{
+                                        cursor: 'pointer',
+                                        userSelect: 'none',
+                                        display: hide(idx) ? 'none' : undefined
+                                    }}
                                 >
-                                    {cell}{arrow}
+                                    {col.node}{arrow}
                                 </th>
                             );
                         })}
@@ -189,7 +212,7 @@ const DataTable: React.FC<DataTableProps> = ({
                     {filterable && (
                         <tr className="datatable-filter-row">
                             {Array.from({length: numCols}).map((_, idx) => (
-                                <th key={`filter-${idx}`}>
+                                <th key={`filter-${idx}`} style={hide(idx) ? {display: 'none'} : undefined}>
                                     <input
                                         type="text"
                                         value={filters[idx] ?? ''}
@@ -206,7 +229,7 @@ const DataTable: React.FC<DataTableProps> = ({
                 <tbody>
                 {visibleRows.map((row, rowIndex) => (
                     <tr key={startIndex + rowIndex} ref={rowIndex === 0 ? firstDataRowRef : null}>
-                        {row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
+                        {row.map((cell, cellIndex) => <td key={cellIndex} style={hide(cellIndex) ? {display: 'none'} : undefined}>{cell}</td>)}
                     </tr>
                 ))}
                 {emptyRows}
