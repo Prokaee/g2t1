@@ -19,8 +19,10 @@ const PlaylistManagementComponent = () => {
     const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
 
 
-    /*
-    returns appropriate icon for different playlist visibilities
+    /**
+     * Returns the appropriate icon based on the playlist visibility status
+     * @param status Visibility status of the playlist
+     * @returns Icon element based on visibility type
      */
     const getStatusIcon = (status: PlaylistDTOPlaylistVisibilityEnum | undefined) => {
         switch (status) {
@@ -35,6 +37,9 @@ const PlaylistManagementComponent = () => {
         }
     };
 
+    /**
+     * Effect hook to fetch the playlists when the component mounts
+     */
     useEffect(() => {
         const fetchPlaylists = async () => {
             try {
@@ -56,6 +61,7 @@ const PlaylistManagementComponent = () => {
 
     return (
         <Card title="Playlist Overview" className="m-4" style={{ height: 'auto'}}>
+            {/* Button to create a new playlist */}
             <Button
                 icon="pi pi-plus"
                 style={{ marginBottom: '10px' }}
@@ -67,6 +73,7 @@ const PlaylistManagementComponent = () => {
                 }}
             />
 
+            {/* Playlist Dialog for creating or editing playlists */}
             <PlaylistDialog
                 dialogVisibility={dialogVisibility}
                 setDialogVisibility={setDialogVisibility}
@@ -92,11 +99,10 @@ const PlaylistManagementComponent = () => {
                     >
                         <div className="playlist-info">
                             <p>
-                                Created by: {playlist.createdBy}
+                                <strong>{playlist.Songs?.length || 0}</strong> songs
                             </p>
                         </div>
-                        {/* TODO: might need to change buttons and hide delete button in settings and maybe delete play button */}
-                        <Button icon="pi pi-play" className="p-button-success" style={{ marginRight: "10px"}} />
+                        {/* Buttons to edit the playlist */}
                         <Button icon="pi pi-pencil" className="p-button-secondary" tooltip="Edit Playlist" onClick={() => {
                             setSelectedPlaylist(playlist);
                             setIsNewPlaylist(false);

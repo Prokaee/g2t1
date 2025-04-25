@@ -39,10 +39,10 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     const [allSongs, setAllSongs] = useState<SongDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [playlistSongs, setPlaylistSongs] = useState<SongDTO[]>([]);
-    const [selectedSongs, setSelectedSongs] = useState<SongDTO[]>([]);
+    const [selectedSongs, setSelectedSongs] = useState<number[]>([]);
 
     /**
-     * fetches all available songs on mount
+     * useEffect hook to fetch all available songs when component mounts
      */
     useEffect(() => {
         const fetchAllSongs = async () => {
@@ -63,53 +63,54 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         fetchAllSongs();
     }, []);
 
-
     /**
-     * fetches all songs of selected playlist
+     * useEffect hook to update the dialog fields when selectedPlaylist or isNewPlaylist changes
      */
     useEffect(() => {
-        const fetchSongsOfPlaylist = async () => {
-            setLoading(true);
-            try {
-                // TODO: needs specific controller
-            } catch (error : any) {
-                console.error("Error fetching songs" + error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchSongsOfPlaylist();
-    }, [selectedPlaylist]);
-
-
-    useEffect(() => {
         if (!isNewPlaylist && selectedPlaylist) {
+            // For editing an existing playlist, set state from selected playlist
             setTitle(selectedPlaylist.title || "");
             setVisibility(selectedPlaylist.playlistVisibility || null);
-            // TODO: set songs correctly for existing playlist
-            // setPlaylistSongs(selectedPlaylist.Songs || []);
-        } else {
+
+            // extract song ids from songs in playlist
+            const songIds = Array.isArray(selectedPlaylist.Songs)
+                ? selectedPlaylist.Songs.map((s: any) => typeof s === 'number' ? s : s.id)
+                : [];
+
+            setSelectedSongs(songIds);
+
+            const fullSongData = allSongs.filter(song => songIds.includes(song.id));
+            setPlaylistSongs(fullSongData);
+        } else if (isNewPlaylist) {
+            // For creating a new playlist, reset fields
             setTitle("");
             setVisibility(null);
             setPlaylistSongs([]);
+            setSelectedSongs([]);
         }
     }, [selectedPlaylist, isNewPlaylist, dialogVisibility]);
 
+    /**
+     * Handle cancel action and close the dialog
+     */
     const handleCancel = () => {
         setDialogVisibility(false);// Set the label for the song to be displayed
     };
 
+    /**
+     * Handle saving a new or updated playlist
+     */
     const handleSave = async () => {
         const playlistController = new PlaylistControllerApi();
 
         if (isNewPlaylist) {
+            // Creating a new playlist
             const newPlaylistDTO: PlaylistCreateDTO = {
                 title: title,
                 playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
-                songs: []  // initialize with empty song array
+                songs: selectedSongs
             };
-            console.log("create", newPlaylistDTO);
+
             try {
                 const newPlaylist = await playlistController
                     .createPlaylist({ playlistCreateDTO: newPlaylistDTO })
@@ -124,7 +125,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                     });
                 }
 
-
                 setPlaylists([...playlists, newPlaylist]);
             } catch (error) {
                 console.error("Error creating playlist:", error);
@@ -138,13 +138,14 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 }
             }
         } else {
+            // Updating an existing playlist
             if (!selectedPlaylist?.id) return;
 
             const updatedPlaylist: PlaylistDTO = {
                 ...selectedPlaylist,
                 title: title,
                 playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
-                Songs: selectedSongs as number[]
+                Songs: selectedSongs
             };
 
             try {
@@ -180,29 +181,57 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         setDialogVisibility(false);
     };
 
+    /**
+     * Handle deleting a playlist
+     */
     const handleDelete = async () => {
         console.log("delete", selectedPlaylist?.id);
         if (!selectedPlaylist?.id) return;
 
         try {
+            const playlistName = selectedPlaylist.title;
             const playlistController = new PlaylistControllerApi();
             await playlistController.deletePlaylist({ id: selectedPlaylist.id });
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'info',
+                    summary: 'Playlist Deleted',
+                    detail: `Playlist "${playlistName}" has been deleted successfully.`,
+                    life: 3000
+                });
+            }
+
 
             setPlaylists(playlists.filter((playlist) => playlist.id !== selectedPlaylist.id));
         } catch (error) {
             console.error("Error deleting playlist:", error);
-            // TODO: Toast message
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'error',
+                    summary: 'Playlist Deletion Failed',
+                    detail: 'There was an error while deleting the playlist.',
+                    life: 3000
+                });
+            }
+
         }
 
         setDialogVisibility(false);
     };
 
+    /**
+     * Options for selecting playlist visibility (Intern, Public, Private)
+     */
     const visibilityOptions = [
         { label: "INTERN", value: PlaylistCreateDTOPlaylistVisibilityEnum.INTERN },
         { label: "PUBLIC", value: PlaylistCreateDTOPlaylistVisibilityEnum.PUBLIC },
         { label: "PRIVATE", value: PlaylistCreateDTOPlaylistVisibilityEnum.PRIVATE }
     ];
 
+    /**
+     * Dialog footer with buttons for Cancel, Delete, Save/Create
+     */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewPlaylist ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
@@ -221,6 +250,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
 
     return (
         <>
+            {/* Dialog for creating or editing a playlist */}
             <Dialog
                 header={isNewPlaylist ? "Create New Playlist" : `Edit "${selectedPlaylist?.title}"`}
                 visible={dialogVisibility}
@@ -229,6 +259,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 onHide={handleCancel}
                 modal
             >
+                {/* Form fields for playlist name and visibility */}
                 <div className="p-field">
                     <h3>Playlist Name</h3>
                     <InputText
@@ -258,7 +289,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         <h3>Songs in Playlist:</h3>
                         {playlistSongs && playlistSongs.length > 0 ? (
                             <DataTable value={playlistSongs} tableStyle={{ minWidth: '100%' }} size="small" loading={loading}>
-                                <Column field="seconds" header="Length" />
                                 <Column field="title" header="Title" />
                                 <Column field="artist" header="Artist" />
                             </DataTable>
