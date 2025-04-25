@@ -34,21 +34,23 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     private LocalTime timedPlaybackStart;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Playlist playlist1;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Playlist playlist2;
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Network network;
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx createdBy;
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
 
     @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)

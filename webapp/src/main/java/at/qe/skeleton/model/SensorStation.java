@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -26,9 +28,11 @@ public class SensorStation extends GrooveTrailDevice {
     private Long generateId;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Room room;
 
-    @ManyToOne(optional = false)
+    @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private RaspberryPi raspberryPi;
 
     @OneToMany(mappedBy = "sensorStation", fetch = FetchType.LAZY)

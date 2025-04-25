@@ -80,6 +80,7 @@ public class RaspberryPiServiceTest {
         RaspberryPi raspberryPiViktor = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis().stream().findFirst().get();
         Hibernate.initialize(raspberryPiViktor.getSensorStations());
         entityManager.detach(raspberryPiViktor);
+
         raspberryPiViktor.setCluster(architekturGebaudeCluster);
         assertDoesNotThrow(() -> raspberryPiService.save(raspberryPiViktor));
         assertFalse(viktorFranzHessCluster.getRaspberryPis().contains(raspberryPiViktor));

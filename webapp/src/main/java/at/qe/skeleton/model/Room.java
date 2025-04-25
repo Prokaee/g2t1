@@ -36,6 +36,7 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     private LocalTime endTime;
 
     @ManyToOne(optional = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Building building;
 
     @ManyToOne
