@@ -24,7 +24,6 @@ class ManageUsers extends React.Component {
                 </div>
                 <BottomBar/>
             </div>
-
         );
     }
 }

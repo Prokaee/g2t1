@@ -10,10 +10,10 @@ import Logout from "./views/Logout";
 import Building from "./views/Building";
 import Network from "./views/Network";
 import Cluster from "./views/Cluster";
-import Playlist from "./views/Playlist";
 import Room from "./views/Room";
 import Notification from "./views/Notification";
 import Setup from "./views/Setup";
+import Playlists from "./views/Playlists";
 
 /**
  * Define the routes of the application.
@@ -50,7 +50,7 @@ export const NetworkRoute = {
 }
 export const PlaylistRoute = {
     url: '/playlist',
-    component: Playlist
+    component: Playlists
 }
 export const RoomRoute = {
     url: '/room',
