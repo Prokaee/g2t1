@@ -47,3 +47,9 @@ values
 insert into network_user(network_id, userx_id)
 VALUES (1, 2000),
        (1, 3000);
+
+ALTER TABLE room ALTER COLUMN id RESTART WITH 100;
+ALTER TABLE speaker ALTER COLUMN id RESTART WITH 100;
+ALTER TABLE sensor_station ALTER COLUMN id RESTART WITH 100;
+ALTER table raspberry_pi ALTER COLUMN id RESTART WITH 100;
+

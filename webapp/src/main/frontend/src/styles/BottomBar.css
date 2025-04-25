@@ -1,0 +1,30 @@
+.bottombar-container {
+    width: 100vw;
+    height: 90px;
+    background-color: #5C5696;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.bottombar-button {
+    background: none;
+    border: none;
+    border-radius: 50%;
+    width: 70px;
+    height: 70px;
+}
+
+.bottombar-button-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.bottombar-button-icon {
+    color: white;
+    font-size: 3rem;
+}

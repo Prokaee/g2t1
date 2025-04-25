@@ -1,7 +1,11 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.model.Building;
+import at.qe.skeleton.model.Cluster;
+import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.*;
+import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -35,42 +39,55 @@ public class RoomService{
         return roomRepository.findAll();
     }
 
+
     public Room save(Room room) {
-        Room original = room;
+        Room original;
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
+
+            Cluster originalCluster = original.getCluster();
+            originalCluster.getRooms().remove(original);
+            clusterRepository.save(originalCluster);
+
+            Building originalBuilding = original.getBuilding();
+            originalBuilding.getRooms().remove(original);
+            buildingRepository.save(originalBuilding);
+
             original.setName(room.getName());
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
             original.setBuilding(room.getBuilding());
             original.setCluster(room.getCluster());
+            original.setSpeakers(room.getSpeakers());
+            original.setSensorStations(room.getSensorStations());
         }
         else{
+            original = room;
             commonService.authorizeCreateOperation(original);
         }
-        original.getCluster().getRooms().add(original);
-        original.getBuilding().getRooms().add(original);
 
-        try{
-            roomRepository.save(original);
-        }
-        catch (ConstraintViolationException c){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Room violates some constraints: " + c.getConstraintViolations().toString());
-        }
+        cluster.getRooms().add(original);
+        building.getRooms().add(original);
 
-        buildingRepository.save(original.getBuilding());
-        clusterRepository.save(original.getCluster());
+        roomRepository.save(original);
+        clusterRepository.save(cluster);
+        buildingRepository.save(building);
+
         return original;
     }
 
     private void deleteRoom(Long id){
         Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
-        room.getBuilding().getRooms().remove(room);
-        room.getCluster().getRooms().remove(room);
-        buildingRepository.save(room.getBuilding());
-        clusterRepository.save(room.getCluster());
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
+        building.getRooms().remove(room);
+        cluster.getRooms().remove(room);
         roomRepository.delete(room);
+        clusterRepository.save(room.getCluster());
+        buildingRepository.save(building);
     }
 
     public void deleteRoom(Room room){
