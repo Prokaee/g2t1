@@ -12,7 +12,9 @@ const NetworkManagementComponent = () => {
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [isNewNetwork, setIsNewNetwork] = useState<boolean>(false);
 
-    /** Fetch the list of networks on component mount */
+    /**
+     * Fetch the list of networks on component mount
+     */
     useEffect(() => {
         const fetchNetworks = async () => {
             try {

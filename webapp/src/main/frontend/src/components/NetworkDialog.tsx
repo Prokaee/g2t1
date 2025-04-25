@@ -24,20 +24,24 @@ interface NetworkDialogProps {
     isNewNetwork: boolean;
 }
 
-/** Dialog component for creating or editing a network */
+/**
+ * Dialog component for creating or editing a network
+ */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
     dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork}) => {
 
     const toastRef = useRef<Toast>(null);
 
     const [name, setName] = useState<string>("");
-    const [resetName, setResetName] = useState<boolean>(false);
+    const [reSync, setReSync] = useState<boolean>(false);
     const [allUsers, setAllUsers] = useState<UserxDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [networkUsers, setNetworkUsers] = useState<UserxDTO[]>([]);
     const [selectedUsers, setSelectedUsers] = useState<UserxDTO[]>([]);
 
-    /** Sync network name and users based on selected network and creation mode */
+    /**
+     * Sync network name and users based on selected network and creation mode
+     */
     useEffect(() => {
         if (isNewNetwork) {
             setName("");
@@ -53,9 +57,11 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             setNetworkUsers(matchedUsers);
             setSelectedUsers(matchedUsers);
         }
-    }, [selectedNetwork, isNewNetwork, allUsers, resetName]);
+    }, [selectedNetwork, isNewNetwork, allUsers, reSync]);
 
-    /** Fetch all existing users on component mount */
+    /**
+     * Fetch all existing users on component mount
+     */
     useEffect(() => {
         const fetchAllUsers = async () => {
             setLoading(true);
@@ -75,7 +81,9 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     }, []);
 
 
-    /** Effect to fetch users associated with a network */
+    /**
+     * useEffect to fetch users associated with a network
+     */
     useEffect(() => {
         const fetchUsersOfNetwork = async () => {
             setLoading(true);
@@ -95,13 +103,17 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         fetchUsersOfNetwork();
     }, [selectedNetwork, allUsers]);
 
-    /** Handles cancel action: closes dialog and resets name input */
+    /**
+     * Handles cancel action: closes dialog and resets name input
+     */
     const handleCancel = () => {
         setDialogVisibility(false);
-        setResetName(!resetName);
+        setReSync(!reSync);
     }
 
-    /** Validates the network form before saving */
+    /**
+     * Validates the network form before saving
+     */
     const validate = (): boolean => {
         const hasNetAdmin = selectedUsers.some(user => user.roles?.includes("NET_ADMIN"));
         if (!hasNetAdmin) {
@@ -118,14 +130,16 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         return true;
     };
 
-    /** Handle save: create or update a network depending on isNewNetwork */
+    /**
+     * Handle save: create or update a network depending on isNewNetwork
+     */
     const handleSave = async () => {
         if (!validate()) return;
 
         const networkController = new NetworkControllerApi();
 
-        /** Create a new network */
         if (isNewNetwork) {
+            // create a new network
             const newNetworkDTO: NetworkCreateDTO = {
                 name: name,
                 clusters: [],
@@ -163,7 +177,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 }
             }
         } else {
-            /** Update existing network */
+            // Update existing network
             if (!selectedNetwork?.id) return;
 
             const updatedNetwork: NetworkDTO = {
@@ -178,6 +192,15 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                     headers: { "Content-Type": "application/json" },
                     withCredentials: true
                 });
+
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Network Updated',
+                        detail: `Network "${updatedNetwork.name}" has been updated successfully.`,
+                        life: 3000
+                    });
+                }
 
                 setNetworks(
                     networks.map((network) =>
@@ -201,25 +224,46 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     };
 
 
-    /** Handle delete: remove a network */
+    /**
+     * Handle delete: remove a network
+     */
     const handleDelete = async () => {
-        console.log("delete", selectedNetwork?.id);
         if (!selectedNetwork?.id) return;
 
         try {
+            const networkName = selectedNetwork.name || "";
             const networkController = new NetworkControllerApi();
             await networkController.deleteNetwork({ id: selectedNetwork.id });
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'info',
+                    summary: 'Network Deleted',
+                    detail: `Network "${networkName}" has been deleted successfully.`,
+                    life: 3000
+                });
+            }
 
             setNetworks(networks.filter((network) => network.id !== selectedNetwork.id));
         } catch (error) {
             console.error("Error deleting playlist:", error);
-            // TODO: Toast message
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'error',
+                    summary: 'Network Deletion Failed',
+                    detail: 'There was an error while deleting the network.',
+                    life: 3000
+                });
+            }
+
         }
 
         setDialogVisibility(false);
     };
 
-    /** Footer buttons for the Dialog */
+    /**
+     * Footer buttons for the Dialog
+     */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
@@ -236,7 +280,9 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         </div>
     );
 
-    /** Custom template for displaying user roles nicely */
+    /**
+     * Template for displaying user roles
+     */
     const rolesBodyTemplate = (rowData: UserxDTO) => {
         if (!rowData.roles || rowData.roles.length === 0) return <span style={{ color: '#aaa' }}>No roles</span>;
 
@@ -250,6 +296,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
 
     return (
         <>
+            {/* Dialog for creating or editing network */}
             <Dialog
                 header={isNewNetwork ? "Create New Network" : "Edit \"" + selectedNetwork?.name + "\"" }
                 visible={dialogVisibility}
@@ -272,7 +319,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                     />
                 </div>
 
-                {/* TODO: list of all users in network and option to add/remove users */}
                 {/* list of all users in network */}
                 {!isNewNetwork && (
                     <div className="p-field" style={{ marginTop: "20px" }}>
@@ -320,8 +366,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         filter
                     />
                 </div>
-
-                {/* TODO: list of all clusters in network */}
 
             </Dialog>
 
