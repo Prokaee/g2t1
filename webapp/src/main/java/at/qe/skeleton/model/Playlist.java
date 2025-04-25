@@ -19,7 +19,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
 

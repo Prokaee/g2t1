@@ -22,7 +22,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
 
