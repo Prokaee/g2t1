@@ -5,7 +5,7 @@ import {
     UserxRole,
 } from '../../generated-skeleton-api';
 import '../../styles/UserManagement.css';
-import DataTable from '../DataTable';
+import DataTable from '../widgets/DataTable';
 import EditButton from './EditButton';
 import {beautifyRole} from '../../utilities/userUtilities';
 import UserDialog from './UserDialog';

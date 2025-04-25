@@ -7,7 +7,7 @@ import React, {
     useMemo,
     useLayoutEffect,
 } from 'react';
-import '../styles/DataTable.css';
+import '../../styles/DataTable.css';
 
 interface DataTableProps {
     topLeft?: ReactNode;
