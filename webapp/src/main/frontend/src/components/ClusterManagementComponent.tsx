@@ -13,7 +13,7 @@ const ClusterManagementComponent = () => {
     const [selectedCluster, setSelectedCluster] = useState<ClusterDTO | null>(null);
 
     /**
-     * fetch all clusters on mount
+     * Fetch all clusters from the API on component mount
      */
     useEffect(() => {
         const fetchClusters = async () => {
@@ -48,6 +48,7 @@ const ClusterManagementComponent = () => {
                 }
             />
 
+            {/* Cluster dialog for creating/editing clusters */}
             <ClusterDialog
                 dialogVisibility={dialogVisibility}
                 setDialogVisibility={setDialogVisibility}
@@ -82,8 +83,6 @@ const ClusterManagementComponent = () => {
                     </Card>
                 </div>
             ))}
-
-
         </Card>
     )
 }
