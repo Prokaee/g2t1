@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.models import StateFile, Song, SensoryStation
-from typing import Any
+from typing import Any, Optional, Tuple
 
 
 
@@ -31,6 +31,22 @@ async def get_statefile_field(session: AsyncSession, field: str) -> Any:
     """
     statefile = await get_statefile(session)
     return getattr(statefile, field) if statefile else None
+
+#get url and port of the webapp
+async def get_webapp_port_generated_id(session: AsyncSession) -> str:
+    """
+    Retrieves the webapp URL and port from the StateFile.
+
+    Args:
+        session (AsyncSession): Active session.
+
+    Returns:
+        str, str | None: The webapp URL and port or None.
+    """
+    statefile = await get_statefile(session)
+    if not statefile:
+        return None, None, None
+    return statefile.web_server_address, statefile.web_server_port, statefile.webapp_assigned_device_id
 
 
 async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> bool:

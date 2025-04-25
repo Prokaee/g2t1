@@ -25,7 +25,7 @@ async def init_state_file() -> int:
 
             statefile = StateFile(
                 stateFile_id=1,
-                webapp_assigned_device_id=device_id,
+                webapp_assigned_device_id=int(device_id),
                 device_room_id=int(room_id),
                 cluster_id=int(cluster_id),
                 web_server_address=server_address,

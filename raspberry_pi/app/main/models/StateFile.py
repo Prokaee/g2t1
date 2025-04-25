@@ -42,7 +42,7 @@ class StateFile(Base):
     """
     __tablename__ = "statefile"
     stateFile_id = Column(Integer, primary_key=True)
-    webapp_assigned_device_id = Column(String)
+    webapp_assigned_device_id = Column(Integer, unique=True)
     device_room_id = Column(Integer)
     web_server_address = Column(String)
     web_server_port = Column(Integer)

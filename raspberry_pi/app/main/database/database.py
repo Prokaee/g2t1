@@ -9,7 +9,7 @@ db_path = Path(__file__).parent / "groovetrail.db"
 DATABASE_URL = f"sqlite+aiosqlite:///{db_path.resolve()}"
 
 # Engine & Session
-engine = create_async_engine(DATABASE_URL, echo=True)
+engine = create_async_engine(DATABASE_URL, echo=False)
 AsyncSessionLocal = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
 
 # DB initialisieren
