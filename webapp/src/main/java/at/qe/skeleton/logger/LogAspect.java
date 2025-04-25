@@ -7,6 +7,7 @@ import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.*;
+import org.apache.commons.logging.LogFactory;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.javers.core.diff.Diff;
@@ -20,16 +21,14 @@ import java.time.LocalDateTime;
 @Component
 public class LogAspect {
     private final LogService logService;
-    private final LogFactory logFactory;
     private final CommonService commonService;
 
     @Pointcut("within(at.qe.skeleton.services..*) || within(at.qe.skeleton.mappers..*) || within(at.qe.skeleton.controllers..*)")
     public void pointcuts(){}
 
     @Autowired
-    public LogAspect(LogService logService, LogFactory logFactory, CommonService commonService) {
+    public LogAspect(LogService logService, CommonService commonService) {
         this.logService = logService;
-        this.logFactory = logFactory;
         this.commonService = commonService;
     }
 
@@ -78,16 +77,7 @@ public class LogAspect {
             throw new NotLoggableException(persistable + " is not a loggable");
         }
 
-        UpdateLogger updateLogger = logFactory.getLog(persistable);
-
         LogEvent logEvent = createLogEvent(joinpoint, LogEventType.UPDATED, loggable);
-
-        Diff changes = updateLogger.getDiff(persistable);
-        if (changes != null) {
-            logEvent.setMessage(logEvent.getMessage() + "\n" + changes.prettyPrint());
-        } else {
-            logEvent.setMessage(logEvent.getMessage() + "\n" + "Diff:\n* But there were no differences.");
-        }
 
         logService.info(logEvent.toString());
     }
