@@ -8,7 +8,7 @@ import {
     PlaylistCreateDTO,
     PlaylistCreateDTOPlaylistVisibilityEnum,
     PlaylistDTO, SongControllerApi, SongDTO
-} from "../generated-skeleton-api";
+} from "../../generated-skeleton-api";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
