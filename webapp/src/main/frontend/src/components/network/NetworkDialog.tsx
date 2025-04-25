@@ -6,7 +6,7 @@ import {
     NetworkCreateDTO,
     NetworkDTO, UserxControllerApi,
     UserxDTO
-} from "../generated-skeleton-api";
+} from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
 import {DataTable} from "primereact/datatable";
