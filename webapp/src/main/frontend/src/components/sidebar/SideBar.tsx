@@ -13,6 +13,8 @@ import {
     SetupRoute
 } from "../../routes";
 import {useLocation} from 'react-router-dom';
+import {rolesBodyTemplate} from "../rolesBodyTemplate";
+import {beautifyRole} from "../../utilities/userUtilities";
 
 interface SidebarOption {
     text: string;
@@ -27,6 +29,7 @@ interface SidebarComponentProps {
 
 const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}) => {
     const userCtx = useUser();
+    const currentUser = userCtx.getCurrentUser();
     const location = useLocation();
     const [isVisible, setIsVisible] = useState(true);
 
@@ -128,6 +131,14 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
                         url={option.url}
                     />
                 ))}
+            <div className="sidebar-info-wrapper">
+                <span>Logged in as:</span>
+                <span
+                    className="sidebar-info-name-wrapper">{currentUser?.firstName} {currentUser?.lastName} ({currentUser?.username})</span>
+                <span className="sidebar-info-roles-wrapper">{
+                    currentUser?.roles?.map(role => beautifyRole(role)).join(', ')
+                }</span>
+            </div>
         </div>
     );
 }
