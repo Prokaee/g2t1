@@ -5,7 +5,7 @@ import {
     UserxRole,
 } from '../../generated-skeleton-api';
 import '../../styles/UserManagement.css';
-import DataTable from '../DataTable';
+import DataTable from '../widgets/DataTable';
 import EditButton from './EditButton';
 import {beautifyRole} from '../../utilities/userUtilities';
 import UserDialog from './UserDialog';
@@ -68,14 +68,14 @@ const UserTable: React.FC = () => {
             <DataTable
                 filterable
                 header={[
-                    'Username',
-                    'First Name',
-                    'Last Name',
-                    'Email',
-                    'Phone',
-                    'Roles',
-                    'Enabled',
-                    'Action',
+                    { node: 'Username', hideWhenSmall: null},
+                    { node: 'First Name', hideWhenSmall: null},
+                    { node: 'Last Name', hideWhenSmall: null},
+                    { node: 'Email', hideWhenSmall: 800},
+                    { node: 'Phone', hideWhenSmall: 800},
+                    { node: 'Roles', hideWhenSmall: 800},
+                    { node: 'Enabled', hideWhenSmall: 800},
+                    { node: 'Action', hideWhenSmall: null},
                 ]}
                 data={rows}
                 topLeft={
