@@ -5441,6 +5441,36 @@ export const PlaylistControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisiblePlaylists: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/playlist/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a Playlist by id.
          * @summary Update Playlist
          * @param {number} id The id of the Playlist to be updated.
@@ -5580,6 +5610,18 @@ export const PlaylistControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisiblePlaylists(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<PlaylistDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisiblePlaylists(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.getVisiblePlaylists']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a Playlist by id.
          * @summary Update Playlist
          * @param {number} id The id of the Playlist to be updated.
@@ -5670,6 +5712,15 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
          */
         getPlaylist(requestParameters: PlaylistControllerApiGetPlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<PlaylistDTO> {
             return localVarFp.getPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisiblePlaylists(options?: RawAxiosRequestConfig): AxiosPromise<Array<PlaylistDTO>> {
+            return localVarFp.getVisiblePlaylists(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a Playlist by id.
@@ -5862,6 +5913,17 @@ export class PlaylistControllerApi extends BaseAPI {
      */
     public getPlaylist(requestParameters: PlaylistControllerApiGetPlaylistRequest, options?: RawAxiosRequestConfig) {
         return PlaylistControllerApiFp(this.configuration).getPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible Playlist for a user.
+     * @summary Get all visible Playlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public getVisiblePlaylists(options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).getVisiblePlaylists(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
