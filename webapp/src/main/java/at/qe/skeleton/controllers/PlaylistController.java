@@ -43,6 +43,7 @@ public class PlaylistController {
     @Operation(summary = "Get all Playlists", description = "Query all existing Playlists.")
     @ApiResponse(responseCode = "200", description = "All playlists returned.")
     @ApiResponse(responseCode = "404", description = "No Playlists found.")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load all playlists")
     @GetMapping("")
     public ResponseEntity<Collection<PlaylistDTO>> getAllPlaylists() {
         return ResponseEntity
@@ -54,6 +55,7 @@ public class PlaylistController {
     @Operation(summary = "Get a Playlist", description = "Get a Playlist by id.")
     @ApiResponse(responseCode = "200", description = "Playlist found.")
     @ApiResponse(responseCode = "404", description = "No Playlist found.")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
     @GetMapping("/{id}")
     public ResponseEntity<PlaylistDTO> getPlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to get.") @PathVariable Long id) {
@@ -73,6 +75,7 @@ public class PlaylistController {
     @Operation(summary = "Update Playlist", description = "Update a Playlist by id.")
     @ApiResponse(responseCode = "200", description = "Playlist updated.")
     @ApiResponse(responseCode = "404", description = "Playlist not found.")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to update this playlist")
     @PatchMapping("/{id}")
     public ResponseEntity<PlaylistDTO> updatePlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to be updated.")
@@ -84,9 +87,34 @@ public class PlaylistController {
         return ResponseEntity.ok(playlistMapper.mapTo(playlistService.savePlaylist(playlistMapper.mapFrom(playlistDTO))));
     }
 
+    @Operation(summary = "Favorize a Playlist", description = "Favorize a Playlist by id.")
+    @ApiResponse(responseCode = "200", description = "Playlist favorized successfully")
+    @ApiResponse(responseCode = "404", description = "Playlist was not found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
+    @PatchMapping("/favor/{id}")
+    public ResponseEntity<Void> favorPlaylist(
+            @Parameter(name = "id", description = "The id of the Playlist to be favorized")
+            @PathVariable Long id) {
+        playlistService.favorPlaylist(commonService.loadPlaylist(id));
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Disfavour a Playlist", description = "Disfavour a Playlist by id.")
+    @ApiResponse(responseCode = "200", description = "Playlist disfavoured successfully")
+    @ApiResponse(responseCode = "404", description = "Playlist was not found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
+    @PatchMapping("/disfavour/{id}")
+    public ResponseEntity<Void> disfavourPlaylist(
+            @Parameter(name = "id", description = "The id of the Playlist to be favorized")
+            @PathVariable Long id) {
+        playlistService.disfavorPlaylist(commonService.loadPlaylist(id));
+        return ResponseEntity.ok().build();
+    }
+
     @Operation(summary = "Delete Playlist", description = "Delete a Playlist by id.")
     @ApiResponse(responseCode = "204", description = "Playlist deleted.")
     @ApiResponse(responseCode = "404", description = "Playlist not found.")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to delete this playlist")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to be updated.")

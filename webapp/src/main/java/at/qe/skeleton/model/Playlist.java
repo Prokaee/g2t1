@@ -47,6 +47,14 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "userx_saved_playlists",
+            joinColumns = @JoinColumn(name = "userx_id"),
+            inverseJoinColumns = @JoinColumn(name = "playlist_id")
+    )
+    private Set<Userx> savedByUsers = new HashSet<>();
+
     @Override
     public int compareTo(Song o) {
         return this.id.compareTo(o.getId());

@@ -2,10 +2,14 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.PlaylistVisibility;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.PlaylistRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.AssertTrue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -161,5 +165,38 @@ public class PlaylistServiceTest {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> playlistService.deletePlaylist(playlistNullId)
         );
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testFavorPlaylist() {
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        playlists.forEach(playlist -> {
+            Assertions.assertDoesNotThrow(() -> playlistService.favorPlaylist(playlist));
+        });
+        Userx admin = commonService.loadUser(1000L);
+        Assertions.assertEquals(admin.getSavedPlaylists(), playlists);
+        playlists.forEach(playlist -> {
+            Assertions.assertTrue(playlist.getSavedByUsers().contains(admin));
+        });
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDisfavorPlaylist() {
+        Userx admin = commonService.loadUser(1000L);
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        playlists.forEach(playlist -> {
+            Assertions.assertDoesNotThrow(() -> playlistService.favorPlaylist(playlist));
+        });
+        playlists.forEach(playlist -> {
+            Assertions.assertDoesNotThrow(() -> playlistService.disfavorPlaylist(playlist));
+        });
+        Assertions.assertTrue(admin.getSavedPlaylists().isEmpty());
+        playlists.forEach(playlist -> {
+            Assertions.assertFalse(playlist.getSavedByUsers().contains(admin));
+        });
     }
 }

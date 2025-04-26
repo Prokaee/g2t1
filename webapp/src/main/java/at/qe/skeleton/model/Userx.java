@@ -71,6 +71,9 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
   private Set<Network> networks = new HashSet<>();
 
+  @ManyToMany(mappedBy = "savedByUsers", fetch = FetchType.LAZY)
+  private Set<Playlist> savedPlaylists = new HashSet<>();
+
   boolean enabled;
   
   @Override

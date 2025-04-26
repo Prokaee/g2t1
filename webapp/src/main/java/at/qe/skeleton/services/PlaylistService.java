@@ -3,6 +3,7 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.PlaylistRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,11 +15,13 @@ import java.util.Set;
 public class PlaylistService {
     private final PlaylistRepository playlistRepository;
     private final CommonService commonService;
+    private final UserxRepository userxRepository;
 
     @Autowired
-    public PlaylistService(PlaylistRepository playlistRepository, CommonService commonService) {
+    public PlaylistService(PlaylistRepository playlistRepository, CommonService commonService, UserxRepository userxRepository) {
         this.playlistRepository = playlistRepository;
         this.commonService = commonService;
+        this.userxRepository = userxRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -42,6 +45,24 @@ public class PlaylistService {
         playlist.setUpdatedBy(currentUser);
 
         return playlistRepository.save(playlist);
+    }
+
+    public void favorPlaylist(Playlist playlist){
+        Userx currentUser = commonService.getAuthenticatedUser();
+        Playlist playlistToFavorize = commonService.loadPlaylist(playlist.getId());
+        currentUser.getSavedPlaylists().add(playlistToFavorize);
+        playlistToFavorize.getSavedByUsers().add(currentUser);
+        playlistRepository.save(playlistToFavorize);
+        userxRepository.save(currentUser);
+    }
+
+    public void disfavorPlaylist(Playlist playlist){
+        Userx currentUser = commonService.getAuthenticatedUser();
+        Playlist playlistToUnfavorize = commonService.loadPlaylist(playlist.getId());
+        currentUser.getSavedPlaylists().remove(playlistToUnfavorize);
+        playlistToUnfavorize.getSavedByUsers().remove(currentUser);
+        playlistRepository.save(playlistToUnfavorize);
+        userxRepository.save(currentUser);
     }
 
     private void deletePlaylist(Long id) {

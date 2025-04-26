@@ -97,7 +97,4 @@ public class RaspberryPiServiceTest {
         assertFalse(raspberryPiRepository.findAll().contains(raspberryPiViktor));
         assertFalse(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
     }
-
-
-
 }
