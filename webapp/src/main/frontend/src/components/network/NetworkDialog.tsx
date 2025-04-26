@@ -142,7 +142,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             // create a new network
             const newNetworkDTO: NetworkCreateDTO = {
                 name: name,
-                clusters: [],
                 users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
             try {
@@ -183,7 +182,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             const updatedNetwork: NetworkDTO = {
                 id: selectedNetwork.id,
                 name: name,
-                clusters: selectedNetwork.clusters || [],
                 users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
 
