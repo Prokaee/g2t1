@@ -78,11 +78,13 @@ public class RaspberryPiServiceTest {
     @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
     public void updateRaspberryPiSuccess(){
         RaspberryPi raspberryPiViktor = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis().stream().findFirst().get();
-        Hibernate.initialize(raspberryPiViktor.getSensorStations());
-        entityManager.detach(raspberryPiViktor);
-
-        raspberryPiViktor.setCluster(architekturGebaudeCluster);
-        assertDoesNotThrow(() -> raspberryPiService.save(raspberryPiViktor));
+        RaspberryPi updateRaspberryPi = new RaspberryPi();
+        updateRaspberryPi.setId(raspberryPiViktor.getId());
+        updateRaspberryPi.setSensorStations(raspberryPiViktor.getSensorStations());
+        updateRaspberryPi.setCluster(architekturGebaudeCluster);
+        updateRaspberryPi.setIpAddress(raspberryPiViktor.getIpAddress());
+        updateRaspberryPi.setGenerateId(raspberryPiViktor.getGenerateId());
+        assertDoesNotThrow(() -> raspberryPiService.save(updateRaspberryPi));
         assertFalse(viktorFranzHessCluster.getRaspberryPis().contains(raspberryPiViktor));
         assertEquals(architekturGebaudeCluster, raspberryPiViktor.getCluster());
         assertTrue(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
