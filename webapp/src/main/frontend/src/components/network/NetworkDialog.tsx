@@ -131,7 +131,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     };
 
     /**
-     * Handle save: create or update a network depending on isNewNetwork
+     * Handle saveRoom: create or update a network depending on isNewNetwork
      */
     const handleSave = async () => {
         if (!validate()) return;

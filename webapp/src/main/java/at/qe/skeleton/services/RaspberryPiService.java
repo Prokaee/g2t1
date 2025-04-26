@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class RaspberryPiService {
@@ -34,7 +35,11 @@ public class RaspberryPiService {
         return raspberryPiRepository.findAll();
     }
 
-    public RaspberryPi save(RaspberryPi raspberryPi) {
+    public Set<RaspberryPi> findByCluster(Cluster cluster) {
+        return cluster.getRaspberryPis();
+    }
+
+    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
         RaspberryPi original;
         Cluster newCluster = commonService.loadCluster(raspberryPi.getCluster().getId());
         if(raspberryPi.isNew()){
@@ -78,17 +83,17 @@ public class RaspberryPiService {
         );
     }
 
-    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
-        if (raspberryPi == null) {
-            throw new IllegalArgumentException("RaspberryPi cannot be null");
-        }
-        if (raspberryPi.isNew()) {
-            raspberryPi.setGenerateId(null);
-        }
-        raspberryPi.getCluster().getRaspberryPis().add(raspberryPi);
-        raspberryPi.getSensorStations().forEach(station -> station.setRaspberryPi(raspberryPi));
-        return raspberryPiRepository.save(raspberryPi);
-    }
+//    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
+//        if (raspberryPi == null) {
+//            throw new IllegalArgumentException("RaspberryPi cannot be null");
+//        }
+//        if (raspberryPi.isNew()) {
+//            raspberryPi.setGenerateId(null);
+//        }
+//        raspberryPi.getCluster().getRaspberryPis().add(raspberryPi);
+//        raspberryPi.getSensorStations().forEach(station -> station.setRaspberryPi(raspberryPi));
+//        return raspberryPiRepository.save(raspberryPi);
+//    }
 
     public RaspberryPi registerRaspberryPi(Long generatedId, String ip) {
         if (generatedId == null) {
