@@ -9,6 +9,7 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -32,7 +33,7 @@ public class SensorStation extends GrooveTrailDevice {
     private RaspberryPi raspberryPi;
 
     @OneToMany(mappedBy = "sensorStation", fetch = FetchType.LAZY)
-    private Set<Speaker> speakers;
+    private Set<Speaker> speakers = new HashSet<>();
 
     @PostPersist
     public void generateId() {

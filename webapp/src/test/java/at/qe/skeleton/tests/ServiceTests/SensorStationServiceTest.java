@@ -87,9 +87,11 @@ public class SensorStationServiceTest {
     public void createSensorStationFailureRaspberry(){
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation sensorStationHsa = hsa.getSensorStations().stream().findFirst().get();
-        entityManager.detach(sensorStationHsa);
-        sensorStationHsa.setRaspberryPi(raspberryPiArchitektur);
-        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(sensorStationHsa));
+        SensorStation updatedSensorStation = new SensorStation();
+        updatedSensorStation.setId(sensorStationHsa.getId());
+        updatedSensorStation.setRoom(sensorStationHsa.getRoom());
+        updatedSensorStation.setRaspberryPi(raspberryPiArchitektur);
+        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(updatedSensorStation));
         assertEquals("User user1 is not authorized to load this raspberryPi", e.getMessage());
     }
 
@@ -99,9 +101,11 @@ public class SensorStationServiceTest {
     public void createSensorStationFailureRoom(){
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation sensorStationHsa = hsa.getSensorStations().stream().findFirst().get();
-        entityManager.detach(sensorStationHsa);
-        sensorStationHsa.setRoom(roomRepository.findByName("RR-14").get());
-        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(sensorStationHsa));
+        SensorStation updatedSensorStation = new SensorStation();
+        updatedSensorStation.setId(sensorStationHsa.getId());
+        updatedSensorStation.setRoom(roomRepository.findByName("RR-14").get());
+        updatedSensorStation.setRaspberryPi(sensorStationHsa.getRaspberryPi());
+        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(updatedSensorStation));
         assertEquals("User user1 is not authorized to load this room", e.getMessage());
     }
 
