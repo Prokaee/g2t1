@@ -3,6 +3,7 @@ package at.qe.skeleton.tests.ServiceTests;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Room;
+import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
@@ -28,6 +29,9 @@ public class ClusterServiceUnitTest {
 
     @MockitoBean
     private CommonService commonService;
+
+    @MockitoBean
+    private RoomRepository roomRepository;
 
     private Room room1;
     private Room room2;

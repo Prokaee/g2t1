@@ -60,11 +60,9 @@ public class ClusterControllerTest {
         cluster.setName(clusterName);
         cluster.setNetwork(network);
 
-        network.getClusters().add(cluster);
-
         Mockito
-                .when(commonService.loadNetwork(Mockito.anyLong()))
-                .thenReturn(network);
+                .when(clusterService.getAllClustersByNetwork(networkId))
+                .thenReturn(Set.of(cluster));
 
         Mockito
                 .when(clusterMapper.mapTo(cluster))

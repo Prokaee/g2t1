@@ -34,11 +34,14 @@ public class UserxService implements UserDetailsService {
 
   private final CommonService commonService;
 
+  private final PlaylistService playlistService;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService, PlaylistService playlistService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.commonService = commonService;
+      this.playlistService = playlistService;
   }
 
   /**
@@ -92,7 +95,12 @@ public class UserxService implements UserDetailsService {
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
     Optional<Userx> userOpt = userRepository.findById(user.getId());
-    userOpt.ifPresent(userx -> userRepository.delete(userx));
+    userOpt.ifPresent(userx -> {
+      userx.getCreatedPlaylists().forEach(playlistService::deletePlaylist);
+      userx.getNetworks().forEach(network -> network.getUsers().clear());
+      userx.getNetworks().clear();
+      userRepository.delete(userx);
+    });
   }
 
   public Userx getUserByUsername(String username) {

@@ -17,7 +17,7 @@ import java.util.Optional;
 * course "Software Engineering" offered by Innsbruck University.
  */
 public interface UserxRepository extends AbstractRepository<Userx, Long> {
-    @EntityGraph(attributePaths = {"networks", "roles"})
+    @EntityGraph(attributePaths = {"networks", "roles", "createdPlaylists"})
     Optional<Userx> findById(Long id);
 
     @EntityGraph(attributePaths = {"networks", "roles"})

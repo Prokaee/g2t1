@@ -5,6 +5,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -37,6 +39,7 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     private Building building;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
     @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
