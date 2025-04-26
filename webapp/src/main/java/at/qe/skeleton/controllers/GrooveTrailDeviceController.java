@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -57,6 +58,12 @@ public class GrooveTrailDeviceController {
         byte[] songData = song.getSongData();
         String filename = song.getTitle() + " - " + song.getArtist() + ".mp3";
 
+        if (songData == null) {
+            return ResponseEntity
+                    .noContent()
+                    .build();
+        }
+
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
@@ -86,8 +93,10 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/{id}/rooms")
     public ResponseEntity<Set<RoomDTO>> getRooms(@PathVariable Long id) {
-        Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
-        Cluster cluster = commonService.loadCluster(clusterId);
+        Cluster cluster = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster();
+        if (cluster == null) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(Set.of());
+        }
         return ResponseEntity.ok(cluster.getRooms().stream().map(roomMapper::mapTo).collect(Collectors.toSet()));
     }
 
