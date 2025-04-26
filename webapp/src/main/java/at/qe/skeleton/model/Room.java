@@ -35,7 +35,7 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     @Column
     private LocalTime endTime;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Building building;
 
     @ManyToOne

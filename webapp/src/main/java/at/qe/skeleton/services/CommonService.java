@@ -1,10 +1,13 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.ErrorException;
+import at.qe.skeleton.exceptions.UnknownException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Persistable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -15,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -167,4 +171,25 @@ public class CommonService {
 
     public Playlist loadPlaylist(Long id, AccessControlOperation operation) {return loadEntity(playlistRepository, id, operation); }
 
+    public <T extends Persistable<Long>> Persistable<Long> loadSafe(Function<Long, T> load, Long id) {
+        try {
+            return load.apply(id);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public <T extends Persistable<Long>> Persistable<Long> loadSafe(Function<Long, T> load, Long id, LoadType loadType, Class<T> clazz) {
+        String classname = clazz.getSimpleName();
+        try {
+            return load.apply(id);
+        } catch (Exception e) {
+            if (e instanceof IllegalArgumentException) {
+                throw new IllegalArgumentException(String.format("%s Id cannot be null.", classname));
+            } else if (e instanceof EntityNotFoundException) {
+                throw new EntityNotFoundException(String.format("%s with id %s was not found.", classname, id));
+            }
+            throw new UnknownException("Unable to load " + classname + " with id " + id);
+        }
+    }
 }

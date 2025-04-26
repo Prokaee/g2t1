@@ -1,31 +1,24 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.NetworkDTO;
-import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.services.ClusterService;
-import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.NetworkService;
-import at.qe.skeleton.services.UserxService;
-import jakarta.persistence.EntityNotFoundException;
+import at.qe.skeleton.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
 
-    private final NetworkService networkService;
     private final CommonService commonService;
-    private final UserxService userxService;
 
     @Autowired
-    public NetworkMapper(NetworkService networkService, CommonService commonService, UserxService userxService) {
-        this.networkService = networkService;
+    public NetworkMapper(CommonService commonService) {
         this.commonService = commonService;
-        this.userxService = userxService;
     }
 
     @Override
@@ -45,20 +38,25 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
     @Override
     public Network mapFrom(NetworkDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("Network cannot be null");
+        }
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("NetworkDTO.id cannot be null");
         }
 
-        Network entity = new Network();
-        if (dto.id() != null) {
-            entity = commonService.loadNetwork(dto.id());
-        }
+        Function<Long, Network> networkLoader = commonService::loadNetwork;
+        Network entity = (Network) commonService.loadSafe(networkLoader, dto.id(), LoadType.STRICT, Network.class);
 
+        Function<Long, Userx> userLoader = commonService::loadUser;
         entity.getUsers().clear();
+        /*
+            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
+                    Catch Method using AOP.
+        */
         entity.getUsers().addAll(
                 dto.users().stream()
-                        .map(userId -> userxService.loadUser(userId).orElseThrow(
-                                () -> new EntityNotFoundException("User with id " + userId + "not found"))
-                        )
+                        .map(userId -> (Userx) commonService.loadSafe(userLoader, userId, LoadType.RELAXED, Userx.class))
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet())
         );
         entity.setName(dto.name());

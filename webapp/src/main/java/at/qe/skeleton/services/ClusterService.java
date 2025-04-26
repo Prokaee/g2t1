@@ -3,6 +3,7 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.RoomRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +21,14 @@ public class ClusterService {
     private final ClusterRepository clusterRepository;
     private final CommonService commonService;
     private final RoomRepository roomRepository;
+    private final RaspberryPiRepository raspberryPiRepository;
 
     @Autowired
-    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository) {
+    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository) {
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
         this.roomRepository = roomRepository;
+        this.raspberryPiRepository = raspberryPiRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -50,8 +53,14 @@ public class ClusterService {
             commonService.loadCluster(cluster.getId(), AccessControlOperation.UPDATE);
         }
         cluster.setUpdatedBy(currentUser);
-        cluster.getRooms().forEach(r -> r.setCluster(cluster));
-        cluster.getRaspberryPis().forEach(r -> r.setCluster(cluster));
+        cluster.getRooms().forEach(r -> {
+            r.setCluster(cluster);
+            roomRepository.save(r);
+        });
+        cluster.getRaspberryPis().forEach(rp -> {
+            rp.setCluster(cluster);
+            raspberryPiRepository.save(rp);
+        });
         return clusterRepository.save(cluster);
     }
 
@@ -64,7 +73,6 @@ public class ClusterService {
         clusterRepository.deleteById(id);
     }
 
-    @Transactional
     public void deleteCluster(Cluster cluster) {
         if (cluster == null) {
             throw new IllegalArgumentException("Cluster cannot be null");
@@ -72,6 +80,19 @@ public class ClusterService {
         if (cluster.getNetwork() == null) {
             throw new IllegalStateException("Network cannot be null");
         }
+
+        for (Room room : cluster.getRooms()) {
+            room.setCluster(null);
+            roomRepository.save(room);
+        }
+
+        cluster.getRooms().forEach(r -> {
+        });
+        cluster.getRaspberryPis().forEach(rp -> {
+            rp.setCluster(null);
+            raspberryPiRepository.save(rp);
+        });
+
         deleteCluster(cluster.getId());
     }
 

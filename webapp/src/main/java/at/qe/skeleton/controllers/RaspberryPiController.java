@@ -36,7 +36,7 @@ public class RaspberryPiController {
     @ApiResponse(responseCode = "403", description = "The user is not authenticated to fetch all RaspberryPis of the System")
     @GetMapping("")
     public ResponseEntity<Collection<RaspberryPiDTO>> getAllRaspberryPi() {
-        return ResponseEntity.ok(List.of(new RaspberryPiDTO(1L, 1L, new HashSet<>())));
+        return ResponseEntity.ok(List.of(new RaspberryPiDTO(1L, 1L, 1L, new HashSet<>())));
     }
 
     @Operation(summary = "Get all RaspberryPis of a cluster", description = "Fetch all RaspberryPis of the cluster")
@@ -46,7 +46,7 @@ public class RaspberryPiController {
     @GetMapping("/cluster/{id}")
     public ResponseEntity<Collection<RaspberryPiDTO>> getAllRaspberryPiByCluster(
             @Parameter(description = "Id of the cluster") @PathVariable Long id) {
-        return ResponseEntity.ok(List.of(new RaspberryPiDTO(1L, id, new HashSet<>())));
+        return ResponseEntity.ok(List.of(new RaspberryPiDTO(1L, 1L, id, new HashSet<>())));
     }
 
     @Operation(summary = "Get a RaspberryPi", description = "Get a specific RaspberryPi by id")
@@ -57,7 +57,7 @@ public class RaspberryPiController {
     public ResponseEntity<RaspberryPiDTO> getRaspberryPi(
             @Parameter(description = "id of the raspberryPi") @PathVariable Long id
     ){
-        return ResponseEntity.ok(new RaspberryPiDTO(id, 1L, new HashSet<>()));
+        return ResponseEntity.ok(new RaspberryPiDTO(id, 1L, 1L, new HashSet<>()));
     }
 
     @Operation(summary = "Update a RaspberryPi", description = "Update a specific RaspberryPi with a given RaspberryPiDTO")
@@ -82,7 +82,7 @@ public class RaspberryPiController {
     public ResponseEntity<RaspberryPiDTO> createRaspberryPi(
             @Valid @RequestBody RaspberryPiCreateDTO raspberryPiCreateDTO
     ){
-        return ResponseEntity.ok(new RaspberryPiDTO(1L, raspberryPiCreateDTO.cluster(), new HashSet<>()));
+        return ResponseEntity.ok(new RaspberryPiDTO(1L, 1L, raspberryPiCreateDTO.cluster(), new HashSet<>()));
     }
 
     @Operation(summary = "Delete a raspberryPi", description = "Delete a specific RaspberryPi by id")
