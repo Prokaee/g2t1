@@ -5,7 +5,7 @@ import {
     NetworkDTO,
     PlaylistControllerApi,
     PlaylistDTO
-} from "../generated-skeleton-api";
+} from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
 import {useEffect, useRef, useState} from "react";
@@ -23,16 +23,17 @@ interface RoomDialogProps {
     setClusters: React.Dispatch<React.SetStateAction<ClusterDTO[]>>;
     selectedCluster: ClusterDTO | null;
     isNewCluster: boolean;
+    playlists: PlaylistDTO[];
+    setPlaylists: React.Dispatch<React.SetStateAction<PlaylistDTO[]>>;
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster }) => {
+    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, setPlaylists }) => {
 
     const toastRef = useRef<Toast>(null);
 
     const [name, setName] = useState<string>("");
     const [reSync, setReSync] = useState<boolean>(false);
-    const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
     const [playlist1, setPlaylist1] = useState<PlaylistDTO | null>(null);
     const [playlist2, setPlaylist2] = useState<PlaylistDTO | null>(null);
     const [availableNetworks, setAvailableNetworks] = useState<NetworkDTO[]>([]);
@@ -57,29 +58,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         }
     }, [selectedCluster, reSync]);
 
-
-    // WARNING: remove temporary logic and only work if service class method is modified
-    // TODO: change method call
-    /**
-     * Fetch available playlists from the backend.
-     */
-    useEffect(() => {
-        const fetchPlaylists = async () => {
-            setLoading(true);
-            try {
-                const playlistController = new PlaylistControllerApi();
-                const playlistData = await playlistController.getAllPlaylists({withCredentials: true}).then(response => response.data);
-                setPlaylists(playlistData);
-                console.log("Playlists:", playlistData);
-            } catch (error : any) {
-                console.error("Error fetching playlists" + error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchPlaylists();
-    }, []);
 
     // WARNING: remove temporary logic and only work if service class method is modified
     // TODO: change method call
@@ -294,7 +272,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                         onChange={(e) => setName(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
-                        invalid={name.trim().length === 0}
+                        invalid={!(name === "") && name.trim().length === 0}
                     />
                 </div>
 
@@ -345,7 +323,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                         optionLabel="title"
                         emptyMessage="Create a playlist first"
                         filter
-                        invalid={playlist1 === playlist2}
+                        invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
                         loading={loading}
                     />
                 </div>
