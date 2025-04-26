@@ -5279,6 +5279,104 @@ export const PlaylistControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        disfavourPlaylist: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('disfavourPlaylist', 'id', id)
+            const localVarPath = `/api/playlist/favor/remove/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylist: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('favorPlaylist', 'id', id)
+            const localVarPath = `/api/playlist/favor/add/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylists: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/playlist/favor`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Query all existing Playlists.
          * @summary Get all Playlists
          * @param {*} [options] Override http request option.
@@ -5419,6 +5517,44 @@ export const PlaylistControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async disfavourPlaylist(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.disfavourPlaylist(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.disfavourPlaylist']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async favorPlaylist(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.favorPlaylist(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.favorPlaylist']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async favorPlaylists(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<PlaylistDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.favorPlaylists(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.favorPlaylists']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Query all existing Playlists.
          * @summary Get all Playlists
          * @param {*} [options] Override http request option.
@@ -5488,6 +5624,35 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
             return localVarFp.deletePlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {PlaylistControllerApiDisfavourPlaylistRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        disfavourPlaylist(requestParameters: PlaylistControllerApiDisfavourPlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.disfavourPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {PlaylistControllerApiFavorPlaylistRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylist(requestParameters: PlaylistControllerApiFavorPlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.favorPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylists(options?: RawAxiosRequestConfig): AxiosPromise<Array<PlaylistDTO>> {
+            return localVarFp.favorPlaylists(options).then((request) => request(axios, basePath));
+        },
+        /**
          * Query all existing Playlists.
          * @summary Get all Playlists
          * @param {*} [options] Override http request option.
@@ -5543,6 +5708,34 @@ export interface PlaylistControllerApiDeletePlaylistRequest {
      * The id of the Playlist to be updated.
      * @type {number}
      * @memberof PlaylistControllerApiDeletePlaylist
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for disfavourPlaylist operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiDisfavourPlaylistRequest
+ */
+export interface PlaylistControllerApiDisfavourPlaylistRequest {
+    /**
+     * The id of the Playlist to be favorized
+     * @type {number}
+     * @memberof PlaylistControllerApiDisfavourPlaylist
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for favorPlaylist operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiFavorPlaylistRequest
+ */
+export interface PlaylistControllerApiFavorPlaylistRequest {
+    /**
+     * The id of the Playlist to be favorized
+     * @type {number}
+     * @memberof PlaylistControllerApiFavorPlaylist
      */
     readonly id: number
 }
@@ -5611,6 +5804,41 @@ export class PlaylistControllerApi extends BaseAPI {
      */
     public deletePlaylist(requestParameters: PlaylistControllerApiDeletePlaylistRequest, options?: RawAxiosRequestConfig) {
         return PlaylistControllerApiFp(this.configuration).deletePlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Disfavour a Playlist by id.
+     * @summary Disfavour a Playlist
+     * @param {PlaylistControllerApiDisfavourPlaylistRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public disfavourPlaylist(requestParameters: PlaylistControllerApiDisfavourPlaylistRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).disfavourPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Favorize a Playlist by id.
+     * @summary Favorize a Playlist
+     * @param {PlaylistControllerApiFavorPlaylistRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public favorPlaylist(requestParameters: PlaylistControllerApiFavorPlaylistRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).favorPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all favored Playlist of a user.
+     * @summary Get all favored Playlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public favorPlaylists(options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).favorPlaylists(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
