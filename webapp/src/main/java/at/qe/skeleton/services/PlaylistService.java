@@ -56,6 +56,7 @@ public class PlaylistService {
         if (playlist == null) {
             throw new IllegalArgumentException("Playlist cannot be null");
         }
+        playlist.getSongs().clear();
         deletePlaylist(playlist.getId());
     }
 }

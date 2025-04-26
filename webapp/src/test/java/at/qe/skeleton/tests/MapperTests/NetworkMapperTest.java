@@ -54,7 +54,6 @@ public class NetworkMapperTest {
         NetworkDTO networkDTO = new NetworkDTO(
                 existingId,
                 Set.of(),
-                Set.of(),
                 "Existing Network"
         );
 
@@ -63,7 +62,6 @@ public class NetworkMapperTest {
         Assertions.assertNotNull(network);
         Assertions.assertEquals(existingId, network.getId());
         Assertions.assertEquals(Set.of(), network.getUsers());
-        Assertions.assertEquals(Set.of(), network.getClusters());
     }
 
     @Test
@@ -71,7 +69,6 @@ public class NetworkMapperTest {
     public void testMapFromNewDTO() {
         NetworkDTO networkDTO = new NetworkDTO(
                 null,
-                Set.of(),
                 Set.of(),
                 "A brand new Network"
         );
@@ -98,7 +95,6 @@ public class NetworkMapperTest {
     public void testMapFromExistingCreateDTO() {
         NetworkCreateDTO networkCreateDTO = new NetworkCreateDTO(
                 Set.of(),
-                Set.of(),
                 "Existing Network"
         );
 
@@ -106,7 +102,6 @@ public class NetworkMapperTest {
 
         Assertions.assertNotNull(network);
         Assertions.assertNull(network.getId());
-        Assertions.assertEquals(Set.of(), network.getClusters());
         Assertions.assertEquals(Set.of(), network.getUsers());
     }
 
@@ -114,7 +109,6 @@ public class NetworkMapperTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMapFromNewCreateDTO() {
         NetworkCreateDTO networkCreateDTO = new NetworkCreateDTO(
-                Set.of(),
                 Set.of(),
                 "Existing Network"
         );
@@ -133,7 +127,6 @@ public class NetworkMapperTest {
         NetworkDTO networkDTO = new NetworkDTO(
                 nonExistingId,
                 Set.of(),
-                Set.of(),
                 "Existing Network"
         );
 
@@ -147,19 +140,14 @@ public class NetworkMapperTest {
     public void testDTOCollectionMapping() {
         Network network = commonService.loadNetwork(1L);
         int users = network.getUsers().size();
-        int clusters = network.getClusters().size();
 
         NetworkDTO dto = networkMapper.mapTo(network);
         int dtoUsers = dto.users().size();
-        int dtoClusters = dto.clusters().size();
 
         network = networkMapper.mapFrom(dto);
         int reconstructedUsers = network.getUsers().size();
-        int reconstructedClusters = network.getClusters().size();
 
         Assertions.assertEquals(users, dtoUsers);
         Assertions.assertEquals(users, reconstructedUsers);
-        Assertions.assertEquals(clusters, dtoClusters);
-        Assertions.assertEquals(clusters, reconstructedClusters);
     }
 }

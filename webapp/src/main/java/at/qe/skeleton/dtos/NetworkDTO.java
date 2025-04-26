@@ -9,8 +9,6 @@ import java.util.Set;
 public record NetworkDTO (
         Long id,
         @ArraySchema(schema = @Schema(implementation = Long.class))
-        Set<Long> clusters,
-        @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> users,
         String name
 ) {}

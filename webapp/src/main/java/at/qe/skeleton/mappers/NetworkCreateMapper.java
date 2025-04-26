@@ -38,12 +38,6 @@ public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO>
         }
 
         Network entity = new Network();
-        entity.getClusters().clear();
-        entity.getClusters().addAll(
-                dto.clusters().stream()
-                        .map(commonService::loadCluster)
-                        .collect(Collectors.toSet())
-        );
         entity.getUsers().clear();
         entity.getUsers().addAll(
                 dto.users().stream()

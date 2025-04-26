@@ -68,7 +68,6 @@ public class NetworkControllerTest {
                         new NetworkDTO(
                                 id,
                                 null,
-                                null,
                                 name
                         )
                 );
@@ -104,7 +103,6 @@ public class NetworkControllerTest {
                 .thenReturn(
                         new NetworkDTO(
                                 id,
-                                null,
                                 null,
                                 name
                         )
@@ -148,7 +146,6 @@ public class NetworkControllerTest {
                 .thenReturn(new NetworkDTO(
                         id,
                         Set.of(),
-                        Set.of(),
                         name
                 ));
 
@@ -177,7 +174,6 @@ public class NetworkControllerTest {
                         new NetworkDTO(
                                 id,
                                 null,
-                                null,
                                 name
                         )
                 );
@@ -187,7 +183,7 @@ public class NetworkControllerTest {
                         network
                 );
 
-        String json = objectMapper.writeValueAsString(new NetworkCreateDTO(null, null, "Technik"));
+        String json = objectMapper.writeValueAsString(new NetworkCreateDTO(null, "Technik"));
 
         mockMvc
                 .perform(MockMvcRequestBuilders
@@ -217,7 +213,6 @@ public class NetworkControllerTest {
                         new NetworkDTO(
                                 id,
                                 null,
-                                null,
                                 name
                         )
                 );
@@ -227,7 +222,7 @@ public class NetworkControllerTest {
                         network
                 );
 
-        String json = objectMapper.writeValueAsString(new NetworkDTO(id, null, null, "Technik"));
+        String json = objectMapper.writeValueAsString(new NetworkDTO(id, null, "Technik"));
 
         mockMvc
                 .perform(MockMvcRequestBuilders
@@ -248,7 +243,7 @@ public class NetworkControllerTest {
         network.setId(notMatchingId);
         network.setName(name);
 
-        String json = objectMapper.writeValueAsString(new NetworkDTO(notMatchingId, null, null, "Technik"));
+        String json = objectMapper.writeValueAsString(new NetworkDTO(notMatchingId, null, "Technik"));
 
         mockMvc
                 .perform(MockMvcRequestBuilders
