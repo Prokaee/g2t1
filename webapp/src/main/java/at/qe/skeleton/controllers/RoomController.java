@@ -2,6 +2,10 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.RoomCreateDTO;
 import at.qe.skeleton.dtos.RoomDTO;
+import at.qe.skeleton.mappers.RoomCreateMapper;
+import at.qe.skeleton.mappers.RoomMapper;
+import at.qe.skeleton.services.CommonService;
+import at.qe.skeleton.services.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -22,13 +26,29 @@ import java.util.List;
 @RequestMapping("/api/room")
 public class RoomController {
 
+    private final RoomService roomService;
+
+    private final RoomMapper roomMapper;
+
+    private final RoomCreateMapper roomCreateMapper;
+
+    private final CommonService commonService;
+
+    public RoomController(RoomService roomService, RoomMapper roomMapper, RoomCreateMapper roomCreateMapper, CommonService commonService) {
+        this.roomService = roomService;
+        this.roomMapper = roomMapper;
+        this.roomCreateMapper = roomCreateMapper;
+        this.commonService = commonService;
+    }
+
+
     @Operation(summary = "Get all Rooms", description = "Get all Rooms of the system")
     @ApiResponse(responseCode = "200", description = "Fetched all Rooms successfully")
     @ApiResponse(responseCode = "404", description = "No rooms found")
     @ApiResponse(responseCode = "403", description = "User is not authenticated to fetch all rooms of the system")
     @GetMapping("")
     public ResponseEntity<Collection<RoomDTO>> getAllRooms(){
-        return ResponseEntity.ok(List.of(new RoomDTO(1L, "HSA", false, null, null, 1L, 1L, new HashSet<>(), new HashSet<>(), false, null, false, null)));
+        return ResponseEntity.ok(roomService.findAll().stream().map(roomMapper::mapTo).toList());
     }
 
     @Operation(summary = "Get all Rooms of a cluster", description = "Get all Rooms of a specific cluster by id")
