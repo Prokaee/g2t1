@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import DataTable from "../widgets/DataTable";
-import {PlaylistControllerApi, PlaylistDTO, UserxControllerApi, UserxDTO} from "../../generated-skeleton-api";
+import {PlaylistControllerApi, PlaylistDTO } from "../../generated-skeleton-api";
 import EditButton from "../user-management/EditButton";
 import PlaylistDialog from "./PlaylistDialog";
 import GroovyButton from "../widgets/GroovyButton";
@@ -26,7 +26,7 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                 setLoading(true);
                 const playlistController = new PlaylistControllerApi();
                 // fetch all playlists
-                const playlistData = await playlistController.getAllPlaylists({withCredentials: true}).then(response => response.data);
+                const playlistData = await playlistController.getVisiblePlaylists({withCredentials: true}).then(response => response.data);
                 // fetch all favoured playlists
                 const favoritePlaylistsData = await playlistController.favorPlaylists({withCredentials: true}).then(response => response.data);
                 setPlaylists(playlistData);
