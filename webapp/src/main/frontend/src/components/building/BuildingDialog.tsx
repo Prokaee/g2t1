@@ -6,10 +6,10 @@ import {
     NetworkControllerApi,
     NetworkDTO,
     UserxControllerApi
-} from "../generated-skeleton-api";
+} from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
-import building from "../views/Building";
+import building from "../../views/Building";
 import {Toast} from "primereact/toast";
 
 /**
