@@ -63,6 +63,13 @@ public class PlaylistController {
                 .ok(playlistMapper.mapTo(commonService.loadPlaylist(id)));
     }
 
+    @Operation(summary = "Get all visible Playlist", description = "Get all visible Playlist for a user.")
+    @ApiResponse(responseCode = "200", description = "Playlist returned successfully.")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<PlaylistDTO>> getVisiblePlaylists(){
+        return ResponseEntity.ok(playlistService.getAllVisiblePlaylists().stream().map(playlistMapper::mapTo).toList());
+    }
+
     @Operation(summary = "Create Playlist", description = "Create a new Playlist.")
     @ApiResponse(responseCode = "201", description = "Playlist created.")
     @PostMapping("")
