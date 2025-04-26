@@ -1,8 +1,12 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.FatalException;
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
+import at.qe.skeleton.exceptions.WarningException;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,12 +40,18 @@ public class UserxService implements UserDetailsService {
 
   private final PlaylistService playlistService;
 
+  private final PlaylistRepository playlistRepository;
+
+  private final NetworkRepository networkRepository;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService, PlaylistService playlistService) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService, PlaylistService playlistService, PlaylistRepository playlistRepository, NetworkRepository networkRepository) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.commonService = commonService;
       this.playlistService = playlistService;
+      this.playlistRepository = playlistRepository;
+      this.networkRepository = networkRepository;
   }
 
   /**
@@ -95,10 +105,20 @@ public class UserxService implements UserDetailsService {
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
     Optional<Userx> userOpt = userRepository.findById(user.getId());
+    Userx workingUser = commonService.getAuthenticatedUser();
     userOpt.ifPresent(userx -> {
+      if(workingUser.equals(userx)) {
+        throw new WarningException("You cannot delete yourself!");
+      }
       userx.getCreatedPlaylists().forEach(playlistService::deletePlaylist);
-      userx.getNetworks().forEach(network -> network.getUsers().clear());
-      userx.getNetworks().clear();
+      userx.getNetworks().forEach(network -> {
+        network.getUsers().remove(userx);
+        networkRepository.save(network);
+      });
+      userx.getSavedPlaylists().forEach(playlist ->  {
+        playlist.getSavedByUsers().remove(userx);
+        playlistRepository.save(playlist);
+      });
       userRepository.delete(userx);
     });
   }
