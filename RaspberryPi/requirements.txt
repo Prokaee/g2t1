@@ -1,7 +1,0 @@
-bleak==0.21.1
-aiosqlite==0.19.0
-SQLAlchemy==2.0.28
-aiohttp==3.9.3
-aiofiles==23.2.1
-pytest==8.1.1
-pytest-asyncio==0.23.5

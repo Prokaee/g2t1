@@ -11,9 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
 import java.util.List;
@@ -82,7 +82,7 @@ public class BuildingServiceTest {
         Building newBuilding = new Building();
         newBuilding.setName("TestBuilding");
 
-        assertThrows(ResponseStatusException.class, () -> buildingService.save(newBuilding));
+        assertThrows(DataIntegrityViolationException.class, () -> buildingService.save(newBuilding));
     }
 
     @Transactional
@@ -91,8 +91,7 @@ public class BuildingServiceTest {
     public void updateBuildingSuccess() {
         buildingService.save(building);
 
-        Building updatedBuilding = new Building();
-        updatedBuilding.setId(buildingRepository.findAll().getFirst().getId());
+        Building updatedBuilding = buildingRepository.findAll().getFirst();
         updatedBuilding.setName("TestBuilding");
         buildingService.save(updatedBuilding);
         assertEquals(updatedBuilding.getName(), buildingRepository.findAll().getFirst().getName());

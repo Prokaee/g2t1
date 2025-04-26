@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
@@ -19,7 +21,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
 
@@ -29,20 +31,20 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Enumerated(EnumType.STRING)
     PlaylistVisibility visibility;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinTable(
             name = "playlist_songs",
-            joinColumns = @JoinColumn(name = "student_id"),
+            joinColumns = @JoinColumn(name = "song_id"),
             inverseJoinColumns = @JoinColumn(name = "playlist_id")
     )
     private Set<Song> songs = new HashSet<>();
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Userx createdBy;
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
 
     @Override

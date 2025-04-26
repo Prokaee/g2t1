@@ -5,6 +5,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -37,12 +39,13 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     private Building building;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
     @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     private Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @Column
@@ -108,7 +111,7 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
         if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.cluster.getNetwork().getUsers().contains(user))) {
-            throw new SecurityException(String.format("User %s is not authorized to create this room", user.getUsername()));
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this room", user.getUsername()));
         }
     }
 }

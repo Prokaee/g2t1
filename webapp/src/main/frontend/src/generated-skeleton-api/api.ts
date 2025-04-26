@@ -351,12 +351,6 @@ export interface NetworkCreateDTO {
      * @type {Array<number>}
      * @memberof NetworkCreateDTO
      */
-    'clusters'?: Array<number>;
-    /**
-     * 
-     * @type {Array<number>}
-     * @memberof NetworkCreateDTO
-     */
     'users'?: Array<number>;
     /**
      * 
@@ -377,12 +371,6 @@ export interface NetworkDTO {
      * @memberof NetworkDTO
      */
     'id'?: number;
-    /**
-     * 
-     * @type {Array<number>}
-     * @memberof NetworkDTO
-     */
-    'clusters'?: Array<number>;
     /**
      * 
      * @type {Array<number>}

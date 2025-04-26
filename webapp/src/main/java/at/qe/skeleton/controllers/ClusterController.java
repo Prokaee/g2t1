@@ -43,7 +43,7 @@ public class ClusterController {
             @Parameter(name = "id", description = "The id of the Network to get Clusters from.")
             @PathVariable Long id) {
         return ResponseEntity
-                .ok(commonService.loadNetwork(id).getClusters().stream()
+                .ok(clusterService.getAllClustersByNetwork(id).stream()
                         .map(clusterMapper::mapTo)
                         .collect(Collectors.toSet()));
     }

@@ -41,3 +41,17 @@
         transform: rotate(360deg);
     }
 }
+
+.page-with-sidebar {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    flex: 1;
+    overflow: hidden;
+}
+
+.page-with-bottombar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}

@@ -93,7 +93,7 @@ public class SensorStation extends GrooveTrailDevice {
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
         if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.raspberryPi.getCluster().getNetwork().getUsers().contains(user))) {
-            throw new SecurityException(String.format("User %s is not authorized to create this sensorStation", user.getUsername()));
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this sensorStation", user.getUsername()));
         }
     }
 }
