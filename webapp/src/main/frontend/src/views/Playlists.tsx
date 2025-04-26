@@ -4,6 +4,7 @@ import React from "react";
 import SidebarComponent from "../components/sidebar/SideBar";
 import BottomBar from "../components/bottombar/BottomBar";
 import PlaylistTable from "../components/playlist/PlaylistTable";
+import "../styles/Playlist.css"
 
 /**
  * Component / View for managing users.

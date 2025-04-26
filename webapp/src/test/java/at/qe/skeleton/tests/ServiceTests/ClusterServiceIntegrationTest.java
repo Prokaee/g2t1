@@ -18,6 +18,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import java.util.Iterator;
 import java.util.Set;
 
 @SpringBootTest()
@@ -157,6 +158,28 @@ public class ClusterServiceIntegrationTest {
         for (Cluster cluster : clusters) {
             clusterService.deleteCluster(cluster);
         }
+        clusters = clusterService.getAllClusters();
+
+        Assertions.assertEquals(0, clusters.size());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void cp() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        //for (Cluster cluster : clusters) {
+        //    clusterService.deleteCluster(cluster);
+        //}
+
+        while (!clusters.isEmpty()) {
+            clusters = clusterService.getAllClusters();
+            Iterator<Cluster> iterator = clusters.iterator();
+            if (iterator.hasNext()) {
+                clusterService.deleteCluster(clusters.iterator().next());
+            }
+        }
+
         clusters = clusterService.getAllClusters();
 
         Assertions.assertEquals(0, clusters.size());

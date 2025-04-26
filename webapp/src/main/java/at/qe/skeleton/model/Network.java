@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 
@@ -28,16 +30,13 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     @Column()
     private String name;
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Userx createdBy;
 
-    @DiffIgnore
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
-
-    @OneToMany(fetch = FetchType.LAZY, orphanRemoval = true)
-    private Set<Cluster> clusters = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

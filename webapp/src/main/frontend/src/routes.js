@@ -8,12 +8,12 @@ import ManageUsers from "./views/ManageUsers";
 import Login from "./views/Login";
 import Logout from "./views/Logout";
 import Building from "./views/Building";
-import Network from "./views/Network";
 import Cluster from "./views/Cluster";
 import Room from "./views/Room";
 import Notification from "./views/Notification";
 import Setup from "./views/Setup";
 import Playlists from "./views/Playlists";
+import Networks from "./views/Networks";
 
 /**
  * Define the routes of the application.
@@ -46,7 +46,7 @@ export const ClusterRoute = {
 }
 export const NetworkRoute = {
     url: '/network',
-    component: Network
+    component: Networks
 }
 export const PlaylistRoute = {
     url: '/playlist',

@@ -3,7 +3,9 @@ package at.qe.skeleton.tests.ServiceTests;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Room;
+import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.services.AccessControlOperation;
+import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
 import org.junit.jupiter.api.Assertions;
@@ -18,12 +20,19 @@ import org.springframework.test.context.web.WebAppConfiguration;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 @SpringBootTest
 @WebAppConfiguration
 public class NetworkServiceUnitTest {
     @MockitoSpyBean
     private NetworkService networkService;
+
+    @MockitoSpyBean
+    private ClusterService clusterService;
+
+    @MockitoBean
+    private RoomRepository roomRepository;
 
     @MockitoBean
     private CommonService commonService;
@@ -73,9 +82,28 @@ public class NetworkServiceUnitTest {
                 .when(commonService.loadNetwork(network2.getId(), AccessControlOperation.UPDATE))
                 .thenReturn(network2);
 
+        Mockito
+                .when(commonService.loadCluster(cluster1.getId(), AccessControlOperation.UPDATE))
+                .thenReturn(cluster1);
+
+        Mockito
+                .when(commonService.loadCluster(cluster2.getId(), AccessControlOperation.UPDATE))
+                .thenReturn(cluster2);
+
         Mockito.doAnswer(invocation -> invocation.getArgument(0))
                 .when(networkService)
                 .saveNetwork(Mockito.any(Network.class));
+
+        Mockito
+                .when(clusterService.getAllClustersByNetwork(1L))
+                .thenReturn(Set.of(cluster1));
+        Mockito
+                .when(clusterService.getAllClustersByNetwork(2L))
+                .thenReturn(Set.of(cluster2));
+
+        Mockito.doAnswer(invocation -> invocation.getArgument(0))
+                .when(clusterService)
+                .saveCluster(Mockito.any(Cluster.class));
     }
 
     @Test
@@ -84,7 +112,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.activateEcoMode(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .allMatch(Room::isEcoModeEnabled)));
         }
@@ -96,7 +124,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.deactivateEcoMode(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .noneMatch(Room::isEcoModeEnabled)));
         }
@@ -108,7 +136,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.activateTimedPlayback(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .allMatch(Room::isTimedPlaybackEnabled)));
         }
@@ -120,7 +148,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.deactivateTimedPlayback(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .noneMatch(Room::isTimedPlaybackEnabled)));
         }
@@ -132,7 +160,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.activateNightMode(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .allMatch(Room::getNightModeEnabled)));
         }
@@ -144,7 +172,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.deactivateNightMode(network.getId());
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .noneMatch(Room::getNightModeEnabled)));
         }
@@ -156,7 +184,7 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.configureEcoMode(network.getId(), Duration.ofMinutes(5));
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
                             .allMatch(room -> Duration.ofMinutes(5).equals(room.getEcoModeCooldown()))));
         }
@@ -168,9 +196,9 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.configureTimedPlayback(network.getId(), LocalTime.of(12, 30, 0));
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
-                            .noneMatch(room -> LocalTime.of(12, 30, 0).equals(room.getTimedPlaybackStart()))));
+                            .allMatch(room -> LocalTime.of(12, 30, 0).equals(room.getTimedPlaybackStart()))));
         }
     }
 
@@ -180,9 +208,9 @@ public class NetworkServiceUnitTest {
 
         for (Network network : networks) {
             networkService.configureNightMode(network.getId(), LocalTime.of(20, 0, 0), LocalTime.of(6, 0, 0));
-            Assertions.assertTrue(network.getClusters().stream()
+            Assertions.assertTrue(clusterService.getAllClustersByNetwork(network.getId()).stream()
                     .allMatch(cluster -> cluster.getRooms().stream()
-                            .noneMatch(room ->
+                            .allMatch(room ->
                                     LocalTime.of(20, 0, 0).equals(room.getStartTime()) &&
                                     LocalTime.of(6, 0, 0).equals(room.getEndTime()))));
         }

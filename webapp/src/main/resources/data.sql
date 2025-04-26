@@ -29,6 +29,10 @@ VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'NET_USER')
     ON CONFLICT DO NOTHING;
 
 INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
+VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'NET_ADMIN')
+    ON CONFLICT DO NOTHING;
+
+INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
 VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'user1'), 'NET_ADMIN')
     ON CONFLICT DO NOTHING;
 
@@ -95,8 +99,7 @@ INSERT INTO playlist (CREATED_BY_ID, TITLE, VISIBILITY) VALUES
 
 
 -- insert songs into PLAYLIST_SONGS table
--- TODO: might break at any point of schema is fixed
-INSERT INTO playlist_songs (PLAYLIST_ID, STUDENT_ID) VALUES
+INSERT INTO playlist_songs (PLAYLIST_ID, SONG_ID) VALUES
                                                          (1, 1),  -- Chill Vibes
                                                          (1, 2),  -- Chill Vibes
                                                          (1, 3),  -- Chill Vibes
@@ -151,16 +154,6 @@ INSERT INTO cluster (TIMED_PLAYBACK_START, CREATED_BY_ID, NETWORK_ID, PLAYLIST1_
                                                                                                             ('18:30:00', 2, 3, 5, 6, 'Chill Evening'),
                                                                                                             (NULL, 2, 1, 7, 8, 'Party Time'),
                                                                                                             ('22:00:00', 2, 3, 9, 10, 'Late Night Grooves');
-
-
--- insert network-clusters into NETWORK_CLUSTER table
--- TODO: this might break at any point when one network_cluster gets deleted
-INSERT INTO network_clusters (CLUSTERS_ID, NETWORK_ID) VALUES
-                                                           (1, 1),
-                                                           (2, 1),
-                                                           (3, 2),
-                                                           (4, 2),
-                                                           (5, 3);
 
 -- insert buildings into BUILDING table
 INSERT INTO building (NAME) VALUES
