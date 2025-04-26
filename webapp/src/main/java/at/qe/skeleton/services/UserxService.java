@@ -70,7 +70,7 @@ public class UserxService implements UserDetailsService {
    * {@link Userx#updateDate} for updated entities. The user requesting this operation will also be
    * stored as {@link Userx#createDate} or {@link Userx#updateUser} respectively.
    *
-   * @param user the user to save
+   * @param user the user to saveRoom
    * @return the updated user
    */
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")

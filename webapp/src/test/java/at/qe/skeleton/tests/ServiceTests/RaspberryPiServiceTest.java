@@ -57,7 +57,7 @@ public class RaspberryPiServiceTest {
     public void createRaspberryPiSuccess(){
         RaspberryPi raspberryPi = new RaspberryPi();
         raspberryPi.setCluster(viktorFranzHessCluster);
-        assertDoesNotThrow(() -> raspberryPiService.save(raspberryPi));
+        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(raspberryPi));
         assertTrue(raspberryPiRepository.findAll().contains(raspberryPi));
         assertTrue(viktorFranzHessCluster.getRaspberryPis().contains(raspberryPi));
     }
@@ -68,7 +68,7 @@ public class RaspberryPiServiceTest {
     public void createRaspberryPiFailure(){
         RaspberryPi raspberryPi = new RaspberryPi();
         raspberryPi.setCluster(architekturGebaudeCluster);
-        SecurityException e = assertThrows(SecurityException.class, () -> raspberryPiService.save(raspberryPi));
+        SecurityException e = assertThrows(SecurityException.class, () -> raspberryPiService.saveRaspberryPi(raspberryPi));
         assertEquals("User user1 is not authorized to load this cluster", e.getMessage());
     }
 
@@ -81,7 +81,7 @@ public class RaspberryPiServiceTest {
         Hibernate.initialize(raspberryPiViktor.getSensorStations());
         entityManager.detach(raspberryPiViktor);
         raspberryPiViktor.setCluster(architekturGebaudeCluster);
-        assertDoesNotThrow(() -> raspberryPiService.save(raspberryPiViktor));
+        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(raspberryPiViktor));
         assertFalse(viktorFranzHessCluster.getRaspberryPis().contains(raspberryPiViktor));
         assertEquals(architekturGebaudeCluster, raspberryPiViktor.getCluster());
         assertTrue(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
