@@ -87,11 +87,18 @@ public class PlaylistController {
         return ResponseEntity.ok(playlistMapper.mapTo(playlistService.savePlaylist(playlistMapper.mapFrom(playlistDTO))));
     }
 
+    @Operation(summary = "Get all favored Playlist", description = "Get all favored Playlist of a user.")
+    @ApiResponse(responseCode = "200", description = "Returned all Playlists successfully.")
+    @GetMapping("/favor")
+    public ResponseEntity<Collection<PlaylistDTO>> favorPlaylists(){
+        return ResponseEntity.ok(playlistService.getAllFavorizedPlaylists().stream().map(playlistMapper::mapTo).toList());
+    }
+
     @Operation(summary = "Favorize a Playlist", description = "Favorize a Playlist by id.")
     @ApiResponse(responseCode = "200", description = "Playlist favorized successfully")
     @ApiResponse(responseCode = "404", description = "Playlist was not found")
     @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
-    @PatchMapping("/favor/{id}")
+    @PatchMapping("/favor/add/{id}")
     public ResponseEntity<Void> favorPlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to be favorized")
             @PathVariable Long id) {
@@ -103,7 +110,7 @@ public class PlaylistController {
     @ApiResponse(responseCode = "200", description = "Playlist disfavoured successfully")
     @ApiResponse(responseCode = "404", description = "Playlist was not found")
     @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
-    @PatchMapping("/disfavour/{id}")
+    @PatchMapping("/favor/remove/{id}")
     public ResponseEntity<Void> disfavourPlaylist(
             @Parameter(name = "id", description = "The id of the Playlist to be favorized")
             @PathVariable Long id) {

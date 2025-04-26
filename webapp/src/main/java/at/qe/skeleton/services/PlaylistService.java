@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PlaylistService {
@@ -27,6 +29,26 @@ public class PlaylistService {
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Playlist> getAllPlaylists() {
         return Set.copyOf(playlistRepository.findAll());
+    }
+
+    public Set<Playlist> getAllVisiblePlaylists() {
+        Set<Playlist> visiblePlaylists = new HashSet<>();
+        Set<Playlist> allPlaylists = new HashSet<>(playlistRepository.findAll());
+        allPlaylists.forEach(playlist -> {
+            try{
+                commonService.loadPlaylist(playlist.getId());
+                visiblePlaylists.add(playlist);
+            }
+            catch (SecurityException ignored){
+
+            }
+        });
+        return visiblePlaylists;
+    }
+
+    public Set<Playlist> getAllFavorizedPlaylists() {
+        Userx user = commonService.getAuthenticatedUser();
+        return user.getSavedPlaylists();
     }
 
     public Playlist savePlaylist(Playlist playlist) {

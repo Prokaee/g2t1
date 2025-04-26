@@ -7,6 +7,7 @@ import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
+import io.jsonwebtoken.lang.Assert;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.AssertTrue;
@@ -38,17 +39,21 @@ public class PlaylistServiceTest {
 
     @BeforeEach
     public void setUp() {
+        Userx admin = commonService.loadUser(1000L);
         Playlist playlist1 = new Playlist();
         playlist1.setTitle("Tiroler Volksmusik");
         playlist1.setVisibility(PlaylistVisibility.PUBLIC);
+        playlist1.setCreatedBy(admin);
 
         Playlist playlist2 = new Playlist();
         playlist2.setTitle("Fahrstuhl-Musik");
         playlist2.setVisibility(PlaylistVisibility.INTERN);
+        playlist2.setCreatedBy(admin);
 
         Playlist playlist3 = new Playlist();
         playlist3.setTitle("Playlist #3");
         playlist3.setVisibility(PlaylistVisibility.PRIVATE);
+        playlist3.setCreatedBy(admin);
 
         playlistRepository.save(playlist1);
         playlistRepository.save(playlist2);
@@ -198,5 +203,23 @@ public class PlaylistServiceTest {
         playlists.forEach(playlist -> {
             Assertions.assertFalse(playlist.getSavedByUsers().contains(admin));
         });
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = "NET_ADMIN")
+    public void testGetAllVisiblePlaylists(){
+        Set<Playlist> playlists = playlistService.getAllVisiblePlaylists();
+        Set<Playlist> visiblePlaylists = playlistService.getAllVisiblePlaylists();
+        Assertions.assertEquals(1, visiblePlaylists.size());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
+    public void getAllFavorizedPlaylists(){
+        Set<Playlist> playlists = playlistService.getAllFavorizedPlaylists();
+        playlists.forEach(playlist -> {playlistService.favorPlaylist(playlist);});
+        Assertions.assertEquals(playlists, playlistService.getAllFavorizedPlaylists());
     }
 }
