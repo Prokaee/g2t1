@@ -21,8 +21,7 @@ public class Spy {
             }
             if (arg instanceof Loggable loggableArg) {
                 message.append(loggableArg).append(", ".repeat((int)Math.signum(n)));
-            }
-            else {
+            } else {
                 message.append("(Not Loggable)").append(arg).append(", ".repeat(n));
             }
         }

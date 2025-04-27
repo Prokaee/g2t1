@@ -73,12 +73,7 @@ public class SensorStationMapperTest {
                 1L
         );
 
-        SensorStation sensorStation = sensorStationMapper.mapFrom(sensorStationDTO);
-
-        Assertions.assertNotNull(sensorStation);
-        Assertions.assertNull(sensorStation.getId());
-        Assertions.assertEquals(1L, sensorStation.getRoom().getId());
-        Assertions.assertEquals(1L, sensorStation.getRaspberryPi().getId());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> sensorStationMapper.mapFrom(sensorStationDTO));
     }
 
     @Test

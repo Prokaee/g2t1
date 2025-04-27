@@ -1,32 +1,49 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.BuildingCreateDTO;
-import at.qe.skeleton.dtos.BuildingDTO;
 import at.qe.skeleton.dtos.SensorStationCreateDTO;
 import at.qe.skeleton.dtos.SensorStationDTO;
+import at.qe.skeleton.mappers.SensorStationCreateMapper;
+import at.qe.skeleton.mappers.SensorStationMapper;
+import at.qe.skeleton.services.CommonService;
+import at.qe.skeleton.services.SensorStationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
 
+@RestController
 @Tag(name = "SensorStation Controller")
 @RequestMapping("/api/sensorStation")
 public class SensorStationController {
+
+    private final SensorStationService sensorStationService;
+
+    private final CommonService commonService;
+
+    private final SensorStationMapper sensorStationMapper;
+
+    private final SensorStationCreateMapper sensorStationCreateMapper;
+
+    @Autowired
+    public SensorStationController(SensorStationService sensorStationService, CommonService commonService, SensorStationMapper sensorStationMapper, SensorStationCreateMapper sensorStationCreateMapper) {
+        this.sensorStationService = sensorStationService;
+        this.commonService = commonService;
+        this.sensorStationMapper = sensorStationMapper;
+        this.sensorStationCreateMapper = sensorStationCreateMapper;
+    }
 
     @Operation(summary = "Get all SensorStations", description = "Query all existing SensorStations")
     @ApiResponse(responseCode = "200", description = "All SensorStations returned")
     @ApiResponse(responseCode = "404", description = "No SensorStations found")
     @GetMapping("")
     public ResponseEntity<Collection<SensorStationDTO>> getAllSensorStations() {
-        return ResponseEntity.ok(List.of(new SensorStationDTO(1L, 1L, 1L)));
+        return ResponseEntity.ok(sensorStationService.findAll().stream().map(sensorStationMapper::mapTo).toList());
     }
 
     @Operation(summary = "Get all SensorStations of some RaspberryPi",
@@ -37,7 +54,8 @@ public class SensorStationController {
     @GetMapping("/raspberryPi/{id}")
     public ResponseEntity<Collection<SensorStationDTO>> getSensorStationByRaspberryPi(
             @Parameter(description = "Id of the RaspberryPi")@PathVariable Long id) {
-        return ResponseEntity.ok(List.of(new SensorStationDTO(1L, 1L, id)));
+        return ResponseEntity.ok(sensorStationService.findSensorStationByRaspberryPi(commonService.loadRaspberryPi(id))
+                .stream().map(sensorStationMapper::mapTo).toList());
     }
     
     @Operation(summary = "Get all SensorStations of some room", 
@@ -49,7 +67,7 @@ public class SensorStationController {
     public ResponseEntity<Collection<SensorStationDTO>> getSensorStationByRoom(
             @Parameter(description = "Id of the room") @PathVariable Long id
     ){
-        return ResponseEntity.ok(List.of(new SensorStationDTO(1L, id, 1L)));
+        return ResponseEntity.ok(sensorStationService.findSensorStationsByRoom(commonService.loadRoom(id)).stream().map(sensorStationMapper::mapTo).toList());
     }
 
     @Operation(summary = "Get a specific SensorStation", description = "Query a specific SensorStation by id")
@@ -60,7 +78,7 @@ public class SensorStationController {
     public ResponseEntity<SensorStationDTO> getSensorStation(
             @Parameter(description = "Id of the SensorStation") @PathVariable Long id
     ){
-        return ResponseEntity.ok(new SensorStationDTO(id, 1L, 1L));
+        return ResponseEntity.ok(sensorStationMapper.mapTo(commonService.loadSensorStation(id)));
     }
 
     @Operation(summary = "Update a SensorStation",
@@ -74,7 +92,7 @@ public class SensorStationController {
     public ResponseEntity<SensorStationDTO> updateSensorStation(
             @Parameter(description = "Id of the SensorStation to update") @PathVariable Long id,
             @Valid @RequestBody SensorStationDTO sensorStationDTO){
-        return ResponseEntity.ok(sensorStationDTO);
+        return ResponseEntity.ok(sensorStationMapper.mapTo(sensorStationService.saveSensorStation(sensorStationMapper.mapFrom(sensorStationDTO))));
     }
 
     @Operation(summary = "Create a new SensorStation", description = "Create a new SensorStation with a valid" +
@@ -86,9 +104,7 @@ public class SensorStationController {
     public ResponseEntity<SensorStationDTO> createSensorStation(
             @Valid @RequestBody SensorStationCreateDTO sensorStationCreateDTO
     ){
-        return ResponseEntity.ok(new SensorStationDTO(1L,
-                sensorStationCreateDTO.room(),
-                sensorStationCreateDTO.raspberryPi()));
+        return ResponseEntity.ok(sensorStationMapper.mapTo(sensorStationService.saveSensorStation(sensorStationCreateMapper.mapFrom(sensorStationCreateDTO))));
     }
     @Operation(summary = "Delete a SensorStation", description = "Delete a SensorStation by Id")
     @ApiResponse(responseCode = "200", description = "The SensorStation was deleted successfully")
@@ -99,6 +115,7 @@ public class SensorStationController {
     public ResponseEntity<Void> deleteSensorStation(
             @Parameter(description = "Id of the SensorStation") @PathVariable Long id
     ){
+        sensorStationService.deleteSensorStation(commonService.loadSensorStation(id));
         return ResponseEntity.ok().build();
     }
 }

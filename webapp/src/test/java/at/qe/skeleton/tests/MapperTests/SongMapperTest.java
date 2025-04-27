@@ -94,13 +94,7 @@ public class SongMapperTest {
                 180
         );
 
-        Song song = songMapper.mapFrom(songDTO);
-
-        Assertions.assertNotNull(songDTO);
-        Assertions.assertNull(songDTO.id());
-        Assertions.assertEquals(Set.of(), song.getPlaylists());
-        Assertions.assertEquals("Song", song.getTitle());
-        Assertions.assertEquals("Someone", song.getArtist());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> songMapper.mapFrom(songDTO));
     }
 
     @Test

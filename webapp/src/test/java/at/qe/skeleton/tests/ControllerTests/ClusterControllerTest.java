@@ -6,6 +6,7 @@ import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -110,6 +111,52 @@ public class ClusterControllerTest {
 
         mockMvc
                 .perform(MockMvcRequestBuilders.get("/api/cluster"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(clusterId))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].name").value(clusterName));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testGetClusterByUser() throws Exception {
+        Long networkId = 1L;
+        String networkName = "Network";
+        Network network = new Network();
+        network.setId(networkId);
+        network.setName(networkName);
+
+        Long clusterId = 1L;
+        String clusterName = "Cluster";
+        Cluster cluster = new Cluster();
+        cluster.setId(clusterId);
+        cluster.setName(clusterName);
+        cluster.setNetwork(network);
+
+        Long userId = 1L;
+        String username = "admin";
+        Userx userx = new Userx();
+        userx.setId(userId);
+        userx.setUsername(username);
+        userx.getNetworks().add(network);
+
+        Mockito
+                .when(clusterMapper.mapTo(cluster))
+                .thenReturn(new ClusterDTO(
+                        clusterId,
+                        null,
+                        null,
+                        null,
+                        Set.of(),
+                        Set.of(),
+                        clusterName
+                ));
+
+        Mockito
+                .when(clusterService.getAllClustersByUser(userId))
+                .thenReturn(Set.of(cluster));
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.get("/api/cluster/user/" + userId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(clusterId))
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].name").value(clusterName));

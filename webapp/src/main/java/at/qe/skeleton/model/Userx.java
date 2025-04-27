@@ -71,6 +71,17 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
   private Set<Network> networks = new HashSet<>();
 
+  @ManyToMany(mappedBy = "favorizedByUsers", fetch = FetchType.LAZY)
+  private Set<Playlist> favorizedPlaylists = new HashSet<>();
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(
+          name = "userx_saved_playlists",
+          joinColumns = @JoinColumn(name = "userx_id"),
+          inverseJoinColumns = @JoinColumn(name = "playlist_id")
+  )
+  private Set<Playlist> savedPlaylists = new HashSet<>();
+
   boolean enabled;
   
   @Override

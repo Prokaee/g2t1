@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
 
 import java.util.Collection;
+import java.util.HashSet;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
@@ -72,7 +73,7 @@ public class RoomServiceTest {
         room.setName("test");
         room.setBuilding(viktorFranzHessHaus);
         room.setCluster(viktorFranzHessCluster);
-        assertDoesNotThrow(() -> roomService.save(room));
+        assertDoesNotThrow(() -> roomService.saveRoom(room));
         assertTrue(roomRepository.findByName("test").isPresent());
         assertTrue(viktorFranzHessCluster.getRooms().contains(room));
         assertTrue(viktorFranzHessHaus.getRooms().contains(room));
@@ -87,10 +88,10 @@ public class RoomServiceTest {
         room.setName("test");
         room.setBuilding(architekturGebaude);
         room.setCluster(architekturGebaudeCluster);
-        SecurityException e = assertThrows(SecurityException.class, () -> roomService.save(room));
+        SecurityException e = assertThrows(SecurityException.class, () -> roomService.saveRoom(room));
         assertEquals("User user1 is not authorized to load this cluster", e.getMessage());
         room.setCluster(viktorFranzHessCluster);
-        e = assertThrows(SecurityException.class, () -> roomService.save(room));
+        e = assertThrows(SecurityException.class, () -> roomService.saveRoom(room));
         assertEquals("User user1 is not authorized to load this building", e.getMessage());
         assertFalse(architekturGebaude.getRooms().contains(room));
         assertFalse(architekturGebaudeCluster.getRooms().contains(room));
@@ -107,15 +108,25 @@ public class RoomServiceTest {
         Hibernate.initialize(hsa.getSensorStations());
         entityManager.detach(hsa);
         hsa.setName("HSA_Updated");
+        hsa.setSpeakers(new HashSet<>(speakerRepository.findAll()));
+        hsa.setSensorStations(new HashSet<>(sensorStationRepository.findAll()));
         hsa.setBuilding(architekturGebaude);
         hsa.setCluster(architekturGebaudeCluster);
-        assertDoesNotThrow(() -> roomService.save(hsa));
+        assertDoesNotThrow(() -> roomService.saveRoom(hsa));
         Room updatedHSA = roomRepository.findByName("HSA_Updated").get();
         assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
         assertTrue(architekturGebaude.getRooms().contains(updatedHSA));
         assertTrue(architekturGebaudeCluster.getRooms().contains(updatedHSA));
         assertEquals("HSA_Updated", updatedHSA.getName());
+        assertEquals(new HashSet<>(speakerRepository.findAll()), updatedHSA.getSpeakers());
+        assertEquals(new HashSet<>(sensorStationRepository.findAll()), updatedHSA.getSensorStations());
+        speakerRepository.findAll().forEach(speaker -> {
+            assertEquals(speaker.getRoom(), updatedHSA);
+        });
+        sensorStationRepository.findAll().forEach(sensorStation -> {
+            assertEquals(sensorStation.getRoom(), updatedHSA);
+        });
     }
 
     @Test
@@ -127,7 +138,7 @@ public class RoomServiceTest {
         Hibernate.initialize(hsa.getSensorStations());
         entityManager.detach(hsa);
         hsa.setCluster(architekturGebaudeCluster);
-        SecurityException e = assertThrows(SecurityException.class, () -> roomService.save(hsa));
+        SecurityException e = assertThrows(SecurityException.class, () -> roomService.saveRoom(hsa));
         assertEquals("User user1 is not authorized to load this cluster", e.getMessage());
         assertEquals(viktorFranzHessCluster, roomRepository.findByName("HSA").get().getCluster());
     }
@@ -141,7 +152,7 @@ public class RoomServiceTest {
         Hibernate.initialize(hsa.getSensorStations());
         entityManager.detach(hsa);
         hsa.setBuilding(architekturGebaude);
-        SecurityException e = assertThrows(SecurityException.class, () -> roomService.save(hsa));
+        SecurityException e = assertThrows(SecurityException.class, () -> roomService.saveRoom(hsa));
         assertEquals("User user1 is not authorized to load this building", e.getMessage());
         assertEquals(viktorFranzHessHaus, roomRepository.findByName("HSA").get().getBuilding());
     }
@@ -171,6 +182,14 @@ public class RoomServiceTest {
         Room rr = roomRepository.findByName("RR-14").get();
         SecurityException e =assertThrows(SecurityException.class, () -> roomService.deleteRoom(rr));
         assertEquals("User user1 is not authorized to create/delete this room", e.getMessage());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testGetAllRoomsByCluster() {
+        assertEquals(architekturGebaudeCluster.getRooms(), roomService.getRoomsByCluster(architekturGebaudeCluster.getId()));
+        assertEquals(viktorFranzHessCluster.getRooms(), roomService.getRoomsByCluster(viktorFranzHessCluster.getId()));
     }
 
 }

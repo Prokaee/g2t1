@@ -73,10 +73,7 @@ public class NetworkMapperTest {
                 "A brand new Network"
         );
 
-        Network network = networkMapper.mapFrom(networkDTO);
-
-        Assertions.assertNotNull(network);
-        Assertions.assertNull(network.getId());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> networkMapper.mapFrom(networkDTO));
     }
 
     @Test

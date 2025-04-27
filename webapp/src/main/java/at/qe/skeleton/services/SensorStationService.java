@@ -3,14 +3,17 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.SensorStation;
+import at.qe.skeleton.model.Speaker;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SensorStationRepository;
+import at.qe.skeleton.repositories.SpeakerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Set;
 
 @Service
 public class SensorStationService {
@@ -20,14 +23,18 @@ public class SensorStationService {
     private final RoomRepository roomRepository;
 
     private final CommonService commonService;
+
     private final RaspberryPiRepository raspberryPiRepository;
 
+    private final SpeakerRepository speakerRepository;
+
     @Autowired
-    public SensorStationService(SensorStationRepository sensorStationRepository, RoomRepository roomRepository, CommonService commonService, RaspberryPiRepository raspberryPiRepository) {
+    public SensorStationService(SensorStationRepository sensorStationRepository, RoomRepository roomRepository, CommonService commonService, RaspberryPiRepository raspberryPiRepository, SpeakerRepository speakerRepository) {
         this.sensorStationRepository = sensorStationRepository;
         this.roomRepository = roomRepository;
         this.commonService = commonService;
         this.raspberryPiRepository = raspberryPiRepository;
+        this.speakerRepository = speakerRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -35,7 +42,15 @@ public class SensorStationService {
         return sensorStationRepository.findAll();
     }
 
-    public SensorStation save(SensorStation sensorStation) {
+    public Set<SensorStation> findSensorStationsByRoom(Room room) {
+        return room.getSensorStations();
+    }
+
+    public Set<SensorStation> findSensorStationByRaspberryPi(RaspberryPi raspberryPi) {
+        return raspberryPi.getSensorStations();
+    }
+
+    public SensorStation saveSensorStation(SensorStation sensorStation) {
         SensorStation original;
         Room newRoom = commonService.loadRoom(sensorStation.getRoom().getId());
         RaspberryPi newRaspberryPi = commonService.loadRaspberryPi(sensorStation.getRaspberryPi().getId());
@@ -47,7 +62,6 @@ public class SensorStationService {
             original = commonService.loadSensorStation(sensorStation.getId(), AccessControlOperation.UPDATE);
             Room originalRoom = original.getRoom();
             RaspberryPi originalRaspberryPi = original.getRaspberryPi();
-
             originalRoom.getSensorStations().remove(original);
             originalRaspberryPi.getSensorStations().remove(original);
             sensorStationRepository.save(original);
@@ -55,9 +69,14 @@ public class SensorStationService {
 
             original.setRoom(sensorStation.getRoom());
             original.setRaspberryPi(sensorStation.getRaspberryPi());
+            original.setSpeakers(sensorStation.getSpeakers());
         }
         sensorStationRepository.save(original);
-
+        Collection<Speaker> speakers = original.getSpeakers();
+        speakers.forEach(speaker -> {
+            speaker.setSensorStation(original);
+            speakerRepository.save(speaker);
+        });
         newRoom.getSensorStations().add(original);
         newRaspberryPi.getSensorStations().add(original);
         roomRepository.save(newRoom);

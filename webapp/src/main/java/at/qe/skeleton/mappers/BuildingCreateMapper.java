@@ -14,7 +14,7 @@ public class BuildingCreateMapper implements DTOMapper<Building, BuildingCreateD
     @Override
     public Building mapFrom(BuildingCreateDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("BuildingCreateDTO cannot be null.");
         }
 
         Building entity = new Building();

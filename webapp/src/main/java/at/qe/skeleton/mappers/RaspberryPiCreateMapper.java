@@ -1,12 +1,13 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.RaspberryPiCreateDTO;
+import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.SensorStation;
-import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.SensorStationService;
+import at.qe.skeleton.services.LoadType;
 import org.springframework.stereotype.Service;
+
+import java.util.function.Function;
 
 @Service
 public class RaspberryPiCreateMapper implements DTOMapper<RaspberryPi, RaspberryPiCreateDTO> {
@@ -24,11 +25,12 @@ public class RaspberryPiCreateMapper implements DTOMapper<RaspberryPi, Raspberry
     @Override
     public RaspberryPi mapFrom(RaspberryPiCreateDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("RaspberryPiCreateDTO cannot be null");
         }
 
         RaspberryPi entity = new RaspberryPi();
-        entity.setCluster(commonService.loadCluster(dto.cluster()));
+        Function<Long, Cluster> clusterLoader = commonService::loadCluster;
+        entity.setCluster((Cluster) commonService.loadSafe(clusterLoader, dto.cluster(), LoadType.RELAXED, Cluster.class));
         return entity;
     }
 }

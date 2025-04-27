@@ -33,7 +33,7 @@ public class RaspberryPi extends GrooveTrailDevice {
     @Column
     private String ipAddress;
 
-    @ManyToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 

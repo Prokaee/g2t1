@@ -3,9 +3,7 @@ package at.qe.skeleton.mappers;
 import at.qe.skeleton.dtos.BuildingDTO;
 import at.qe.skeleton.model.Building;
 import at.qe.skeleton.model.Room;
-import at.qe.skeleton.services.BuildingService;
 import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

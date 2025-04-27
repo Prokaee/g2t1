@@ -34,8 +34,8 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinTable(
             name = "playlist_songs",
-            joinColumns = @JoinColumn(name = "song_id"),
-            inverseJoinColumns = @JoinColumn(name = "playlist_id")
+            joinColumns = @JoinColumn(name = "playlist_id"),
+            inverseJoinColumns = @JoinColumn(name = "song_id")
     )
     private Set<Song> songs = new HashSet<>();
 
@@ -46,6 +46,14 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @ManyToOne
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "userx_favorized_playlists",
+            joinColumns = @JoinColumn(name = "playlist_id"),
+            inverseJoinColumns = @JoinColumn(name = "userx_id")
+    )
+    private Set<Userx> favorizedByUsers = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {
