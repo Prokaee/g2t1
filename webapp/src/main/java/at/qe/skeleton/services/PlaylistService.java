@@ -4,14 +4,12 @@ import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class PlaylistService {
@@ -46,9 +44,13 @@ public class PlaylistService {
         return visiblePlaylists;
     }
 
-    public Set<Playlist> getAllFavorizedPlaylists() {
+    public Set<Playlist> getAllFavorizedPlaylistsByUser() {
         Userx user = commonService.getAuthenticatedUser();
-        return user.getSavedPlaylists();
+        return user.getFavorizedPlaylists();
+    }
+
+    public Set<Playlist> getSavedPlaylistsOfUser() {
+        return commonService.getAuthenticatedUser().getSavedPlaylists();
     }
 
     public Playlist savePlaylist(Playlist playlist) {
@@ -72,8 +74,8 @@ public class PlaylistService {
     public void favorPlaylist(Playlist playlist){
         Userx currentUser = commonService.getAuthenticatedUser();
         Playlist playlistToFavorize = commonService.loadPlaylist(playlist.getId());
-        currentUser.getSavedPlaylists().add(playlistToFavorize);
-        playlistToFavorize.getSavedByUsers().add(currentUser);
+        currentUser.getFavorizedPlaylists().add(playlistToFavorize);
+        playlistToFavorize.getFavorizedByUsers().add(currentUser);
         playlistRepository.save(playlistToFavorize);
         userxRepository.save(currentUser);
     }
@@ -81,9 +83,23 @@ public class PlaylistService {
     public void disfavorPlaylist(Playlist playlist){
         Userx currentUser = commonService.getAuthenticatedUser();
         Playlist playlistToUnfavorize = commonService.loadPlaylist(playlist.getId());
-        currentUser.getSavedPlaylists().remove(playlistToUnfavorize);
-        playlistToUnfavorize.getSavedByUsers().remove(currentUser);
+        currentUser.getFavorizedPlaylists().remove(playlistToUnfavorize);
+        playlistToUnfavorize.getFavorizedByUsers().remove(currentUser);
         playlistRepository.save(playlistToUnfavorize);
+        userxRepository.save(currentUser);
+    }
+
+    public void addPlaylistToSavedCollection(Playlist playlist){
+        Userx currentUser = commonService.getAuthenticatedUser();
+        Playlist playlistToAdd = commonService.loadPlaylist(playlist.getId());
+        currentUser.getSavedPlaylists().add(playlistToAdd);
+        userxRepository.save(currentUser);
+    }
+
+    public void removePlaylistFromSavedCollection(Playlist playlist){
+        Userx currentUser = commonService.getAuthenticatedUser();
+        Playlist playlistToRemove = commonService.loadPlaylist(playlist.getId());
+        currentUser.getSavedPlaylists().remove(playlistToRemove);
         userxRepository.save(currentUser);
     }
 

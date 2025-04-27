@@ -7,10 +7,8 @@ import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
-import io.jsonwebtoken.lang.Assert;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.AssertTrue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +34,8 @@ public class PlaylistServiceTest {
 
     @Autowired
     CommonService commonService;
+    @Autowired
+    private UserxRepository userxRepository;
 
     @BeforeEach
     public void setUp() {
@@ -181,9 +181,9 @@ public class PlaylistServiceTest {
             Assertions.assertDoesNotThrow(() -> playlistService.favorPlaylist(playlist));
         });
         Userx admin = commonService.loadUser(1000L);
-        Assertions.assertEquals(admin.getSavedPlaylists(), playlists);
+        Assertions.assertEquals(admin.getFavorizedPlaylists(), playlists);
         playlists.forEach(playlist -> {
-            Assertions.assertTrue(playlist.getSavedByUsers().contains(admin));
+            Assertions.assertTrue(playlist.getFavorizedByUsers().contains(admin));
         });
     }
 
@@ -199,9 +199,9 @@ public class PlaylistServiceTest {
         playlists.forEach(playlist -> {
             Assertions.assertDoesNotThrow(() -> playlistService.disfavorPlaylist(playlist));
         });
-        Assertions.assertTrue(admin.getSavedPlaylists().isEmpty());
+        Assertions.assertTrue(admin.getFavorizedPlaylists().isEmpty());
         playlists.forEach(playlist -> {
-            Assertions.assertFalse(playlist.getSavedByUsers().contains(admin));
+            Assertions.assertFalse(playlist.getFavorizedByUsers().contains(admin));
         });
     }
 
@@ -209,7 +209,6 @@ public class PlaylistServiceTest {
     @Transactional
     @WithMockUser(username = "user1", authorities = "NET_ADMIN")
     public void testGetAllVisiblePlaylists(){
-        Set<Playlist> playlists = playlistService.getAllVisiblePlaylists();
         Set<Playlist> visiblePlaylists = playlistService.getAllVisiblePlaylists();
         Assertions.assertEquals(1, visiblePlaylists.size());
     }
@@ -217,9 +216,46 @@ public class PlaylistServiceTest {
     @Test
     @Transactional
     @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
-    public void getAllFavorizedPlaylists(){
-        Set<Playlist> playlists = playlistService.getAllFavorizedPlaylists();
+    public void getAllFavorizedPlaylistsByUser(){
+        Set<Playlist> playlists = playlistService.getAllFavorizedPlaylistsByUser();
         playlists.forEach(playlist -> {playlistService.favorPlaylist(playlist);});
-        Assertions.assertEquals(playlists, playlistService.getAllFavorizedPlaylists());
+        Assertions.assertEquals(playlists, playlistService.getAllFavorizedPlaylistsByUser());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
+    public void testAddPlaylistToSavedCollection(){
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        playlists.forEach(playlist -> {
+            playlistService.addPlaylistToSavedCollection(playlist);
+        });
+        Assertions.assertEquals(playlists, userxRepository.findFirstByUsername("admin").get().getSavedPlaylists());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
+    public void testRemovePlaylistFromSavedCollection(){
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        playlists.forEach(playlist -> {
+            playlistService.addPlaylistToSavedCollection(playlist);
+        });
+        Assertions.assertEquals(playlists, userxRepository.findFirstByUsername("admin").get().getSavedPlaylists());
+        playlists.forEach(playlist -> {
+            playlistService.removePlaylistFromSavedCollection(playlist);
+        });
+        Assertions.assertTrue(userxRepository.findFirstByUsername("admin").get().getSavedPlaylists().isEmpty());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
+    public void testGetSavedPlaylistsOfUser(){
+        Set<Playlist> playlists = playlistService.getAllPlaylists();
+        playlists.forEach(playlist -> {
+            playlistService.addPlaylistToSavedCollection(playlist);
+        });
+        Assertions.assertEquals(userxRepository.findFirstByUsername("admin").get().getSavedPlaylists(), playlistService.getSavedPlaylistsOfUser());
     }
 }

@@ -49,11 +49,11 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "userx_saved_playlists",
+            name = "userx_favorized_playlists",
             joinColumns = @JoinColumn(name = "playlist_id"),
             inverseJoinColumns = @JoinColumn(name = "userx_id")
     )
-    private Set<Userx> savedByUsers = new HashSet<>();
+    private Set<Userx> favorizedByUsers = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {

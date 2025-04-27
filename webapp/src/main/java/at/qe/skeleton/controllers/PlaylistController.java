@@ -4,7 +4,6 @@ import at.qe.skeleton.dtos.PlaylistCreateDTO;
 import at.qe.skeleton.dtos.PlaylistDTO;
 import at.qe.skeleton.mappers.PlaylistCreateMapper;
 import at.qe.skeleton.mappers.PlaylistMapper;
-import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaylistService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -92,11 +91,43 @@ public class PlaylistController {
         return ResponseEntity.ok(playlistMapper.mapTo(playlistService.savePlaylist(playlistMapper.mapFrom(playlistDTO))));
     }
 
+    @Operation(summary = "Get all saved Playlist", description = "Get all saved Playlist of a user.")
+    @ApiResponse(responseCode = "200", description = "Returned all Playlists successfully.")
+    @GetMapping("/collection")
+    public ResponseEntity<Collection<PlaylistDTO>> getSavedPlaylistCollection() {
+        return ResponseEntity.ok(playlistService.getSavedPlaylistsOfUser().stream().map(playlistMapper::mapTo).toList());
+    }
+
+    @Operation(summary = "Add a playlist to the Collection", description = "Add a playlist to the Collection of a user.")
+    @ApiResponse(responseCode = "200", description = "Added Playlist successfully.")
+    @ApiResponse(responseCode = "404", description = "Playlist was not found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
+    @PatchMapping("/collection/add/{id}")
+    public ResponseEntity<Void> addPlaylistToCollection(
+            @Parameter(description = "id of the playlist to add")
+            @PathVariable Long id
+    ){
+        playlistService.addPlaylistToSavedCollection(commonService.loadPlaylist(id));
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Remove a playlist from the Collection", description = "Remove a playlist from the Collection of a user.")
+    @ApiResponse(responseCode = "200", description = "Removed Playlist successfully.")
+    @ApiResponse(responseCode = "404", description = "Playlist was not found")
+    @ApiResponse(responseCode = "403", description = "User is not authenticated to load this playlist")
+    @PatchMapping("/collection/remove/{id}")
+    public ResponseEntity<Void> removePlaylistFromCollection(
+            @Parameter(description = "id of the playlist to remove")
+            @PathVariable Long id){
+        playlistService.removePlaylistFromSavedCollection(commonService.loadPlaylist(id));
+        return ResponseEntity.ok().build();
+    }
+
     @Operation(summary = "Get all favored Playlist", description = "Get all favored Playlist of a user.")
     @ApiResponse(responseCode = "200", description = "Returned all Playlists successfully.")
     @GetMapping("/favor")
     public ResponseEntity<Collection<PlaylistDTO>> favorPlaylists(){
-        return ResponseEntity.ok(playlistService.getAllFavorizedPlaylists().stream().map(playlistMapper::mapTo).toList());
+        return ResponseEntity.ok(playlistService.getAllFavorizedPlaylistsByUser().stream().map(playlistMapper::mapTo).toList());
     }
 
     @Operation(summary = "Favorize a Playlist", description = "Favorize a Playlist by id.")

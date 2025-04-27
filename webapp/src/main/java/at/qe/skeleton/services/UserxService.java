@@ -115,8 +115,8 @@ public class UserxService implements UserDetailsService {
         network.getUsers().remove(userx);
         networkRepository.save(network);
       });
-      userx.getSavedPlaylists().forEach(playlist ->  {
-        playlist.getSavedByUsers().remove(userx);
+      userx.getFavorizedPlaylists().forEach(playlist ->  {
+        playlist.getFavorizedByUsers().remove(userx);
         playlistRepository.save(playlist);
       });
       userRepository.delete(userx);
