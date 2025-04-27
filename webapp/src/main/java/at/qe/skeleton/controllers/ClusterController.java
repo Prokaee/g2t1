@@ -48,6 +48,19 @@ public class ClusterController {
                         .collect(Collectors.toSet()));
     }
 
+    @Operation(summary = "Get all Clusters by User", description = "Get all existing Clusters by User id.")
+    @ApiResponse(responseCode = "200", description = "Clusters returned.")
+    @ApiResponse(responseCode = "404", description = "No Clusters found.")
+    @GetMapping("/user/{id}")
+    public ResponseEntity<Collection<ClusterDTO>> getClustersByUser(
+            @Parameter(name = "id", description = "The id of the User to get Cluster from.")
+            @PathVariable Long id) {
+        return ResponseEntity
+                .ok(clusterService.getAllClustersByUser(id).stream()
+                        .map(clusterMapper::mapTo)
+                        .collect(Collectors.toSet()));
+    }
+
     @Operation(summary = "Get all Clusters", description = "Get all existing Clusters.")
     @ApiResponse(responseCode = "200", description = "Clusters returned.")
     @ApiResponse(responseCode = "404", description = "No Clusters found.")

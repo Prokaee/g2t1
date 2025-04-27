@@ -35,17 +35,17 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     @Column
     private LocalTime endTime;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Building building;
 
     @ManyToOne
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "room", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @Column

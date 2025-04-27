@@ -101,16 +101,7 @@ public class RoomMapperTest {
                 LocalTime.of(0, 0, 0)
         );
 
-        Room room = roomMapper.mapFrom(roomDTO);
-
-        Assertions.assertNotNull(room);
-        Assertions.assertNull(room.getId());
-        Assertions.assertEquals(Set.of(), room.getSensorStations());
-        Assertions.assertEquals(Set.of(), room.getSpeakers());
-        Assertions.assertEquals(1L, room.getCluster().getId());
-        Assertions.assertEquals(1L, room.getBuilding().getId());
-        Assertions.assertTrue(room.isEcoModeEnabled());
-        Assertions.assertFalse(room.isTimedPlaybackEnabled());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> roomMapper.mapFrom(roomDTO));
     }
 
     @Test

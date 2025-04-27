@@ -1,10 +1,14 @@
 package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.NetworkService;
+import at.qe.skeleton.services.UserxService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +19,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @SpringBootTest()
 @WebAppConfiguration
@@ -30,6 +37,11 @@ public class NetworkServiceIntegrationTest {
 
     @Autowired
     CommonService commonService;
+
+    @Autowired
+    private UserxRepository userxRepository;
+    @Autowired
+    private UserxService userxService;
 
     @BeforeEach
     public void setUp() {
@@ -64,6 +76,21 @@ public class NetworkServiceIntegrationTest {
         for (Network network : networks) {
             Assertions.assertNotNull(network.getId());
         }
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
+    public void testGetAllNetworksOfUser(){
+        Userx user = userxRepository.findFirstByUsername("admin").get();
+        Collection<Network> networks = networkRepository.findAll();
+        networks.forEach(network -> {
+            network.getUsers().add(user);
+            networkRepository.save(network);
+        });
+        user.getNetworks().addAll(networks);
+        userxRepository.save(user);
+        Assertions.assertEquals(new HashSet<>(networks), new HashSet<>(networkService.getAllNetworksOfUser()));
     }
 
     @Test

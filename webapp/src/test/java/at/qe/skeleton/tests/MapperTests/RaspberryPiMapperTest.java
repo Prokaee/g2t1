@@ -52,6 +52,7 @@ public class RaspberryPiMapperTest {
         Long existingId = 1L;
         RaspberryPiDTO raspberryPiDTO = new RaspberryPiDTO(
                 existingId,
+                123123L,
                 1L,
                 Set.of()
         );
@@ -69,16 +70,12 @@ public class RaspberryPiMapperTest {
     public void testMapFromNewDTO() {
         RaspberryPiDTO raspberryPiDTO = new RaspberryPiDTO(
                 null,
+                123123L,
                 1L,
                 Set.of()
         );
 
-        RaspberryPi raspberryPi = raspberryPiMapper.mapFrom(raspberryPiDTO);
-
-        Assertions.assertNotNull(raspberryPi);
-        Assertions.assertNull(raspberryPi.getId());
-        Assertions.assertEquals(1L, raspberryPi.getCluster().getId());
-        Assertions.assertEquals(Set.of(), raspberryPi.getSensorStations());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> raspberryPiMapper.mapFrom(raspberryPiDTO));
     }
 
     @Test
@@ -129,6 +126,7 @@ public class RaspberryPiMapperTest {
         Long nonExistingId = 3000L;
         RaspberryPiDTO raspberryPiDTO = new RaspberryPiDTO(
                 nonExistingId,
+                123123L,
                 1L,
                 Set.of()
         );

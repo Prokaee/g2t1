@@ -513,6 +513,12 @@ export interface RaspberryPiDTO {
      * @type {number}
      * @memberof RaspberryPiDTO
      */
+    'generatedId'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof RaspberryPiDTO
+     */
     'cluster'?: number;
     /**
      * 
@@ -698,6 +704,50 @@ export interface RoomDTOEcoModeCooldownUnitsInner {
      * @memberof RoomDTOEcoModeCooldownUnitsInner
      */
     'dateBased'?: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface SensorStationCreateDTO
+ */
+export interface SensorStationCreateDTO {
+    /**
+     * Id of the room of the SensorStation
+     * @type {number}
+     * @memberof SensorStationCreateDTO
+     */
+    'room'?: number;
+    /**
+     * Id of the managing RaspberryPi
+     * @type {number}
+     * @memberof SensorStationCreateDTO
+     */
+    'raspberryPi'?: number;
+}
+/**
+ * 
+ * @export
+ * @interface SensorStationDTO
+ */
+export interface SensorStationDTO {
+    /**
+     * 
+     * @type {number}
+     * @memberof SensorStationDTO
+     */
+    'id'?: number;
+    /**
+     * Id of the room of the SensorStation
+     * @type {number}
+     * @memberof SensorStationDTO
+     */
+    'room'?: number;
+    /**
+     * Id of the managing RaspberryPi
+     * @type {number}
+     * @memberof SensorStationDTO
+     */
+    'raspberryPi'?: number;
 }
 /**
  * 
@@ -2378,6 +2428,40 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * Get all existing Clusters by User id.
+         * @summary Get all Clusters by User
+         * @param {number} id The id of the User to get Cluster from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getClustersByUser: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getClustersByUser', 'id', id)
+            const localVarPath = `/api/cluster/user/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Merge two Clusters by id.
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
@@ -2668,6 +2752,19 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all existing Clusters by User id.
+         * @summary Get all Clusters by User
+         * @param {number} id The id of the User to get Cluster from.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getClustersByUser(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ClusterDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getClustersByUser(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getClustersByUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Merge two Clusters by id.
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
@@ -2838,6 +2935,16 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          */
         getClustersByNetwork(requestParameters: ClusterControllerApiGetClustersByNetworkRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
             return localVarFp.getClustersByNetwork(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all existing Clusters by User id.
+         * @summary Get all Clusters by User
+         * @param {ClusterControllerApiGetClustersByUserRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getClustersByUser(requestParameters: ClusterControllerApiGetClustersByUserRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
+            return localVarFp.getClustersByUser(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Merge two Clusters by id.
@@ -3029,6 +3136,20 @@ export interface ClusterControllerApiGetClustersByNetworkRequest {
      * The id of the Network to get Clusters from.
      * @type {number}
      * @memberof ClusterControllerApiGetClustersByNetwork
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getClustersByUser operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiGetClustersByUserRequest
+ */
+export interface ClusterControllerApiGetClustersByUserRequest {
+    /**
+     * The id of the User to get Cluster from.
+     * @type {number}
+     * @memberof ClusterControllerApiGetClustersByUser
      */
     readonly id: number
 }
@@ -3251,6 +3372,18 @@ export class ClusterControllerApi extends BaseAPI {
      */
     public getClustersByNetwork(requestParameters: ClusterControllerApiGetClustersByNetworkRequest, options?: RawAxiosRequestConfig) {
         return ClusterControllerApiFp(this.configuration).getClustersByNetwork(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all existing Clusters by User id.
+     * @summary Get all Clusters by User
+     * @param {ClusterControllerApiGetClustersByUserRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public getClustersByUser(requestParameters: ClusterControllerApiGetClustersByUserRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).getClustersByUser(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -4263,6 +4396,36 @@ export const NetworkControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * Get all Networks that contain the current user.
+         * @summary Get all Networks for a user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNetworksOfUser: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/network/member`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a Network by id.
          * @summary Update a Network
          * @param {number} id Network updated.
@@ -4455,6 +4618,18 @@ export const NetworkControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all Networks that contain the current user.
+         * @summary Get all Networks for a user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getNetworksOfUser(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<NetworkDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getNetworksOfUser(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NetworkControllerApi.getNetworksOfUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a Network by id.
          * @summary Update a Network
          * @param {number} id Network updated.
@@ -4586,6 +4761,15 @@ export const NetworkControllerApiFactory = function (configuration?: Configurati
          */
         getNetworksByUser(requestParameters: NetworkControllerApiGetNetworksByUserRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<NetworkDTO>> {
             return localVarFp.getNetworksByUser(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all Networks that contain the current user.
+         * @summary Get all Networks for a user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNetworksOfUser(options?: RawAxiosRequestConfig): AxiosPromise<Array<NetworkDTO>> {
+            return localVarFp.getNetworksOfUser(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a Network by id.
@@ -4900,6 +5084,17 @@ export class NetworkControllerApi extends BaseAPI {
     }
 
     /**
+     * Get all Networks that contain the current user.
+     * @summary Get all Networks for a user
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NetworkControllerApi
+     */
+    public getNetworksOfUser(options?: RawAxiosRequestConfig) {
+        return NetworkControllerApiFp(this.configuration).getNetworksOfUser(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Update a Network by id.
      * @summary Update a Network
      * @param {NetworkControllerApiUpdateNetworkRequest} requestParameters Request parameters.
@@ -5209,6 +5404,40 @@ export class PlaybackControllerApi extends BaseAPI {
 export const PlaylistControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Add a playlist to the Collection of a user.
+         * @summary Add a playlist to the Collection
+         * @param {number} id id of the playlist to add
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        addPlaylistToCollection: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('addPlaylistToCollection', 'id', id)
+            const localVarPath = `/api/playlist/collection/add/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Create a new Playlist.
          * @summary Create Playlist
          * @param {PlaylistCreateDTO} playlistCreateDTO 
@@ -5264,6 +5493,104 @@ export const PlaylistControllerApiAxiosParamCreator = function (configuration?: 
             }
 
             const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        disfavourPlaylist: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('disfavourPlaylist', 'id', id)
+            const localVarPath = `/api/playlist/favor/remove/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylist: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('favorPlaylist', 'id', id)
+            const localVarPath = `/api/playlist/favor/add/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylists: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/playlist/favor`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -5343,6 +5670,100 @@ export const PlaylistControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
+         * Get all saved Playlist of a user.
+         * @summary Get all saved Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSavedPlaylistCollection: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/playlist/collection`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisiblePlaylists: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/playlist/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Remove a playlist from the Collection of a user.
+         * @summary Remove a playlist from the Collection
+         * @param {number} id id of the playlist to remove
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removePlaylistFromCollection: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('removePlaylistFromCollection', 'id', id)
+            const localVarPath = `/api/playlist/collection/remove/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a Playlist by id.
          * @summary Update Playlist
          * @param {number} id The id of the Playlist to be updated.
@@ -5393,6 +5814,19 @@ export const PlaylistControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = PlaylistControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * Add a playlist to the Collection of a user.
+         * @summary Add a playlist to the Collection
+         * @param {number} id id of the playlist to add
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async addPlaylistToCollection(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.addPlaylistToCollection(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.addPlaylistToCollection']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Create a new Playlist.
          * @summary Create Playlist
          * @param {PlaylistCreateDTO} playlistCreateDTO 
@@ -5416,6 +5850,44 @@ export const PlaylistControllerApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.deletePlaylist(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.deletePlaylist']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async disfavourPlaylist(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.disfavourPlaylist(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.disfavourPlaylist']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {number} id The id of the Playlist to be favorized
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async favorPlaylist(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.favorPlaylist(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.favorPlaylist']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async favorPlaylists(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<PlaylistDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.favorPlaylists(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.favorPlaylists']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -5444,6 +5916,43 @@ export const PlaylistControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all saved Playlist of a user.
+         * @summary Get all saved Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSavedPlaylistCollection(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<PlaylistDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSavedPlaylistCollection(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.getSavedPlaylistCollection']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisiblePlaylists(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<PlaylistDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisiblePlaylists(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.getVisiblePlaylists']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Remove a playlist from the Collection of a user.
+         * @summary Remove a playlist from the Collection
+         * @param {number} id id of the playlist to remove
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async removePlaylistFromCollection(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.removePlaylistFromCollection(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaylistControllerApi.removePlaylistFromCollection']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a Playlist by id.
          * @summary Update Playlist
          * @param {number} id The id of the Playlist to be updated.
@@ -5468,6 +5977,16 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
     const localVarFp = PlaylistControllerApiFp(configuration)
     return {
         /**
+         * Add a playlist to the Collection of a user.
+         * @summary Add a playlist to the Collection
+         * @param {PlaylistControllerApiAddPlaylistToCollectionRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        addPlaylistToCollection(requestParameters: PlaylistControllerApiAddPlaylistToCollectionRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.addPlaylistToCollection(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Create a new Playlist.
          * @summary Create Playlist
          * @param {PlaylistControllerApiCreatePlaylistRequest} requestParameters Request parameters.
@@ -5486,6 +6005,35 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
          */
         deletePlaylist(requestParameters: PlaylistControllerApiDeletePlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.deletePlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Disfavour a Playlist by id.
+         * @summary Disfavour a Playlist
+         * @param {PlaylistControllerApiDisfavourPlaylistRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        disfavourPlaylist(requestParameters: PlaylistControllerApiDisfavourPlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.disfavourPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Favorize a Playlist by id.
+         * @summary Favorize a Playlist
+         * @param {PlaylistControllerApiFavorPlaylistRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylist(requestParameters: PlaylistControllerApiFavorPlaylistRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.favorPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all favored Playlist of a user.
+         * @summary Get all favored Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        favorPlaylists(options?: RawAxiosRequestConfig): AxiosPromise<Array<PlaylistDTO>> {
+            return localVarFp.favorPlaylists(options).then((request) => request(axios, basePath));
         },
         /**
          * Query all existing Playlists.
@@ -5507,6 +6055,34 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
             return localVarFp.getPlaylist(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
+         * Get all saved Playlist of a user.
+         * @summary Get all saved Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSavedPlaylistCollection(options?: RawAxiosRequestConfig): AxiosPromise<Array<PlaylistDTO>> {
+            return localVarFp.getSavedPlaylistCollection(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible Playlist for a user.
+         * @summary Get all visible Playlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisiblePlaylists(options?: RawAxiosRequestConfig): AxiosPromise<Array<PlaylistDTO>> {
+            return localVarFp.getVisiblePlaylists(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Remove a playlist from the Collection of a user.
+         * @summary Remove a playlist from the Collection
+         * @param {PlaylistControllerApiRemovePlaylistFromCollectionRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removePlaylistFromCollection(requestParameters: PlaylistControllerApiRemovePlaylistFromCollectionRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.removePlaylistFromCollection(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Update a Playlist by id.
          * @summary Update Playlist
          * @param {PlaylistControllerApiUpdatePlaylistRequest} requestParameters Request parameters.
@@ -5518,6 +6094,20 @@ export const PlaylistControllerApiFactory = function (configuration?: Configurat
         },
     };
 };
+
+/**
+ * Request parameters for addPlaylistToCollection operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiAddPlaylistToCollectionRequest
+ */
+export interface PlaylistControllerApiAddPlaylistToCollectionRequest {
+    /**
+     * id of the playlist to add
+     * @type {number}
+     * @memberof PlaylistControllerApiAddPlaylistToCollection
+     */
+    readonly id: number
+}
 
 /**
  * Request parameters for createPlaylist operation in PlaylistControllerApi.
@@ -5548,6 +6138,34 @@ export interface PlaylistControllerApiDeletePlaylistRequest {
 }
 
 /**
+ * Request parameters for disfavourPlaylist operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiDisfavourPlaylistRequest
+ */
+export interface PlaylistControllerApiDisfavourPlaylistRequest {
+    /**
+     * The id of the Playlist to be favorized
+     * @type {number}
+     * @memberof PlaylistControllerApiDisfavourPlaylist
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for favorPlaylist operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiFavorPlaylistRequest
+ */
+export interface PlaylistControllerApiFavorPlaylistRequest {
+    /**
+     * The id of the Playlist to be favorized
+     * @type {number}
+     * @memberof PlaylistControllerApiFavorPlaylist
+     */
+    readonly id: number
+}
+
+/**
  * Request parameters for getPlaylist operation in PlaylistControllerApi.
  * @export
  * @interface PlaylistControllerApiGetPlaylistRequest
@@ -5557,6 +6175,20 @@ export interface PlaylistControllerApiGetPlaylistRequest {
      * The id of the Playlist to get.
      * @type {number}
      * @memberof PlaylistControllerApiGetPlaylist
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for removePlaylistFromCollection operation in PlaylistControllerApi.
+ * @export
+ * @interface PlaylistControllerApiRemovePlaylistFromCollectionRequest
+ */
+export interface PlaylistControllerApiRemovePlaylistFromCollectionRequest {
+    /**
+     * id of the playlist to remove
+     * @type {number}
+     * @memberof PlaylistControllerApiRemovePlaylistFromCollection
      */
     readonly id: number
 }
@@ -5590,6 +6222,18 @@ export interface PlaylistControllerApiUpdatePlaylistRequest {
  */
 export class PlaylistControllerApi extends BaseAPI {
     /**
+     * Add a playlist to the Collection of a user.
+     * @summary Add a playlist to the Collection
+     * @param {PlaylistControllerApiAddPlaylistToCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public addPlaylistToCollection(requestParameters: PlaylistControllerApiAddPlaylistToCollectionRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).addPlaylistToCollection(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Create a new Playlist.
      * @summary Create Playlist
      * @param {PlaylistControllerApiCreatePlaylistRequest} requestParameters Request parameters.
@@ -5614,6 +6258,41 @@ export class PlaylistControllerApi extends BaseAPI {
     }
 
     /**
+     * Disfavour a Playlist by id.
+     * @summary Disfavour a Playlist
+     * @param {PlaylistControllerApiDisfavourPlaylistRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public disfavourPlaylist(requestParameters: PlaylistControllerApiDisfavourPlaylistRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).disfavourPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Favorize a Playlist by id.
+     * @summary Favorize a Playlist
+     * @param {PlaylistControllerApiFavorPlaylistRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public favorPlaylist(requestParameters: PlaylistControllerApiFavorPlaylistRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).favorPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all favored Playlist of a user.
+     * @summary Get all favored Playlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public favorPlaylists(options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).favorPlaylists(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Query all existing Playlists.
      * @summary Get all Playlists
      * @param {*} [options] Override http request option.
@@ -5634,6 +6313,40 @@ export class PlaylistControllerApi extends BaseAPI {
      */
     public getPlaylist(requestParameters: PlaylistControllerApiGetPlaylistRequest, options?: RawAxiosRequestConfig) {
         return PlaylistControllerApiFp(this.configuration).getPlaylist(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all saved Playlist of a user.
+     * @summary Get all saved Playlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public getSavedPlaylistCollection(options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).getSavedPlaylistCollection(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible Playlist for a user.
+     * @summary Get all visible Playlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public getVisiblePlaylists(options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).getVisiblePlaylists(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Remove a playlist from the Collection of a user.
+     * @summary Remove a playlist from the Collection
+     * @param {PlaylistControllerApiRemovePlaylistFromCollectionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaylistControllerApi
+     */
+    public removePlaylistFromCollection(requestParameters: PlaylistControllerApiRemovePlaylistFromCollectionRequest, options?: RawAxiosRequestConfig) {
+        return PlaylistControllerApiFp(this.configuration).removePlaylistFromCollection(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -6710,6 +7423,621 @@ export class RoomControllerApi extends BaseAPI {
      */
     public updateRoom(requestParameters: RoomControllerApiUpdateRoomRequest, options?: RawAxiosRequestConfig) {
         return RoomControllerApiFp(this.configuration).updateRoom(requestParameters.id, requestParameters.roomDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SensorStationControllerApi - axios parameter creator
+ * @export
+ */
+export const SensorStationControllerApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Create a new SensorStation with a validSensorStationCreateDTO
+         * @summary Create a new SensorStation
+         * @param {SensorStationCreateDTO} sensorStationCreateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createSensorStation: async (sensorStationCreateDTO: SensorStationCreateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'sensorStationCreateDTO' is not null or undefined
+            assertParamExists('createSensorStation', 'sensorStationCreateDTO', sensorStationCreateDTO)
+            const localVarPath = `/api/sensorStation`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sensorStationCreateDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Delete a SensorStation by Id
+         * @summary Delete a SensorStation
+         * @param {number} id Id of the SensorStation
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteSensorStation: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteSensorStation', 'id', id)
+            const localVarPath = `/api/sensorStation/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Query all existing SensorStations
+         * @summary Get all SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAllSensorStations: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/sensorStation`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Query a specific SensorStation by id
+         * @summary Get a specific SensorStation
+         * @param {number} id Id of the SensorStation
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStation: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getSensorStation', 'id', id)
+            const localVarPath = `/api/sensorStation/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Query all SensorStations that are assigned to the given RaspberryPi
+         * @summary Get all SensorStations of some RaspberryPi
+         * @param {number} id Id of the RaspberryPi
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStationByRaspberryPi: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getSensorStationByRaspberryPi', 'id', id)
+            const localVarPath = `/api/sensorStation/raspberryPi/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Query all SensorStations assigned to the given room
+         * @summary Get all SensorStations of some room
+         * @param {number} id Id of the room
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStationByRoom: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getSensorStationByRoom', 'id', id)
+            const localVarPath = `/api/sensorStation/room/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Update a specific SensorStation by Id with the given SensorStationDTO
+         * @summary Update a SensorStation
+         * @param {number} id Id of the SensorStation to update
+         * @param {SensorStationDTO} sensorStationDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateSensorStation: async (id: number, sensorStationDTO: SensorStationDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateSensorStation', 'id', id)
+            // verify required parameter 'sensorStationDTO' is not null or undefined
+            assertParamExists('updateSensorStation', 'sensorStationDTO', sensorStationDTO)
+            const localVarPath = `/api/sensorStation/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sensorStationDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SensorStationControllerApi - functional programming interface
+ * @export
+ */
+export const SensorStationControllerApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SensorStationControllerApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Create a new SensorStation with a validSensorStationCreateDTO
+         * @summary Create a new SensorStation
+         * @param {SensorStationCreateDTO} sensorStationCreateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createSensorStation(sensorStationCreateDTO: SensorStationCreateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SensorStationDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createSensorStation(sensorStationCreateDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.createSensorStation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Delete a SensorStation by Id
+         * @summary Delete a SensorStation
+         * @param {number} id Id of the SensorStation
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteSensorStation(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteSensorStation(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.deleteSensorStation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Query all existing SensorStations
+         * @summary Get all SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getAllSensorStations(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SensorStationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getAllSensorStations(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.getAllSensorStations']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Query a specific SensorStation by id
+         * @summary Get a specific SensorStation
+         * @param {number} id Id of the SensorStation
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSensorStation(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SensorStationDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSensorStation(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.getSensorStation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Query all SensorStations that are assigned to the given RaspberryPi
+         * @summary Get all SensorStations of some RaspberryPi
+         * @param {number} id Id of the RaspberryPi
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSensorStationByRaspberryPi(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SensorStationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSensorStationByRaspberryPi(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.getSensorStationByRaspberryPi']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Query all SensorStations assigned to the given room
+         * @summary Get all SensorStations of some room
+         * @param {number} id Id of the room
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getSensorStationByRoom(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SensorStationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getSensorStationByRoom(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.getSensorStationByRoom']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Update a specific SensorStation by Id with the given SensorStationDTO
+         * @summary Update a SensorStation
+         * @param {number} id Id of the SensorStation to update
+         * @param {SensorStationDTO} sensorStationDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateSensorStation(id: number, sensorStationDTO: SensorStationDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SensorStationDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateSensorStation(id, sensorStationDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.updateSensorStation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SensorStationControllerApi - factory interface
+ * @export
+ */
+export const SensorStationControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SensorStationControllerApiFp(configuration)
+    return {
+        /**
+         * Create a new SensorStation with a validSensorStationCreateDTO
+         * @summary Create a new SensorStation
+         * @param {SensorStationControllerApiCreateSensorStationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createSensorStation(requestParameters: SensorStationControllerApiCreateSensorStationRequest, options?: RawAxiosRequestConfig): AxiosPromise<SensorStationDTO> {
+            return localVarFp.createSensorStation(requestParameters.sensorStationCreateDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Delete a SensorStation by Id
+         * @summary Delete a SensorStation
+         * @param {SensorStationControllerApiDeleteSensorStationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteSensorStation(requestParameters: SensorStationControllerApiDeleteSensorStationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteSensorStation(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Query all existing SensorStations
+         * @summary Get all SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getAllSensorStations(options?: RawAxiosRequestConfig): AxiosPromise<Array<SensorStationDTO>> {
+            return localVarFp.getAllSensorStations(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Query a specific SensorStation by id
+         * @summary Get a specific SensorStation
+         * @param {SensorStationControllerApiGetSensorStationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStation(requestParameters: SensorStationControllerApiGetSensorStationRequest, options?: RawAxiosRequestConfig): AxiosPromise<SensorStationDTO> {
+            return localVarFp.getSensorStation(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Query all SensorStations that are assigned to the given RaspberryPi
+         * @summary Get all SensorStations of some RaspberryPi
+         * @param {SensorStationControllerApiGetSensorStationByRaspberryPiRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStationByRaspberryPi(requestParameters: SensorStationControllerApiGetSensorStationByRaspberryPiRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<SensorStationDTO>> {
+            return localVarFp.getSensorStationByRaspberryPi(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Query all SensorStations assigned to the given room
+         * @summary Get all SensorStations of some room
+         * @param {SensorStationControllerApiGetSensorStationByRoomRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getSensorStationByRoom(requestParameters: SensorStationControllerApiGetSensorStationByRoomRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<SensorStationDTO>> {
+            return localVarFp.getSensorStationByRoom(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Update a specific SensorStation by Id with the given SensorStationDTO
+         * @summary Update a SensorStation
+         * @param {SensorStationControllerApiUpdateSensorStationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateSensorStation(requestParameters: SensorStationControllerApiUpdateSensorStationRequest, options?: RawAxiosRequestConfig): AxiosPromise<SensorStationDTO> {
+            return localVarFp.updateSensorStation(requestParameters.id, requestParameters.sensorStationDTO, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for createSensorStation operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiCreateSensorStationRequest
+ */
+export interface SensorStationControllerApiCreateSensorStationRequest {
+    /**
+     * 
+     * @type {SensorStationCreateDTO}
+     * @memberof SensorStationControllerApiCreateSensorStation
+     */
+    readonly sensorStationCreateDTO: SensorStationCreateDTO
+}
+
+/**
+ * Request parameters for deleteSensorStation operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiDeleteSensorStationRequest
+ */
+export interface SensorStationControllerApiDeleteSensorStationRequest {
+    /**
+     * Id of the SensorStation
+     * @type {number}
+     * @memberof SensorStationControllerApiDeleteSensorStation
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getSensorStation operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiGetSensorStationRequest
+ */
+export interface SensorStationControllerApiGetSensorStationRequest {
+    /**
+     * Id of the SensorStation
+     * @type {number}
+     * @memberof SensorStationControllerApiGetSensorStation
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getSensorStationByRaspberryPi operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiGetSensorStationByRaspberryPiRequest
+ */
+export interface SensorStationControllerApiGetSensorStationByRaspberryPiRequest {
+    /**
+     * Id of the RaspberryPi
+     * @type {number}
+     * @memberof SensorStationControllerApiGetSensorStationByRaspberryPi
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getSensorStationByRoom operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiGetSensorStationByRoomRequest
+ */
+export interface SensorStationControllerApiGetSensorStationByRoomRequest {
+    /**
+     * Id of the room
+     * @type {number}
+     * @memberof SensorStationControllerApiGetSensorStationByRoom
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for updateSensorStation operation in SensorStationControllerApi.
+ * @export
+ * @interface SensorStationControllerApiUpdateSensorStationRequest
+ */
+export interface SensorStationControllerApiUpdateSensorStationRequest {
+    /**
+     * Id of the SensorStation to update
+     * @type {number}
+     * @memberof SensorStationControllerApiUpdateSensorStation
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {SensorStationDTO}
+     * @memberof SensorStationControllerApiUpdateSensorStation
+     */
+    readonly sensorStationDTO: SensorStationDTO
+}
+
+/**
+ * SensorStationControllerApi - object-oriented interface
+ * @export
+ * @class SensorStationControllerApi
+ * @extends {BaseAPI}
+ */
+export class SensorStationControllerApi extends BaseAPI {
+    /**
+     * Create a new SensorStation with a validSensorStationCreateDTO
+     * @summary Create a new SensorStation
+     * @param {SensorStationControllerApiCreateSensorStationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public createSensorStation(requestParameters: SensorStationControllerApiCreateSensorStationRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).createSensorStation(requestParameters.sensorStationCreateDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Delete a SensorStation by Id
+     * @summary Delete a SensorStation
+     * @param {SensorStationControllerApiDeleteSensorStationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public deleteSensorStation(requestParameters: SensorStationControllerApiDeleteSensorStationRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).deleteSensorStation(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Query all existing SensorStations
+     * @summary Get all SensorStations
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public getAllSensorStations(options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).getAllSensorStations(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Query a specific SensorStation by id
+     * @summary Get a specific SensorStation
+     * @param {SensorStationControllerApiGetSensorStationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public getSensorStation(requestParameters: SensorStationControllerApiGetSensorStationRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).getSensorStation(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Query all SensorStations that are assigned to the given RaspberryPi
+     * @summary Get all SensorStations of some RaspberryPi
+     * @param {SensorStationControllerApiGetSensorStationByRaspberryPiRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public getSensorStationByRaspberryPi(requestParameters: SensorStationControllerApiGetSensorStationByRaspberryPiRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).getSensorStationByRaspberryPi(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Query all SensorStations assigned to the given room
+     * @summary Get all SensorStations of some room
+     * @param {SensorStationControllerApiGetSensorStationByRoomRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public getSensorStationByRoom(requestParameters: SensorStationControllerApiGetSensorStationByRoomRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).getSensorStationByRoom(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Update a specific SensorStation by Id with the given SensorStationDTO
+     * @summary Update a SensorStation
+     * @param {SensorStationControllerApiUpdateSensorStationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public updateSensorStation(requestParameters: SensorStationControllerApiUpdateSensorStationRequest, options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).updateSensorStation(requestParameters.id, requestParameters.sensorStationDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

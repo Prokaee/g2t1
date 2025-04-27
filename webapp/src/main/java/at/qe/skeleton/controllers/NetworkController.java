@@ -65,6 +65,13 @@ public class NetworkController {
                         .collect(Collectors.toSet()));
     }
 
+    @Operation(summary = "Get all Networks for a user", description = "Get all Networks that contain the current user.")
+    @ApiResponse(responseCode = "200", description = "Networks returned.")
+    @GetMapping("/member")
+    public ResponseEntity<Collection<NetworkDTO>> getNetworksOfUser(){
+        return ResponseEntity.ok(networkService.getAllNetworksOfUser().stream().map(networkMapper::mapTo).toList());
+    }
+
     @Operation(summary = "Get a Network", description = "Get an existing Network.")
     @ApiResponse(responseCode = "200", description = "Network returned.")
     @ApiResponse(responseCode = "404", description = "No Network found.")

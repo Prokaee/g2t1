@@ -33,6 +33,10 @@ public class NetworkService {
         return Set.copyOf(networkRepository.findAll());
     }
 
+    public Set<Network> getAllNetworksOfUser() {
+        return commonService.getAuthenticatedUser().getNetworks();
+    }
+
     public Network saveNetwork(Network network) {
         if (network == null) {
             throw new IllegalArgumentException("Network cannot be null");

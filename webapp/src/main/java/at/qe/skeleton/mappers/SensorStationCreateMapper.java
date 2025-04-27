@@ -1,13 +1,15 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.SensorStationCreateDTO;
+import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.RaspberryPiService;
-import at.qe.skeleton.services.RoomService;
-import at.qe.skeleton.services.SensorStationService;
+import at.qe.skeleton.services.LoadType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.function.Function;
 
 @Service
 public class SensorStationCreateMapper implements DTOMapper<SensorStation, SensorStationCreateDTO> {
@@ -26,11 +28,15 @@ public class SensorStationCreateMapper implements DTOMapper<SensorStation, Senso
     @Override
     public SensorStation mapFrom(SensorStationCreateDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("SensorStationCreateDTO cannot be null");
         }
         SensorStation sensorStation = new SensorStation();
-        sensorStation.setRoom(commonService.loadRoom(dto.room()));
-        sensorStation.setRaspberryPi(commonService.loadRaspberryPi(dto.raspberryPi()));
+
+        Function<Long, Room> roomLoader = commonService::loadRoom;
+        sensorStation.setRoom((Room) commonService.loadSafe(roomLoader, dto.room(), LoadType.STRICT, Room.class));
+
+        Function<Long, RaspberryPi> raspberryPiLoader = commonService::loadRaspberryPi;
+        sensorStation.setRaspberryPi((RaspberryPi) commonService.loadSafe(raspberryPiLoader, dto.raspberryPi()));
         return sensorStation;
     }
 }
