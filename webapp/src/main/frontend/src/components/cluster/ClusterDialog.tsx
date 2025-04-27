@@ -4,7 +4,7 @@ import {
     NetworkControllerApi,
     NetworkDTO,
     PlaylistControllerApi,
-    PlaylistDTO
+    PlaylistDTO, UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
@@ -24,11 +24,11 @@ interface RoomDialogProps {
     selectedCluster: ClusterDTO | null;
     isNewCluster: boolean;
     playlists: PlaylistDTO[];
-    setPlaylists: React.Dispatch<React.SetStateAction<PlaylistDTO[]>>;
+    user: UserxDTO;
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, setPlaylists }) => {
+    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -59,8 +59,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     }, [selectedCluster, reSync]);
 
 
-    // WARNING: remove temporary logic and only work if service class method is modified
-    // TODO: change method call
     /**
      * Fetch available networks from the backend.
      */
@@ -69,11 +67,11 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             setLoading(true);
             try {
                 const networkController = new NetworkControllerApi();
-                const networkData = await networkController.getNetworks({withCredentials: true}).then(response => response.data);
+                const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
                 setAvailableNetworks(networkData);
                 console.log("Networks:", networkData);
             } catch (error : any) {
-                console.error("Error fetching networks" + error);
+                console.error("Error fetching networks " + error);
             } finally {
                 setLoading(false);
             }
@@ -82,11 +80,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         fetchAvailableNetworks();
     }, []);
 
-    // TODO:: figure out how to handle room, maybe set rooms in room management component and initialize with empty array?
 
-    // TODO: figure out how to handle raspberry pies
-
-    // WARNING: check used parameters in creation logic
     /**
      * Handles saving/updating a cluster.
      */

@@ -1,9 +1,10 @@
-import {useEffect, useState} from "react";
+import {useContext, useEffect, useState} from "react";
 import {ClusterControllerApi, ClusterDTO, PlaylistControllerApi, PlaylistDTO} from "../../generated-skeleton-api";
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
 import EditButton from "../user-management/EditButton";
 import GroovyButton from "../widgets/GroovyButton";
+import {UserContext, useUser} from "../../Contexts/AuthenticatedUserContext";
 
 const ClusterTable = () => {
 
@@ -14,6 +15,11 @@ const ClusterTable = () => {
     const [selectedCluster, setSelectedCluster] = useState<ClusterDTO | null>(null);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
 
+    // Get the current user from the context
+    const { getCurrentUser } = useUser();
+    const user = getCurrentUser();
+
+
     /**
      * Fetch all clusters from the API on component mount
      */
@@ -22,11 +28,11 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const clusterController = new ClusterControllerApi();
-                const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then(response => response.data);
                 setClusters(clusterData);
                 console.log("Clusters ", clusters);
             } catch (error : any) {
-                console.log("error fetching custers " + error);
+                console.log("error fetching clusters " + error);
             } finally {
                 setLoading(false);
             }
@@ -35,8 +41,7 @@ const ClusterTable = () => {
         fetchClusters();
     }, []);
 
-    // WARNING: remove temporary logic and only work if service class method is modified
-    // TODO: change method call
+
     /**
      * Fetch available playlists from the backend.
      */
@@ -45,7 +50,7 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const playlistController = new PlaylistControllerApi();
-                const playlistData = await playlistController.getAllPlaylists({withCredentials: true}).then(response => response.data);
+                const playlistData = await playlistController.getVisiblePlaylists({withCredentials: true}).then(response => response.data);
                 setPlaylists(playlistData);
                 console.log("Playlists:", playlistData);
             } catch (error : any) {
@@ -69,8 +74,8 @@ const ClusterTable = () => {
             <DataTable
                 header={[
                     { node: 'Cluster Name', hideWhenSmall: null},
-                    {node: 'Playlist 1', hideWhenSmall: 800},
-                    {node: 'Playlist 2', hideWhenSmall: 800},
+                    { node: 'Playlist 1', hideWhenSmall: 800},
+                    { node: 'Playlist 2', hideWhenSmall: 800},
                     { node: 'Action', hideWhenSmall: null},
                 ]}
                 data={clusters.map((cluster) => [
@@ -106,7 +111,7 @@ const ClusterTable = () => {
                 selectedCluster={selectedCluster}
                 isNewCluster={isNewCluster}
                 playlists={playlists}
-                setPlaylists={setPlaylists}
+                user={user}
             />
 
         </div>
