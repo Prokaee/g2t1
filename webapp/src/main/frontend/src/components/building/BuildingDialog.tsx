@@ -31,11 +31,11 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
     const toastRef = useRef<Toast>(null);
 
     const [name, setName] = useState<string>("");
-    const [resetName, setResetName] = useState<boolean>(false);
+    const [reSync, setReSync] = useState<boolean>(false);
 
 
     /**
-     * Sync name of building
+     * Sync the building name field with selected building or clear if new building.
      */
     useEffect(() => {
         if (isNewBuilding) {
@@ -43,13 +43,19 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         } else if (selectedBuilding) {
             setName(selectedBuilding.name || "");
         }
-    }, [selectedBuilding, resetName]);
+    }, [selectedBuilding, reSync]);
 
+    /**
+     * Cancel handler - closes the dialog and resets input.
+     */
     const handleCancel = () => {
         setDialogVisibility(false);
-        setResetName(!resetName);
+        setReSync(!reSync);
     }
 
+    /**
+     * Delete handler - deletes the selected building via API and updates list.
+     */
     const handleDelete = async () => {
         console.log("delete", selectedBuilding);
         if (!selectedBuilding?.id) return;
@@ -86,7 +92,9 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         setDialogVisibility(false);
     }
 
-
+    /**
+     * Save handler - creates or updates the building based on dialog mode.
+     */
     const handleSave = async () => {
         const buildingController = new BuildingControllerApi();
 
@@ -132,6 +140,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             if (!selectedBuilding?.id) return;
 
             const updatedBuilding: BuildingDTO = {
+                ...selectedBuilding,
                 name: name
             };
 
@@ -170,7 +179,9 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
     }
 
 
-    /** Footer buttons for the Dialog */
+    /**
+     * Footer buttons for the Dialog
+     */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewBuilding ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />

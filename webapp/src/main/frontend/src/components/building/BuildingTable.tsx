@@ -16,6 +16,9 @@ const BuildingTable = () => {
     const [isNewBuilding, setIsNewBuilding] = useState<boolean>(false);
 
 
+    /**
+     * Fetch buildings from API when the component mounts.
+     */
     useEffect(() => {
         const fetchBuildings = async () => {
             setLoading(true);
@@ -34,6 +37,9 @@ const BuildingTable = () => {
         fetchBuildings();
     }, []);
 
+    /**
+     * Renders the table with building data and manages the building creation/editing dialog.
+     */
     return (
         <div className="building-table-wrapper">
             <DataTable
