@@ -28,15 +28,13 @@ public class PlaylistController {
     private final PlaylistMapper playlistMapper;
     private final PlaylistCreateMapper playlistCreateMapper;
     private final PlaylistService playlistService;
-    private final ClusterService clusterService;
     private final CommonService commonService;
 
     @Autowired
-    public PlaylistController(PlaylistMapper playlistMapper, PlaylistCreateMapper playlistCreateMapper, PlaylistService playlistService, ClusterService clusterService, CommonService commonService) {
+    public PlaylistController(PlaylistMapper playlistMapper, PlaylistCreateMapper playlistCreateMapper, PlaylistService playlistService, CommonService commonService) {
         this.playlistMapper = playlistMapper;
         this.playlistCreateMapper = playlistCreateMapper;
         this.playlistService = playlistService;
-        this.clusterService = clusterService;
         this.commonService = commonService;
     }
 

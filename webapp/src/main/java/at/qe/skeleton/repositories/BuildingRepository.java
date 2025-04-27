@@ -4,6 +4,7 @@ import at.qe.skeleton.model.Building;
 import at.qe.skeleton.model.Playlist;
 import org.springframework.boot.autoconfigure.info.ProjectInfoProperties;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -18,4 +19,10 @@ public interface BuildingRepository extends AbstractRepository<Building, Long> {
 
     Optional<Building> findByName(String name);
 
+    @Modifying
+    void deleteById(Long id);
+
+    @Modifying
+    @Query("DELETE FROM Cluster")
+    void deleteAll();
 }
