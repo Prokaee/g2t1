@@ -6,6 +6,8 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Room;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,6 +19,13 @@ public interface RoomRepository extends AbstractRepository<Room, Long> {
 
     @EntityGraph(attributePaths = {"speakers", "sensorStations"})
     List<Room> findAll();
+
+    @Modifying
+    void deleteById(Long id);
+
+    @Modifying
+    @Query("DELETE FROM Cluster")
+    void deleteAll();
 
     Optional<Room> findByName(String name);
 
