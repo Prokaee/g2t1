@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayInputStream;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -56,7 +57,7 @@ public class GrooveTrailDeviceController {
         Song song = commonService.loadSong(id);
 
         byte[] songData = song.getSongData();
-        String filename = song.getTitle() + " - " + song.getArtist() + ".mp3";
+        String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
 
         if (songData == null) {
             return ResponseEntity
