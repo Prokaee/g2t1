@@ -4,7 +4,7 @@ import {
     NetworkControllerApi,
     NetworkDTO,
     PlaylistControllerApi,
-    PlaylistDTO, UserxDTO
+    PlaylistDTO, RaspberryPiControllerApi, RaspberryPiDTO, RoomControllerApi, RoomDTO, UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
@@ -12,6 +12,8 @@ import {useEffect, useRef, useState} from "react";
 import {InputText} from "primereact/inputtext";
 import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
+import {DataTable} from "primereact/datatable";
+import {Column} from "primereact/column";
 
 /**
  * Props passed to ClusterDialog
@@ -39,6 +41,8 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     const [availableNetworks, setAvailableNetworks] = useState<NetworkDTO[]>([]);
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [rooms, setRooms] = useState<RoomDTO[]>([]);
+    const [raspberries, setRaspberries] = useState<RaspberryPiDTO[]>([]);
 
 
     /**
@@ -79,6 +83,32 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
         fetchAvailableNetworks();
     }, []);
+
+    /**
+     * Fetch raspberry pis and rooms for selected cluster
+     */
+    useEffect(() => {
+        const fetchRaspberriesAndRooms = async () => {
+            if (!selectedCluster) return;
+            setLoading(true);
+            try {
+                const roomController = new RoomControllerApi();
+                const raspberryController = new RaspberryPiControllerApi();
+                const roomData = await roomController.getRoomByCluster({id: selectedCluster.id! }, {withCredentials: true}).then(response => response.data);
+                const raspberryData = await raspberryController.getAllRaspberryPiByCluster({id: selectedCluster.id! }, {withCredentials: true}).then(response => response.data);
+                console.log("Raspberry Pis:", raspberryData);
+                console.log("Rooms:", roomData);
+                setRooms(roomData);
+                setRaspberries(raspberryData);
+            } catch (error : any) {
+                console.error("Error fetching raspberry pis and rooms " + error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchRaspberriesAndRooms();
+    }, [selectedCluster]);
 
 
     /**
@@ -323,7 +353,24 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 </div>
 
 
-                {/* TODO: add all other relevant input fields for cluster creation */}
+                {/* Displays rooms and raspberry pis for existing clusters - cannot be edited */}
+                {!isNewCluster && (
+                    <>
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Rooms in Cluster</h3>
+                            <DataTable value={rooms} tableStyle={{ minWidth: '100%' }} size="small" loading={loading} emptyMessage="No Rooms in Cluster">
+                                <Column field="name" header="Name" />
+                            </DataTable>
+                        </div>
+
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Raspberry Pis in Cluster</h3>
+                            <DataTable value={raspberries || []} tableStyle={{ minWidth: '100%' }} size="small" loading={loading} emptyMessage="No Raspberry Pis in Cluster">
+                                <Column field="generatedId" header="Generated ID" />
+                            </DataTable>
+                        </div>
+                    </>
+                )}
 
             </Dialog>
 
