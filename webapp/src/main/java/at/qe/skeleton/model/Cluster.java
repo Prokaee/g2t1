@@ -31,8 +31,6 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @Column()
     private String name;
 
-    private LocalTime timedPlaybackStart;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Playlist playlist1;

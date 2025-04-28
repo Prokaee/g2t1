@@ -129,10 +129,10 @@ public class ClusterController {
             @PathVariable Long id1,
             @Parameter(name = "id2", description = "Second Cluster to be merged.")
             @PathVariable Long id2,
-            @RequestBody ClusterDTO clusterDTO) {
+            @RequestBody ClusterCreateDTO clusterCreateDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2, clusterMapper.mapFrom(clusterDTO))));
+                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2, clusterCreateMapper.mapFrom(clusterCreateDTO))));
     }
 
     @Operation(summary = "AutoMerge two Clusters", description = "Automatically merge two Clusters by id.")
