@@ -6,12 +6,13 @@ import {
     RaspberryPiDTO, RoomControllerApi,
     RoomDTO
 } from "../../generated-skeleton-api";
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
 import {Dropdown} from "primereact/dropdown";
 import {InputText} from "primereact/inputtext";
 import {MultiSelect} from "primereact/multiselect";
+import {Toast} from "primereact/toast";
 
 interface ClusterMergingDialogProps {
     clusters: ClusterDTO[];
@@ -23,6 +24,8 @@ interface ClusterMergingDialogProps {
 }
 
 const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, setClusters, dialogVisibility, setDialogVisibility, networks, playlists}) => {
+
+    const toastRef = useRef<Toast>(null);
 
     const [selectedCluster1, setSelectedCluster1] = useState<ClusterDTO | null>(null);
     const [selectedCluster2, setSelectedCluster2] = useState<ClusterDTO | null>(null);
@@ -103,10 +106,26 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                     clusterData,
                 ]);
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Clusters Merged',
+                        detail: `Clusters were merged successfully. The merged cluster is "${clusterData.name}"`,
+                        life: 3000
+                    });
+                }
+
             } catch (error : any) {
                 console.error("Error merging clusters " + error);
 
-                // TODO: toast error message
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Cluster Merge Failed',
+                        detail: 'There was an error while merging the clusters.',
+                        life: 3000
+                    });
+                }
             }
         } else {  // manual merge
             try {
@@ -123,7 +142,7 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                         .filter((id): id is number => id !== undefined),
                 }
 
-                const clusterData = await clusterController.mergeClusters({id1: selectedCluster1.id!, id2: selectedCluster2.id!, clusterDTO: mergedCluster}, {withCredentials: true}).then(response => response.data);
+                const clusterData = await clusterController.mergeClusters({id1: selectedCluster1.id!, id2: selectedCluster2.id!, clusterCreateDTO: mergedCluster}, {withCredentials: true}).then(response => response.data);
 
                 // update local state
                 setClusters((prevClusters) => [
@@ -133,11 +152,27 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                     clusterData,
                 ]);
 
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'success',
+                        summary: 'Clusters Merged',
+                        detail: `Clusters were merged successfully. The merged cluster is "${clusterData.name}"`,
+                        life: 3000
+                    });
+                }
+
 
             } catch (error : any) {
                 console.error("Error merging clusters " + error);
 
-                // TODO: toast message
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Cluster Merge Failed',
+                        detail: 'There was an error while merging the clusters.',
+                        life: 3000
+                    });
+                }
             }
         }
 
@@ -304,6 +339,8 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                 </div>
 
             </Dialog>
+
+            <Toast ref={toastRef} />
         </>
     )
 }
