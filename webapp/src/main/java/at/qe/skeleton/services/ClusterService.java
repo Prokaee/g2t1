@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -119,12 +120,18 @@ public class ClusterService {
         Cluster intoCluster = commonService.loadCluster(id1, AccessControlOperation.UPDATE);
         Cluster fromCluster = commonService.loadCluster(id2, AccessControlOperation.UPDATE);
 
-        result.getRooms().forEach(room -> room.setCluster(result));
-        result.getRaspberryPis().forEach(raspberryPi -> raspberryPi.setCluster(result));
-        Cluster ret = saveCluster(result);
+        intoCluster.setPlaylist1(result.getPlaylist1() != null ? result.getPlaylist1() : intoCluster.getPlaylist1());
+        intoCluster.setPlaylist2(result.getPlaylist2() != null ? result.getPlaylist2() : intoCluster.getPlaylist2());
+        intoCluster.setName(!Objects.equals(result.getName(), "") ? result.getName() : intoCluster.getName());
+        intoCluster.setNetwork(result.getNetwork() != null ? result.getNetwork() : intoCluster.getNetwork());
+        intoCluster.getRooms().clear();
+        intoCluster.getRooms().addAll(result.getRooms());
+        intoCluster.getRaspberryPis().clear();
+        intoCluster.getRaspberryPis().addAll(result.getRaspberryPis());
+
+        Cluster ret = saveCluster(intoCluster);
 
         deleteCluster(fromCluster.getId());
-        deleteCluster(intoCluster.getId());
         return ret;
     }
 
