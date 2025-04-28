@@ -1,19 +1,32 @@
-import {useContext, useEffect, useState} from "react";
-import {ClusterControllerApi, ClusterDTO, PlaylistControllerApi, PlaylistDTO} from "../../generated-skeleton-api";
+import {useContext, useEffect, useRef, useState} from "react";
+import {
+    ClusterControllerApi,
+    ClusterDTO,
+    NetworkControllerApi, NetworkDTO,
+    PlaylistControllerApi,
+    PlaylistDTO
+} from "../../generated-skeleton-api";
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
 import EditButton from "../user-management/EditButton";
 import GroovyButton from "../widgets/GroovyButton";
 import {UserContext, useUser} from "../../Contexts/AuthenticatedUserContext";
+import {Menu} from "primereact/menu";
+import {Button} from "primereact/button";
+import ClusterMergingDialog from "./ClusterMergingDialog";
 
 const ClusterTable = () => {
 
     const [clusters, setClusters] = useState<ClusterDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
+    const [editDialogVisibility, setEditDialogVisibility] = useState<boolean>(false);
+    const [mergeDialogVisibility, setMergeDialogVisibility] = useState<boolean>(false);
     const [isNewCluster, setIsNewCluster] = useState<boolean>(false);
     const [selectedCluster, setSelectedCluster] = useState<ClusterDTO | null>(null);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
+    const [availableNetworks, setAvailableNetworks] = useState<NetworkDTO[]>([]);
+
+    const menuRef = useRef<Menu>(null);
 
     // Get the current user from the context
     const { getCurrentUser } = useUser();
@@ -39,6 +52,27 @@ const ClusterTable = () => {
         }
 
         fetchClusters();
+    }, []);
+
+    /**
+     * Fetch available networks from the backend.
+     */
+    useEffect(() => {
+        const fetchAvailableNetworks = async () => {
+            setLoading(true);
+            try {
+                const networkController = new NetworkControllerApi();
+                const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
+                setAvailableNetworks(networkData);
+                console.log("Networks:", networkData);
+            } catch (error : any) {
+                console.error("Error fetching networks " + error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchAvailableNetworks();
     }, []);
 
 
@@ -69,6 +103,32 @@ const ClusterTable = () => {
         return playlist ? playlist.title ?? '' : '';
     };
 
+    const items = [
+        {
+            label: 'New cluster',
+            icon: 'pi pi-plus',
+            command: () => {
+                setSelectedCluster(null);
+                setIsNewCluster(true);
+                setEditDialogVisibility(true);
+            }
+        },
+        {
+            label: 'Merge',
+            icon: 'pi pi-arrow-down-left-and-arrow-up-right-to-center',
+            command: () => {
+                setMergeDialogVisibility(true);
+            }
+        },
+        {
+            label: 'Split',
+            icon: 'pi pi-arrow-up-right-and-arrow-down-left-from-center',
+            command: () => {
+                console.log('splitting clusters ...');
+            }
+        }
+    ];
+
     return (
         <div className="cluster-table-wrapper">
             <DataTable
@@ -85,34 +145,58 @@ const ClusterTable = () => {
                     <EditButton key={cluster.id} onClick={() => {
                         setSelectedCluster(cluster);
                         setIsNewCluster(false);
-                        setDialogVisibility(true);
+                        setEditDialogVisibility(true);
                     }} />,
                 ])}
                 topLeft={
-                    <GroovyButton
-                        inner="+"
-                        onClick={() => {
-                            setSelectedCluster(null);
-                            setIsNewCluster(true);
-                            setDialogVisibility(true);
-                        }}
-                        style={{ height: '25px'}}
-                    />
+                    <>
+                        <Menu model={items} popup ref={menuRef} />
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            className="custom-button"
+                            onClick={(event) => menuRef.current?.toggle(event)}
+                            style={{
+                                backgroundColor: 'white',
+                                borderColor: '#ddd',
+                                color: '#333',
+                                padding: '8px',
+                                width: '40px',
+                                height: '40px',
+                                borderRadius: '4px',
+                            }}
+                        />
+                    </>
                 }
                 filterable={true}
             />
 
             {/* Cluster dialog for creating/editing clusters */}
             <ClusterDialog
-                dialogVisibility={dialogVisibility}
-                setDialogVisibility={setDialogVisibility}
+                dialogVisibility={editDialogVisibility}
+                setDialogVisibility={setEditDialogVisibility}
                 clusters={clusters}
                 setClusters={setClusters}
                 selectedCluster={selectedCluster}
                 isNewCluster={isNewCluster}
                 playlists={playlists}
                 user={user}
+                availableNetworks={availableNetworks}
+                setAvailableNetworks={setAvailableNetworks}
             />
+
+            {/* dialog for splitting clusters */}
+
+            {/* dialog for merging clusters */}
+            <ClusterMergingDialog
+                clusters={clusters}
+                dialogVisibility={mergeDialogVisibility}
+                setDialogVisibility={setMergeDialogVisibility}
+                networks={availableNetworks}
+                playlists={playlists}
+                setClusters={setClusters}
+            />
+
+
 
         </div>
     )
