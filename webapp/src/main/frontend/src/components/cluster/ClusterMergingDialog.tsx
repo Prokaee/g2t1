@@ -35,6 +35,19 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
     const [availableRooms, setAvailableRooms] = useState<RoomDTO[]>([]);
     const [selectedRooms, setSelectedRooms] = useState<RoomDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [reSync, setReSync] = useState<boolean>(false);
+
+    useEffect(() => {
+        setSelectedCluster1(null);
+        setSelectedCluster2(null);
+        setName("");
+        setSelectedNetwork(null);
+        setPlaylist1(null);
+        setPlaylist2(null);
+        setSelectedRaspberryPis([]);
+        setSelectedRooms([]);
+        setAvailableRaspberryPis([]);
+    }, [reSync]);
 
     useEffect(() => {
         const fetchRoomsAndRaspberryPis = async () => {
@@ -69,6 +82,7 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
 
     const handleCancel = () => {
         setDialogVisibility(false);
+        setReSync(!reSync);
     }
 
     const handleSave = async () => {
@@ -97,7 +111,7 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
         } else {  // manual merge
             try {
                 const mergedCluster : ClusterCreateDTO = {
-                    name: name !== "" ? name : undefined,
+                    name: name,
                     network: selectedNetwork.id,
                     playlist1: playlist1.id,
                     playlist2: playlist2.id,
@@ -127,17 +141,8 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
             }
         }
 
-
-        // TODO: reset selected variables
-        setSelectedCluster1(null);
-        setSelectedCluster2(null);
-        setName("");
-        setSelectedNetwork(null);
-        setPlaylist1(null);
-        setPlaylist2(null);
-        setSelectedRaspberryPis([]);
-        setSelectedRooms([]);
-        setAvailableRaspberryPis([]);
+        setReSync(!reSync);
+        setDialogVisibility(false);
     }
 
     /**
@@ -212,7 +217,7 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                     <InputText
                         id="clusterName"
                         value={name}
-                        placeholder="Cluster Name (optional)"
+                        placeholder="Cluster Name"
                         onChange={(e) => setName(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
@@ -279,6 +284,7 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                         className="w-full"
                         optionLabel="name"
                         filter
+                        loading={loading}
                     />
                 </div>
 
@@ -293,9 +299,9 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                         className="w-full"
                         optionLabel="generatedId"
                         filter
+                        loading={loading}
                     />
                 </div>
-
 
             </Dialog>
         </>
