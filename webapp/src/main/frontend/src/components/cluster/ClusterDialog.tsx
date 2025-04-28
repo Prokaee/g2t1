@@ -27,10 +27,12 @@ interface RoomDialogProps {
     isNewCluster: boolean;
     playlists: PlaylistDTO[];
     user: UserxDTO;
+    availableNetworks: NetworkDTO[];
+    setAvailableNetworks: React.Dispatch<React.SetStateAction<NetworkDTO[]>>;
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user }) => {
+    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -38,7 +40,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     const [reSync, setReSync] = useState<boolean>(false);
     const [playlist1, setPlaylist1] = useState<PlaylistDTO | null>(null);
     const [playlist2, setPlaylist2] = useState<PlaylistDTO | null>(null);
-    const [availableNetworks, setAvailableNetworks] = useState<NetworkDTO[]>([]);
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
@@ -62,27 +63,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         }
     }, [selectedCluster, reSync]);
 
-
-    /**
-     * Fetch available networks from the backend.
-     */
-    useEffect(() => {
-        const fetchAvailableNetworks = async () => {
-            setLoading(true);
-            try {
-                const networkController = new NetworkControllerApi();
-                const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
-                setAvailableNetworks(networkData);
-                console.log("Networks:", networkData);
-            } catch (error : any) {
-                console.error("Error fetching networks " + error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchAvailableNetworks();
-    }, []);
 
     /**
      * Fetch raspberry pis and rooms for selected cluster
