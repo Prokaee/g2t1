@@ -124,10 +124,20 @@ public class ClusterService {
         intoCluster.setPlaylist2(result.getPlaylist2() != null ? result.getPlaylist2() : intoCluster.getPlaylist2());
         intoCluster.setName(!Objects.equals(result.getName(), "") ? result.getName() : intoCluster.getName());
         intoCluster.setNetwork(result.getNetwork() != null ? result.getNetwork() : intoCluster.getNetwork());
-        intoCluster.getRooms().clear();
-        intoCluster.getRooms().addAll(result.getRooms());
-        intoCluster.getRaspberryPis().clear();
-        intoCluster.getRaspberryPis().addAll(result.getRaspberryPis());
+
+        if (result.getRooms().isEmpty()) {
+            intoCluster.getRooms().addAll(fromCluster.getRooms());
+        } else {
+            intoCluster.getRooms().clear();
+            intoCluster.getRooms().addAll(result.getRooms());
+        }
+
+        if (result.getRaspberryPis().isEmpty()) {
+            intoCluster.getRaspberryPis().addAll(fromCluster.getRaspberryPis());
+        } else {
+            intoCluster.getRaspberryPis().clear();
+            intoCluster.getRaspberryPis().addAll(result.getRaspberryPis());
+        }
 
         Cluster ret = saveCluster(intoCluster);
 
