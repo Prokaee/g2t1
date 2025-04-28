@@ -1,7 +1,7 @@
 package at.qe.skeleton.tests.LoggerTests;
 
-import at.qe.skeleton.logger.LogAspect;
-import at.qe.skeleton.logger.LogService;
+import at.qe.skeleton.monitors.interceptors.oldLogger;
+import at.qe.skeleton.monitors.logger.LogService;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.PlaylistVisibility;
 import at.qe.skeleton.services.PlaylistService;
@@ -22,7 +22,7 @@ import java.util.Set;
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class LoggerTest {
     @Autowired
-    private LogAspect logAspect;
+    private oldLogger oldLogger;
     @Autowired
     private LogService logService;
     @Autowired
