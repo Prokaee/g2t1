@@ -148,7 +148,7 @@ INSERT INTO network_user (NETWORK_ID, USERX_ID) VALUES
 
 
 -- insert clusters into CLUSTER table
-INSERT INTO cluster (TIMED_PLAYBACK_START, CREATED_BY_ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
+INSERT INTO cluster (CREATED_BY_ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
                                                                                                             (NULL, 2, 1, 1, 2, 'Morning Vibes'),
                                                                                                             ('08:00:00', 2, 2, 3, 4, 'Workout Motivation'),
                                                                                                             ('18:30:00', 2, 3, 5, 6, 'Chill Evening'),
