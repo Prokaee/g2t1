@@ -14,6 +14,8 @@ import {UserContext, useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import ClusterMergingDialog from "./ClusterMergingDialog";
+import ClusterSplittingDialog from "./ClusterSplittingDialog";
+import networks from "../../views/Networks";
 
 const ClusterTable = () => {
 
@@ -21,6 +23,7 @@ const ClusterTable = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [editDialogVisibility, setEditDialogVisibility] = useState<boolean>(false);
     const [mergeDialogVisibility, setMergeDialogVisibility] = useState<boolean>(false);
+    const [splitDialogVisibility, setSplitDialogVisibility] = useState<boolean>(false);
     const [isNewCluster, setIsNewCluster] = useState<boolean>(false);
     const [selectedCluster, setSelectedCluster] = useState<ClusterDTO | null>(null);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
@@ -97,12 +100,20 @@ const ClusterTable = () => {
         fetchPlaylists();
     }, []);
 
+    /**
+     * Helper function to find the name of a playlist based on its ID.
+     * @param playlistId - The ID of the playlist.
+     * @returns The playlist name, or an empty string if not found.
+     */
     const findPlaylistName = (playlistId?: number) => {
         if (!playlistId) return '';
         const playlist = playlists.find(p => p.id === playlistId);
         return playlist ? playlist.title ?? '' : '';
     };
 
+    /**
+     * Menu items for creating a new cluster, merging clusters, and splitting clusters.
+     */
     const items = [
         {
             label: 'New cluster',
@@ -124,7 +135,7 @@ const ClusterTable = () => {
             label: 'Split',
             icon: 'pi pi-arrow-up-right-and-arrow-down-left-from-center',
             command: () => {
-                console.log('splitting clusters ...');
+                setSplitDialogVisibility(true);
             }
         }
     ];
@@ -195,6 +206,16 @@ const ClusterTable = () => {
                 playlists={playlists}
                 setClusters={setClusters}
             />
+
+            {/* dialog for splitting clusters */}
+            <ClusterSplittingDialog
+                clusters={clusters}
+                setClusters={setClusters}
+                dialogVisibility={splitDialogVisibility}
+                setDialogVisibility={setSplitDialogVisibility}
+                networks={availableNetworks}
+                playlists={playlists}
+                />
 
 
 

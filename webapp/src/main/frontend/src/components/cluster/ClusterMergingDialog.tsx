@@ -40,6 +40,9 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
     const [loading, setLoading] = useState<boolean>(false);
     const [reSync, setReSync] = useState<boolean>(false);
 
+    /**
+     * Reset form fields when the dialog is reopened
+     */
     useEffect(() => {
         setSelectedCluster1(null);
         setSelectedCluster2(null);
@@ -52,6 +55,9 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
         setAvailableRaspberryPis([]);
     }, [reSync]);
 
+    /**
+     * Fetch Raspberry Pis and Rooms once both clusters are selected
+     */
     useEffect(() => {
         const fetchRoomsAndRaspberryPis = async () => {
             setLoading(true);
@@ -83,11 +89,17 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
         fetchRoomsAndRaspberryPis();
     }, [selectedCluster1, selectedCluster2]);
 
+    /**
+     * Cancel button handler: close dialog and reset state
+     */
     const handleCancel = () => {
         setDialogVisibility(false);
         setReSync(!reSync);
     }
 
+    /**
+     * Save (merge) handler: performs auto or manual merge depending on optional fields
+     */
     const handleSave = async () => {
         const clusterController = new ClusterControllerApi();
 
@@ -238,105 +250,108 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
                     />
                 </div>
 
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <p>Note: if no optional attributes are selected an auto-merge will be performed into selected cluster 1 </p>
-                </div>
+                {selectedCluster1 && selectedCluster2 && (
+                    <>
+                        {/* optional attributes */}
+                        <hr />
 
-                {/* optional attributes */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <p>Note: If you do not select any optional attributes (like network, playlists, rooms, or Raspberry Pis), an automatic merge will be performed, and the selected cluster 1 will be the target for the merge. This means that the information from cluster 2 will be merged into cluster 1 without additional customization.</p>
+                        </div>
 
-                <hr />
+                        {/* Input field for merged cluster name */}
+                        <div className="p-field">
+                            <h3>Cluster name (optional)</h3>
+                            <InputText
+                                id="clusterName"
+                                value={name}
+                                placeholder="Cluster Name"
+                                onChange={(e) => setName(e.target.value)}
+                                autoFocus
+                                style={{ width: "100%", marginBottom: "10px" }}
+                            />
+                        </div>
 
-                {/* Input field for merged cluster name */}
-                <div className="p-field">
-                    <h3>Cluster name (optional)</h3>
-                    <InputText
-                        id="clusterName"
-                        value={name}
-                        placeholder="Cluster Name"
-                        onChange={(e) => setName(e.target.value)}
-                        autoFocus
-                        style={{ width: "100%", marginBottom: "10px" }}
-                    />
-                </div>
+                        {/* Dropdown to select network */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Selected Network (optional) </h3>
+                            <Dropdown
+                                id="network"
+                                value={selectedNetwork}
+                                options={networks}
+                                onChange={(e) => setSelectedNetwork(e.value)}
+                                placeholder="Select network"
+                                className="w-full"
+                                optionLabel="name"
+                                emptyMessage="Create a network first"
+                                filter
+                            />
+                        </div>
 
-                {/* Dropdown to select network */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Selected Network (optional) </h3>
-                    <Dropdown
-                        id="network"
-                        value={selectedNetwork}
-                        options={networks}
-                        onChange={(e) => setSelectedNetwork(e.value)}
-                        placeholder="Select network"
-                        className="w-full"
-                        optionLabel="name"
-                        emptyMessage="Create a network first"
-                        filter
-                    />
-                </div>
+                        {/* Dropdown to select playlist 1 */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Select default Playlist 1 (optional)</h3>
+                            <Dropdown
+                                id="playlist1"
+                                value={playlist1}
+                                options={playlists}
+                                onChange={(e) => setPlaylist1(e.value)}
+                                placeholder="Select default Playlist 1"
+                                className="w-full"
+                                optionLabel="title"
+                                emptyMessage="Create a playlist first"
+                                filter
+                            />
+                        </div>
 
-                {/* Dropdown to select playlist 1 */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Select default Playlist 1 (optional)</h3>
-                    <Dropdown
-                        id="playlist1"
-                        value={playlist1}
-                        options={playlists}
-                        onChange={(e) => setPlaylist1(e.value)}
-                        placeholder="Select default Playlist 1"
-                        className="w-full"
-                        optionLabel="title"
-                        emptyMessage="Create a playlist first"
-                        filter
-                    />
-                </div>
+                        {/* Dropdown to select playlist 2 */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Select default Playlist 2 (optional)</h3>
+                            <Dropdown
+                                id="playlist2"
+                                value={playlist2}
+                                options={playlists}
+                                onChange={(e) => setPlaylist2(e.value)}
+                                placeholder="Select default Playlist 2"
+                                className="w-full"
+                                optionLabel="title"
+                                emptyMessage="Create a playlist first"
+                                filter
+                                invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
+                            />
+                        </div>
 
-                {/* Dropdown to select playlist 2 */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Select default Playlist 2 (optional)</h3>
-                    <Dropdown
-                        id="playlist2"
-                        value={playlist2}
-                        options={playlists}
-                        onChange={(e) => setPlaylist2(e.value)}
-                        placeholder="Select default Playlist 2"
-                        className="w-full"
-                        optionLabel="title"
-                        emptyMessage="Create a playlist first"
-                        filter
-                        invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
-                    />
-                </div>
+                        {/* Dropdown to select rooms to merge */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Select Rooms (optional) </h3>
+                            <MultiSelect
+                                options={availableRooms}
+                                value={selectedRooms}
+                                onChange={(e) => setSelectedRooms(e.value)}
+                                placeholder="Select Rooms"
+                                className="w-full"
+                                optionLabel="name"
+                                filter
+                                loading={loading}
+                            />
+                        </div>
 
-                {/* Dropdown to select rooms to merge */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Select Rooms (optional) </h3>
-                    <MultiSelect
-                        options={availableRooms}
-                        value={selectedRooms}
-                        onChange={(e) => setSelectedRooms(e.value)}
-                        placeholder="Select Rooms"
-                        className="w-full"
-                        optionLabel="name"
-                        filter
-                        loading={loading}
-                    />
-                </div>
-
-                {/* Dropdown to select raspberry pis to merge */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Select Raspberry Pis (optional) </h3>
-                    <MultiSelect
-                        options={availableRaspberryPis}
-                        value={selectedRaspberryPis}
-                        onChange={(e) => setSelectedRaspberryPis(e.value)}
-                        placeholder="Select Raspberry Pis"
-                        className="w-full"
-                        optionLabel="generatedId"
-                        filter
-                        loading={loading}
-                    />
-                </div>
+                        {/* Dropdown to select raspberry pis to merge */}
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Select Raspberry Pis (optional) </h3>
+                            <MultiSelect
+                                options={availableRaspberryPis}
+                                value={selectedRaspberryPis}
+                                onChange={(e) => setSelectedRaspberryPis(e.value)}
+                                placeholder="Select Raspberry Pis"
+                                className="w-full"
+                                optionLabel="generatedId"
+                                filter
+                                loading={loading}
+                            />
+                        </div>
+                    </>
+                )}
 
             </Dialog>
 
