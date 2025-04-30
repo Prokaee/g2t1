@@ -80,7 +80,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   )
   private Set<Playlist> savedPlaylists = new HashSet<>();
 
-  boolean enabled;
+  private LocalDateTime lastCheckedNotifications;
+  private boolean enabled;
   
   @Override
   public boolean isAccountNonExpired() {

@@ -2,6 +2,7 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
+import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -16,11 +18,15 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 @SpringBootTest()
 @WebAppConfiguration
+@Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 public class ClusterServiceIntegrationTest {
     
@@ -36,10 +42,6 @@ public class ClusterServiceIntegrationTest {
     @Autowired
     NetworkRepository networkRepository;
 
-    private Network network;
-    private Cluster cluster1;
-    private Cluster cluster2;
-    private Cluster cluster3;
     @Autowired
     private UserxRepository userxRepository;
     @Autowired
@@ -51,39 +53,7 @@ public class ClusterServiceIntegrationTest {
 
     @BeforeEach
     public void setUp() {
-        network = new Network();
-        network.setName("Network");
-        networkRepository.save(network);
 
-        Building building = new Building();
-        building.setName("Building");
-        buildingRepository.save(building);
-
-        Room room = new Room();
-        room.setName("Room");
-        room.setBuilding(building);
-        roomRepository.save(room);
-
-        RaspberryPi raspberryPi = new RaspberryPi();
-        raspberryPiRepository.save(raspberryPi);
-
-        cluster1 = new Cluster();
-        cluster1.setName("Zillertaler Trachtenwelt");
-        cluster1.setNetwork(network);
-        cluster1.getRooms().add(room);
-        cluster1.getRaspberryPis().add(raspberryPi);
-
-        cluster2 = new Cluster();
-        cluster2.setName("Fahrstuhlsystem");
-        cluster2.setNetwork(network);
-
-        cluster3 = new Cluster();
-        cluster3.setName("Bedroom");
-        cluster3.setNetwork(network);
-
-        clusterRepository.save(cluster1);
-        clusterRepository.save(cluster2);
-        clusterRepository.save(cluster3);
     }
 
     @Test
@@ -103,9 +73,9 @@ public class ClusterServiceIntegrationTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllClustersByNetwork() {
-        Set<Cluster> clusters = clusterService.getAllClustersByNetwork(network.getId());
+        Set<Cluster> clusters = clusterService.getAllClustersByNetwork(1L);
 
-        Assertions.assertEquals(3, clusters.size());
+        Assertions.assertEquals(2, clusters.size());
         Assertions.assertNotNull(clusters);
     }
 
@@ -122,16 +92,15 @@ public class ClusterServiceIntegrationTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllClustersByUser() {
         Userx userx = commonService.getAuthenticatedUser();
-        userx.getNetworks().add(network);
-        network.getUsers().add(userx);
-
-        userx = userxRepository.save(userx);
-        network = networkRepository.save(network);
 
         Set<Cluster> clusters = clusterService.getAllClustersByUser(userx.getId());
 
-        Assertions.assertEquals(3, clusters.size());
         Assertions.assertNotNull(clusters);
+        Assertions.assertEquals(2, clusters.size());
+        for (Cluster cluster : clusters) {
+            Network network = commonService.loadNetwork(cluster.getNetwork().getId());
+            Assertions.assertTrue(network.getUsers().contains(userx));
+        }
     }
 
     @Test
@@ -171,10 +140,10 @@ public class ClusterServiceIntegrationTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterCreate() {
-
+        clusterRepository.deleteAll();
         Cluster newCluster = new Cluster();
         newCluster.setName("Zillertaler Trachtenwelten II.");
-        newCluster.setNetwork(network);
+        newCluster.setNetwork(commonService.loadNetwork(1L));
 
         clusterService.saveCluster(newCluster);
 
@@ -248,7 +217,7 @@ public class ClusterServiceIntegrationTest {
 
         Cluster clusterNullId = new Cluster();
         clusterNullId.setId(null);
-        clusterNullId.setNetwork(network);
+        clusterNullId.setNetwork(commonService.loadNetwork(1L));
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> clusterService.deleteCluster(clusterNullId)
         );
@@ -258,5 +227,164 @@ public class ClusterServiceIntegrationTest {
         Assertions.assertThrows(
                 IllegalStateException.class, () -> clusterService.deleteCluster(clusterNullNetwork)
         );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateEcoMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.activateEcoMode(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(Room::isEcoModeEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateEcoMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.deactivateEcoMode(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().noneMatch(Room::isEcoModeEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateTimedPlayback() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.activateTimedPlayback(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(Room::isTimedPlaybackEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateTimedPlayback() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.deactivateTimedPlayback(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().noneMatch(Room::isTimedPlaybackEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testActivateNightMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.activateNightMode(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(Room::getNightModeEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testDeactivateNightMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.deactivateNightMode(cluster.getId());
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().noneMatch(Room::getNightModeEnabled));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testConfigureEcoMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.configureEcoMode(cluster.getId(), Duration.ofMinutes(5));
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(room -> room.getEcoModeCooldown().equals(Duration.ofMinutes(5))));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testConfigureTimedPlayback() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.configureTimedPlayback(cluster.getId(), LocalTime.of(12, 30, 0));
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(room -> room.getTimedPlaybackStart().equals(LocalTime.of(12, 30, 0))));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testConfigureNightMode() {
+        Set<Cluster> clusters = clusterService.getAllClusters();
+
+        for (Cluster cluster : clusters) {
+            clusterService.configureNightMode(cluster.getId(), LocalTime.of(20, 0, 0), LocalTime.of(6, 0, 0));
+            cluster = commonService.loadCluster(cluster.getId());
+            Assertions.assertTrue(cluster.getRooms().stream().allMatch(room ->
+                    room.getStartTime().equals(LocalTime.of(20, 0, 0)) && room.getEndTime().equals(LocalTime.of(6, 0, 0))));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testAutoMergeException() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.autoMergeClusters(1L, null)
+        );
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.autoMergeClusters(null, 2L)
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testMergeException() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, 2L, null)
+        );
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, null, new Cluster())
+        );
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(null, 2L, new Cluster())
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testSplitException() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.splitCluster(null, new Cluster())
+        );
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> clusterService.splitCluster(1L, null)
+        );
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testSplitClusters() {
+        Cluster toBeSplit = commonService.loadCluster(1L);
+        Cluster splitTo = new Cluster();
+        splitTo.setNetwork(commonService.loadNetwork(1L));
+        splitTo.setRooms(Set.of(commonService.loadRoom(1L)));
+        Cluster result = clusterService.splitCluster(toBeSplit.getId(), splitTo);
+
+        Assertions.assertEquals(toBeSplit.getId(), result.getId());
+        Assertions.assertEquals(toBeSplit.getName(), result.getName());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(2L)), result.getRooms());
     }
 }

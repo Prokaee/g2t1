@@ -24,4 +24,9 @@ public class NetworkLogger implements Logger<Network> {
         LogEvent logEvent = logService.createLogEvent(joinPoint, LogEventType.UPDATED, network);
         logService.info(logEvent.getMessage());
     }
+
+    public void logDelete(JoinPoint joinPoint, Network network) {
+        LogEvent logEvent = logService.createLogEvent(joinPoint, LogEventType.DELETED, network);
+        logService.info(logEvent.getMessage());
+    }
 }

@@ -46,6 +46,7 @@ values
 
 insert into network_user(network_id, userx_id)
 VALUES (1, 2000),
+       (1, 1000),
        (1, 3000);
 
 ALTER TABLE room ALTER COLUMN id RESTART WITH 100;
