@@ -169,12 +169,13 @@ public class ClusterService {
         if (id == null || splitCluster == null) {
             throw new IllegalArgumentException("Id and Cluster cannot be null");
         }
-        saveCluster(splitCluster);
+        Cluster newCluster = saveCluster(splitCluster);
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
 
         cluster.getRooms().removeAll(splitCluster.getRooms());
         cluster.getRaspberryPis().removeAll(splitCluster.getRaspberryPis());
-        return saveCluster(cluster);
+        saveCluster(cluster);
+        return newCluster;
     }
 
     public void activateEcoMode(Long id) {
