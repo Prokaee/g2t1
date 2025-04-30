@@ -31,22 +31,30 @@ BLECharacteristic mediaControlPointOpcodesSupportedChar(MEDIA_CONTROL_POINT_OPCO
 
 
 //BLE Setting for Night/Eco/Timed playback Modes 
-const char* MODE_SERVICE_UUID = "00001849-0000-1000-8000-00805F9B34FB"; // Mode Service UUID
-const char* NIGHT_MODE_STATUS_UUID = "00002B9B-0000-1000-8000-00805F9B34FB"; // Night Mode Characteristic UUID - indicates if night mode is toggled locally or not
-const char* NIGHT_MODE_IS_NIGHTTIME_UUID = "00002B9A-0000-1000-8000-00805F9B34FB"; // Nightmode istime Characteristic UUID - indicates if night mode is actually active or not (current time is in the night mode time range)
-const char* NIGHT_MODE_START_UUID = "00002B9C-0000-1000-8000-00805F9B34FB"; // Nightmode starttime Characteristic UUID
-const char* NIGHT_MODE_END_UUID = "00002B9D-0000-1000-8000-00805F9B34FB"; // Nightmode endtime Characteristic UUID
+const char* MODE_SERVICE_UUID = "c5bfa5a2-c16b-4bae-813d-13c323e0eff0"; // Mode Service UUID
+const char* NIGHT_MODE_STATUS_UUID = "c4adea7b-98b7-4e40-9de9-aea8b736b6e5"; // Night Mode Characteristic UUID - indicates if night mode is toggled locally or not
+const char* NIGHT_MODE_IS_NIGHTTIME_UUID = "544a8bab-0ea9-4ba5-885d-f1904b078b70"; // Nightmode istime Characteristic UUID - indicates if night mode is actually active or not (current time is in the night mode time range)
+const char* NIGHT_MODE_START_UUID = "b06d21c7-26c7-4928-8e0a-d5885d195b3c"; // Nightmode starttime Characteristic UUID
+const char* NIGHT_MODE_END_UUID = "d9110425-306b-4477-bd9a-2d4e9c7511a1"; // Nightmode endtime Characteristic UUID
+const char* ECO_MODE_STATUS_UUID = "5629efbe-aacb-442a-a109-2228cc56cb5c"; // Eco Mode Characteristic UUID - indicates if eco mode is toggled locally or not
+const char* ECO_MODE_SENSOR_TIMEOUT_UUID = "d731605c-3388-41b4-83a3-f7e83a78099a"; // Eco Mode Sensor Interval Characteristic UUID - indicates the interval for the sensor to check for motion in eco mode
+const char* ECO_MODE_SENSOR_VALUE_UUID = "cb157d91-dd70-4a4b-8603-fe96a27bb927"; // Eco Mode Sensor Value Characteristic UUID - indicates the value of the sensor in eco mode
 
 BLEService modeService(MODE_SERVICE_UUID); // Create the Mode Service
 BLECharacteristic nightModeStatusChar(NIGHT_MODE_STATUS_UUID, BLERead | BLEWrite | BLENotify, 1); // Night Mode Status Characteristic - Type: Boolean
 BLECharacteristic nightModeIsNighttimeChar(NIGHT_MODE_IS_NIGHTTIME_UUID, BLERead | BLEWrite, 1); // Night Mode Is Nighttime Characteristic - Type: Boolean
 BLECharacteristic nightModeStartChar(NIGHT_MODE_START_UUID, BLERead | BLEWrite, 4); // Night Mode Start Time Characteristic - Type: signed Integer - Displaytime in minutes
 BLECharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite, 4); // Night Mode End Time Characteristic - Type: signed Integer - Displaytime in minutes
-
+BLECharacteristic ecoModeStatusChar(ECO_MODE_STATUS_UUID, BLERead | BLEWrite, 1); // Eco Mode Status Characteristic - Type: Boolean
+BLEUnsignedIntCharacteristic ecoModeSensorTimeoutChar(ECO_MODE_SENSOR_TIMEOUT_UUID, BLERead | BLEWrite); // Eco Mode Sensor Timeout Characteristic - Type: signed Integer - Displaytime in ms
+BLECharacteristic ecoModeSensorValueChar(ECO_MODE_SENSOR_VALUE_UUID, BLERead | BLENotify, 1); // Eco Mode Sensor Value Characteristic - Type: signed Integer - Displaytime in ms
 BLEDescriptor nightModeStatusDescriptor("2901", "Night Mode Status"); // Night Mode Status Descriptor - Type: String
 BLEDescriptor nightModeIsNighttimeDescriptor("2901", "Night Mode Is Nighttime"); // Night Mode Is Nighttime Descriptor - Type: String
 BLEDescriptor nightModeStartDescriptor("2901", "Night Mode Start Time"); // Night Mode Start Time Descriptor - Type: String
 BLEDescriptor nightModeEndDescriptor("2901", "Night Mode End Time"); // Night Mode End Time Descriptor - Type: String
+BLEDescriptor ecoModeStatusDescriptor("2901", "Eco Mode Status"); // Eco Mode Status Descriptor - Type: String
+BLEDescriptor ecoModeSensorTimeoutDescriptor("2901", "Eco Mode Sensor Timeout"); // Eco Mode Sensor Timeout Descriptor - Type: String
+BLEDescriptor ecoModeSensorValueDescriptor("2901", "Eco Mode Sensor Value"); // Eco Mode Sensor Value Descriptor - Type: String
 
 
 // Pin definitions
@@ -63,7 +71,7 @@ BLEDescriptor nightModeEndDescriptor("2901", "Night Mode End Time"); // Night Mo
 
 // Timing constants
 #define DEBOUNCE_DELAY 50
-#define MOTION_REFRESH_INTERVAL 200
+#define MOTION_REFRESH_INTERVAL 750
 
 
 // Global variables
@@ -72,6 +80,8 @@ String padding  = "                "; // Padding for LCD display
 bool lastMotionState = false;
 unsigned long lastDebounceTime[5] = {0, 0, 0, 0, 0};
 unsigned long lastMotionUpdate = 0;
+unsigned long sensorTimeoutTimer = 0; // Sensor timeout for eco mode
+bool isMotionTimout = false; // Flag for motion timeout
 bool isEcoMode = false; // Flag for Eco Mode
 bool isNightMode = false; // Flag for Night Mode
 bool isNightTime = false; // Flag for Night Time
@@ -94,6 +104,7 @@ void handleButtonAction(int buttonIndex);
 void handleMediaControl();
 void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow);
 void checkForWrites();
+void handleSensor();
 
 // Button indexes
 enum ButtonIndex {
@@ -149,7 +160,9 @@ void setup() {
   mscService.addCharacteristic(contentControlIdChar); // Add the content control ID characteristic
   mscService.addCharacteristic(mediaControlPointChar); // Add the media control point characteristic
   mscService.addCharacteristic(mediaControlPointOpcodesSupportedChar); // Add the media control point opcodes supported characteristic
+ 
   BLE.addService(mscService); // Add the service to the BLE stack
+
 
 
   BLE.setAdvertisedService(modeService); // Set the advertised service
@@ -157,10 +170,17 @@ void setup() {
   modeService.addCharacteristic(nightModeStartChar); // Add the night mode start time characteristic
   modeService.addCharacteristic(nightModeEndChar); // Add the night mode end time characteristic
   modeService.addCharacteristic(nightModeIsNighttimeChar); // Add the night mode is nighttime characteristic
+  modeService.addCharacteristic(ecoModeStatusChar); // Add the eco mode status characteristic
+  modeService.addCharacteristic(ecoModeSensorTimeoutChar); // Add the eco mode sensor timeout characteristic
+  modeService.addCharacteristic(ecoModeSensorValueChar); // Add the eco mode sensor value characteristic
+
   nightModeStatusChar.addDescriptor(nightModeStatusDescriptor); // Add the night mode status descriptor
   nightModeStartChar.addDescriptor(nightModeStartDescriptor); // Add the night mode start time descriptor
   nightModeEndChar.addDescriptor(nightModeEndDescriptor); // Add the night mode end time descriptor
   nightModeIsNighttimeChar.addDescriptor(nightModeIsNighttimeDescriptor); // Add the night mode is nighttime descriptor
+  ecoModeStatusChar.addDescriptor(ecoModeStatusDescriptor); // Add the eco mode status descriptor
+  ecoModeSensorTimeoutChar.addDescriptor(ecoModeSensorTimeoutDescriptor); // Add the eco mode sensor timeout descriptor
+  ecoModeSensorValueChar.addDescriptor(ecoModeSensorValueDescriptor); // Add the eco mode sensor value descriptor
 
   BLE.addService(modeService); // Add the service to the BLE stack
 
@@ -199,23 +219,12 @@ void loop() {
 
       // Button handling with edge detection
       checkButtons();
-      
-      /*
-      // Motion detection with refresh interval to avoid LCD flicker
-      bool currentMotionState = digitalRead(MOTION_PIN);
-      unsigned long currentTime = millis();
-      
 
-      
-      if (currentMotionState != lastMotionState && 
-          currentTime - lastMotionUpdate > MOTION_REFRESH_INTERVAL) {
-            
-          mediaState = 0x01;
-          mediaStateChar.setValue(&mediaState, sizeof(mediaState));
 
-        lastMotionState = currentMotionState;
-        lastMotionUpdate = currentTime;
-      }*/
+      if(isEcoMode) {
+        handleSensor(); // Handle the motion sensor in eco mode
+      }
+      
 
       // Update the LCD display with the current track title
       currentTrackTitle = trackTitleChar.value();
@@ -258,6 +267,13 @@ void checkForWrites() {
     Serial.print("Night Mode Is Nighttime written: ");
     Serial.println(nightModeIsNighttimeChar.value()[0], HEX);   
     isNightTime = nightModeIsNighttimeChar.value()[0]; // Update the night time status
+  }
+
+  if(ecoModeStatusChar.written()) {
+    // Read the value of the eco mode status characteristic
+    Serial.print("Eco Mode Status written: ");
+    Serial.println(ecoModeStatusChar.value()[0], HEX);   
+    isEcoMode = ecoModeStatusChar.value()[0]; // Update the eco mode status
   }
 }
 
@@ -346,7 +362,6 @@ void handleButtonAction(int buttonIndex) {
 }
 
 
-
 void handleMediaControl() {
   // Read the operation code send from the raspberry pi
   // and set the media state accordingly
@@ -381,3 +396,34 @@ void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow) {
   lcd.setCursor(lcdCol, lcdRow);
   lcd.print(timeString);
 }
+
+void handleSensor() {
+  // Read the motion sensor value
+  bool currentMotionState = digitalRead(MOTION_PIN);
+  unsigned long currentTime = millis();
+
+  // Check if the motion state has changed and if the refresh interval has passed
+  if (currentMotionState != lastMotionState && 
+      currentTime - lastMotionUpdate > MOTION_REFRESH_INTERVAL) {
+    
+    mediaState = 0x01; // Playing 
+    mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+    lastMotionState = currentMotionState;
+    lastMotionUpdate = currentTime;
+    Serial.println("Motion detected, timout timer reset");
+    Serial.println("mediaState: Playing");
+ 
+    sensorTimeoutTimer = currentTime; // Reset the timeout timer
+    isMotionTimout = false; // Reset the motion timeout flag
+  }
+
+  // Check if the timeout has passed
+  if(!isMotionTimout && (currentTime - sensorTimeoutTimer) > ecoModeSensorTimeoutChar.value()) { 
+    isMotionTimout = true; // Set the motion timeout flag
+    mediaState = 0x02; // Paused
+    mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+    Serial.println("No motion detected, pausing playback.");
+    Serial.println("mediaState: Paused");
+  }
+}
+
