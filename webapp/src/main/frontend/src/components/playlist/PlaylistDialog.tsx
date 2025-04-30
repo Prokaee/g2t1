@@ -7,7 +7,7 @@ import {
     PlaylistControllerApi,
     PlaylistCreateDTO,
     PlaylistCreateDTOPlaylistVisibilityEnum,
-    PlaylistDTO, SongControllerApi, SongDTO
+    PlaylistDTO, SongControllerApi, SongDTO, UserxDTO
 } from "../../generated-skeleton-api";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
@@ -21,6 +21,7 @@ interface PlaylistDialogProps {
     setPlaylists: React.Dispatch<React.SetStateAction<PlaylistDTO[]>>;
     selectedPlaylist: PlaylistDTO | null;
     isNewPlaylist: boolean;
+    currentUser: UserxDTO;
 }
 
 const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
@@ -29,7 +30,8 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                                                            playlists,
                                                            setPlaylists,
                                                            selectedPlaylist,
-                                                           isNewPlaylist
+                                                           isNewPlaylist,
+                                                           currentUser
                                                        }) => {
 
     const toastRef = useRef<Toast>(null);
@@ -230,21 +232,32 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     ];
 
     /**
+     * Check if the current user has permission to edit the playlist
+     */
+    const canEditPlaylist =
+        isNewPlaylist ||
+        selectedPlaylist?.createdBy === currentUser.id ||
+        currentUser.roles?.includes("SYSTEM_ADMIN") ||
+        currentUser.roles?.includes("NET_ADMIN");
+
+    /**
      * Dialog footer with buttons for Cancel, Delete, Save/Create
      */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewPlaylist ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
-            {!isNewPlaylist && (
+            {!isNewPlaylist && canEditPlaylist && (
                 <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
             )}
-            <Button
-                label={isNewPlaylist ? "Create" : "Save"}
-                icon="pi pi-check"
-                onClick={handleSave}
-                disabled={!title || !visibility}
-                autoFocus
-            />
+            {canEditPlaylist && (
+                <Button
+                    label={isNewPlaylist ? "Create" : "Save"}
+                    icon="pi pi-check"
+                    onClick={handleSave}
+                    disabled={!title || !visibility || !(selectedSongs.length > 0)}
+                    autoFocus
+                />
+            )}
         </div>
     );
 
@@ -269,6 +282,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         onChange={(e) => setTitle(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
+                        disabled={!canEditPlaylist}
                     />
                 </div>
                 <div className="p-field">
@@ -280,6 +294,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         onChange={(e) => setVisibility(e.value)}
                         placeholder="Select Visibility"
                         style={{ width: "100%" }}
+                        disabled={!canEditPlaylist}
                     />
                 </div>
 
@@ -312,6 +327,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         filterPlaceholder="Search Songs"
                         optionLabel="title"
                         optionValue="id"
+                        disabled={!canEditPlaylist}
                     />
                 </div>
             </Dialog>

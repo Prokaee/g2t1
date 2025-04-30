@@ -5,6 +5,8 @@ import PlaylistDialog from "./PlaylistDialog";
 import {Button} from "primereact/button";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
+import {Toast} from "primereact/toast";
+import Playlists from "../../views/Playlists";
 
 interface PlaylistTableProps {
 }
@@ -18,16 +20,21 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
     const [favoritePlaylists, setFavoritePlaylists] = useState<PlaylistDTO[]>([]);
     const [showOnlyMine, setShowOnlyMine] = useState<boolean>(false);
     const [showOnlyFavorites, setShowOnlyFavorites] = useState<boolean>(false);
+    const [savedPlaylists, setSavedPlaylists] = useState<PlaylistDTO[]>([]);
 
+    // Refs for toast and menu
+    const toastRef = useRef<Toast>(null);
     const menuRef = useRef<Menu>(null);
 
     // Get the current user from the context
     const { getCurrentUser } = useUser();
     const user = getCurrentUser();
 
-
     /**
-     * Effect hook to fetch the playlists and favorite playlists when the component mounts
+     * Fetch all necessary playlist data on component mount:
+     * - All visible playlists
+     * - Favorite playlists
+     * - Saved playlists (by the current user)
      */
     useEffect(() => {
         const fetchPlaylists = async () => {
@@ -38,8 +45,11 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                 const playlistData = await playlistController.getVisiblePlaylists({withCredentials: true}).then(response => response.data);
                 // fetch all favoured playlists
                 const favoritePlaylistsData = await playlistController.favorPlaylists({withCredentials: true}).then(response => response.data);
+                // fetch all saved playlists
+                const savedPlaylistsData = await playlistController.getSavedPlaylistCollection({withCredentials: true}).then(response => response.data);
                 setPlaylists(playlistData);
                 setFavoritePlaylists(favoritePlaylistsData);
+                setSavedPlaylists(savedPlaylistsData);
             } catch (err) {
                 console.error(err);
             } finally {
@@ -81,35 +91,92 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
     };
 
     /**
-     * Saves a copy of a playlist as a new PRIVATE playlist.
-     *
-     * @param playlist - The playlist to be copied and saved as a new playlist.
+     * Save a playlist to the user's collection
      */
     const handleSavingPlaylist = async (playlist: PlaylistDTO) => {
         if (!playlist) return;
 
         try {
             const playlistController = new PlaylistControllerApi();
-            const newPlaylist : PlaylistCreateDTO = {
-                songs: playlist.Songs,
-                title : `${playlist.title}-copy`,
-                playlistVisibility: "PRIVATE"
-            }
-            const playlistData = await playlistController.createPlaylist({playlistCreateDTO: newPlaylist}, {withCredentials: true}).then((result) => result.data);
+
+            await playlistController.addPlaylistToCollection({id: playlist.id!}, {withCredentials: true});
 
             // update local state
-            setPlaylists([...playlists, playlistData]);
+            setSavedPlaylists([...savedPlaylists, playlist]);
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'success',
+                    summary: 'Playlist Saved',
+                    detail: `Playlist "${playlist.title}" has been created successfully.`,
+                    life: 3000
+                });
+            }
+
         } catch (error : any) {
             console.error("Error saving playlist" + error);
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'error',
+                    summary: 'Playlist Saving Failed',
+                    detail: 'There was an error while saving the playlist.',
+                    life: 3000
+                });
+            }
         }
     };
 
     /**
-     * Apply filters to playlists based on ownership and favorites
+     * Remove a playlist from the user's saved collection
+     */
+    const handleUnSavingPlaylist = async (playlist : PlaylistDTO) => {
+        if (!playlist) return;
+
+        try {
+            const playlistController = new PlaylistControllerApi();
+            await playlistController.removePlaylistFromCollection({id: playlist.id!}, {withCredentials: true});
+
+            // update local state
+            setSavedPlaylists(savedPlaylists.filter(saved => saved.id !== playlist.id));
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'success',
+                    summary: 'Playlist Unsaved',
+                    detail: `Playlist "${playlist.title}" has been removed from your saved playlists.`,
+                    life: 3000
+                });
+            }
+        } catch (error : any) {
+            console.error("Error unsaving playlist " + error);
+
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'error',
+                    summary: 'Playlist Saving Failed',
+                    detail: 'There was an error while unsaving the playlist.',
+                    life: 3000
+                });
+            }
+        }
+    }
+
+    /**
+     * Helper to determine if the user owns or has saved the playlist
+     */
+    const isOwnedOrSavedByUser = (playlist: PlaylistDTO) => {
+        const isOwned = playlist.createdBy === user.id;
+        const isSaved = savedPlaylists.some(saved => saved.id === playlist.id);
+        return isOwned || isSaved;
+    };
+
+    /**
+     * Apply filters for "mine only" and "favorites only"
      */
     const filteredPlaylists = playlists
-        .filter(playlist => !showOnlyMine || playlist.createdBy === user.id)
+        .filter(playlist => !showOnlyMine || isOwnedOrSavedByUser(playlist))
         .filter(playlist => !showOnlyFavorites || favoritePlaylists.some(fav => fav.id === playlist.id));
+
 
     /**
      * Menu items for creating a new playlist and filtering them to only show own playlists.
@@ -171,10 +238,16 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                         {playlist.createdBy !== user.id && (
                             <Button
                                 key={`save-${playlist.id}`}
-                                icon="pi pi-save"
-                                onClick={() => handleSavingPlaylist(playlist)}
+                                icon={savedPlaylists.some(saved => saved.id === playlist.id) ? "pi pi-times" : "pi pi-save"}
+                                onClick={() => {
+                                    if (savedPlaylists.some(saved => saved.id === playlist.id)) {
+                                        handleUnSavingPlaylist(playlist);
+                                    } else {
+                                        handleSavingPlaylist(playlist);
+                                    }
+                                }}
                                 className="custom-button"
-                                tooltip="Save playlist"
+                                tooltip={savedPlaylists.some(saved => saved.id === playlist.id) ? "Unsave playlist" : "Save playlist"}
                             />
                         )}
                     </>,
@@ -217,7 +290,10 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                 setPlaylists={setPlaylists}
                 isNewPlaylist={isNewPlaylist}
                 selectedPlaylist={selectedPlaylist}
+                currentUser={user}
             />
+
+            <Toast ref={toastRef} />
         </div>
     );
 };
