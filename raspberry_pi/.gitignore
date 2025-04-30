@@ -1,0 +1,8 @@
+
+# Raspberry Pi code gitignore
+__pycache__/
+.pytest_cache/
+.venv/
+app/main/database/groovetrail.db
+TestProjekte
+logs/

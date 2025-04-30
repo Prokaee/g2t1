@@ -3,6 +3,7 @@ package at.qe.skeleton.repositories;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
+import jakarta.persistence.Entity;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,12 +18,13 @@ import java.util.Optional;
 * course "Software Engineering" offered by Innsbruck University.
  */
 public interface UserxRepository extends AbstractRepository<Userx, Long> {
-    @EntityGraph(attributePaths = {"networks", "roles"})
+    @EntityGraph(attributePaths = {"networks", "roles", "createdPlaylists"})
     Optional<Userx> findById(Long id);
 
     @EntityGraph(attributePaths = {"networks", "roles"})
     List<Userx> findAll();
 
+    @EntityGraph(attributePaths = {"networks", "roles"})
     Optional<Userx> findFirstByUsername(String username);
 
     List<Userx> findByUsernameContaining(String username);

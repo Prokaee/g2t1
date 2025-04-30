@@ -4,6 +4,8 @@ import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
@@ -20,6 +22,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
+    @Column(name = "song_id")
     private Long id;
 
     @Column()
@@ -35,6 +38,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
     private int seconds;
 
     @ManyToMany(mappedBy = "songs", fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Set<Playlist> playlists = new HashSet<>();
 
     @Override

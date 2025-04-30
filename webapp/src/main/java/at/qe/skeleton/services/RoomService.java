@@ -1,15 +1,14 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.model.Room;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
-import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Set;
 
 @Service
 public class RoomService{
@@ -35,42 +34,64 @@ public class RoomService{
         return roomRepository.findAll();
     }
 
-    public Room save(Room room) {
-        Room original = room;
+    public Set<Room> getRoomsByCluster(Long clusterId) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+        return cluster.getRooms();
+    }
+
+
+    public Room saveRoom(Room room) {
+        Room original;
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
+            Cluster originalCluster = original.getCluster();
+            originalCluster.getRooms().remove(original);
+            clusterRepository.save(originalCluster);
+            Building originalBuilding = original.getBuilding();
+            originalBuilding.getRooms().remove(original);
+            buildingRepository.save(originalBuilding);
             original.setName(room.getName());
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
             original.setBuilding(room.getBuilding());
             original.setCluster(room.getCluster());
+            original.setSpeakers(room.getSpeakers());
+            original.setSensorStations(room.getSensorStations());
         }
         else{
+            original = room;
             commonService.authorizeCreateOperation(original);
         }
-        original.getCluster().getRooms().add(original);
-        original.getBuilding().getRooms().add(original);
+        cluster.getRooms().add(original);
+        building.getRooms().add(original);
+        Collection<Speaker> speakers = new ArrayList<>(original.getSpeakers());
+        Collection<SensorStation> sensorStations = new ArrayList<>(original.getSensorStations());
+        speakers.forEach(speaker -> {
+            speaker.setRoom(original);
+        });
+        sensorStations.forEach(sensorStation -> {
+            sensorStation.setRoom(original);
+        });
+        roomRepository.save(original);
+        clusterRepository.save(cluster);
+        buildingRepository.save(building);
 
-        try{
-            roomRepository.save(original);
-        }
-        catch (ConstraintViolationException c){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Room violates some constraints: " + c.getConstraintViolations().toString());
-        }
 
-        buildingRepository.save(original.getBuilding());
-        clusterRepository.save(original.getCluster());
         return original;
     }
 
     private void deleteRoom(Long id){
         Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
-        room.getBuilding().getRooms().remove(room);
-        room.getCluster().getRooms().remove(room);
-        buildingRepository.save(room.getBuilding());
-        clusterRepository.save(room.getCluster());
+        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
+        building.getRooms().remove(room);
+        cluster.getRooms().remove(room);
         roomRepository.delete(room);
+        clusterRepository.save(room.getCluster());
+        buildingRepository.save(building);
     }
 
     public void deleteRoom(Room room){

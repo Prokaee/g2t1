@@ -26,7 +26,7 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
     @Column(unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "building", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "building", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     Set<Room> rooms = new HashSet<>();
 
     @Override

@@ -1,13 +1,14 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.SpeakerDTO;
+import at.qe.skeleton.model.Room;
+import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.model.Speaker;
-import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.RoomService;
-import at.qe.skeleton.services.SensorStationService;
-import at.qe.skeleton.services.SpeakerService;
+import at.qe.skeleton.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.function.Function;
 
 @Service
 public class SpeakerMapper implements DTOMapper<Speaker, SpeakerDTO> {
@@ -33,14 +34,19 @@ public class SpeakerMapper implements DTOMapper<Speaker, SpeakerDTO> {
     @Override
     public Speaker mapFrom(SpeakerDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("SpeakerDTO cannot be null");
         }
-        Speaker speaker = new Speaker();
-        if (dto.id() != null) {
-            speaker = commonService.loadSpeaker(dto.id());
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("SpeakerDTO.id cannot be null");
         }
-        speaker.setRoom(commonService.loadRoom(dto.room()));
-        speaker.setSensorStation(commonService.loadSensorStation(dto.sensorStation()));
+        Function<Long, Speaker> speakerLoader = commonService::loadSpeaker;
+        Speaker speaker = (Speaker) commonService.loadSafe(speakerLoader, dto.id(), LoadType.STRICT, Speaker.class);
+
+        Function<Long, Room> roomLoader = commonService::loadRoom;
+        speaker.setRoom((Room) commonService.loadSafe(roomLoader, dto.room(), LoadType.STRICT, Room.class));
+
+        Function<Long, SensorStation> sensorStationLoader = commonService::loadSensorStation;
+        speaker.setSensorStation((SensorStation) commonService.loadSafe(sensorStationLoader, dto.sensorStation()));
         return speaker;
     }
 }

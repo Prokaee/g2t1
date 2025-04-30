@@ -1,6 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Building;
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Service
@@ -32,21 +35,25 @@ public class BuildingService {
     }
 
     public Building save(Building building) {
-        Building original = building;
+        Building original;
         if(!building.isNew()){
             original = commonService.loadBuilding(building.getId(), AccessControlOperation.UPDATE);
             original.setName(building.getName());
+            original.setRooms(building.getRooms());
         }
         else {
             commonService.authorizeCreateOperation(building);
+            original = building;
         }
-        try{
-            buildingRepository.save(building);
-        }
-        catch (DataIntegrityViolationException d){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("A Building with the name %s already exists", building.getName()));
-        }
-        return building;
+        buildingRepository.save(original);
+        Set<Room> updateRooms = new HashSet<>(original.getRooms());
+        updateRooms.forEach(room -> {
+            Building oldBuildingOfRoom = room.getBuilding();
+            oldBuildingOfRoom.getRooms().remove(room);
+            buildingRepository.save(oldBuildingOfRoom);
+            room.setBuilding(original);
+        });
+        return original;
     }
 
     private void deleteBuilding(Long id) {
@@ -54,6 +61,6 @@ public class BuildingService {
     }
 
     public void deleteBuilding(Building building) {
-        buildingRepository.delete(commonService.loadBuilding(building.getId(), AccessControlOperation.DELETE));
+        deleteBuilding(building.getId());
     }
 }

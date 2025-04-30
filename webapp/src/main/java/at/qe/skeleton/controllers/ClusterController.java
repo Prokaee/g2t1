@@ -43,7 +43,20 @@ public class ClusterController {
             @Parameter(name = "id", description = "The id of the Network to get Clusters from.")
             @PathVariable Long id) {
         return ResponseEntity
-                .ok(commonService.loadNetwork(id).getClusters().stream()
+                .ok(clusterService.getAllClustersByNetwork(id).stream()
+                        .map(clusterMapper::mapTo)
+                        .collect(Collectors.toSet()));
+    }
+
+    @Operation(summary = "Get all Clusters by User", description = "Get all existing Clusters by User id.")
+    @ApiResponse(responseCode = "200", description = "Clusters returned.")
+    @ApiResponse(responseCode = "404", description = "No Clusters found.")
+    @GetMapping("/user/{id}")
+    public ResponseEntity<Collection<ClusterDTO>> getClustersByUser(
+            @Parameter(name = "id", description = "The id of the User to get Cluster from.")
+            @PathVariable Long id) {
+        return ResponseEntity
+                .ok(clusterService.getAllClustersByUser(id).stream()
                         .map(clusterMapper::mapTo)
                         .collect(Collectors.toSet()));
     }
@@ -116,10 +129,10 @@ public class ClusterController {
             @PathVariable Long id1,
             @Parameter(name = "id2", description = "Second Cluster to be merged.")
             @PathVariable Long id2,
-            @RequestBody ClusterDTO clusterDTO) {
+            @RequestBody ClusterCreateDTO clusterCreateDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2, clusterMapper.mapFrom(clusterDTO))));
+                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2, clusterCreateMapper.mapFrom(clusterCreateDTO))));
     }
 
     @Operation(summary = "AutoMerge two Clusters", description = "Automatically merge two Clusters by id.")

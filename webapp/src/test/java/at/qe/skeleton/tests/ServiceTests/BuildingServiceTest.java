@@ -1,9 +1,12 @@
 package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Building;
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.BuildingRepository;
+import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.services.BuildingService;
 import at.qe.skeleton.services.CommonService;
+import at.qe.skeleton.services.RoomService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
@@ -11,12 +14,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,17 +33,40 @@ public class BuildingServiceTest {
     BuildingService buildingService;
 
     @Autowired
+    RoomRepository roomRepository;
+
+    @Autowired
     BuildingRepository buildingRepository;
 
     @Autowired
     CommonService commonService;
 
     Building building;
+    Building architectureBuilding;
+    Room room1;
+    Room room2;
 
     @BeforeEach
     public void beforeEach() {
         building = new Building();
         building.setName("TestBuilding");
+        architectureBuilding = new Building();
+        architectureBuilding.setName("ArchitectureBuilding");
+        buildingRepository.save(building);
+        buildingRepository.save(architectureBuilding);
+
+        room1 = new Room();
+        room1.setName("Room1");
+        room2 = new Room();
+        room2.setName("Room2");
+        room1.setBuilding(architectureBuilding);
+        room2.setBuilding(architectureBuilding);
+        roomRepository.save(room1);
+        roomRepository.save(room2);
+
+        architectureBuilding.setRooms(new HashSet<>(Set.of(room1, room2)) {
+        });
+        buildingRepository.save(architectureBuilding);
     }
 
     @AfterEach
@@ -51,14 +79,7 @@ public class BuildingServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void findAllSuccess(){
         buildingRepository.save(building);
-        assertEquals(List.of(building), buildingService.findAll());
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void loadBuildingSuccess() {
-        buildingRepository.save(building);
-        assertEquals(building, commonService.loadBuilding(buildingRepository.findAll().getFirst().getId()));
+        assertEquals(buildingRepository.findAll(), buildingService.findAll());
     }
 
     @Test
@@ -71,7 +92,7 @@ public class BuildingServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void createBuildingSuccess() {
         assertEquals(building, buildingService.save(building));
-        assertEquals(building, buildingRepository.findAll().getFirst());
+        assertTrue(buildingRepository.findAll().contains(building));
     }
 
     @Test
@@ -82,7 +103,7 @@ public class BuildingServiceTest {
         Building newBuilding = new Building();
         newBuilding.setName("TestBuilding");
 
-        assertThrows(ResponseStatusException.class, () -> buildingService.save(newBuilding));
+        assertThrows(DataIntegrityViolationException.class, () -> buildingService.save(newBuilding));
     }
 
     @Transactional
@@ -90,24 +111,25 @@ public class BuildingServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void updateBuildingSuccess() {
         buildingService.save(building);
-
         Building updatedBuilding = new Building();
-        updatedBuilding.setId(buildingRepository.findAll().getFirst().getId());
-        updatedBuilding.setName("TestBuilding");
-        buildingService.save(updatedBuilding);
-        assertEquals(updatedBuilding.getName(), buildingRepository.findAll().getFirst().getName());
-
-        updatedBuilding.setName("TestBuilding2");
-        buildingService.save(updatedBuilding);
-        assertEquals(updatedBuilding.getName(), buildingRepository.findAll().getFirst().getName());
+        updatedBuilding.setId(building.getId());
+        updatedBuilding.setName(building.getName());
+        updatedBuilding.setName("Hello World");
+        updatedBuilding.setRooms(new HashSet<>(Set.of(room1, room2)));
+        assertDoesNotThrow(() -> buildingService.save(updatedBuilding));
+        assertTrue(buildingRepository.findByName("Hello World").isPresent());
+        assertTrue(buildingRepository.findByName("ArchitectureBuilding").get().getRooms().isEmpty());
+        assertEquals(Set.of(room1, room2), buildingRepository.findByName("Hello World").get().getRooms());
+        assertEquals(buildingRepository.findByName("Hello World").get(), room1.getBuilding());
+        assertEquals(buildingRepository.findByName("Hello World").get(), room2.getBuilding());
     }
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void deleteBuildingSuccess() {
         buildingRepository.save(building);
-        buildingService.deleteBuilding(buildingRepository.findAll().getFirst());
-        assertTrue(buildingRepository.findAll().isEmpty());
+        buildingService.deleteBuilding(building);
+        assertTrue(buildingRepository.findByName(building.getName()).isEmpty());
     }
 
 

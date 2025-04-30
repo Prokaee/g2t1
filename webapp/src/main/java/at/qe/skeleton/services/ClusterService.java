@@ -2,7 +2,8 @@ package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.ClusterRepository;
-import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.RaspberryPiRepository;
+import at.qe.skeleton.repositories.RoomRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,26 +11,49 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class ClusterService {
 
     private final ClusterRepository clusterRepository;
-    private final NetworkRepository networkRepository;
     private final CommonService commonService;
+    private final RoomRepository roomRepository;
+    private final RaspberryPiRepository raspberryPiRepository;
 
     @Autowired
-    public ClusterService(ClusterRepository clusterRepository, NetworkRepository networkRepository, CommonService commonService) {
+    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository) {
         this.clusterRepository = clusterRepository;
-        this.networkRepository = networkRepository;
         this.commonService = commonService;
+        this.roomRepository = roomRepository;
+        this.raspberryPiRepository = raspberryPiRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Set<Cluster> getAllClusters() {
         return Set.copyOf(clusterRepository.findAll());
+    }
+
+    public Set<Cluster> getAllClustersByNetwork(Long networkId) {
+        if (networkId == null) {
+            return Set.of();
+        }
+        return Set.copyOf(clusterRepository.findAllByNetwork_Id(networkId));
+    }
+
+    public Set<Cluster> getAllClustersByUser(Long userId) {
+        if (userId == null) {
+            return Set.of();
+        }
+        Userx user = commonService.loadUser(userId);
+        Set<Network> networks = user.getNetworks();
+        return Set.copyOf(networks.stream()
+                .map(network -> getAllClustersByNetwork(network.getId()))
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet()));
     }
 
     public Cluster saveCluster(Cluster cluster) {
@@ -45,9 +69,14 @@ public class ClusterService {
             commonService.loadCluster(cluster.getId(), AccessControlOperation.UPDATE);
         }
         cluster.setUpdatedBy(currentUser);
-        cluster.getRooms().forEach(r -> r.setCluster(cluster));
-        cluster.getRaspberryPis().forEach(r -> r.setCluster(cluster));
-        cluster.getNetwork().getClusters().add(cluster);
+        cluster.getRooms().forEach(r -> {
+            r.setCluster(cluster);
+            roomRepository.save(r);
+        });
+        cluster.getRaspberryPis().forEach(rp -> {
+            rp.setCluster(cluster);
+            raspberryPiRepository.save(rp);
+        });
         return clusterRepository.save(cluster);
     }
 
@@ -67,10 +96,20 @@ public class ClusterService {
         if (cluster.getNetwork() == null) {
             throw new IllegalStateException("Network cannot be null");
         }
-        Network network = cluster.getNetwork();
-        network.getClusters().remove(cluster);
+
+        for (Room room : cluster.getRooms()) {
+            room.setCluster(null);
+            roomRepository.save(room);
+        }
+
+        cluster.getRooms().forEach(r -> {
+        });
+        cluster.getRaspberryPis().forEach(rp -> {
+            rp.setCluster(null);
+            raspberryPiRepository.save(rp);
+        });
+
         deleteCluster(cluster.getId());
-        networkRepository.save(network);
     }
 
     public Cluster mergeClusters(Long id1, Long id2, Cluster result) {
@@ -81,13 +120,28 @@ public class ClusterService {
         Cluster intoCluster = commonService.loadCluster(id1, AccessControlOperation.UPDATE);
         Cluster fromCluster = commonService.loadCluster(id2, AccessControlOperation.UPDATE);
 
-        result.getRooms().forEach(room -> room.setCluster(result));
-        result.getNetwork().getClusters().add(result);
-        result.getRaspberryPis().forEach(raspberryPi -> raspberryPi.setCluster(result));
-        Cluster ret = saveCluster(result);
+        intoCluster.setPlaylist1(result.getPlaylist1() != null ? result.getPlaylist1() : intoCluster.getPlaylist1());
+        intoCluster.setPlaylist2(result.getPlaylist2() != null ? result.getPlaylist2() : intoCluster.getPlaylist2());
+        intoCluster.setName(!Objects.equals(result.getName(), "") ? result.getName() : intoCluster.getName());
+        intoCluster.setNetwork(result.getNetwork() != null ? result.getNetwork() : intoCluster.getNetwork());
+
+        if (result.getRooms().isEmpty()) {
+            intoCluster.getRooms().addAll(fromCluster.getRooms());
+        } else {
+            intoCluster.getRooms().clear();
+            intoCluster.getRooms().addAll(result.getRooms());
+        }
+
+        if (result.getRaspberryPis().isEmpty()) {
+            intoCluster.getRaspberryPis().addAll(fromCluster.getRaspberryPis());
+        } else {
+            intoCluster.getRaspberryPis().clear();
+            intoCluster.getRaspberryPis().addAll(result.getRaspberryPis());
+        }
+
+        Cluster ret = saveCluster(intoCluster);
 
         deleteCluster(fromCluster.getId());
-        deleteCluster(intoCluster.getId());
         return ret;
     }
 
@@ -103,7 +157,6 @@ public class ClusterService {
         intoCluster.getRooms().addAll(fromCluster.getRooms());
         intoCluster.getRaspberryPis().addAll(fromCluster.getRaspberryPis());
 
-        intoCluster.getNetwork().getClusters().add(intoCluster);
         intoCluster.getRaspberryPis().forEach(raspberryPi -> raspberryPi.setCluster(intoCluster));
         intoCluster.getRooms().forEach(room -> room.setCluster(intoCluster));
         Cluster result = saveCluster(intoCluster);
@@ -126,32 +179,56 @@ public class ClusterService {
 
     public void activateEcoMode(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setEcoModeEnabled(true));
+        cluster.getRooms().forEach(r -> {
+            r.setEcoModeEnabled(true);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void deactivateEcoMode(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setEcoModeEnabled(false));
+        cluster.getRooms().forEach(r -> {
+            r.setEcoModeEnabled(false);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void activateTimedPlayback(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setTimedPlaybackEnabled(true));
+        cluster.getRooms().forEach(r -> {
+            r.setTimedPlaybackEnabled(true);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void deactivateTimedPlayback(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setTimedPlaybackEnabled(false));
+        cluster.getRooms().forEach(r -> {
+            r.setTimedPlaybackEnabled(false);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void activateNightMode(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setNightModeEnabled(true));
+        cluster.getRooms().forEach(r -> {
+            r.setNightModeEnabled(true);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void deactivateNightMode(Long id) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms().forEach(r -> r.setNightModeEnabled(false));
+        cluster.getRooms().forEach(r -> {
+            r.setNightModeEnabled(false);
+            roomRepository.save(r);
+        });
+        saveCluster(cluster);
     }
 
     public void configureNightMode(Long id, LocalTime start, LocalTime end) {
@@ -160,7 +237,9 @@ public class ClusterService {
                 .forEach(room -> {
                     room.setStartTime(start);
                     room.setEndTime(end);
+                    roomRepository.save(room);
                 });
+        saveCluster(cluster);
     }
 
     public void configureTimedPlayback(Long id, LocalTime start) {
@@ -168,7 +247,9 @@ public class ClusterService {
         cluster.getRooms()
                 .forEach(room -> {
                     room.setTimedPlaybackStart(start);
+                    roomRepository.save(room);
                 });
+        saveCluster(cluster);
     }
 
     public void configureEcoMode(Long id, Duration duration) {
@@ -176,6 +257,8 @@ public class ClusterService {
         cluster.getRooms()
                 .forEach(room -> {
                     room.setEcoModeCooldown(duration);
+                    roomRepository.save(room);
                 });
+        saveCluster(cluster);
     }
 }

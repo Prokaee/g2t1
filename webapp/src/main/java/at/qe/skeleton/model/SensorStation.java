@@ -9,6 +9,7 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serializable;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -28,11 +29,11 @@ public class SensorStation extends GrooveTrailDevice {
     @ManyToOne
     private Room room;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RaspberryPi raspberryPi;
 
     @OneToMany(mappedBy = "sensorStation", fetch = FetchType.LAZY)
-    private Set<Speaker> speakers;
+    private Set<Speaker> speakers = new HashSet<>();
 
     @PostPersist
     public void generateId() {
@@ -93,7 +94,7 @@ public class SensorStation extends GrooveTrailDevice {
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
         if(role != UserxRole.SYSTEM_ADMIN && (role != UserxRole.NET_ADMIN || !this.raspberryPi.getCluster().getNetwork().getUsers().contains(user))) {
-            throw new SecurityException(String.format("User %s is not authorized to create this sensorStation", user.getUsername()));
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this sensorStation", user.getUsername()));
         }
     }
 }

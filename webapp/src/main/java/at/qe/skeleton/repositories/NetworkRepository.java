@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface NetworkRepository extends AbstractRepository<Network, Long> {
-    @EntityGraph(attributePaths = {"users", "clusters"})
+    @EntityGraph(attributePaths = {"users"})
     Optional<Network> findById(@Param("id") Long id);
 
-    @EntityGraph(attributePaths = {"users", "clusters"})
+    @EntityGraph(attributePaths = {"users"})
     List<Network> findAll();
 
     @Modifying
