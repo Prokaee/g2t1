@@ -76,9 +76,6 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
 
                 setAvailableRaspberryPis([...raspberryData1, ...raspberryData2]);
                 setAvailableRooms([...roomData1, ...roomData2]);
-
-                console.log("Raspberry Pis:", raspberryData1);
-                console.log("Rooms:", roomData1);
             } catch (error : any) {
                 console.error("Error fetching raspberry pis and rooms " + error);
             } finally {

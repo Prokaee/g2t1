@@ -1,4 +1,4 @@
-import {useContext, useEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {
     ClusterControllerApi,
     ClusterDTO,
@@ -9,13 +9,11 @@ import {
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
 import EditButton from "../user-management/EditButton";
-import GroovyButton from "../widgets/GroovyButton";
-import {UserContext, useUser} from "../../Contexts/AuthenticatedUserContext";
+import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import ClusterMergingDialog from "./ClusterMergingDialog";
 import ClusterSplittingDialog from "./ClusterSplittingDialog";
-import networks from "../../views/Networks";
 
 const ClusterTable = () => {
 
@@ -67,7 +65,6 @@ const ClusterTable = () => {
                 const networkController = new NetworkControllerApi();
                 const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
                 setAvailableNetworks(networkData);
-                console.log("Networks:", networkData);
             } catch (error : any) {
                 console.error("Error fetching networks " + error);
             } finally {
@@ -89,7 +86,6 @@ const ClusterTable = () => {
                 const playlistController = new PlaylistControllerApi();
                 const playlistData = await playlistController.getVisiblePlaylists({withCredentials: true}).then(response => response.data);
                 setPlaylists(playlistData);
-                console.log("Playlists:", playlistData);
             } catch (error : any) {
                 console.error("Error fetching playlists" + error);
             } finally {
@@ -216,9 +212,6 @@ const ClusterTable = () => {
                 networks={availableNetworks}
                 playlists={playlists}
                 />
-
-
-
         </div>
     )
 }

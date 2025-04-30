@@ -69,9 +69,6 @@ const ClusterSplittingDialog : React.FC<ClusterSplittingDialog> = ({
 
                 setAvailableRooms(roomData);
                 setAvailableRaspberryPis(raspberryData);
-
-                console.log("Raspberry Pis:", raspberryData);
-                console.log("Rooms:", roomData);
             } catch (error : any) {
                 console.error("Error fetching raspberry pis and rooms " + error);
             } finally {
@@ -116,7 +113,6 @@ const ClusterSplittingDialog : React.FC<ClusterSplittingDialog> = ({
             const clusterData =  await clusterController.splitCluster({id: selectedCluster.id!, clusterCreateDTO: newCluster}).then(response => response.data);
 
             // update local state
-            // CRITICAL: tell backend to return the newly created cluster
             setClusters(prevClusters => prevClusters.map(c => {
                 if (c.id === selectedCluster.id) {
                     return {

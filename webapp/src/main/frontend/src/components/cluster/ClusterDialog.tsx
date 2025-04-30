@@ -1,9 +1,7 @@
 import {
     ClusterControllerApi, ClusterCreateDTO,
     ClusterDTO,
-    NetworkControllerApi,
     NetworkDTO,
-    PlaylistControllerApi,
     PlaylistDTO, RaspberryPiControllerApi, RaspberryPiDTO, RoomControllerApi, RoomDTO, UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
@@ -115,8 +113,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 rooms: []
             };
 
-            console.log("newClusterDTO:", newClusterDTO);
-
             try {
                 const newCluster = await clusterController.createCluster({clusterCreateDTO: newClusterDTO}).then(response => response.data);
 
@@ -194,7 +190,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
      * Handles deleting the selected cluster.
      */
     const handleDelete = async () => {
-        console.log("delete", selectedCluster?.id);
         if (!selectedCluster?.id) return;
 
         try {
