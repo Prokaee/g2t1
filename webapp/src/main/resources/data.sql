@@ -149,11 +149,11 @@ INSERT INTO network_user (NETWORK_ID, USERX_ID) VALUES
 
 -- insert clusters into CLUSTER table
 INSERT INTO cluster (CREATED_BY_ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
-                                                                                                            (NULL, 2, 1, 1, 2, 'Morning Vibes'),
-                                                                                                            ('08:00:00', 2, 2, 3, 4, 'Workout Motivation'),
-                                                                                                            ('18:30:00', 2, 3, 5, 6, 'Chill Evening'),
-                                                                                                            (NULL, 2, 1, 7, 8, 'Party Time'),
-                                                                                                            ('22:00:00', 2, 3, 9, 10, 'Late Night Grooves');
+                                                                                                            (2, 1, 1, 2, 'Morning Vibes'),
+                                                                                                            (2, 2, 3, 4, 'Workout Motivation'),
+                                                                                                            ( 2, 3, 5, 6, 'Chill Evening'),
+                                                                                                            (2, 1, 7, 8, 'Party Time'),
+                                                                                                            (2, 3, 9, 10, 'Late Night Grooves');
 
 -- insert buildings into BUILDING table
 INSERT INTO building (NAME) VALUES
