@@ -1,10 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import DataTable from "../widgets/DataTable";
-import {PlaylistControllerApi, PlaylistDTO } from "../../generated-skeleton-api";
-import EditButton from "../user-management/EditButton";
+import {PlaylistControllerApi, PlaylistCreateDTO, PlaylistDTO} from "../../generated-skeleton-api";
 import PlaylistDialog from "./PlaylistDialog";
-import GroovyButton from "../widgets/GroovyButton";
 import {Button} from "primereact/button";
+import {useUser} from "../../Contexts/AuthenticatedUserContext";
+import {Menu} from "primereact/menu";
 
 interface PlaylistTableProps {
 }
@@ -16,6 +16,15 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
     const [selectedPlaylist, setSelectedPlaylist] = useState<PlaylistDTO | null>(null);
     const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
     const [favoritePlaylists, setFavoritePlaylists] = useState<PlaylistDTO[]>([]);
+    const [showOnlyMine, setShowOnlyMine] = useState<boolean>(false);
+    const [showOnlyFavorites, setShowOnlyFavorites] = useState<boolean>(false);
+
+    const menuRef = useRef<Menu>(null);
+
+    // Get the current user from the context
+    const { getCurrentUser } = useUser();
+    const user = getCurrentUser();
+
 
     /**
      * Effect hook to fetch the playlists and favorite playlists when the component mounts
@@ -71,6 +80,67 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
         }
     };
 
+    /**
+     * Saves a copy of a playlist as a new PRIVATE playlist.
+     *
+     * @param playlist - The playlist to be copied and saved as a new playlist.
+     */
+    const handleSavingPlaylist = async (playlist: PlaylistDTO) => {
+        if (!playlist) return;
+
+        try {
+            const playlistController = new PlaylistControllerApi();
+            const newPlaylist : PlaylistCreateDTO = {
+                songs: playlist.Songs,
+                title : `${playlist.title}-copy`,
+                playlistVisibility: "PRIVATE"
+            }
+            const playlistData = await playlistController.createPlaylist({playlistCreateDTO: newPlaylist}, {withCredentials: true}).then((result) => result.data);
+
+            // update local state
+            setPlaylists([...playlists, playlistData]);
+        } catch (error : any) {
+            console.error("Error saving playlist" + error);
+        }
+    };
+
+    /**
+     * Apply filters to playlists based on ownership and favorites
+     */
+    const filteredPlaylists = playlists
+        .filter(playlist => !showOnlyMine || playlist.createdBy === user.id)
+        .filter(playlist => !showOnlyFavorites || favoritePlaylists.some(fav => fav.id === playlist.id));
+
+    /**
+     * Menu items for creating a new playlist and filtering them to only show own playlists.
+     */
+    const items = [
+        {
+            label: 'New Playlist',
+            icon: 'pi pi-plus',
+            command: () => {
+                setSelectedPlaylist(null);
+                setIsNewPlaylist(true);
+                setDialogVisibility(true);
+            }
+        },
+        {
+            label: showOnlyMine ? "Show form all users" : "Show mine only",
+            icon: showOnlyMine ? "pi pi-users" : "pi pi-user",
+            command: () => {
+                setShowOnlyMine(!showOnlyMine);
+            }
+        },
+        {
+            label: showOnlyFavorites ? "Show all playlists" : "Show favorites only",
+            icon: showOnlyFavorites ? "pi pi-list" : "pi pi-star",
+            command: () => {
+                setShowOnlyFavorites(!showOnlyFavorites);
+            }
+        }
+    ];
+
+
     return (
         <div className="playlist-table-wrapper">
             {/* DataTable to display the playlists */}
@@ -79,37 +149,64 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                     { node: 'Paylist Title', hideWhenSmall: null},
                     { node: 'Amount Tracks', hideWhenSmall: 800},
                     { node: 'Visibility', hideWhenSmall: 800},
-                    { node: 'Action', hideWhenSmall: null},
+                    { node: 'Action(s)', hideWhenSmall: null},
                     {node: 'Favorite', hideWhenSmall: null},
                 ]}
-                data={playlists.map((playlist) => [
+                data={filteredPlaylists.map((playlist) => [
                     playlist.title,
                     playlist.Songs?.length || 0,
                     playlist.playlistVisibility,
-                    <EditButton key={playlist.id} onClick={() => {
-                        setSelectedPlaylist(playlist);
-                        setIsNewPlaylist(false);
-                        setDialogVisibility(true);
-                    }}/>,
+                    <>
+                        <Button
+                            key={`edit${playlist.id}`}
+                            icon="pi pi-pencil"
+                            onClick={() => {
+                                setSelectedPlaylist(playlist);
+                                setIsNewPlaylist(false);
+                                setDialogVisibility(true);
+                            }}
+                            className="custom-button"
+                            tooltip="Edit playlist"
+                        />
+                        {playlist.createdBy !== user.id && (
+                            <Button
+                                key={`save-${playlist.id}`}
+                                icon="pi pi-save"
+                                onClick={() => handleSavingPlaylist(playlist)}
+                                className="custom-button"
+                                tooltip="Save playlist"
+                            />
+                        )}
+                    </>,
                     <Button
                         key={`fav-${playlist.id}`}
                         icon={favoritePlaylists.some(fav => fav.id === playlist.id) ? "pi pi-star-fill" : "pi pi-star"}
                         className="p-button-link no-focus-outline"
                         onClick={() => updateFavorite(playlist.id!)}
                         style={{ color: 'gold', fontSize: '1.5rem', textDecoration: 'none' }}
+                        tooltip="Favorize playlist"
                     />
                 ])}
                 topLeft={
-                    <GroovyButton
-                        inner="+"
-                        onClick={() => {
-                            setSelectedPlaylist(null);
-                            setIsNewPlaylist(true);
-                            setDialogVisibility(true);
-                        }}
-                        style={{height: '25px'}}
-                    />
+                    <>
+                        <Menu model={items} popup ref={menuRef} />
+                        <Button
+                            icon="pi pi-ellipsis-v"
+                            className="custom-button"
+                            onClick={(event) => menuRef.current?.toggle(event)}
+                            style={{
+                                backgroundColor: 'white',
+                                borderColor: '#ddd',
+                                color: '#333',
+                                padding: '8px',
+                                width: '40px',
+                                height: '40px',
+                                borderRadius: '4px',
+                            }}
+                        />
+                    </>
                 }
+
                 filterable={true}
             />
             {/* Playlist Dialog for creating or editing playlists */}
