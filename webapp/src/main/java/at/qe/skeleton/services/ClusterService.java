@@ -68,6 +68,7 @@ public class ClusterService {
         else {
             commonService.loadCluster(cluster.getId(), AccessControlOperation.UPDATE);
         }
+
         cluster.setUpdatedBy(currentUser);
         cluster.getRooms().forEach(r -> {
             r.setCluster(cluster);

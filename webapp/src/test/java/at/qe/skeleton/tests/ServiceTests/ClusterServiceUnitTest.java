@@ -78,28 +78,9 @@ public class ClusterServiceUnitTest {
                 .saveCluster(Mockito.any(Cluster.class));
     }
 
-    @Test
-    public void testMergeClusters() {
-        Cluster result = new Cluster();
-        result.getRooms().addAll(List.of(room1, room2));
-        result.setNetwork(new Network());
 
-        Mockito
-                .when(commonService.loadCluster(result.getId(), AccessControlOperation.UPDATE))
-                .thenReturn(result);
 
-        Assertions.assertDoesNotThrow(() -> clusterService.mergeClusters(cluster1.getId(), cluster2.getId(), result));
-    }
 
-    @Test
-    public void testAutoMergeClusters() {
-        Cluster result = clusterService.autoMergeClusters(cluster1.getId(), cluster2.getId());
-
-        Assertions.assertEquals(cluster1.getId(), result.getId());
-        Assertions.assertEquals(cluster1.getName(), result.getName());
-        Assertions.assertEquals(network1.getId(), result.getNetwork().getId());
-        Assertions.assertEquals(Set.of(room1, room2), result.getRooms());
-    }
 
 
 

@@ -2,26 +2,20 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
-import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import jakarta.persistence.EntityNotFoundException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Set;
 
 @SpringBootTest()
@@ -36,25 +30,8 @@ public class ClusterServiceIntegrationTest {
     @Autowired
     ClusterRepository clusterRepository;
 
-    @MockitoSpyBean
+    @Autowired
     CommonService commonService;
-
-    @Autowired
-    NetworkRepository networkRepository;
-
-    @Autowired
-    private UserxRepository userxRepository;
-    @Autowired
-    private BuildingRepository buildingRepository;
-    @Autowired
-    private RoomRepository roomRepository;
-    @Autowired
-    private RaspberryPiRepository raspberryPiRepository;
-
-    @BeforeEach
-    public void setUp() {
-
-    }
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
@@ -140,7 +117,6 @@ public class ClusterServiceIntegrationTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSaveClusterCreate() {
-        clusterRepository.deleteAll();
         Cluster newCluster = new Cluster();
         newCluster.setName("Zillertaler Trachtenwelten II.");
         newCluster.setNetwork(commonService.loadNetwork(1L));
@@ -377,14 +353,56 @@ public class ClusterServiceIntegrationTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSplitClusters() {
-        Cluster toBeSplit = commonService.loadCluster(1L);
+        Cluster toBeSplit = new Cluster();
+        toBeSplit.setNetwork(commonService.loadNetwork(1L));
+        toBeSplit.setName("toBeSplit");
+        toBeSplit.getRooms().add(commonService.loadRoom(1L));
+        toBeSplit.getRooms().add(commonService.loadRoom(2L));
+        clusterService.saveCluster(toBeSplit);
+
         Cluster splitTo = new Cluster();
         splitTo.setNetwork(commonService.loadNetwork(1L));
-        splitTo.setRooms(Set.of(commonService.loadRoom(1L)));
+        splitTo.getRooms().add(commonService.loadRoom(1L));
+
         Cluster result = clusterService.splitCluster(toBeSplit.getId(), splitTo);
 
         Assertions.assertEquals(toBeSplit.getId(), result.getId());
         Assertions.assertEquals(toBeSplit.getName(), result.getName());
         Assertions.assertEquals(Set.of(commonService.loadRoom(2L)), result.getRooms());
     }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testAutoMergeClusters() {
+        Cluster cluster1 = commonService.loadCluster(1L);
+        Cluster cluster2 = commonService.loadCluster(3L);
+        Network network1 = commonService.loadNetwork(1L);
+
+        Cluster result = clusterService.autoMergeClusters(cluster1.getId(), cluster2.getId());
+
+        Assertions.assertEquals(cluster1.getId(), result.getId());
+        Assertions.assertEquals(cluster1.getName(), result.getName());
+        Assertions.assertEquals(network1.getId(), result.getNetwork().getId());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(1L), commonService.loadRoom(2L), commonService.loadRoom(3L)), result.getRooms());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testMergeClusters() {
+        Cluster cluster1 = commonService.loadCluster(1L);
+        Cluster cluster2 = commonService.loadCluster(3L);
+        Network network1 = commonService.loadNetwork(1L);
+
+        Cluster desiredResult = new Cluster();
+        desiredResult.setNetwork(network1);
+        desiredResult.setName("desiredResult");
+        desiredResult.getRooms().add(commonService.loadRoom(1L));
+
+        Assertions.assertDoesNotThrow(() -> clusterService.mergeClusters(cluster1.getId(), cluster2.getId(), desiredResult));
+        Assertions.assertEquals(cluster1.getId(), desiredResult.getId());
+        Assertions.assertEquals("desiredResult", desiredResult.getName());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(1L)), desiredResult.getRooms());
+    }
+
+
 }
