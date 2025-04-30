@@ -2466,17 +2466,17 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
          * @param {number} id2 Second Cluster to be merged.
-         * @param {ClusterDTO} clusterDTO 
+         * @param {ClusterCreateDTO} clusterCreateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        mergeClusters: async (id1: number, id2: number, clusterDTO: ClusterDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        mergeClusters: async (id1: number, id2: number, clusterCreateDTO: ClusterCreateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id1' is not null or undefined
             assertParamExists('mergeClusters', 'id1', id1)
             // verify required parameter 'id2' is not null or undefined
             assertParamExists('mergeClusters', 'id2', id2)
-            // verify required parameter 'clusterDTO' is not null or undefined
-            assertParamExists('mergeClusters', 'clusterDTO', clusterDTO)
+            // verify required parameter 'clusterCreateDTO' is not null or undefined
+            assertParamExists('mergeClusters', 'clusterCreateDTO', clusterCreateDTO)
             const localVarPath = `/api/cluster/merge/{id1}/{id2}`
                 .replace(`{${"id1"}}`, encodeURIComponent(String(id1)))
                 .replace(`{${"id2"}}`, encodeURIComponent(String(id2)));
@@ -2498,7 +2498,7 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(clusterDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(clusterCreateDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -2769,12 +2769,12 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
          * @param {number} id2 Second Cluster to be merged.
-         * @param {ClusterDTO} clusterDTO 
+         * @param {ClusterCreateDTO} clusterCreateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async mergeClusters(id1: number, id2: number, clusterDTO: ClusterDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.mergeClusters(id1, id2, clusterDTO, options);
+        async mergeClusters(id1: number, id2: number, clusterCreateDTO: ClusterCreateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mergeClusters(id1, id2, clusterCreateDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.mergeClusters']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -2954,7 +2954,7 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
-            return localVarFp.mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterDTO, options).then((request) => request(axios, basePath));
+            return localVarFp.mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterCreateDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * Split Cluster by id.
@@ -3176,10 +3176,10 @@ export interface ClusterControllerApiMergeClustersRequest {
 
     /**
      * 
-     * @type {ClusterDTO}
+     * @type {ClusterCreateDTO}
      * @memberof ClusterControllerApiMergeClusters
      */
-    readonly clusterDTO: ClusterDTO
+    readonly clusterCreateDTO: ClusterCreateDTO
 }
 
 /**
@@ -3395,7 +3395,7 @@ export class ClusterControllerApi extends BaseAPI {
      * @memberof ClusterControllerApi
      */
     public mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig) {
-        return ClusterControllerApiFp(this.configuration).mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterDTO, options).then((request) => request(this.axios, this.basePath));
+        return ClusterControllerApiFp(this.configuration).mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterCreateDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
