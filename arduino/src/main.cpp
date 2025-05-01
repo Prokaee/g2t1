@@ -85,6 +85,7 @@ BLEDescriptor nextTimedPlaybackDescriptor("2901", "Next Timed Playback"); // Nex
 // Timing constants
 #define DEBOUNCE_DELAY 50
 #define MOTION_REFRESH_INTERVAL 750
+#define SCROLLING_INTERVAL 750 // Interval for scrolling the display
 
 
 // Global variables
@@ -100,6 +101,9 @@ bool isNightMode = false; // Flag for Night Mode
 bool isNightTime = false; // Flag for Night Time
 bool isPlaylistActive = false; // Flag for Playlist Active
 unsigned int infoButtonCounter = 0; // Button state for the info button regarding the display
+unsigned int scrollingTimer = 0;
+int scrollPos = 0; // Scrolling position for the display
+String scrollText = ""; // Text to be scrolled on the display
 
 
 
@@ -257,6 +261,9 @@ void loop() {
     // A central device is connected
     Serial.print("Connected to central: ");
     Serial.println(central.address());
+
+    lcd.clear();
+    lcd.setCursor(0, 0);
 
     // Perform actions while connected
     while (central.connected()) {
@@ -429,6 +436,7 @@ void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow) {
   String timeString = "From " + String(hoursStart) + ":" + String(minutesStart) + " to " + String(hoursEnd) + ":" + String(minutesEnd);
   lcd.setCursor(lcdCol, lcdRow);
   lcd.print(timeString);
+  lcd.print(padding); // Clear the rest of the line
 }
 
 void handleSensor() {
@@ -463,21 +471,19 @@ void handleSensor() {
 
 
 void updateDisplay() {
-
   switch (displayState) {
     case TRACK_TITLE:
       lcd.setCursor(0, 0);
       lcd.print("Current Song:   ");
       lcd.setCursor(0, 1);
-      lcd.print(currentTrackTitle);
-      lcd.print(padding); // Clear the rest of the line
+      scrollText = trackTitleChar.value(); // Get the current track title
       break;
 
     case START_PLAYING:
       lcd.setCursor(0, 0);
-      lcd.print("Playback:      ");
+      lcd.print("Playback:       ");
       lcd.setCursor(0, 1);
-      lcd.print("Starting...    ");
+      lcd.print("Starting...     ");
       break;
 
     case STOP_PLAYING:
@@ -489,7 +495,7 @@ void updateDisplay() {
 
     case SKIP_TRACK:
       lcd.setCursor(0, 0);
-      lcd.print("Skipping Song  ");
+      lcd.print("Skipping Song...  ");
       lcd.setCursor(0, 1);
       lcd.print(padding); // Clear the rest of the line
       break;
@@ -497,13 +503,13 @@ void updateDisplay() {
     case NIGHT_MODE:
       lcd.setCursor(0, 0);
       lcd.print("Night Mode: ");
-      isNightMode ? lcd.print("ON ") : lcd.print("OFF");
+      isNightMode ? lcd.print("ON  ") : lcd.print("OFF ");
       printNightmodeTimeOnLCD(0, 1); // Display the night mode time on the second row
       break;
 
     case PLAY_DURING_NIGHT_MODE:
       lcd.setCursor(0, 0);
-      lcd.print("Nightmode ON   ");
+      lcd.print("Nightmode ON    ");
       lcd.setCursor(0, 1);
       lcd.print("Cannot play music");
       break;
@@ -512,16 +518,13 @@ void updateDisplay() {
       lcd.setCursor(0, 0);
       lcd.print("Next Track:    ");
       lcd.setCursor(0, 1);
-      lcd.print(nextTrackTitleChar.value());
-      lcd.print(padding); // Clear the rest of the line
+      scrollText = nextTrackTitleChar.value(); // Get the next track title
       break;
     
     case PLAYLIST_NAME:
       lcd.setCursor(0, 0);
-      lcd.print("Playlist:      ");
-      lcd.setCursor(0, 1);
-      lcd.print(playlistNameChar.value());
-      lcd.print(padding); // Clear the rest of the line
+      lcd.print("Playlist:       ");
+      scrollText = playlistNameChar.value(); // Get the current playlist name
       break;
     
     case STATUS_ECO_MODE:
@@ -549,20 +552,43 @@ void updateDisplay() {
     displayState = TRACK_TITLE; // Reset to the default state
     isDisplayStateChanged = true; // Reset the flag 
     infoButtonCounter = 0; // Reset the info button counter
+    scrollPos = 0; // Reset the scrolling position
+    lcd.clear(); // Clear the LCD display
+  }
+
+  //creates display scrolling effect
+  if (millis() -  scrollingTimer > SCROLLING_INTERVAL &&  (displayState == TRACK_TITLE || displayState == NEXT_TRACK_TITLE || displayState == PLAYLIST_NAME)) {
+    scrollingTimer = millis(); // Reset the timer
+    
+    // Create a dynamic display string that wraps
+    String display = "";
+    for (int i = 0; i < 16; i++) {
+      int index = (scrollPos + i) % scrollText.length();
+      display += scrollText.charAt(index);
+    }
+    
+
+    lcd.setCursor(0, 1);  // Second row
+    lcd.print(display + " ");
+
+    scrollPos = (scrollPos + 1) % scrollText.length();  // Wrap position
   }
 }
 
 
 void handleDisplayButton() {
   infoButtonCounter += 1; // Increment the button state
-
+  Serial.print("Info Button pressed, counter: ");
+  Serial.println(infoButtonCounter);
   if(isPlaylistActive) {
     switch(infoButtonCounter) {
       case 1:
         setDisplayState(NEXT_TRACK_TITLE); // Set display state to PLAYLIST_NAME
+        scrollPos = 0; // Reset the scrolling position
         break;
       case 2:
         setDisplayState(PLAYLIST_NAME); // Set display state to PLAYLIST_NAME
+        scrollPos = 0; // Reset the scrolling position
         break;
       case 3:
         setDisplayState(STATUS_ECO_MODE); // Set display state to STATUS_ECO_MODE
@@ -576,6 +602,7 @@ void handleDisplayButton() {
 
       case 6:
         setDisplayState(TRACK_TITLE); // Set display state to TRACK_TITLE
+        scrollPos = 0; // Reset the scrolling position
         infoButtonCounter = 0; // Reset the counter
         break;
     }
@@ -584,6 +611,7 @@ void handleDisplayButton() {
     switch(infoButtonCounter) {
       case 1:
         setDisplayState(PLAYLIST_NAME); // Set display state to PLAYLIST_NAME
+        scrollPos = 0; // Reset the scrolling position 
         break;
       case 2:
         setDisplayState(STATUS_ECO_MODE); // Set display state to STATUS_ECO_MODE
@@ -593,6 +621,12 @@ void handleDisplayButton() {
         break;
       case 4:
         setDisplayState(NIGHT_MODE); // Set display state to TRACK_TITLE
+        break;
+
+      case 5:
+        setDisplayState(TRACK_TITLE); // Set display state to TRACK_TITLE
+        scrollPos = 0; // Reset the scrolling position
+        infoButtonCounter = 0; // Reset the counter
         break;
     }
   }
