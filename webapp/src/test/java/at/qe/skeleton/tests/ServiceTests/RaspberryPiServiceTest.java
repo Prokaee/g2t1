@@ -6,6 +6,7 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import static org.junit.jupiter.api.Assertions.*;
 import jakarta.persistence.EntityManager;
@@ -37,6 +38,8 @@ public class RaspberryPiServiceTest {
 
     Cluster viktorFranzHessCluster;
     Cluster architekturGebaudeCluster;
+    @Autowired
+    private CommonService commonService;
 
     @BeforeEach
     public void beforeEach() {
@@ -79,10 +82,10 @@ public class RaspberryPiServiceTest {
     public void updateRaspberryPiSuccess(){
         RaspberryPi raspberryPiViktor = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis().stream().findFirst().get();
         Hibernate.initialize(raspberryPiViktor.getSensorStations());
-        entityManager.detach(raspberryPiViktor);
+        //entityManager.detach(raspberryPiViktor);
         raspberryPiViktor.setCluster(architekturGebaudeCluster);
         assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(raspberryPiViktor));
-        assertFalse(viktorFranzHessCluster.getRaspberryPis().contains(raspberryPiViktor));
+        assertFalse(commonService.loadCluster(viktorFranzHessCluster.getId()).getRaspberryPis().contains(raspberryPiViktor));
         assertEquals(architekturGebaudeCluster, raspberryPiViktor.getCluster());
         assertTrue(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
     }

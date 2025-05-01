@@ -1,7 +1,6 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +8,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -82,7 +80,8 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   )
   private Set<Playlist> savedPlaylists = new HashSet<>();
 
-  boolean enabled;
+  private LocalDateTime lastCheckedNotifications;
+  private boolean enabled;
   
   @Override
   public boolean isAccountNonExpired() {

@@ -120,7 +120,7 @@ public class ClusterController {
     }
 
     @Operation(summary = "Merge two Clusters", description = "Merge two Clusters by id.")
-    @ApiResponse(responseCode = "200", description = "Cluster created.")
+    @ApiResponse(responseCode = "200", description = "Cluster merged.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
     @ApiResponse(responseCode = "400", description = "Bad Request.")
     @PostMapping("/merge/{id1}/{id2}")
@@ -128,25 +128,10 @@ public class ClusterController {
             @Parameter(name = "id1", description = "First Cluster to be merged.")
             @PathVariable Long id1,
             @Parameter(name = "id2", description = "Second Cluster to be merged.")
-            @PathVariable Long id2,
-            @RequestBody ClusterCreateDTO clusterCreateDTO) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2, clusterCreateMapper.mapFrom(clusterCreateDTO))));
-    }
-
-    @Operation(summary = "AutoMerge two Clusters", description = "Automatically merge two Clusters by id.")
-    @ApiResponse(responseCode = "200", description = "Cluster updated.")
-    @ApiResponse(responseCode = "404", description = "Cluster not found.")
-    @ApiResponse(responseCode = "400", description = "Bad Request.")
-    @PostMapping("/auto-merge/{id1}/{id2}")
-    public ResponseEntity<ClusterDTO> autoMergeClusters(
-            @Parameter(name = "id1", description = "The id of the Cluster to be merged into.")
-            @PathVariable Long id1,
-            @Parameter(name = "id2", description = "The id of the Cluster to be merged from.")
             @PathVariable Long id2) {
         return ResponseEntity
-                .ok(clusterMapper.mapTo(clusterService.autoMergeClusters(id1, id2)));
+                .status(HttpStatus.OK)
+                .body(clusterMapper.mapTo(clusterService.mergeClusters(id1, id2)));
     }
 
     @Operation(summary = "Split Cluster", description = "Split Cluster by id.")

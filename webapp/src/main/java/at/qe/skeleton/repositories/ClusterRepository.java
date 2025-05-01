@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
-    @EntityGraph(attributePaths = {"rooms", "raspberryPis", "network", "network.users"})
+    @EntityGraph(attributePaths = {"rooms", "raspberryPis", "network", "network.users", "playlist1", "playlist2"})
     Optional<Cluster> findById(Long id);
 
-    @EntityGraph(attributePaths = {"rooms", "raspberryPis", "network", "network.users"})
+    @EntityGraph(attributePaths = {"rooms", "raspberryPis", "network", "network.users", "playlist1", "playlist2"})
     List<Cluster> findAll();
 
     @Modifying

@@ -1,10 +1,9 @@
-package at.qe.skeleton.logger;
+package at.qe.skeleton.monitors.logger;
 
 import at.qe.skeleton.model.Userx;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

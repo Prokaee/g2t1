@@ -1,4 +1,4 @@
-package at.qe.skeleton.logger;
+package at.qe.skeleton.monitors.logger;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

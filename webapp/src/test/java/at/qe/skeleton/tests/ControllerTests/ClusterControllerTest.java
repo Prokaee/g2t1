@@ -344,58 +344,8 @@ public class ClusterControllerTest {
         result.setId(1L);
         result.setName(name);
 
-        ClusterDTO clusterDTO = new ClusterDTO(
-                resultId,
-                null,
-                null,
-                null,
-                Set.of(),
-                Set.of(),
-                name
-        );
-
-        String json = objectMapper.writeValueAsString(clusterDTO);
-
         Mockito
-                .when(clusterService.mergeClusters(Mockito.anyLong(), Mockito.anyLong(), Mockito.any()))
-                .thenReturn(result);
-
-        Mockito
-                .when(clusterMapper.mapTo(result))
-                .thenReturn(new ClusterDTO(
-                        resultId,
-                        null,
-                        null,
-                        null,
-                        Set.of(),
-                        Set.of(),
-                        name
-                ));
-
-        Mockito
-                .when(clusterMapper.mapFrom(clusterDTO))
-                .thenReturn(result);
-
-        mockMvc
-                .perform(MockMvcRequestBuilders.post("/api/cluster/merge/1/2")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(resultId))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value(name));
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void testAutoMergeClusters() throws Exception {
-        Long resultId = 1L;
-        String name = "Cluster";
-        Cluster result = new Cluster();
-        result.setId(1L);
-        result.setName(name);
-
-        Mockito
-                .when(clusterService.autoMergeClusters(Mockito.anyLong(), Mockito.anyLong()))
+                .when(clusterService.mergeClusters(Mockito.anyLong(), Mockito.anyLong()))
                 .thenReturn(result);
 
         Mockito
@@ -411,7 +361,7 @@ public class ClusterControllerTest {
                 ));
 
         mockMvc
-                .perform(MockMvcRequestBuilders.post("/api/cluster/auto-merge/1/2"))
+                .perform(MockMvcRequestBuilders.post("/api/cluster/merge/1/2"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(resultId))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.name").value(name));
