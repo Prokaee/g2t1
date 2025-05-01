@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.SensorStationDTO;
 import at.qe.skeleton.dtos.SpeakerCreateDTO;
 import at.qe.skeleton.dtos.SpeakerDTO;
 import at.qe.skeleton.mappers.SpeakerCreateMapper;
@@ -66,6 +67,13 @@ public class SpeakerController {
     public ResponseEntity<SpeakerDTO> getSpeaker(
             @Parameter(description = "Id of the speaker") @PathVariable Long id){
         return ResponseEntity.ok(speakerMapper.mapTo(commonService.loadSpeaker(id)));
+    }
+
+    @Operation(summary = "Get all visible Speakers", description = "Get all visible Speakers for a User")
+    @ApiResponse(responseCode = "200", description = "Fetched all Speakers of the User successfully")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<SpeakerDTO>> getVisibleSensorStations(){
+        return ResponseEntity.ok(speakerService.getAllVisibleSpeakers().stream().map(speakerMapper::mapTo).toList());
     }
 
     @Operation(summary = "update a speaker", description = "Update a specific speaker by id with a SpeakerDTO")

@@ -9,10 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class RaspberryPiService {
@@ -37,6 +34,19 @@ public class RaspberryPiService {
 
     public Set<RaspberryPi> findByCluster(Cluster cluster) {
         return cluster.getRaspberryPis();
+    }
+
+    public Set<RaspberryPi> getAllVisibleRaspberryPis() {
+        Set<RaspberryPi> visibleRaspberryPis = new HashSet<>();
+        Set<RaspberryPi> allRaspberryPis = new HashSet<>(raspberryPiRepository.findAll());
+        allRaspberryPis.forEach(raspberryPi -> {
+            try{
+                commonService.loadRaspberryPi(raspberryPi.getId());
+                visibleRaspberryPis.add(raspberryPi);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleRaspberryPis;
     }
 
     public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {

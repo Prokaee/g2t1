@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 @Service
@@ -37,6 +38,19 @@ public class RoomService{
     public Set<Room> getRoomsByCluster(Long clusterId) {
         Cluster cluster = commonService.loadCluster(clusterId);
         return cluster.getRooms();
+    }
+
+    public Set<Room> getAllVisibleRooms() {
+        Set<Room> visibleRooms = new HashSet<>();
+        Set<Room> allRooms = new HashSet<>(roomRepository.findAll());
+        allRooms.forEach(room -> {
+            try{
+                commonService.loadRoom(room.getId());
+                visibleRooms.add(room);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleRooms;
     }
 
 

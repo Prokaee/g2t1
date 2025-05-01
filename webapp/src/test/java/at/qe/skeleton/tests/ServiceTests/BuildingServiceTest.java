@@ -132,5 +132,17 @@ public class BuildingServiceTest {
         assertTrue(buildingRepository.findByName(building.getName()).isEmpty());
     }
 
+    @Test
+    @WithMockUser(username = "user1", authorities = "NET_USER")
+    public void testGetAllVisibleBuildings() {
+        assertEquals(new HashSet<>(), buildingService.getAllVisibleBuildings());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testGetAllVisibleBuildingsAdmin() {
+        assertEquals(Set.of(architectureBuilding, building), buildingService.getAllVisibleBuildings());
+    }
+
 
 }

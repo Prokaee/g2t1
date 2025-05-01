@@ -13,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 @Service
@@ -48,6 +49,19 @@ public class SensorStationService {
 
     public Set<SensorStation> findSensorStationByRaspberryPi(RaspberryPi raspberryPi) {
         return raspberryPi.getSensorStations();
+    }
+
+    public Set<SensorStation> getAllVisibleSensorStations() {
+        Set<SensorStation> visibleSensorStations = new HashSet<>();
+        Set<SensorStation> allSensorStations = new HashSet<>(sensorStationRepository.findAll());
+        allSensorStations.forEach(raspberryPi -> {
+            try{
+                commonService.loadSensorStation(raspberryPi.getId());
+                visibleSensorStations.add(raspberryPi);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleSensorStations;
     }
 
     public SensorStation saveSensorStation(SensorStation sensorStation) {
