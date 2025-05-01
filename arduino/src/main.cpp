@@ -86,6 +86,23 @@ bool isEcoMode = false; // Flag for Eco Mode
 bool isNightMode = false; // Flag for Night Mode
 bool isNightTime = false; // Flag for Night Time
 
+
+// Display state tracking
+enum DisplayStates {
+  TRACK_TITLE,
+  START_PLAYING,
+  STOP_PLAYING,
+  SKIP_TRACK,
+  NIGHT_MODE,
+  PLAY_DURING_NIGHT_MODE
+};
+
+int displayState = TRACK_TITLE; // Initial display state
+unsigned int displayStateChangeTime = 0; // Time when the display state was last changed
+unsigned int DISPLAY_STATE_DURATION = 5000; // Duration for each display state in milliseconds
+bool isDisplayStateChanged = false; // Flag to check if the display state has changed
+
+
 // initial values for characteristics
 String playerName = "GrooveTrail Sensorstation"; // Player name
 String currentTrackTitle = "Waiting...";
@@ -105,13 +122,14 @@ void handleMediaControl();
 void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow);
 void checkForWrites();
 void handleSensor();
+void updateDisplay(); 
 
 // Button indexes
 enum ButtonIndex {
   PLAY = 0,
   STOP = 1,
   SKIP = 2,
-  NIGHT_MODE = 3,
+  NIGHT_MODE_BUTTON = 3,
   CHANGE_DISPLAY = 4
 };
 
@@ -162,7 +180,6 @@ void setup() {
   mscService.addCharacteristic(mediaControlPointOpcodesSupportedChar); // Add the media control point opcodes supported characteristic
  
   BLE.addService(mscService); // Add the service to the BLE stack
-
 
 
   BLE.setAdvertisedService(modeService); // Set the advertised service
@@ -216,24 +233,15 @@ void loop() {
       // Check for writes to the characteristics from raspberrpi and handle them
       checkForWrites();
 
-
       // Button handling with edge detection
       checkButtons();
-
 
       if(isEcoMode) {
         handleSensor(); // Handle the motion sensor in eco mode
       }
-      
 
-      // Update the LCD display with the current track title
-      currentTrackTitle = trackTitleChar.value();
-      lcd.setCursor(0, 0);
-      lcd.print("Song Name: ");
-      lcd.print(padding); // Clear the rest of the line
-      lcd.setCursor(0, 1);
-      lcd.print(currentTrackTitle);
-      lcd.print(padding); // Clear the rest of the line
+      updateDisplay(); // Update the LCD display 
+      
     }
 
     // Central device disconnected
@@ -309,25 +317,21 @@ void handleButtonAction(int buttonIndex) {
   switch (buttonIndex) {
     case PLAY:
     if(isNightMode && isNightTime) {
-      // If night mode is active, do not play music 
-      Serial.println("Night mode active, cannot play music.");	
-      lcd.setCursor(0, 0);
-      lcd.print("Night mode active");
-      lcd.setCursor(0, 1);
-      lcd.print("Cannot play music");
-      //TODO: Implement display timer instead of delay
-      delay(2000); // Display the message for 2 seconds
+      displayState = PLAY_DURING_NIGHT_MODE; // Set display state to PLAY_DURING_NIGHT_MODE
      }
      else {
       // Play music by sending a notification to the raspberry pi
       mediaState = 0x01; // Playing
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+      displayState = START_PLAYING; // Set display state to START_PLAYING     
      }
 
       break;
     case STOP:
       mediaState = 0x02; // Paused
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
+      displayState = STOP_PLAYING; // Set display state to STOP_PLAYING
+
       break;
     case SKIP: {
       // Skip to next track by sending a notification to the raspberry pi
@@ -335,30 +339,24 @@ void handleButtonAction(int buttonIndex) {
       trackChangedChar.setValue(&trackChangedFlag, 1); // Track Changed
       trackChangedFlag = 0;
       trackChangedChar.setValue(&trackChangedFlag, 1); //reset flag to 0
+
+      displayState = SKIP_TRACK; // Set display state to SKIP_TRACK
       break;
     }
-    case NIGHT_MODE:
+    case NIGHT_MODE_BUTTON:
       isNightMode = !isNightMode; // Toggle night mode
-      nightModeStatusChar.setValue((uint8_t *) &isNightMode, sizeof(isNightMode)); // Update the characteristic value
-      lcd.clear(); // Clear the LCD display
-      if (isNightMode) {
-        Serial.println("Night mode activated.");
-        lcd.setCursor(0, 0);
-        lcd.print("Night mode ON ");
-        printNightmodeTimeOnLCD(0, 1); // Display the night mode time on the second row
-      } else {
-        Serial.println("Night mode deactivated.");
-        lcd.setCursor(0, 0);
-        lcd.print("Night mode OFF");
-        printNightmodeTimeOnLCD(0, 1); // Display the night mode time on the second row
-      }
-      //TODO: Implement display timer instead of delay
-      delay(2000); // Display the message for 2 seconds
+      nightModeStatusChar.setValue((uint8_t *) &isNightMode, sizeof(isNightMode)); // Update the characteristic value    
+      displayState = NIGHT_MODE; // Set display state to NIGHT_MODE
+
       break;
     case CHANGE_DISPLAY:
       //TODO LCD-Infos durchrotieren
       break;
   }
+
+  // Update the display state change time
+  displayStateChangeTime = millis(); // Set the time when the display state was changed
+  isDisplayStateChanged = false; // Reset the flag
 }
 
 
@@ -371,10 +369,18 @@ void handleMediaControl() {
     case 0x01: // Play
       mediaState = 0x01; // Playing
       Serial.println("BLE CMD: Play");
+
+      displayState = START_PLAYING; // Set display state to START_PLAYING
+      displayStateChangeTime = millis(); // Set the time when the display state was changed
+      isDisplayStateChanged = false; // Reset the flag      
       break;
     case 0x02: // Pause (as Stop)
       mediaState = 0x02; // Paused
       Serial.println("BLE CMD: Pause");
+
+      displayState = STOP_PLAYING; // Set display state to STOP_PLAYING
+      displayStateChangeTime = millis(); // Set the time when the display state was changed
+      isDisplayStateChanged = false; // Reset the flag
       break;
     default:
       Serial.print("Unknown opcode: ");
@@ -426,4 +432,64 @@ void handleSensor() {
     Serial.println("mediaState: Paused");
   }
 }
+
+
+
+
+void updateDisplay() {
+
+  switch (displayState) {
+    case TRACK_TITLE:
+      lcd.setCursor(0, 0);
+      lcd.print("Current Song:   ");
+      lcd.setCursor(0, 1);
+      lcd.print(currentTrackTitle);
+      lcd.print(padding); // Clear the rest of the line
+      break;
+
+    case START_PLAYING:
+      lcd.setCursor(0, 0);
+      lcd.print("Playback:      ");
+      lcd.setCursor(0, 1);
+      lcd.print("Starting...    ");
+      break;
+
+    case STOP_PLAYING:
+      lcd.setCursor(0, 0);
+      lcd.print("Playback:      ");
+      lcd.setCursor(0, 1);
+      lcd.print("Stoping...     ");
+      break;
+
+    case SKIP_TRACK:
+      lcd.setCursor(0, 0);
+      lcd.print("Skipping Song  ");
+      lcd.setCursor(0, 1);
+      lcd.print(padding); // Clear the rest of the line
+      break;
+
+    case NIGHT_MODE:
+      lcd.setCursor(0, 0);
+      lcd.print("Night Mode: ");
+      isNightMode ? lcd.print("ON ") : lcd.print("OFF");
+      printNightmodeTimeOnLCD(0, 1); // Display the night mode time on the second row
+      break;
+
+    case PLAY_DURING_NIGHT_MODE:
+      lcd.setCursor(0, 0);
+      lcd.print("Nightmode ON   ");
+      lcd.setCursor(0, 1);
+      lcd.print("Cannot play music");
+      break;
+  }
+
+  // Check if the display state duration has passed
+  if (!isDisplayStateChanged &&  millis() - displayStateChangeTime > DISPLAY_STATE_DURATION) {
+    // Change to the next display state
+    displayState = TRACK_TITLE; // Reset to the default state
+    isDisplayStateChanged = true; // Reset the flag
+  }
+}
+
+
 
