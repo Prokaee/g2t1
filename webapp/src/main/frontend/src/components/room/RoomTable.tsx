@@ -40,7 +40,7 @@ const RoomTable = () => {
                 const buildingController = new BuildingControllerApi();
                 const clusterController = new ClusterControllerApi();
 
-                // WARNING; change endpoitn to only fetch rooms user has access to
+                // WARNING; change endpoint to only fetch rooms user has access to
                 const roomData = await roomController.getAllRooms({withCredentials: true}).then((reponse) => reponse.data);
 
                 const buildingData = await buildingController.getAllBuildings({withCredentials: true}).then((response) => response.data);
