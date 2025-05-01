@@ -39,10 +39,10 @@ values (1, 1, 1),
        (2, 3, 3),
        (3,4, 2);
 
-insert into speaker(id, room_id)
+insert into speaker(id, room_id, sensor_station_id)
 values
-    (1, 1),
-    (2, 4);
+    (1, 1, 1),
+    (2, 4, 3);
 
 insert into network_user(network_id, userx_id)
 VALUES (1, 2000),

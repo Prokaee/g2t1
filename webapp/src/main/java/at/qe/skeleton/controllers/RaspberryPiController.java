@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.BuildingDTO;
 import at.qe.skeleton.dtos.RaspberryPiCreateDTO;
 import at.qe.skeleton.dtos.RaspberryPiDTO;
 import at.qe.skeleton.mappers.RaspberryPiCreateMapper;
@@ -67,6 +68,13 @@ public class RaspberryPiController {
             @Parameter(description = "id of the raspberryPi") @PathVariable Long id
     ){
         return ResponseEntity.ok(raspberryPiMapper.mapTo(commonService.loadRaspberryPi(id)));
+    }
+
+    @Operation(summary = "Get all visible RaspberryPis", description = "Get all visible RaspberryPis for a User")
+    @ApiResponse(responseCode = "200", description = "Fetched all RaspberryPis of the User successfully")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<RaspberryPiDTO>> getVisibleSensorStations(){
+        return ResponseEntity.ok(raspberryPiService.getAllVisibleRaspberryPis().stream().map(raspberryPiMapper::mapTo).toList());
     }
 
     @Operation(summary = "Update a RaspberryPi", description = "Update a specific RaspberryPi with a given RaspberryPiDTO")

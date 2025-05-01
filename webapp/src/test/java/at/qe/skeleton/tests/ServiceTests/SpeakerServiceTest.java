@@ -16,6 +16,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
@@ -62,7 +64,7 @@ public class SpeakerServiceTest {
         assertEquals(speaker.getSensorStation(), hsaSensor);
     }
 
-
+    @Test
     @Transactional
     @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
     public void testUpdateSpeakerSuccess(){
@@ -90,6 +92,16 @@ public class SpeakerServiceTest {
         assertDoesNotThrow(() -> speakerService.deleteSpeaker(speaker));
         assertFalse(speakerRepository.findAll().contains(speaker));
         assertFalse(roomRepository.findByName("HSA").get().getSpeakers().contains(speaker));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = "NET_ADMIN")
+    public void testGetAllVisibleSpeakers(){
+        Set<Speaker> speakers = roomRepository.findByName("HSA").get().getSpeakers();
+        speakers.addAll(roomRepository.findByName("HSB").get().getSpeakers());
+        speakers.addAll(roomRepository.findByName("Gr-HS").get().getSpeakers());
+        assertEquals(speakers, speakerService.getAllVisibleSpeakers());
     }
 
 

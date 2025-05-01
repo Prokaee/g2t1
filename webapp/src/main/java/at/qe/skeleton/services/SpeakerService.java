@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 @Service
@@ -39,14 +40,30 @@ public class SpeakerService {
         return room.getSpeakers();
     }
 
-    public Speaker saveSpeaker(Speaker speaker) {speakerRepository.delete(speaker);
+    public Set<Speaker> getAllVisibleSpeakers() {
+        Set<Speaker> visibleSpeakers = new HashSet<>();
+        Set<Speaker> allSpeakers = new HashSet<>(speakerRepository.findAll());
+        allSpeakers.forEach(speaker -> {
+            try{
+                commonService.loadSpeaker(speaker.getId());
+                visibleSpeakers.add(speaker);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleSpeakers;
+    }
+
+    public Speaker saveSpeaker(Speaker speaker) {
         Speaker original;
         if(!speaker.isNew()) {
             original = commonService.loadSpeaker(speaker.getId(), AccessControlOperation.UPDATE);
-            original.setRoom(speaker.getRoom());
             SensorStation originalSensorStation = original.getSensorStation();
+            Room originalRoom = original.getRoom();
+            originalRoom.getSpeakers().remove(original);
+            roomRepository.save(originalRoom);
             originalSensorStation.getSpeakers().remove(original);
             sensorStationRepository.save(originalSensorStation);
+            original.setRoom(speaker.getRoom());
         }
         else {
             commonService.authorizeCreateOperation(speaker);

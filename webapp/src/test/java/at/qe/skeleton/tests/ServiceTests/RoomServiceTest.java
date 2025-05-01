@@ -18,6 +18,7 @@ import static org.mockito.Mockito.doReturn;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Set;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
@@ -192,4 +193,13 @@ public class RoomServiceTest {
         assertEquals(viktorFranzHessCluster.getRooms(), roomService.getRoomsByCluster(viktorFranzHessCluster.getId()));
     }
 
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = {"NET_ADMIN"})
+    public void testGetAllVisibleRooms(){
+        Room hsa = roomRepository.findByName("HSA").get();
+        Room hsb = roomRepository.findByName("HSB").get();
+        Room grhs = roomRepository.findByName("Gr-HS").get();
+        assertEquals(Set.of(hsa, hsb, grhs), roomService.getAllVisibleRooms());
+    }
 }

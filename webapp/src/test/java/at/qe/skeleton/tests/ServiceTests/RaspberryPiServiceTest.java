@@ -18,6 +18,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.util.Set;
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
@@ -96,5 +98,14 @@ public class RaspberryPiServiceTest {
         assertDoesNotThrow(() -> raspberryPiService.deleteRaspberryPi(raspberryPiViktor));
         assertFalse(raspberryPiRepository.findAll().contains(raspberryPiViktor));
         assertFalse(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = "NET_USER")
+    public void testGetAllVisibleRaspberryPis(){
+        Set<RaspberryPi> raspberryPis = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis();
+        raspberryPis.addAll(clusterRepository.findByName("Bauingenieur-Cluster").get().getRaspberryPis());
+        assertEquals(raspberryPis, raspberryPiService.getAllVisibleRaspberryPis());
     }
 }

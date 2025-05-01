@@ -74,18 +74,23 @@ public class CommonService {
             throw new IllegalArgumentException("Id cannot be null");
         }
         T entity = repository.findById(id).orElseThrow(() -> new EntityNotFoundException(String.format("Entity of type %s with id %s was not found", repository.getClass().getName(), id)));
-        if(entity instanceof AccessControl accessControlEntity){
-            switch (operation) {
-                case UPDATE:
-                    accessControlEntity.manageAccessControl(getAuthenticatedUser());
-                    break;
-                case LOAD:
-                    accessControlEntity.loadAccessControl(getAuthenticatedUser());
-                    break;
-                case DELETE:
-                    accessControlEntity.authorizeDeleteOperation(getAuthenticatedUser());
-                    break;
+        try{
+            if(entity instanceof AccessControl accessControlEntity){
+                switch (operation) {
+                    case UPDATE:
+                        accessControlEntity.manageAccessControl(getAuthenticatedUser());
+                        break;
+                    case LOAD:
+                        accessControlEntity.loadAccessControl(getAuthenticatedUser());
+                        break;
+                    case DELETE:
+                        accessControlEntity.authorizeDeleteOperation(getAuthenticatedUser());
+                        break;
+                }
             }
+        }
+        catch (NullPointerException e){
+            throw new SecurityException(String.format("User %s is not authorized to load this entity", getAuthenticatedUser().getUsername()));
         }
         return entity;
     }

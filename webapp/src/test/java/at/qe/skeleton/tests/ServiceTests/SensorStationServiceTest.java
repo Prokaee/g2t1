@@ -13,6 +13,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -148,5 +149,15 @@ public class SensorStationServiceTest {
         SensorStation sensorStation = raspberryPiArchitektur.getSensorStations().stream().findFirst().get();
         SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.deleteSensorStation(sensorStation));
         assertEquals("User user1 is not authorized to create/delete this sensorStation", e.getMessage());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = "NET_ADMIN")
+    public void testGetAllVisibleSensorStations() {
+        Set<SensorStation> sensorStations = roomRepository.findByName("HSA").get().getSensorStations();
+        sensorStations.addAll(roomRepository.findByName("HSB").get().getSensorStations());
+        sensorStations.addAll(roomRepository.findByName("Gr-HS").get().getSensorStations());
+        assertEquals(sensorStations, sensorStationService.getAllVisibleSensorStations());
     }
 }

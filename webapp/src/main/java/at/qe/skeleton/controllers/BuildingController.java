@@ -3,6 +3,7 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.BuildingCreateDTO;
 import at.qe.skeleton.dtos.BuildingDTO;
+import at.qe.skeleton.dtos.SpeakerDTO;
 import at.qe.skeleton.mappers.BuildingCreateMapper;
 import at.qe.skeleton.mappers.BuildingMapper;
 import at.qe.skeleton.services.BuildingService;
@@ -59,6 +60,13 @@ public class BuildingController {
             @Parameter(name = "id", description = "The id of the building to get")
             @PathVariable Long id) {
         return ResponseEntity.ok(buildingMapper.mapTo(commonService.loadBuilding(id)));
+    }
+
+    @Operation(summary = "Get all visible Buildings", description = "Get all visible Buildings for a User")
+    @ApiResponse(responseCode = "200", description = "Fetched all Buildings of the User successfully")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<BuildingDTO>> getVisibleSensorStations(){
+        return ResponseEntity.ok(buildingService.getAllVisibleBuildings().stream().map(buildingMapper::mapTo).toList());
     }
 
     @Operation(summary = "Update a building by it's id", description = "Try to update a building with a BuildingDTO")
