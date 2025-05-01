@@ -9,6 +9,7 @@ import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
+import jakarta.persistence.EntityManager;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -24,13 +25,13 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
 
     private final EntityInterceptor<Room> entityInterceptor;
     private final CommonService commonService;
-    //private final EntityManager entityManager;
+    private final EntityManager entityManager;
 
     @Autowired
     public RoomInterceptor(EntityNotificationService entityNotificationService,
-                           CommonService commonService, RoomLogger roomLogger//,
-                           /*EntityManager entityManager*/) {
-        //this.entityManager = entityManager;
+                           CommonService commonService, RoomLogger roomLogger,
+                           EntityManager entityManager) {
+        this.entityManager = entityManager;
         Function<Room, EntityNotification> notificationInitializer = this::initializeNotification;
         Function<Room, String> diff = this::getDiff;
         entityInterceptor = new EntityInterceptor<>(
@@ -48,7 +49,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
         return entityInterceptor.interceptAroundSave(joinPoint);
     }
 
-    @Override
+
     @Around("execution(* at.qe.skeleton.services.RoomService.deleteRoom(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
         return entityInterceptor.interceptAroundDelete(joinPoint);
@@ -66,7 +67,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
     @Override
     public String getDiff(Room newRoom) {
         StringBuilder sb = new StringBuilder();
-        //entityManager.detach(newRoom);
+        entityManager.detach(newRoom);
 
         Room oldRoom = (Room) commonService.loadFresh(commonService::loadRoom, newRoom.getId());
 

@@ -74,11 +74,11 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
         entityManager.detach(newNetwork);
         Network oldNetwork = (Network) commonService.loadFresh(commonService::loadNetwork, newNetwork.getId());
 
-        Differ<Userx> userDiff = new CollectionDiff<>("Users", oldNetwork.getUsers(), newNetwork.getUsers(), sb);
-        userDiff.appendDiff();
-
         Differ<String> nameDiff = new ElementDiff<>("Name", oldNetwork.getName(), newNetwork.getName(), sb);
         nameDiff.appendDiff();
+
+        Differ<Userx> userDiff = new CollectionDiff<>("Users", oldNetwork.getUsers(), newNetwork.getUsers(), sb);
+        userDiff.appendDiff();
 
         return sb.toString();
     }

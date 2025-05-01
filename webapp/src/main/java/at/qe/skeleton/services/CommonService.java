@@ -202,7 +202,7 @@ public class CommonService {
      @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
     public <T extends Persistable<Long>> Persistable<Long> loadFresh(Function<Long, T> load, Long id) {
         T object = load.apply(id);
-        entityManager.detach(object);
+        //entityManager.detach(object);
         return object;
     }
 }
