@@ -15,16 +15,19 @@ public class NetworkLogger implements Logger<Network> {
         this.logService = logService;
     }
 
+    @Override
     public void logCreate(JoinPoint joinPoint, Network network) {
         LogEvent logEvent = logService.createLogEvent(joinPoint, LogEventType.CREATED, network);
         logService.info(logEvent.getMessage());
     }
 
+    @Override
     public void logUpdate(JoinPoint joinPoint, Network network) {
         LogEvent logEvent = logService.createLogEvent(joinPoint, LogEventType.UPDATED, network);
         logService.info(logEvent.getMessage());
     }
 
+    @Override
     public void logDelete(JoinPoint joinPoint, Network network) {
         LogEvent logEvent = logService.createLogEvent(joinPoint, LogEventType.DELETED, network);
         logService.info(logEvent.getMessage());

@@ -49,7 +49,15 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
 
         Object result = joinPoint.proceed();
 
-        entityNotificationService.save(entityNotification);
+        entityNotification.setEntityId(((T) result).getId());
+        try {
+            entityNotificationService.save(entityNotification);
+        } catch (Exception e) {
+            /*
+                TODO: Leave marker for Logging AOP to log Failure.
+            */
+        }
+
         if (isCreate) {
             logger.logCreate(joinPoint, entity);
         } else {

@@ -20,13 +20,14 @@ import java.util.function.Function;
 
 @Aspect
 @Component
-public class ClusterInterceptor implements Interceptor {
+public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
 
     private final EntityInterceptor<Cluster> entityInterceptor;
     private final CommonService commonService;
 
     @Autowired
-    public ClusterInterceptor(EntityNotificationService entityNotificationService, ClusterLogger clusterLogger, CommonService commonService) {
+    public ClusterInterceptor(EntityNotificationService entityNotificationService,
+                              ClusterLogger clusterLogger, CommonService commonService) {
         Function<Cluster, EntityNotification> notificationInitializer = this::initializeNotification;
         Function<Cluster, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
@@ -51,16 +52,17 @@ public class ClusterInterceptor implements Interceptor {
         return entityInterceptor.interceptAroundDelete(joinPoint);
     }
 
-    private EntityNotification initializeNotification(Cluster cluster) {
+    @Override
+    public EntityNotification initializeNotification(Cluster cluster) {
         return new EntityNotification(
-                cluster.getId(),
                 "Cluster: " + cluster.getName(),
                 cluster.getClass().getSimpleName(),
                 Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
         );
     }
 
-    private String getDiff(Cluster newCluster) {
+    @Override
+    public String getDiff(Cluster newCluster) {
         StringBuilder sb = new StringBuilder();
 
         Cluster oldCluster = (Cluster) commonService.loadFresh(commonService::loadCluster, newCluster.getId());

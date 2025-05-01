@@ -2,6 +2,8 @@ package at.qe.skeleton.monitors.diff;
 
 import lombok.Getter;
 
+import java.util.Objects;
+
 @Getter
 public class ElementDiff <T> extends Differ<T> {
 
@@ -16,23 +18,21 @@ public class ElementDiff <T> extends Differ<T> {
 
     @Override
     public void appendDiff() {
-        if (oldI == null) {
+        if (newI == null) {
             return;
         }
-        StringBuilder temp = new StringBuilder();
-        try {
-            if (!oldI.equals(newI)) {
-                temp
-                        .append(getLabel())
-                        .append(" changed: ")
-                        .append(oldI)
-                        .append(" -> ")
-                        .append(newI)
-                        .append("\n");
-                super.getSb().append(temp);
+            if (!Objects.equals(oldI, newI)) {
+                try {
+                    String temp = getLabel() +
+                            " changed: " +
+                            oldI +
+                            " -> " +
+                            newI +
+                            "\n";
+                    super.getSb().append(temp);
+                } catch (Throwable e) {
+                    super.getSb().append(getLabel()).append(" changed.").append("\n");
+                }
             }
-        } catch (Throwable e) {
-            super.getSb().append(getLabel()).append(" changed.");
-        }
     }
 }
