@@ -2,7 +2,6 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.NetworkCreateDTO;
 import at.qe.skeleton.dtos.NetworkDTO;
-import at.qe.skeleton.dtos.NightModeSettingsDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Userx;

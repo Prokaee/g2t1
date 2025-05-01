@@ -13,6 +13,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
@@ -191,5 +193,10 @@ public class CommonService {
             }
             throw new UnknownException("Unable to load " + classname + " with id " + id);
         }
+    }
+
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    public <T extends Persistable<Long>> Persistable<Long> loadFresh(Function<Long, T> load, Long id) {
+        return load.apply(id);
     }
 }

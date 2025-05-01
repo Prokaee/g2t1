@@ -1,9 +1,9 @@
-package at.qe.skeleton.logger;
+package at.qe.skeleton.monitors.logger;
 
 import org.aspectj.lang.JoinPoint;
 
 public class Spy {
-    static String invokeMethod(JoinPoint joinpoint) {
+    public static String invokeMethod(JoinPoint joinpoint) {
         String methodName = joinpoint.getSignature().getName();
         Object[] args = joinpoint.getArgs();
 

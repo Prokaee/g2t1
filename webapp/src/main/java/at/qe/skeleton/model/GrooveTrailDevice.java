@@ -1,6 +1,6 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
+import at.qe.skeleton.monitors.logger.Loggable;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;

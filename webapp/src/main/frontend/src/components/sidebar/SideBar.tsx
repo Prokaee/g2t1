@@ -12,7 +12,7 @@ import {
     RoomRoute,
     SetupRoute
 } from "../../routes";
-import {useLocation} from 'react-router-dom';
+import {Link, useLocation} from 'react-router-dom';
 import {rolesBodyTemplate} from "../rolesBodyTemplate";
 import {beautifyRole} from "../../utilities/userUtilities";
 
@@ -119,7 +119,9 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
     return (
         <div className="sidebar-container">
             <div className="sidebar-logo-wrapper">
-                <img src="/logo900.png" alt="logo"/>
+                <Link to="/">
+                    <img src="/logo900.png" alt="logo" style={{ cursor: "pointer" }} />
+                </Link>
             </div>
             {sidebarOptions
                 .filter(option => hasPermission(option.canSee))

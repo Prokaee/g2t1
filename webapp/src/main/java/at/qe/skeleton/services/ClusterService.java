@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -67,16 +68,39 @@ public class ClusterService {
         }
         else {
             commonService.loadCluster(cluster.getId(), AccessControlOperation.UPDATE);
+            Cluster oldCluster = (Cluster) commonService.loadFresh(commonService::loadCluster, cluster.getId());
+
+            Set<Room> removedRooms = new HashSet<>(oldCluster.getRooms());
+            removedRooms.removeAll(cluster.getRooms());
+            removedRooms.forEach(room -> {
+                room.setCluster(null);
+                roomRepository.save(room);
+            });
+
+            Set<RaspberryPi> removedRaspberryPis = new HashSet<>(oldCluster.getRaspberryPis());
+            removedRaspberryPis.removeAll(cluster.getRaspberryPis());
+            removedRaspberryPis.forEach(raspberryPi -> {
+                raspberryPi.setCluster(null);
+                raspberryPiRepository.save(raspberryPi);
+            });
         }
+
         cluster.setUpdatedBy(currentUser);
-        cluster.getRooms().forEach(r -> {
-            r.setCluster(cluster);
-            roomRepository.save(r);
-        });
-        cluster.getRaspberryPis().forEach(rp -> {
-            rp.setCluster(cluster);
-            raspberryPiRepository.save(rp);
-        });
+
+        cluster.setRooms(
+                cluster.getRooms().stream()
+                        .map(room -> roomRepository.findById(room.getId()).orElseThrow())
+                        .peek(room -> room.setCluster(cluster))
+                        .collect(Collectors.toSet())
+        );
+
+        cluster.setRaspberryPis(
+                cluster.getRaspberryPis().stream()
+                        .map(raspberryPi -> raspberryPiRepository.findById(raspberryPi.getId()).orElseThrow())
+                        .peek(raspberryPi -> raspberryPi.setCluster(cluster))
+                        .collect(Collectors.toSet())
+        );
+
         return clusterRepository.save(cluster);
     }
 
@@ -112,40 +136,7 @@ public class ClusterService {
         deleteCluster(cluster.getId());
     }
 
-    public Cluster mergeClusters(Long id1, Long id2, Cluster result) {
-        if (id1 == null || id2 == null || result == null) {
-            throw new IllegalArgumentException("Cluster cannot be null");
-        }
-
-        Cluster intoCluster = commonService.loadCluster(id1, AccessControlOperation.UPDATE);
-        Cluster fromCluster = commonService.loadCluster(id2, AccessControlOperation.UPDATE);
-
-        intoCluster.setPlaylist1(result.getPlaylist1() != null ? result.getPlaylist1() : intoCluster.getPlaylist1());
-        intoCluster.setPlaylist2(result.getPlaylist2() != null ? result.getPlaylist2() : intoCluster.getPlaylist2());
-        intoCluster.setName(!Objects.equals(result.getName(), "") ? result.getName() : intoCluster.getName());
-        intoCluster.setNetwork(result.getNetwork() != null ? result.getNetwork() : intoCluster.getNetwork());
-
-        if (result.getRooms().isEmpty()) {
-            intoCluster.getRooms().addAll(fromCluster.getRooms());
-        } else {
-            intoCluster.getRooms().clear();
-            intoCluster.getRooms().addAll(result.getRooms());
-        }
-
-        if (result.getRaspberryPis().isEmpty()) {
-            intoCluster.getRaspberryPis().addAll(fromCluster.getRaspberryPis());
-        } else {
-            intoCluster.getRaspberryPis().clear();
-            intoCluster.getRaspberryPis().addAll(result.getRaspberryPis());
-        }
-
-        Cluster ret = saveCluster(intoCluster);
-
-        deleteCluster(fromCluster.getId());
-        return ret;
-    }
-
-    public Cluster autoMergeClusters(Long id1, Long id2) {
+    public Cluster mergeClusters(Long id1, Long id2) {
         if (id1 == null || id2 == null) {
             throw new IllegalArgumentException("Id cannot be null");
         }
@@ -169,13 +160,13 @@ public class ClusterService {
         if (id == null || splitCluster == null) {
             throw new IllegalArgumentException("Id and Cluster cannot be null");
         }
-        Cluster newCluster = saveCluster(splitCluster);
+        Cluster ret = saveCluster(splitCluster);
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
 
         cluster.getRooms().removeAll(splitCluster.getRooms());
         cluster.getRaspberryPis().removeAll(splitCluster.getRaspberryPis());
         saveCluster(cluster);
-        return newCluster;
+        return ret;
     }
 
     public void activateEcoMode(Long id) {

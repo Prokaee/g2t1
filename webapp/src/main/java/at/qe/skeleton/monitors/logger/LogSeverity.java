@@ -1,4 +1,4 @@
-package at.qe.skeleton.logger;
+package at.qe.skeleton.monitors.logger;
 
 public enum LogSeverity {
     INFO,

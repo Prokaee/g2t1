@@ -2120,44 +2120,6 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * Automatically merge two Clusters by id.
-         * @summary AutoMerge two Clusters
-         * @param {number} id1 The id of the Cluster to be merged into.
-         * @param {number} id2 The id of the Cluster to be merged from.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        autoMergeClusters: async (id1: number, id2: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id1' is not null or undefined
-            assertParamExists('autoMergeClusters', 'id1', id1)
-            // verify required parameter 'id2' is not null or undefined
-            assertParamExists('autoMergeClusters', 'id2', id2)
-            const localVarPath = `/api/cluster/auto-merge/{id1}/{id2}`
-                .replace(`{${"id1"}}`, encodeURIComponent(String(id1)))
-                .replace(`{${"id2"}}`, encodeURIComponent(String(id2)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
          * Create a new Cluster.
          * @summary Create a Cluster
          * @param {ClusterCreateDTO} clusterCreateDTO 
@@ -2466,17 +2428,14 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
          * @param {number} id2 Second Cluster to be merged.
-         * @param {ClusterCreateDTO} clusterCreateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        mergeClusters: async (id1: number, id2: number, clusterCreateDTO: ClusterCreateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        mergeClusters: async (id1: number, id2: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id1' is not null or undefined
             assertParamExists('mergeClusters', 'id1', id1)
             // verify required parameter 'id2' is not null or undefined
             assertParamExists('mergeClusters', 'id2', id2)
-            // verify required parameter 'clusterCreateDTO' is not null or undefined
-            assertParamExists('mergeClusters', 'clusterCreateDTO', clusterCreateDTO)
             const localVarPath = `/api/cluster/merge/{id1}/{id2}`
                 .replace(`{${"id1"}}`, encodeURIComponent(String(id1)))
                 .replace(`{${"id2"}}`, encodeURIComponent(String(id2)));
@@ -2493,12 +2452,9 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
 
 
     
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(clusterCreateDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -2635,20 +2591,6 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Automatically merge two Clusters by id.
-         * @summary AutoMerge two Clusters
-         * @param {number} id1 The id of the Cluster to be merged into.
-         * @param {number} id2 The id of the Cluster to be merged from.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async autoMergeClusters(id1: number, id2: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.autoMergeClusters(id1, id2, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.autoMergeClusters']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
          * Create a new Cluster.
          * @summary Create a Cluster
          * @param {ClusterCreateDTO} clusterCreateDTO 
@@ -2769,12 +2711,11 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
          * @param {number} id2 Second Cluster to be merged.
-         * @param {ClusterCreateDTO} clusterCreateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async mergeClusters(id1: number, id2: number, clusterCreateDTO: ClusterCreateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.mergeClusters(id1, id2, clusterCreateDTO, options);
+        async mergeClusters(id1: number, id2: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ClusterDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mergeClusters(id1, id2, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.mergeClusters']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -2846,16 +2787,6 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          */
         activateTimedPlayback1(requestParameters: ClusterControllerApiActivateTimedPlayback1Request, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.activateTimedPlayback1(requestParameters.id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Automatically merge two Clusters by id.
-         * @summary AutoMerge two Clusters
-         * @param {ClusterControllerApiAutoMergeClustersRequest} requestParameters Request parameters.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        autoMergeClusters(requestParameters: ClusterControllerApiAutoMergeClustersRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
-            return localVarFp.autoMergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(axios, basePath));
         },
         /**
          * Create a new Cluster.
@@ -2954,7 +2885,7 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          * @throws {RequiredError}
          */
         mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig): AxiosPromise<ClusterDTO> {
-            return localVarFp.mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterCreateDTO, options).then((request) => request(axios, basePath));
+            return localVarFp.mergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(axios, basePath));
         },
         /**
          * Split Cluster by id.
@@ -3019,27 +2950,6 @@ export interface ClusterControllerApiActivateTimedPlayback1Request {
      * @memberof ClusterControllerApiActivateTimedPlayback1
      */
     readonly id: number
-}
-
-/**
- * Request parameters for autoMergeClusters operation in ClusterControllerApi.
- * @export
- * @interface ClusterControllerApiAutoMergeClustersRequest
- */
-export interface ClusterControllerApiAutoMergeClustersRequest {
-    /**
-     * The id of the Cluster to be merged into.
-     * @type {number}
-     * @memberof ClusterControllerApiAutoMergeClusters
-     */
-    readonly id1: number
-
-    /**
-     * The id of the Cluster to be merged from.
-     * @type {number}
-     * @memberof ClusterControllerApiAutoMergeClusters
-     */
-    readonly id2: number
 }
 
 /**
@@ -3173,13 +3083,6 @@ export interface ClusterControllerApiMergeClustersRequest {
      * @memberof ClusterControllerApiMergeClusters
      */
     readonly id2: number
-
-    /**
-     * 
-     * @type {ClusterCreateDTO}
-     * @memberof ClusterControllerApiMergeClusters
-     */
-    readonly clusterCreateDTO: ClusterCreateDTO
 }
 
 /**
@@ -3265,18 +3168,6 @@ export class ClusterControllerApi extends BaseAPI {
      */
     public activateTimedPlayback1(requestParameters: ClusterControllerApiActivateTimedPlayback1Request, options?: RawAxiosRequestConfig) {
         return ClusterControllerApiFp(this.configuration).activateTimedPlayback1(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Automatically merge two Clusters by id.
-     * @summary AutoMerge two Clusters
-     * @param {ClusterControllerApiAutoMergeClustersRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ClusterControllerApi
-     */
-    public autoMergeClusters(requestParameters: ClusterControllerApiAutoMergeClustersRequest, options?: RawAxiosRequestConfig) {
-        return ClusterControllerApiFp(this.configuration).autoMergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -3395,7 +3286,7 @@ export class ClusterControllerApi extends BaseAPI {
      * @memberof ClusterControllerApi
      */
     public mergeClusters(requestParameters: ClusterControllerApiMergeClustersRequest, options?: RawAxiosRequestConfig) {
-        return ClusterControllerApiFp(this.configuration).mergeClusters(requestParameters.id1, requestParameters.id2, requestParameters.clusterCreateDTO, options).then((request) => request(this.axios, this.basePath));
+        return ClusterControllerApiFp(this.configuration).mergeClusters(requestParameters.id1, requestParameters.id2, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

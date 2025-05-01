@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RaspberryPiRepository extends AbstractRepository<RaspberryPi, Long> {
-    @EntityGraph(attributePaths = {"sensorStations"})
+    @EntityGraph(attributePaths = {"sensorStations", "cluster"})
     Optional<RaspberryPi> findById(Long id);
 
-    @EntityGraph(attributePaths = {"sensorStations"})
+    @EntityGraph(attributePaths = {"sensorStations", "cluster"})
     List<RaspberryPi> findAll();
 
     List<RaspberryPi> findByCluster(Cluster cluster);

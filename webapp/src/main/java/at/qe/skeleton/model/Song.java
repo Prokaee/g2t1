@@ -1,6 +1,6 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

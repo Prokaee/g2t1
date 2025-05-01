@@ -47,9 +47,10 @@ public class RaspberryPiService {
             original = raspberryPi;
         }
         else{
-            original = commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+            commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+            original = (RaspberryPi) commonService.loadFresh(commonService::loadRaspberryPi, raspberryPi.getId());
 
-            Cluster originalCluster = original.getCluster();
+            Cluster originalCluster = commonService.loadCluster(original.getCluster().getId());
             originalCluster.getRaspberryPis().remove(original);
             clusterRepository.save(originalCluster);
 
