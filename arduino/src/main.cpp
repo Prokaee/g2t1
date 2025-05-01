@@ -15,6 +15,11 @@ const char* MEDIA_STATE_UUID = "00002BA3-0000-1000-8000-00805F9B34FB"; // Media 
 const char* CONTENT_CONTROL_ID_UUID = "00002BBA-0000-1000-8000-00805F9B34FB"; // Content Control ID Characteristic UUID
 const char* MEDIA_CONTROL_POINT_UUID = "00002BA4-0000-1000-8000-00805F9B34FB"; // Media Control Point Characteristic UUID
 const char* MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_UUID = "00002BA5-0000-1000-8000-00805F9B34FB"; // Media Control Point Opcodes Supported Characteristic UUID
+const char* NEXT_TRACK_TITLE_UUID = "9e0e7978-d9f1-4758-afe2-13d61dcbbb75"; // Next Track Title Characteristic UUID
+const char* PLAYLIST_NAME_UUID = "b83edba1-1630-42f9-8a81-52ab2133fdf7"; // Playlist Name Characteristic UUID
+const char* IS_PLAYLIST_ACTIVE_UUID = "c8e40012-198d-4a0a-9556-e8f732005bd6"; // Playlist Active Characteristic UUID
+
+
 
 BLEService mscService(MCS_SERVICE_UUID); // Create the Media Control Service
 BLEStringCharacteristic playerNameChar(PLAYER_NAME_UUID, BLERead, 20); // Media Player Name Characteristic - Type: String
@@ -28,7 +33,12 @@ BLECharacteristic contentControlIdChar(CONTENT_CONTROL_ID_UUID, BLERead | BLENot
 BLECharacteristic mediaControlPointChar(MEDIA_CONTROL_POINT_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 1); 
 // Media Control Point Opcodes Supported Characteristic - 32 bits where the nth bit indicates if the opcode is supported
 BLECharacteristic mediaControlPointOpcodesSupportedChar(MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_UUID, BLERead, 4); 
-
+BLEStringCharacteristic nextTrackTitleChar(NEXT_TRACK_TITLE_UUID, BLERead | BLEWrite, 20); // Next Track Title Characteristic - Type: String
+BLEStringCharacteristic playlistNameChar(PLAYLIST_NAME_UUID, BLERead | BLEWrite, 20); // Playlist Name Characteristic - Type: String
+BLECharacteristic isPlaylistActiveChar(IS_PLAYLIST_ACTIVE_UUID, BLERead | BLEWrite, 1); // Playlist Active Characteristic - Type: Boolean
+BLEDescriptor isPlaylistActiveDescriptor("2901", "Playlist Active"); // Playlist Active Descriptor - Type: String
+BLEDescriptor nextTrackTitleDescriptor("2901", "Next Track Title"); // Next Track Title Descriptor - Type: String
+BLEDescriptor playlistNameDescriptor("2901", "Playlist Name"); // Playlist Name Descriptor - Type: String
 
 //BLE Setting for Night/Eco/Timed playback Modes 
 const char* MODE_SERVICE_UUID = "c5bfa5a2-c16b-4bae-813d-13c323e0eff0"; // Mode Service UUID
@@ -39,6 +49,7 @@ const char* NIGHT_MODE_END_UUID = "d9110425-306b-4477-bd9a-2d4e9c7511a1"; // Nig
 const char* ECO_MODE_STATUS_UUID = "5629efbe-aacb-442a-a109-2228cc56cb5c"; // Eco Mode Characteristic UUID - indicates if eco mode is toggled locally or not
 const char* ECO_MODE_SENSOR_TIMEOUT_UUID = "d731605c-3388-41b4-83a3-f7e83a78099a"; // Eco Mode Sensor Interval Characteristic UUID - indicates the interval for the sensor to check for motion in eco mode
 const char* ECO_MODE_SENSOR_VALUE_UUID = "cb157d91-dd70-4a4b-8603-fe96a27bb927"; // Eco Mode Sensor Value Characteristic UUID - indicates the value of the sensor in eco mode
+const char* NEXT_TIMED_PLAYBACK_UUID = "8630d5ae-5cae-4a9f-8123-1489066f8c78"; // Next Timed Playback Characteristic UUID - indicates the next timed playback time
 
 BLEService modeService(MODE_SERVICE_UUID); // Create the Mode Service
 BLECharacteristic nightModeStatusChar(NIGHT_MODE_STATUS_UUID, BLERead | BLEWrite | BLENotify, 1); // Night Mode Status Characteristic - Type: Boolean
@@ -48,6 +59,7 @@ BLECharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite, 4); 
 BLECharacteristic ecoModeStatusChar(ECO_MODE_STATUS_UUID, BLERead | BLEWrite, 1); // Eco Mode Status Characteristic - Type: Boolean
 BLEUnsignedIntCharacteristic ecoModeSensorTimeoutChar(ECO_MODE_SENSOR_TIMEOUT_UUID, BLERead | BLEWrite); // Eco Mode Sensor Timeout Characteristic - Type: signed Integer - Displaytime in ms
 BLECharacteristic ecoModeSensorValueChar(ECO_MODE_SENSOR_VALUE_UUID, BLERead | BLENotify, 1); // Eco Mode Sensor Value Characteristic - Type: signed Integer - Displaytime in ms
+BLEUnsignedCharCharacteristic nextTimedPlaybackChar(NEXT_TIMED_PLAYBACK_UUID, BLERead | BLEWrite); // Next Timed Playback Characteristic - Type: signed Integer - Displaytime in ms
 BLEDescriptor nightModeStatusDescriptor("2901", "Night Mode Status"); // Night Mode Status Descriptor - Type: String
 BLEDescriptor nightModeIsNighttimeDescriptor("2901", "Night Mode Is Nighttime"); // Night Mode Is Nighttime Descriptor - Type: String
 BLEDescriptor nightModeStartDescriptor("2901", "Night Mode Start Time"); // Night Mode Start Time Descriptor - Type: String
@@ -55,6 +67,7 @@ BLEDescriptor nightModeEndDescriptor("2901", "Night Mode End Time"); // Night Mo
 BLEDescriptor ecoModeStatusDescriptor("2901", "Eco Mode Status"); // Eco Mode Status Descriptor - Type: String
 BLEDescriptor ecoModeSensorTimeoutDescriptor("2901", "Eco Mode Sensor Timeout"); // Eco Mode Sensor Timeout Descriptor - Type: String
 BLEDescriptor ecoModeSensorValueDescriptor("2901", "Eco Mode Sensor Value"); // Eco Mode Sensor Value Descriptor - Type: String
+BLEDescriptor nextTimedPlaybackDescriptor("2901", "Next Timed Playback"); // Next Timed Playback Descriptor - Type: String
 
 
 // Pin definitions
@@ -85,6 +98,9 @@ bool isMotionTimout = false; // Flag for motion timeout
 bool isEcoMode = false; // Flag for Eco Mode
 bool isNightMode = false; // Flag for Night Mode
 bool isNightTime = false; // Flag for Night Time
+bool isPlaylistActive = false; // Flag for Playlist Active
+unsigned int infoButtonCounter = 0; // Button state for the info button regarding the display
+
 
 
 // Display state tracking
@@ -94,7 +110,11 @@ enum DisplayStates {
   STOP_PLAYING,
   SKIP_TRACK,
   NIGHT_MODE,
-  PLAY_DURING_NIGHT_MODE
+  PLAY_DURING_NIGHT_MODE,
+  NEXT_TRACK_TITLE,
+  PLAYLIST_NAME,
+  STATUS_ECO_MODE,
+  NEXT_TIMED_PLAYBACK
 };
 
 int displayState = TRACK_TITLE; // Initial display state
@@ -123,6 +143,8 @@ void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow);
 void checkForWrites();
 void handleSensor();
 void updateDisplay(); 
+void setDisplayState(int state);
+void handleDisplayButton();
 
 // Button indexes
 enum ButtonIndex {
@@ -178,6 +200,12 @@ void setup() {
   mscService.addCharacteristic(contentControlIdChar); // Add the content control ID characteristic
   mscService.addCharacteristic(mediaControlPointChar); // Add the media control point characteristic
   mscService.addCharacteristic(mediaControlPointOpcodesSupportedChar); // Add the media control point opcodes supported characteristic
+  mscService.addCharacteristic(nextTrackTitleChar); // Add the next track title characteristic
+  mscService.addCharacteristic(playlistNameChar); // Add the playlist name characteristic
+  mscService.addCharacteristic(isPlaylistActiveChar); // Add the playlist active characteristic
+  isPlaylistActiveChar.addDescriptor(isPlaylistActiveDescriptor); // Add the playlist active descriptor
+  nextTrackTitleChar.addDescriptor(nextTrackTitleDescriptor); // Add the next track title descriptor
+  playlistNameChar.addDescriptor(playlistNameDescriptor); // Add the playlist name descriptor
  
   BLE.addService(mscService); // Add the service to the BLE stack
 
@@ -190,6 +218,7 @@ void setup() {
   modeService.addCharacteristic(ecoModeStatusChar); // Add the eco mode status characteristic
   modeService.addCharacteristic(ecoModeSensorTimeoutChar); // Add the eco mode sensor timeout characteristic
   modeService.addCharacteristic(ecoModeSensorValueChar); // Add the eco mode sensor value characteristic
+  modeService.addCharacteristic(nextTimedPlaybackChar); // Add the next timed playback characteristic
 
   nightModeStatusChar.addDescriptor(nightModeStatusDescriptor); // Add the night mode status descriptor
   nightModeStartChar.addDescriptor(nightModeStartDescriptor); // Add the night mode start time descriptor
@@ -198,6 +227,8 @@ void setup() {
   ecoModeStatusChar.addDescriptor(ecoModeStatusDescriptor); // Add the eco mode status descriptor
   ecoModeSensorTimeoutChar.addDescriptor(ecoModeSensorTimeoutDescriptor); // Add the eco mode sensor timeout descriptor
   ecoModeSensorValueChar.addDescriptor(ecoModeSensorValueDescriptor); // Add the eco mode sensor value descriptor
+  nextTimedPlaybackChar.addDescriptor(nextTimedPlaybackDescriptor); // Add the next timed playback descriptor
+
 
   BLE.addService(modeService); // Add the service to the BLE stack
 
@@ -283,6 +314,13 @@ void checkForWrites() {
     Serial.println(ecoModeStatusChar.value()[0], HEX);   
     isEcoMode = ecoModeStatusChar.value()[0]; // Update the eco mode status
   }
+
+  if(isPlaylistActiveChar.written()) {
+    // Read the value of the playlist active characteristic
+    Serial.print("Playlist Active written: ");
+    Serial.println(isPlaylistActiveChar.value()[0], HEX);   
+    isPlaylistActive = isPlaylistActiveChar.value()[0]; // Update the playlist active status
+  }
 }
 
 void checkButtons() {
@@ -317,21 +355,21 @@ void handleButtonAction(int buttonIndex) {
   switch (buttonIndex) {
     case PLAY:
     if(isNightMode && isNightTime) {
-      displayState = PLAY_DURING_NIGHT_MODE; // Set display state to PLAY_DURING_NIGHT_MODE
+      setDisplayState(PLAY_DURING_NIGHT_MODE); // Set display state to PLAY_DURING_NIGHT_MODE
+      Serial.println("Night Mode is active, cannot play music.");
      }
      else {
       // Play music by sending a notification to the raspberry pi
       mediaState = 0x01; // Playing
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
-      displayState = START_PLAYING; // Set display state to START_PLAYING     
+      setDisplayState(START_PLAYING); // Set display state to START_PLAYING     
      }
 
       break;
     case STOP:
       mediaState = 0x02; // Paused
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
-      displayState = STOP_PLAYING; // Set display state to STOP_PLAYING
-
+      setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
       break;
     case SKIP: {
       // Skip to next track by sending a notification to the raspberry pi
@@ -339,24 +377,18 @@ void handleButtonAction(int buttonIndex) {
       trackChangedChar.setValue(&trackChangedFlag, 1); // Track Changed
       trackChangedFlag = 0;
       trackChangedChar.setValue(&trackChangedFlag, 1); //reset flag to 0
-
-      displayState = SKIP_TRACK; // Set display state to SKIP_TRACK
+      setDisplayState(SKIP_TRACK); // Set display state to SKIP_TRACK
       break;
     }
     case NIGHT_MODE_BUTTON:
       isNightMode = !isNightMode; // Toggle night mode
       nightModeStatusChar.setValue((uint8_t *) &isNightMode, sizeof(isNightMode)); // Update the characteristic value    
-      displayState = NIGHT_MODE; // Set display state to NIGHT_MODE
-
+      setDisplayState(NIGHT_MODE); // Set display state to NIGHT_MODE
       break;
     case CHANGE_DISPLAY:
-      //TODO LCD-Infos durchrotieren
+      handleDisplayButton(); // Handle the display button action
       break;
   }
-
-  // Update the display state change time
-  displayStateChangeTime = millis(); // Set the time when the display state was changed
-  isDisplayStateChanged = false; // Reset the flag
 }
 
 
@@ -370,17 +402,13 @@ void handleMediaControl() {
       mediaState = 0x01; // Playing
       Serial.println("BLE CMD: Play");
 
-      displayState = START_PLAYING; // Set display state to START_PLAYING
-      displayStateChangeTime = millis(); // Set the time when the display state was changed
-      isDisplayStateChanged = false; // Reset the flag      
+      setDisplayState(START_PLAYING); // Set display state to START_PLAYING  
       break;
     case 0x02: // Pause (as Stop)
       mediaState = 0x02; // Paused
       Serial.println("BLE CMD: Pause");
 
-      displayState = STOP_PLAYING; // Set display state to STOP_PLAYING
-      displayStateChangeTime = millis(); // Set the time when the display state was changed
-      isDisplayStateChanged = false; // Reset the flag
+      setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
       break;
     default:
       Serial.print("Unknown opcode: ");
@@ -434,8 +462,6 @@ void handleSensor() {
 }
 
 
-
-
 void updateDisplay() {
 
   switch (displayState) {
@@ -481,15 +507,99 @@ void updateDisplay() {
       lcd.setCursor(0, 1);
       lcd.print("Cannot play music");
       break;
+
+    case NEXT_TRACK_TITLE:
+      lcd.setCursor(0, 0);
+      lcd.print("Next Track:    ");
+      lcd.setCursor(0, 1);
+      lcd.print(nextTrackTitleChar.value());
+      lcd.print(padding); // Clear the rest of the line
+      break;
+    
+    case PLAYLIST_NAME:
+      lcd.setCursor(0, 0);
+      lcd.print("Playlist:      ");
+      lcd.setCursor(0, 1);
+      lcd.print(playlistNameChar.value());
+      lcd.print(padding); // Clear the rest of the line
+      break;
+    
+    case STATUS_ECO_MODE:
+      lcd.setCursor(0, 0);
+      lcd.print("Eco Mode:      ");
+      isEcoMode ? lcd.print("ON ") : lcd.print("OFF");
+      lcd.setCursor(0, 1);
+      lcd.print("Timeout: ");
+      lcd.print(ecoModeSensorTimeoutChar.value());
+      break;
+
+    case NEXT_TIMED_PLAYBACK:
+      lcd.setCursor(0, 0);
+      lcd.print("Next Playback:  ");
+      lcd.setCursor(0, 1);
+      lcd.print(nextTimedPlaybackChar.value());
+      lcd.print(padding); // Clear the rest of the line
+      break;
+
   }
 
   // Check if the display state duration has passed
   if (!isDisplayStateChanged &&  millis() - displayStateChangeTime > DISPLAY_STATE_DURATION) {
     // Change to the next display state
     displayState = TRACK_TITLE; // Reset to the default state
-    isDisplayStateChanged = true; // Reset the flag
+    isDisplayStateChanged = true; // Reset the flag 
+    infoButtonCounter = 0; // Reset the info button counter
   }
 }
 
 
+void handleDisplayButton() {
+  infoButtonCounter += 1; // Increment the button state
 
+  if(isPlaylistActive) {
+    switch(infoButtonCounter) {
+      case 1:
+        setDisplayState(NEXT_TRACK_TITLE); // Set display state to PLAYLIST_NAME
+        break;
+      case 2:
+        setDisplayState(PLAYLIST_NAME); // Set display state to PLAYLIST_NAME
+        break;
+      case 3:
+        setDisplayState(STATUS_ECO_MODE); // Set display state to STATUS_ECO_MODE
+        break;
+      case 4:
+        setDisplayState(NEXT_TIMED_PLAYBACK); // Set display state to NEXT_TIMED_PLAYBACK
+        break;
+      case 5:
+        setDisplayState(NIGHT_MODE); // Set display state to TRACK_TITLE
+        break;
+
+      case 6:
+        setDisplayState(TRACK_TITLE); // Set display state to TRACK_TITLE
+        infoButtonCounter = 0; // Reset the counter
+        break;
+    }
+  }
+  else {
+    switch(infoButtonCounter) {
+      case 1:
+        setDisplayState(PLAYLIST_NAME); // Set display state to PLAYLIST_NAME
+        break;
+      case 2:
+        setDisplayState(STATUS_ECO_MODE); // Set display state to STATUS_ECO_MODE
+        break;
+      case 3:
+        setDisplayState(NEXT_TIMED_PLAYBACK); // Set display state to NEXT_TIMED_PLAYBACK
+        break;
+      case 4:
+        setDisplayState(NIGHT_MODE); // Set display state to TRACK_TITLE
+        break;
+    }
+  }
+}
+
+void setDisplayState(int state) {
+  displayState = state; // Set the display state
+  displayStateChangeTime = millis(); // Set the time when the display state was changed
+  isDisplayStateChanged = false; // Reset the flag
+}
