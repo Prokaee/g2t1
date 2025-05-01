@@ -56,8 +56,9 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
     @Override
     public EntityNotification initializeNotification(Network network) {
         return new EntityNotification(
+                network.getId(),
                 "Network: " + network.getName(),
-                network.getClass().getName(),
+                network.getClass().getSimpleName(),
                 Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
         );
     }

@@ -25,14 +25,12 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @SpringBootTest()
 @WebAppConfiguration
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
-public class NetworkServiceIntegrationTest {
+public class NetworkServiceTest {
 
     @Autowired
     NetworkService networkService;

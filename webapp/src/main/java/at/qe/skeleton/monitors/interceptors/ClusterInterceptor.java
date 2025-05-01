@@ -53,8 +53,9 @@ public class ClusterInterceptor implements Interceptor {
 
     private EntityNotification initializeNotification(Cluster cluster) {
         return new EntityNotification(
+                cluster.getId(),
                 "Cluster: " + cluster.getName(),
-                cluster.getClass().getName(),
+                cluster.getClass().getSimpleName(),
                 Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
         );
     }
@@ -62,7 +63,7 @@ public class ClusterInterceptor implements Interceptor {
     private String getDiff(Cluster newCluster) {
         StringBuilder sb = new StringBuilder();
 
-        Cluster oldCluster = commonService.loadCluster(newCluster.getId());
+        Cluster oldCluster = (Cluster) commonService.loadFresh(commonService::loadCluster, newCluster.getId());
 
         Differ<String> nameDiff = new ElementDiff<>("Name", oldCluster.getName(), newCluster.getName(), sb);
         nameDiff.appendDiff();

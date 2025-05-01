@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
@@ -22,16 +23,16 @@ import java.util.Set;
 @WebAppConfiguration
 @Sql(scripts = "/extended-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
-public class ClusterServiceIntegrationTest {
+public class ClusterServiceTest {
     
-    @Autowired
-    ClusterService clusterService;
+    @MockitoSpyBean
+    private ClusterService clusterService;
 
     @Autowired
-    ClusterRepository clusterRepository;
+    private ClusterRepository clusterRepository;
 
     @Autowired
-    CommonService commonService;
+    private CommonService commonService;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
@@ -318,10 +319,10 @@ public class ClusterServiceIntegrationTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testAutoMergeException() {
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.autoMergeClusters(1L, null)
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, null)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.autoMergeClusters(null, 2L)
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(null, 2L)
         );
     }
 
@@ -329,13 +330,10 @@ public class ClusterServiceIntegrationTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testMergeException() {
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, 2L, null)
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, null)
         );
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.mergeClusters(1L, null, new Cluster())
-        );
-        Assertions.assertThrows(
-                IllegalArgumentException.class, () -> clusterService.mergeClusters(null, 2L, new Cluster())
+                IllegalArgumentException.class, () -> clusterService.mergeClusters(null, null)
         );
     }
 
@@ -358,7 +356,7 @@ public class ClusterServiceIntegrationTest {
         toBeSplit.setName("toBeSplit");
         toBeSplit.getRooms().add(commonService.loadRoom(1L));
         toBeSplit.getRooms().add(commonService.loadRoom(2L));
-        clusterService.saveCluster(toBeSplit);
+        toBeSplit = clusterService.saveCluster(toBeSplit);
 
         Cluster splitTo = new Cluster();
         splitTo.setNetwork(commonService.loadNetwork(1L));
@@ -366,24 +364,10 @@ public class ClusterServiceIntegrationTest {
 
         Cluster result = clusterService.splitCluster(toBeSplit.getId(), splitTo);
 
-        Assertions.assertEquals(toBeSplit.getId(), result.getId());
-        Assertions.assertEquals(toBeSplit.getName(), result.getName());
-        Assertions.assertEquals(Set.of(commonService.loadRoom(2L)), result.getRooms());
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void testAutoMergeClusters() {
-        Cluster cluster1 = commonService.loadCluster(1L);
-        Cluster cluster2 = commonService.loadCluster(3L);
-        Network network1 = commonService.loadNetwork(1L);
-
-        Cluster result = clusterService.autoMergeClusters(cluster1.getId(), cluster2.getId());
-
-        Assertions.assertEquals(cluster1.getId(), result.getId());
-        Assertions.assertEquals(cluster1.getName(), result.getName());
-        Assertions.assertEquals(network1.getId(), result.getNetwork().getId());
-        Assertions.assertEquals(Set.of(commonService.loadRoom(1L), commonService.loadRoom(2L), commonService.loadRoom(3L)), result.getRooms());
+        Assertions.assertNotNull(result.getId());
+        Assertions.assertEquals(splitTo.getName(), result.getName());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(1L)), result.getRooms());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(2L)), commonService.loadCluster(toBeSplit.getId()).getRooms());
     }
 
     @Test
@@ -393,16 +377,11 @@ public class ClusterServiceIntegrationTest {
         Cluster cluster2 = commonService.loadCluster(3L);
         Network network1 = commonService.loadNetwork(1L);
 
-        Cluster desiredResult = new Cluster();
-        desiredResult.setNetwork(network1);
-        desiredResult.setName("desiredResult");
-        desiredResult.getRooms().add(commonService.loadRoom(1L));
+        Cluster result = clusterService.mergeClusters(cluster1.getId(), cluster2.getId());
 
-        Assertions.assertDoesNotThrow(() -> clusterService.mergeClusters(cluster1.getId(), cluster2.getId(), desiredResult));
-        Assertions.assertEquals(cluster1.getId(), desiredResult.getId());
-        Assertions.assertEquals("desiredResult", desiredResult.getName());
-        Assertions.assertEquals(Set.of(commonService.loadRoom(1L)), desiredResult.getRooms());
+        Assertions.assertEquals(cluster1.getId(), result.getId());
+        Assertions.assertEquals(cluster1.getName(), result.getName());
+        Assertions.assertEquals(network1.getId(), result.getNetwork().getId());
+        Assertions.assertEquals(Set.of(commonService.loadRoom(1L), commonService.loadRoom(2L), commonService.loadRoom(3L)), result.getRooms());
     }
-
-
 }

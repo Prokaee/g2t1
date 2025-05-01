@@ -50,10 +50,10 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Userx updatedBy;
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<RaspberryPi> raspberryPis = new HashSet<>();
 
-    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cluster", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<Room> rooms = new HashSet<>();
 
     @Override

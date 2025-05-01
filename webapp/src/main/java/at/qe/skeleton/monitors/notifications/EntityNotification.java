@@ -19,16 +19,8 @@ import java.util.Set;
 @NoArgsConstructor
 public class EntityNotification implements Notification, Persistable<Long>, Serializable, Comparable<EntityNotification> {
 
-    public EntityNotification(String subject, String entityName, Set<NotificationVisibility> visibility) {
-        this.timestamp = LocalDateTime.now();
-        this.subject = subject;
-        this.entityName = entityName;
-        this.visibility.addAll(visibility);
-    }
-
     @Serial
     private static final long serialVersionUID = 1L;
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,8 +30,11 @@ public class EntityNotification implements Notification, Persistable<Long>, Seri
     private String entityName;
 
     private String subject;
+
+    @Column(length = 1024)
     private String body;
 
+    @Column(precision = 3)
     @CreationTimestamp
     private LocalDateTime timestamp;
 
@@ -47,6 +42,15 @@ public class EntityNotification implements Notification, Persistable<Long>, Seri
     @CollectionTable(name = "Notification_Notification_Visibility")
     @Enumerated(EnumType.STRING)
     private Set<NotificationVisibility> visibility = new HashSet<>();
+
+
+    public EntityNotification(Long entityId, String subject, String entityName, Set<NotificationVisibility> visibility) {
+        this.entityId = entityId;
+        this.timestamp = LocalDateTime.now();
+        this.subject = subject;
+        this.entityName = entityName;
+        this.visibility.addAll(visibility);
+    }
 
     @Override
     public int compareTo(EntityNotification o) {
