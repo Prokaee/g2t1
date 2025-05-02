@@ -4,13 +4,15 @@ import {
     BuildingControllerApi, BuildingCreateDTO,
     BuildingDTO,
     NetworkControllerApi,
-    NetworkDTO,
+    NetworkDTO, RoomControllerApi, RoomDTO,
     UserxControllerApi
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
 import building from "../../views/Building";
 import {Toast} from "primereact/toast";
+import {DataTable} from "primereact/datatable";
+import {Column} from "primereact/column";
 
 /**
  * Props passed to the BuildingDialog component.
@@ -32,6 +34,8 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
 
     const [name, setName] = useState<string>("");
     const [reSync, setReSync] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [rooms, setRooms] = useState<RoomDTO[]>([]);
 
 
     /**
@@ -44,6 +48,25 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             setName(selectedBuilding.name || "");
         }
     }, [selectedBuilding, reSync]);
+
+    useEffect(() => {
+        const fetchRooms = async () => {
+            setLoading(true);
+            try {
+                const roomController = new RoomControllerApi();
+                // CRITICAL: change method once implemented in backend
+                const roomData = await roomController.getAllRooms({withCredentials: true}).then(response => response.data);
+
+                setRooms(roomData);
+            } catch (error: any) {
+                console.error('Error fetching rooms:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchRooms();
+    }, [selectedBuilding]);
 
     /**
      * Cancel handler - closes the dialog and resets input.
@@ -220,6 +243,18 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                         style={{ width: "100%", marginBottom: "10px" }}
                     />
                 </div>
+
+                {!isNewBuilding && (
+                    <>
+                        <hr />
+                        <div className="p-field" style={{ marginTop: "10px" }}>
+                            <h3>Rooms in {selectedBuilding?.name}</h3>
+                            <DataTable value={rooms} tableStyle={{ minWidth: '100%' }} size="small" loading={loading} emptyMessage="No rooms in building">
+                                <Column field="name" header="Name" />
+                            </DataTable>
+                        </div>
+                    </>
+                )}
 
             </Dialog>
 
