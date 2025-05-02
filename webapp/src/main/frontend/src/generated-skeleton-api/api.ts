@@ -1703,6 +1703,36 @@ export const BuildingControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
+         * Get all visible Buildings for a User
+         * @summary Get all visible Buildings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations3: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/building/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Try to update a building with a BuildingDTO
          * @summary Update a building by it\'s id
          * @param {number} id Id of the Building to update
@@ -1804,6 +1834,18 @@ export const BuildingControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible Buildings for a User
+         * @summary Get all visible Buildings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisibleSensorStations3(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<BuildingDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleSensorStations3(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BuildingControllerApi.getVisibleSensorStations3']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Try to update a building with a BuildingDTO
          * @summary Update a building by it\'s id
          * @param {number} id Id of the Building to update
@@ -1865,6 +1907,15 @@ export const BuildingControllerApiFactory = function (configuration?: Configurat
          */
         getBuilding(requestParameters: BuildingControllerApiGetBuildingRequest, options?: RawAxiosRequestConfig): AxiosPromise<BuildingDTO> {
             return localVarFp.getBuilding(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible Buildings for a User
+         * @summary Get all visible Buildings
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations3(options?: RawAxiosRequestConfig): AxiosPromise<Array<BuildingDTO>> {
+            return localVarFp.getVisibleSensorStations3(options).then((request) => request(axios, basePath));
         },
         /**
          * Try to update a building with a BuildingDTO
@@ -1994,6 +2045,17 @@ export class BuildingControllerApi extends BaseAPI {
      */
     public getBuilding(requestParameters: BuildingControllerApiGetBuildingRequest, options?: RawAxiosRequestConfig) {
         return BuildingControllerApiFp(this.configuration).getBuilding(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible Buildings for a User
+     * @summary Get all visible Buildings
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof BuildingControllerApi
+     */
+    public getVisibleSensorStations3(options?: RawAxiosRequestConfig) {
+        return BuildingControllerApiFp(this.configuration).getVisibleSensorStations3(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -6430,6 +6492,36 @@ export const RaspberryPiControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
+         * Get all visible RaspberryPis for a User
+         * @summary Get all visible RaspberryPis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations2: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/raspberryPi/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -6544,6 +6636,18 @@ export const RaspberryPiControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible RaspberryPis for a User
+         * @summary Get all visible RaspberryPis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisibleSensorStations2(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<RaspberryPiDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleSensorStations2(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RaspberryPiControllerApi.getVisibleSensorStations2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -6615,6 +6719,15 @@ export const RaspberryPiControllerApiFactory = function (configuration?: Configu
          */
         getRaspberryPi(requestParameters: RaspberryPiControllerApiGetRaspberryPiRequest, options?: RawAxiosRequestConfig): AxiosPromise<RaspberryPiDTO> {
             return localVarFp.getRaspberryPi(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible RaspberryPis for a User
+         * @summary Get all visible RaspberryPis
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations2(options?: RawAxiosRequestConfig): AxiosPromise<Array<RaspberryPiDTO>> {
+            return localVarFp.getVisibleSensorStations2(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
@@ -6770,6 +6883,17 @@ export class RaspberryPiControllerApi extends BaseAPI {
      */
     public getRaspberryPi(requestParameters: RaspberryPiControllerApiGetRaspberryPiRequest, options?: RawAxiosRequestConfig) {
         return RaspberryPiControllerApiFp(this.configuration).getRaspberryPi(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible RaspberryPis for a User
+     * @summary Get all visible RaspberryPis
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RaspberryPiControllerApi
+     */
+    public getVisibleSensorStations2(options?: RawAxiosRequestConfig) {
+        return RaspberryPiControllerApiFp(this.configuration).getVisibleSensorStations2(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -6962,6 +7086,36 @@ export const RoomControllerApiAxiosParamCreator = function (configuration?: Conf
             };
         },
         /**
+         * Get all visible Rooms for a User
+         * @summary Get all visible Rooms
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleRooms: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/room/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a specific room by id with a RoomDTO
          * @summary update a room
          * @param {number} id id of the room
@@ -7076,6 +7230,18 @@ export const RoomControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible Rooms for a User
+         * @summary Get all visible Rooms
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisibleRooms(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<RoomDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleRooms(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RoomControllerApi.getVisibleRooms']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a specific room by id with a RoomDTO
          * @summary update a room
          * @param {number} id id of the room
@@ -7147,6 +7313,15 @@ export const RoomControllerApiFactory = function (configuration?: Configuration,
          */
         getRoomByCluster(requestParameters: RoomControllerApiGetRoomByClusterRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<RoomDTO>> {
             return localVarFp.getRoomByCluster(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible Rooms for a User
+         * @summary Get all visible Rooms
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleRooms(options?: RawAxiosRequestConfig): AxiosPromise<Array<RoomDTO>> {
+            return localVarFp.getVisibleRooms(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a specific room by id with a RoomDTO
@@ -7302,6 +7477,17 @@ export class RoomControllerApi extends BaseAPI {
      */
     public getRoomByCluster(requestParameters: RoomControllerApiGetRoomByClusterRequest, options?: RawAxiosRequestConfig) {
         return RoomControllerApiFp(this.configuration).getRoomByCluster(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible Rooms for a User
+     * @summary Get all visible Rooms
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RoomControllerApi
+     */
+    public getVisibleRooms(options?: RawAxiosRequestConfig) {
+        return RoomControllerApiFp(this.configuration).getVisibleRooms(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -7528,6 +7714,36 @@ export const SensorStationControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
+         * Get all visible SensorStations for a User
+         * @summary Get all visible SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations1: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/sensorStation/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a specific SensorStation by Id with the given SensorStationDTO
          * @summary Update a SensorStation
          * @param {number} id Id of the SensorStation to update
@@ -7655,6 +7871,18 @@ export const SensorStationControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible SensorStations for a User
+         * @summary Get all visible SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisibleSensorStations1(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SensorStationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleSensorStations1(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SensorStationControllerApi.getVisibleSensorStations1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a specific SensorStation by Id with the given SensorStationDTO
          * @summary Update a SensorStation
          * @param {number} id Id of the SensorStation to update
@@ -7736,6 +7964,15 @@ export const SensorStationControllerApiFactory = function (configuration?: Confi
          */
         getSensorStationByRoom(requestParameters: SensorStationControllerApiGetSensorStationByRoomRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<SensorStationDTO>> {
             return localVarFp.getSensorStationByRoom(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible SensorStations for a User
+         * @summary Get all visible SensorStations
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations1(options?: RawAxiosRequestConfig): AxiosPromise<Array<SensorStationDTO>> {
+            return localVarFp.getVisibleSensorStations1(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a specific SensorStation by Id with the given SensorStationDTO
@@ -7917,6 +8154,17 @@ export class SensorStationControllerApi extends BaseAPI {
      */
     public getSensorStationByRoom(requestParameters: SensorStationControllerApiGetSensorStationByRoomRequest, options?: RawAxiosRequestConfig) {
         return SensorStationControllerApiFp(this.configuration).getSensorStationByRoom(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible SensorStations for a User
+     * @summary Get all visible SensorStations
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SensorStationControllerApi
+     */
+    public getVisibleSensorStations1(options?: RawAxiosRequestConfig) {
+        return SensorStationControllerApiFp(this.configuration).getVisibleSensorStations1(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -8831,6 +9079,36 @@ export const SpeakerControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * Get all visible Speakers for a User
+         * @summary Get all visible Speakers
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/speaker/visible`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a specific speaker by id with a SpeakerDTO
          * @summary update a speaker
          * @param {number} id id of the speaker
@@ -8945,6 +9223,18 @@ export const SpeakerControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get all visible Speakers for a User
+         * @summary Get all visible Speakers
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getVisibleSensorStations(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<SpeakerDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleSensorStations(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SpeakerControllerApi.getVisibleSensorStations']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a specific speaker by id with a SpeakerDTO
          * @summary update a speaker
          * @param {number} id id of the speaker
@@ -9016,6 +9306,15 @@ export const SpeakerControllerApiFactory = function (configuration?: Configurati
          */
         getSpeakerByRoom(requestParameters: SpeakerControllerApiGetSpeakerByRoomRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<SpeakerDTO>> {
             return localVarFp.getSpeakerByRoom(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Get all visible Speakers for a User
+         * @summary Get all visible Speakers
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getVisibleSensorStations(options?: RawAxiosRequestConfig): AxiosPromise<Array<SpeakerDTO>> {
+            return localVarFp.getVisibleSensorStations(options).then((request) => request(axios, basePath));
         },
         /**
          * Update a specific speaker by id with a SpeakerDTO
@@ -9171,6 +9470,17 @@ export class SpeakerControllerApi extends BaseAPI {
      */
     public getSpeakerByRoom(requestParameters: SpeakerControllerApiGetSpeakerByRoomRequest, options?: RawAxiosRequestConfig) {
         return SpeakerControllerApiFp(this.configuration).getSpeakerByRoom(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get all visible Speakers for a User
+     * @summary Get all visible Speakers
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SpeakerControllerApi
+     */
+    public getVisibleSensorStations(options?: RawAxiosRequestConfig) {
+        return SpeakerControllerApiFp(this.configuration).getVisibleSensorStations(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
