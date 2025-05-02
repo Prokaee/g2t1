@@ -13,6 +13,7 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
+import ModeSettings from "../ModeSettings";
 
 /** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
@@ -38,6 +39,12 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [networkUsers, setNetworkUsers] = useState<UserxDTO[]>([]);
     const [selectedUsers, setSelectedUsers] = useState<UserxDTO[]>([]);
+    const [nightMode, setNightMode] = useState<boolean>(false);
+    const [startTime, setStartTime] = useState<string>("");
+    const [endTime, setEndTime] = useState<string>("");
+    const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
+    const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
+    const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
 
     /**
      * Sync network name and users based on selected network and creation mode
@@ -102,6 +109,8 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
 
         fetchUsersOfNetwork();
     }, [selectedNetwork, allUsers]);
+
+    // TODO fetch current settings
 
     /**
      * Handles cancel action: closes dialog and resets name input
@@ -184,6 +193,8 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 name: name,
                 users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
+
+            // TODO; update settings appropriately
 
             try {
                 await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {
@@ -364,6 +375,30 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         filter
                     />
                 </div>
+
+                {!isNewNetwork && (
+                    <>
+                        {/* displays current settings of network */}
+                        <hr />
+                        <h3>Settings</h3>
+
+                        <ModeSettings
+                            nightMode={nightMode}
+                            setNightMode={setNightMode}
+                            ecoModeEnabled={ecoModeEnabled}
+                            setEcoModeEnabled={setEcoModeEnabled}
+                            timedPlaybackEnabled={timedPlaybackEnabled}
+                            setTimedPlaybackEnabled={setTimedPlaybackEnabled}
+                            timedPlaybackStart={timedPlaybackStart}
+                            setTimedPlaybackStart={setTimedPlaybackStart}
+                            startTime={startTime}
+                            setStartTime={setStartTime}
+                            endTime={endTime}
+                            setEndTime={setEndTime}
+                            disabled={false}
+                        />
+                    </>
+                )}
 
             </Dialog>
 

@@ -1,17 +1,18 @@
 import {
     ClusterControllerApi, ClusterCreateDTO,
-    ClusterDTO,
-    NetworkDTO,
-    PlaylistDTO, RaspberryPiControllerApi, RaspberryPiDTO, RoomControllerApi, RoomDTO, UserxDTO
+    ClusterDTO, LocalTime,
+    NetworkDTO, NightModeSettingsDTO,
+    PlaylistDTO, RaspberryPiControllerApi, RaspberryPiDTO, RoomControllerApi, RoomDTO, SettingsControllerApi, UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
-import {useEffect, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {InputText} from "primereact/inputtext";
 import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import ModeSettings from "../ModeSettings";
 
 /**
  * Props passed to ClusterDialog
@@ -42,6 +43,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
     const [raspberries, setRaspberries] = useState<RaspberryPiDTO[]>([]);
+    const [nightMode, setNightMode] = useState<boolean>(false);
+    const [startTime, setStartTime] = useState<string>("");
+    const [endTime, setEndTime] = useState<string>("");
+    const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
+    const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
+    const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
 
 
     /**
@@ -87,6 +94,8 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
         fetchRaspberriesAndRooms();
     }, [selectedCluster]);
+
+    // TODO fetch current settings
 
 
     /**
@@ -153,8 +162,19 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 rooms: selectedCluster.rooms || []
             };
 
+            // TODO: update settings appropriately
+
+            // TODO: check if changed first
+            const updatedNightMode : NightModeSettingsDTO = {
+                startTime: startTime as LocalTime,
+                endTime: endTime as LocalTime,
+            }
+
             try {
+                const settingsController = new SettingsControllerApi();
+                await settingsController.configureNightMode1({id: selectedCluster.id, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
                 await clusterController.updateCluster({id: selectedCluster.id, clusterDTO: updatedCluster});
+
 
                 if (toastRef.current) {
                     toastRef.current.show({
@@ -344,6 +364,26 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                                 <Column field="generatedId" header="Generated ID" />
                             </DataTable>
                         </div>
+
+                        {/* displays current settings of cluster */}
+                        <hr />
+                        <h3>Settings</h3>
+
+                        <ModeSettings
+                            nightMode={nightMode}
+                            setNightMode={setNightMode}
+                            ecoModeEnabled={ecoModeEnabled}
+                            setEcoModeEnabled={setEcoModeEnabled}
+                            timedPlaybackEnabled={timedPlaybackEnabled}
+                            setTimedPlaybackEnabled={setTimedPlaybackEnabled}
+                            timedPlaybackStart={timedPlaybackStart}
+                            setTimedPlaybackStart={setTimedPlaybackStart}
+                            startTime={startTime}
+                            setStartTime={setStartTime}
+                            endTime={endTime}
+                            setEndTime={setEndTime}
+                            disabled={false}
+                        />
                     </>
                 )}
 
