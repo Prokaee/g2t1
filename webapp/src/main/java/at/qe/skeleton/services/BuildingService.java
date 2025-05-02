@@ -34,6 +34,19 @@ public class BuildingService {
         return buildingRepository.findAll();
     }
 
+    public Set<Building> getAllVisibleBuildings() {
+        Set<Building> visibleBuildings = new HashSet<>();
+        Set<Building> allBuildings = new HashSet<>(buildingRepository.findAll());
+        allBuildings.forEach(building -> {
+            try{
+                commonService.loadBuilding(building.getId());
+                visibleBuildings.add(building);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleBuildings;
+    }
+
     public Building save(Building building) {
         Building original;
         if(!building.isNew()){
