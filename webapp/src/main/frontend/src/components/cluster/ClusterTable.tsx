@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     ClusterControllerApi,
     ClusterDTO,
@@ -14,6 +14,7 @@ import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import ClusterMergingDialog from "./ClusterMergingDialog";
 import ClusterSplittingDialog from "./ClusterSplittingDialog";
+import "../../styles/Button.css"
 
 const ClusterTable = () => {
 
@@ -149,11 +150,17 @@ const ClusterTable = () => {
                     cluster.name,
                     findPlaylistName(cluster.playlist1),
                     findPlaylistName(cluster.playlist2),
-                    <EditButton key={cluster.id} onClick={() => {
-                        setSelectedCluster(cluster);
-                        setIsNewCluster(false);
-                        setEditDialogVisibility(true);
-                    }} />,
+                    <Button
+                        key={`edit${cluster.id}`}
+                        icon="pi pi-pencil"
+                        onClick={() => {
+                            setSelectedCluster(cluster);
+                            setIsNewCluster(false);
+                            setEditDialogVisibility(true);
+                        }}
+                        className="custom-button"
+                        tooltip="Edit Cluster"
+                    />
                 ])}
                 topLeft={
                     <>

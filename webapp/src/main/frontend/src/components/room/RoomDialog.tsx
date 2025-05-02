@@ -48,6 +48,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [speakers, setSpeakers] = useState<SpeakerDTO[]>([]);
     const [sensorStations, setSensorStations] = useState<SensorStationDTO[]>([]);
+    const [durationString, setDurationString] = useState<string>("");
 
 
     /**
@@ -64,6 +65,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
             setEcoModeEnabled(false);
             setTimedPlaybackEnabled(false);
             setTimedPlaybackStart("");
+            setDurationString("");
         } else if (selectedRoom) {
             console.log("Selected Room", selectedRoom);
             setName(selectedRoom.name || "");
@@ -76,6 +78,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
             setEcoModeEnabled(selectedRoom.ecoModeEnabled ?? false);
             setTimedPlaybackEnabled(selectedRoom.timedPlaybackEnabled ?? false);
             setTimedPlaybackStart(selectedRoom.timedPlaybackStart ? selectedRoom.timedPlaybackStart.toString().slice(0, 5) : "");
+            setDurationString(selectedRoom.ecoModeCooldown ? selectedRoom.ecoModeCooldown.toString() : "");
         }
 
         console.log("Selected Room", selectedRoom);
@@ -363,6 +366,8 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                             endTime={endTime}
                             setEndTime={setEndTime}
                             disabled={true}
+                            input={false}
+                            durationString={durationString}
                         />
                     </>
                 )}

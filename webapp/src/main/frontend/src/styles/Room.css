@@ -4,12 +4,3 @@
     max-height: 100vh;
 }
 
-.custom-button {
-    background-color: transparent;
-    color: #333;
-    padding: 8px;
-    width: 40px;
-    height: 40px;
-    border-radius: 4px;
-    border: none;
-}

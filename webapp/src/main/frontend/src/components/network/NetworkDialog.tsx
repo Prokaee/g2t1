@@ -1,10 +1,10 @@
 import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {
-    AdminControllerApi,
+    AdminControllerApi, EcoModeSettingsDTO, LocalTime,
     NetworkControllerApi,
     NetworkCreateDTO,
-    NetworkDTO, UserxControllerApi,
+    NetworkDTO, NightModeSettingsDTO, SettingsControllerApi, TimedPlaybackDTO, UserxControllerApi,
     UserxDTO
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
@@ -45,6 +45,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
     const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
     const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
+    const [ecoModeTimeout, setEcoModeTimeout] = useState<string>("");
 
     /**
      * Sync network name and users based on selected network and creation mode
@@ -194,13 +195,41 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 users: selectedUsers.map(user => user.id!)  // map selected users to their ids
             };
 
-            // TODO; update settings appropriately
-
             try {
-                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {
-                    headers: { "Content-Type": "application/json" },
-                    withCredentials: true
-                });
+                const settingsController = new SettingsControllerApi();
+
+                if (nightMode) {  // activate night mode
+                    const updatedNightMode : NightModeSettingsDTO = {
+                        startTime: startTime as LocalTime,
+                        endTime: endTime as LocalTime
+                    }
+                    await networkController.activateNightMode({id: selectedNetwork.id!}, {withCredentials: true});
+                    await settingsController.configureNightMode({id: selectedNetwork.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
+                } else {  // deactivate night mode
+                    await networkController.deactivateNightMode({id: selectedNetwork.id!}, {withCredentials: true});
+                }
+
+                if (ecoModeEnabled) {  // activate eco mode
+                    const updatedEcoMode : EcoModeSettingsDTO = {
+                        timeout: ecoModeTimeout as LocalTime,
+                    }
+                    await networkController.activateEcoMode({id: selectedNetwork.id!}, {withCredentials: true});
+                    await settingsController.configureEcoMode({id: selectedNetwork.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
+                } else {  // deactivate eco mode
+                    await networkController.deactivateEcoMode({id: selectedNetwork.id!}, {withCredentials: true});
+                }
+
+                if (timedPlaybackEnabled) {  // activate timed playback
+                    const newTimedPlayback : TimedPlaybackDTO = {
+                        startTime: timedPlaybackStart as LocalTime,
+                    }
+                    await networkController.activateTimedPlayback({id: selectedNetwork.id!}, {withCredentials: true});
+                    await settingsController.configureTimedPlayback({id: selectedNetwork.id!, timedPlaybackDTO: newTimedPlayback}, {withCredentials: true});
+                } else {  // deactivate timed playback
+                    await networkController.deactivateTimedPlayback({id: selectedNetwork.id!}, {withCredentials: true});
+                }
+
+                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {withCredentials: true});
 
                 if (toastRef.current) {
                     toastRef.current.show({
@@ -315,6 +344,15 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                 modal
             >
 
+                {!isNewNetwork && (
+                    <div className="p-3 mt-4 text-sm text-yellow-800 bg-yellow-100 border border-yellow-300 rounded-lg">
+                        <strong>Note:</strong> All mode settings are initialized with empty values.
+                        If you click <strong>Save</strong>, any settings that have not been modified
+                        will be stored as <code>null</code> or left with default values.
+                        Please review all settings carefully before saving.
+                    </div>
+                )}
+
                 {/* Input field for network name */}
                 <div className="p-field">
                     <h3>Network name</h3>
@@ -396,6 +434,9 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                             endTime={endTime}
                             setEndTime={setEndTime}
                             disabled={false}
+                            input={true}
+                            durationString={ecoModeTimeout}
+                            setDurationString={setEcoModeTimeout}
                         />
                     </>
                 )}

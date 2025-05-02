@@ -5,6 +5,8 @@ import EditButton from "../user-management/EditButton";
 import NetworkDialog from "./NetworkDialog";
 import GroovyButton from "../widgets/GroovyButton";
 import "../../styles/Network.css";
+import {Button} from "primereact/button";
+import "../../styles/Button.css"
 
 interface NetworkTableProps {
 }
@@ -48,11 +50,17 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 data={networks.map((network) => [
                     network.name,
                     network.users?.length || 0,
-                    <EditButton key={network.id} onClick={() => {
-                        setSelectedNetwork(network);
-                        setIsNewNetwork(false);
-                        setDialogVisibility(true);
-                    }}/>,
+                    <Button
+                        key={`edit${network.id}`}
+                        icon="pi pi-pencil"
+                        onClick={() => {
+                            setSelectedNetwork(network);
+                            setIsNewNetwork(false);
+                            setDialogVisibility(true);
+                        }}
+                        className="custom-button"
+                        tooltip="Edit Network"
+                    />
                 ])}
                 topLeft={
                     <GroovyButton

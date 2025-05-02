@@ -1,6 +1,7 @@
-import React from "react";
+import React, {useEffect, useState} from "react";
 import {InputSwitch} from "primereact/inputswitch";
 import {InputMask} from "primereact/inputmask";
+import {InputNumber} from "primereact/inputnumber";
 
 interface SettingsDialogProps {
     nightMode: boolean;
@@ -16,10 +17,54 @@ interface SettingsDialogProps {
     endTime: string;
     setEndTime: React.Dispatch<React.SetStateAction<string>>;
     disabled: boolean
+    input: boolean
+    durationString?: string;
+    setDurationString?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const ModeSettings: React.FC<SettingsDialogProps> = ({nightMode, setNightMode, ecoModeEnabled, setEcoModeEnabled, timedPlaybackEnabled, setTimedPlaybackEnabled, timedPlaybackStart,
-                                                       setTimedPlaybackStart, startTime, setStartTime, endTime, setEndTime, disabled}) => {
+                                                       setTimedPlaybackStart, startTime, setStartTime, endTime, setEndTime, disabled, input, durationString, setDurationString}) => {
+
+    const [days, setDays] = useState<number | null>(null);
+    const [hours, setHours] = useState<number | null>(null);
+    const [minutes, setMinutes] = useState<number | null>(null);
+    const [seconds, setSeconds] = useState<number| null>(null);
+
+    useEffect(() => {
+        const durationString = `P${days}DT${hours}H${minutes}M${seconds}S`;
+        if (setDurationString) {
+            setDurationString(durationString);
+        }
+    }, [days, hours, minutes, seconds]);
+
+    function parseDurationToReadableFormat(duration: string| undefined): string {
+        if (!duration) return "Invalid duration";
+
+        const regex = /P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/;
+        const match = duration.match(regex);
+
+        if (!match) return "Invalid duration";
+
+        let days = parseInt(match[1] || "0", 10);
+        let hours = parseInt(match[2] || "0", 10);
+        const minutes = parseInt(match[3] || "0", 10);
+        const seconds = parseInt(match[4] || "0", 10);
+
+        // Normalize hours into days
+        if (hours >= 24) {
+            days += Math.floor(hours / 24);
+            hours = hours % 24;
+        }
+
+        const parts = [];
+        if (days) parts.push(`${days} day${days !== 1 ? "s" : ""}`);
+        if (hours) parts.push(`${hours} hour${hours !== 1 ? "s" : ""}`);
+        if (minutes) parts.push(`${minutes} minute${minutes !== 1 ? "s" : ""}`);
+        if (seconds) parts.push(`${seconds} second${seconds !== 1 ? "s" : ""}`);
+
+        return parts.length > 0 ? parts.join(", ") : "0 seconds";
+    }
+
 
     return (
         <>
@@ -86,6 +131,21 @@ const ModeSettings: React.FC<SettingsDialogProps> = ({nightMode, setNightMode, e
                 </label>
                 <InputSwitch id="ecoMode" disabled={disabled} checked={ecoModeEnabled} onChange={(e) => setEcoModeEnabled(e.value)} />
             </div>
+
+            {/* Eco Mode Timeout */}
+            {ecoModeEnabled && (
+                input ? ( // shows input fields
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <p style={{ marginBottom: "5pt" }}>Eco Mode Timeout</p>
+                        <InputNumber value={days} onValueChange={(e) => setDays(e.value ?? 0)} placeholder="Days" />
+                        <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? 0)} placeholder="Hours" />
+                        <InputNumber value={minutes} onValueChange={(e) => setMinutes(e.value ?? 0)} placeholder="Minutes" />
+                        <InputNumber value={seconds} onValueChange={(e) => setSeconds(e.value ?? 0)} placeholder="Seconds" />
+                    </div>
+                ) : (  // shows duration string
+                    <p>Cooldown: {parseDurationToReadableFormat(durationString)}</p>
+                )
+            )}
 
             {/* Timed Playback Switch */}
             <div className="flex items-center gap-3">
