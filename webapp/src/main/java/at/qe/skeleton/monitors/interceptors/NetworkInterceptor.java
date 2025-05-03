@@ -1,12 +1,11 @@
 package at.qe.skeleton.monitors.interceptors;
 
-import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.NetworkLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
@@ -31,7 +30,7 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
 
     @Autowired
     public NetworkInterceptor(EntityNotificationService entityNotificationService,
-                              CommonService commonService, NetworkLogger networkLogger,
+                              CommonService commonService, EntityLogger<Network> logger,
                               EntityManager entityManager) {
         this.entityManager = entityManager;
         Function<Network, EntityNotification> notificationInitializer = this::initializeNotification;
@@ -41,7 +40,7 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
                 "Network",
                 notificationInitializer,
                 diff,
-                networkLogger
+                logger
         );
         this.commonService = commonService;
     }

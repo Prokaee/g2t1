@@ -5,7 +5,7 @@ import at.qe.skeleton.model.Song;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.PlaylistLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
@@ -32,7 +32,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
 
     @Autowired
     public PlaylistInterceptor(EntityNotificationService entityNotificationService,
-                               CommonService commonService, PlaylistLogger playlistLogger,
+                               CommonService commonService, EntityLogger<Playlist> logger,
                                RaspberryPiUpdater raspberryPiUpdater, EntityManager entityManager) {
         this.raspberryPiUpdater = raspberryPiUpdater;
         this.entityManager = entityManager;
@@ -43,7 +43,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
                 "Playlist",
                 notificationInitializer,
                 diff,
-                playlistLogger
+                logger
         );
         this.commonService = commonService;
     }

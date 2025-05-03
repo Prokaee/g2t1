@@ -49,7 +49,10 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
 
         Object result = joinPoint.proceed();
 
-        entityNotification.setEntityId(((T) result).getId());
+        Long id = ((T) result).getId();
+        entityNotification.setEntityId(id);
+        entityNotification.setSubject(entityNotification.getSubject().formatted(id));
+
         try {
             entityNotificationService.save(entityNotification);
         } catch (Exception e) {
@@ -75,8 +78,12 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
         }
         EntityNotification entityNotification = notificationInitializer.apply(entity);
 
+        Long id = entity.getId();
+
         Object result = joinPoint.proceed();
 
+        entityNotification.setEntityId(id);
+        entityNotification.setSubject(entityNotification.getSubject().formatted(id));
         entityNotification.setBody(label + " deleted.");
 
         entityNotificationService.save(entityNotification);

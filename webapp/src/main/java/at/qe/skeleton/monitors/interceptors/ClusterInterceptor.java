@@ -4,7 +4,7 @@ import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.ClusterLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
@@ -27,7 +27,7 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
 
     @Autowired
     public ClusterInterceptor(EntityNotificationService entityNotificationService,
-                              ClusterLogger clusterLogger, CommonService commonService) {
+                              EntityLogger<Cluster> logger, CommonService commonService) {
         Function<Cluster, EntityNotification> notificationInitializer = this::initializeNotification;
         Function<Cluster, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
@@ -35,7 +35,7 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
                 "Cluster",
                 notificationInitializer,
                 diff,
-                clusterLogger
+                logger
         );
         this.commonService = commonService;
     }

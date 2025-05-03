@@ -11,8 +11,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class
-SensorStation extends GrooveTrailDevice {
+public class SensorStation extends GrooveTrailDevice {
     static final long serialVersionUID = 1L;
 
     @Id

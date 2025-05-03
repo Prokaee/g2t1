@@ -4,7 +4,7 @@ import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.RoomLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
@@ -29,7 +29,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
 
     @Autowired
     public RoomInterceptor(EntityNotificationService entityNotificationService,
-                           CommonService commonService, RoomLogger roomLogger,
+                           CommonService commonService, EntityLogger<Room> logger,
                            EntityManager entityManager) {
         this.entityManager = entityManager;
         Function<Room, EntityNotification> notificationInitializer = this::initializeNotification;
@@ -39,7 +39,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
                 "Room",
                 notificationInitializer,
                 diff,
-                roomLogger);
+                logger);
         this.commonService = commonService;
     }
 
