@@ -3,6 +3,7 @@ package at.qe.skeleton.services;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -17,12 +18,15 @@ public class NetworkService {
     private final CommonService commonService;
     private final ClusterService clusterService;
     private final UserxService userxService;
+    private final UserxRepository userxRepository;
+
     @Autowired
-    public NetworkService(NetworkRepository networkRepository, CommonService commonService, ClusterService clusterService, UserxService userxService) {
+    public NetworkService(NetworkRepository networkRepository, CommonService commonService, ClusterService clusterService, UserxService userxService, UserxRepository userxRepository) {
         this.networkRepository = networkRepository;
         this.commonService = commonService;
         this.clusterService = clusterService;
         this.userxService = userxService;
+        this.userxRepository = userxRepository;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -67,7 +71,7 @@ public class NetworkService {
         }
         network.getUsers().forEach(userx -> {
             userx.getNetworks().remove(network);
-            userxService.saveUser(userx);
+            userxRepository.save(userx);
         });
         network.getUsers().clear();
         deleteNetwork(network.getId());
