@@ -31,7 +31,7 @@ public class CollectionDiff <T> extends Differ<T> {
 
                 temp.append("\tRemoved ").append(super.getLabel()).append(":\n");
                 if (negativeC.isEmpty()) {
-                    temp.append("(none)");
+                    temp.append("(none)\n");
                 } else {
                     for (T item : negativeC) {
                         temp.append("\t\t").append(item.toString()).append("\n");
@@ -40,7 +40,7 @@ public class CollectionDiff <T> extends Differ<T> {
 
                 temp.append("\tAdded ").append(super.getLabel()).append(": \n");
                 if (positiveC.isEmpty()) {
-                    temp.append("(none)");
+                    temp.append("(none)\n");
                 } else {
                     for (T item : positiveC) {
                         temp.append("\t\t").append(item.toString()).append("\n");
