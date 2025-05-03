@@ -66,7 +66,7 @@ public class NetworkService {
             throw new IllegalArgumentException("Network cannot be null");
         }
         network.getUsers().forEach(userx -> {
-            userx.getNetworks().clear();
+            userx.getNetworks().remove(network);
             userxService.saveUser(userx);
         });
         network.getUsers().clear();

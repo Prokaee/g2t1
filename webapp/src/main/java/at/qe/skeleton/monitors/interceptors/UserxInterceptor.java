@@ -71,6 +71,7 @@ public class UserxInterceptor implements Interceptor, Notifier<Userx> {
 
     @Override
     public String getDiff(Userx newUser) {
+        newUser.getRoles().size();
         entityManager.detach(newUser);
 
         Userx oldUser = (Userx) commonService.loadFresh(commonService::loadUser, newUser.getId());

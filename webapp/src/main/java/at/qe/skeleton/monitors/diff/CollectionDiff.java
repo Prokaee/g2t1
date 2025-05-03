@@ -38,7 +38,7 @@ public class CollectionDiff <T> extends Differ<T> {
                     }
                 }
 
-                temp.append("\tAdded new ").append(super.getLabel()).append(": \n");
+                temp.append("\tAdded ").append(super.getLabel()).append(": \n");
                 if (positiveC.isEmpty()) {
                     temp.append("(none)");
                 } else {
