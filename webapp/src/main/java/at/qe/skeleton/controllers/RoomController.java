@@ -56,6 +56,13 @@ public class RoomController {
         return ResponseEntity.ok(roomService.getRoomsByCluster(id).stream().map(roomMapper::mapTo).toList());
     }
 
+    @Operation(summary = "Get all visible Rooms", description = "Get all visible Rooms for a User")
+    @ApiResponse(responseCode = "200", description = "Fetched all Rooms of the User successfully")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<RoomDTO>> getVisibleRooms(){
+        return ResponseEntity.ok(roomService.getAllVisibleRooms().stream().map(roomMapper::mapTo).toList());
+    }
+
     @Operation(summary = "Get a Room", description = "Fetch a specific Room by id")
     @ApiResponse(responseCode = "200", description = "Fetched Room successfully")
     @ApiResponse(responseCode = "404", description = "For the given id no room was found")

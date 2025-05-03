@@ -40,6 +40,19 @@ public class RoomService{
         return cluster.getRooms();
     }
 
+    public Set<Room> getAllVisibleRooms() {
+        Set<Room> visibleRooms = new HashSet<>();
+        Set<Room> allRooms = new HashSet<>(roomRepository.findAll());
+        allRooms.forEach(room -> {
+            try{
+                commonService.loadRoom(room.getId());
+                visibleRooms.add(room);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleRooms;
+    }
+
 
     public Room saveRoom(Room room) {
         Room original;

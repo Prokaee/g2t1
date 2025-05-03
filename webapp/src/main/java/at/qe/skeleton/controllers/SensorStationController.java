@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.RoomDTO;
 import at.qe.skeleton.dtos.SensorStationCreateDTO;
 import at.qe.skeleton.dtos.SensorStationDTO;
 import at.qe.skeleton.mappers.SensorStationCreateMapper;
@@ -79,6 +80,13 @@ public class SensorStationController {
             @Parameter(description = "Id of the SensorStation") @PathVariable Long id
     ){
         return ResponseEntity.ok(sensorStationMapper.mapTo(commonService.loadSensorStation(id)));
+    }
+
+    @Operation(summary = "Get all visible SensorStations", description = "Get all visible SensorStations for a User")
+    @ApiResponse(responseCode = "200", description = "Fetched all SensorStations of the User successfully")
+    @GetMapping("/visible")
+    public ResponseEntity<Collection<SensorStationDTO>> getVisibleSensorStations(){
+        return ResponseEntity.ok(sensorStationService.getAllVisibleSensorStations().stream().map(sensorStationMapper::mapTo).toList());
     }
 
     @Operation(summary = "Update a SensorStation",
