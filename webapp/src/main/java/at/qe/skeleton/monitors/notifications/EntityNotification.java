@@ -44,8 +44,7 @@ public class EntityNotification implements Notification, Persistable<Long>, Seri
     private Set<NotificationVisibility> visibility = new HashSet<>();
 
 
-    public EntityNotification(Long entityId, String subject, String entityName, Set<NotificationVisibility> visibility) {
-        this.entityId = entityId;
+    public EntityNotification(String subject, String entityName, Set<NotificationVisibility> visibility) {
         this.timestamp = LocalDateTime.now();
         this.subject = subject;
         this.entityName = entityName;

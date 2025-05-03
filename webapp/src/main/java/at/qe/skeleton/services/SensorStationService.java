@@ -100,16 +100,29 @@ public class SensorStationService {
 
     private void deleteSensorStation(Long id){
         SensorStation sensorStation = commonService.loadSensorStation(id, AccessControlOperation.DELETE);
+
         RaspberryPi raspberryPi = sensorStation.getRaspberryPi();
+        if (raspberryPi != null) {
+            raspberryPi.getSensorStations().remove(sensorStation);
+            raspberryPiRepository.save(raspberryPi);
+        }
+
         Room room = sensorStation.getRoom();
-        room.getSensorStations().remove(sensorStation);
-        raspberryPi.getSensorStations().remove(sensorStation);
-        roomRepository.save(room);
-        raspberryPiRepository.save(raspberryPi);
+        if (room != null) {
+            sensorStation.setRoom(null);
+            room.getSensorStations().remove(sensorStation);
+            roomRepository.save(room);
+        }
+
+        Set<Speaker> speakers = speakerRepository.findAllBySensorStation(sensorStation);
+        speakers.forEach(speaker -> speaker.setSensorStation(null));
         sensorStationRepository.delete(sensorStation);
     }
 
     public void deleteSensorStation(SensorStation sensorStation){
+        if (sensorStation == null) {
+            throw new IllegalArgumentException("sensorStation cannot be null");
+        }
         deleteSensorStation(sensorStation.getId());
     }
 }

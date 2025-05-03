@@ -4,7 +4,7 @@ import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.ClusterLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
@@ -20,13 +20,14 @@ import java.util.function.Function;
 
 @Aspect
 @Component
-public class ClusterInterceptor implements Interceptor {
+public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
 
     private final EntityInterceptor<Cluster> entityInterceptor;
     private final CommonService commonService;
 
     @Autowired
-    public ClusterInterceptor(EntityNotificationService entityNotificationService, ClusterLogger clusterLogger, CommonService commonService) {
+    public ClusterInterceptor(EntityNotificationService entityNotificationService,
+                              EntityLogger<Cluster> logger, CommonService commonService) {
         Function<Cluster, EntityNotification> notificationInitializer = this::initializeNotification;
         Function<Cluster, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
@@ -34,7 +35,7 @@ public class ClusterInterceptor implements Interceptor {
                 "Cluster",
                 notificationInitializer,
                 diff,
-                clusterLogger
+                logger
         );
         this.commonService = commonService;
     }
@@ -51,16 +52,17 @@ public class ClusterInterceptor implements Interceptor {
         return entityInterceptor.interceptAroundDelete(joinPoint);
     }
 
-    private EntityNotification initializeNotification(Cluster cluster) {
+    @Override
+    public EntityNotification initializeNotification(Cluster cluster) {
         return new EntityNotification(
-                cluster.getId(),
                 "Cluster: " + cluster.getName(),
                 cluster.getClass().getSimpleName(),
                 Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
         );
     }
 
-    private String getDiff(Cluster newCluster) {
+    @Override
+    public String getDiff(Cluster newCluster) {
         StringBuilder sb = new StringBuilder();
 
         Cluster oldCluster = (Cluster) commonService.loadFresh(commonService::loadCluster, newCluster.getId());

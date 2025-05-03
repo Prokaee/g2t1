@@ -60,20 +60,33 @@ public class RoomService{
         Building building = commonService.loadBuilding(room.getBuilding().getId());
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
+
             Cluster originalCluster = original.getCluster();
             originalCluster.getRooms().remove(original);
             clusterRepository.save(originalCluster);
+
             Building originalBuilding = original.getBuilding();
             originalBuilding.getRooms().remove(original);
             buildingRepository.save(originalBuilding);
+
             original.setName(room.getName());
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
+
             original.setBuilding(room.getBuilding());
+
             original.setCluster(room.getCluster());
-            original.setSpeakers(room.getSpeakers());
-            original.setSensorStations(room.getSensorStations());
+
+            Set<Speaker> removedSpeakers = new HashSet<>(original.getSpeakers());
+            removedSpeakers.removeAll(room.getSpeakers());
+            original.getSpeakers().removeAll(removedSpeakers);
+            original.getSpeakers().addAll(room.getSpeakers());
+
+            Set<SensorStation> removedSensorStations = new HashSet<>(original.getSensorStations());
+            removedSensorStations.removeAll(room.getSensorStations());
+            original.getSensorStations().removeAll(removedSensorStations);
+            original.getSensorStations().addAll(room.getSensorStations());
         }
         else{
             original = room;
@@ -92,7 +105,6 @@ public class RoomService{
         roomRepository.save(original);
         clusterRepository.save(cluster);
         buildingRepository.save(building);
-
 
         return original;
     }

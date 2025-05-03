@@ -1,16 +1,16 @@
 package at.qe.skeleton.monitors.interceptors;
 
-import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
-import at.qe.skeleton.monitors.logger.NetworkLogger;
+import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.NotificationVisibility;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
+import jakarta.persistence.EntityManager;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -26,17 +26,21 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
 
     private final CommonService commonService;
     private final EntityInterceptor<Network> entityInterceptor;
+    private final EntityManager entityManager;
 
     @Autowired
-    public NetworkInterceptor(NetworkLogger networkLogger, EntityNotificationService entityNotificationService, CommonService commonService) {
+    public NetworkInterceptor(EntityNotificationService entityNotificationService,
+                              CommonService commonService, EntityLogger<Network> logger,
+                              EntityManager entityManager) {
+        this.entityManager = entityManager;
         Function<Network, EntityNotification> notificationInitializer = this::initializeNotification;
         Function<Network, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
-                "Cluster",
+                "Network",
                 notificationInitializer,
                 diff,
-                networkLogger
+                logger
         );
         this.commonService = commonService;
     }
@@ -56,7 +60,6 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
     @Override
     public EntityNotification initializeNotification(Network network) {
         return new EntityNotification(
-                network.getId(),
                 "Network: " + network.getName(),
                 network.getClass().getSimpleName(),
                 Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
@@ -67,21 +70,14 @@ public class NetworkInterceptor implements Interceptor, Notifier<Network> {
     public String getDiff(Network newNetwork) {
         StringBuilder sb = new StringBuilder();
 
-        Network oldNetwork = commonService.loadNetwork(newNetwork.getId());
-
-        Differ<Userx> userDiff = new CollectionDiff<>("Users", oldNetwork.getUsers(), newNetwork.getUsers(), sb);
-        try {
-            userDiff.appendDiff();
-        } catch (Exception e) {
-            sb.append("Users changed.\n");
-        }
+        entityManager.detach(newNetwork);
+        Network oldNetwork = (Network) commonService.loadFresh(commonService::loadNetwork, newNetwork.getId());
 
         Differ<String> nameDiff = new ElementDiff<>("Name", oldNetwork.getName(), newNetwork.getName(), sb);
-        try {
-            nameDiff.appendDiff();
-        } catch (Exception e) {
-            sb.append("Name changed.\n");
-        }
+        nameDiff.appendDiff();
+
+        Differ<Userx> userDiff = new CollectionDiff<>("Users", oldNetwork.getUsers(), newNetwork.getUsers(), sb);
+        userDiff.appendDiff();
 
         return sb.toString();
     }

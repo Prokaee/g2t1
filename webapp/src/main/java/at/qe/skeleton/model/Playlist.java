@@ -28,7 +28,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     private String title;
 
     @Enumerated(EnumType.STRING)
-    PlaylistVisibility visibility;
+    private PlaylistVisibility visibility;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinTable(

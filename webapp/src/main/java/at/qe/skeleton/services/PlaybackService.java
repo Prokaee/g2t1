@@ -37,7 +37,7 @@ public class PlaybackService {
 
     public Map<Long, String> playbackRequest(Long id, PlaybackAction action) {
         Map<Long, String> conflicts = new HashMap<>();
-        String url = "http://%s:5000/playback/" + action.toString().toLowerCase();
+        String url = "http://%s:9000/playback/" + action.toString().toLowerCase();
         Cluster cluster = commonService.loadCluster(id);
 
         for (RaspberryPi raspberryPi : cluster.getRaspberryPis()) {
