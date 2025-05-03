@@ -8,6 +8,7 @@ import at.qe.skeleton.repositories.RoomRepository;
 import at.qe.skeleton.repositories.SpeakerRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.SpeakerService;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -26,16 +27,19 @@ import static org.junit.jupiter.api.Assertions.*;
 @Sql(scripts = "/clean-data.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class SpeakerServiceTest {
     @Autowired
-    SpeakerService speakerService;
+    private SpeakerService speakerService;
 
     @Autowired
-    SpeakerRepository speakerRepository;
+    private SpeakerRepository speakerRepository;
 
     @Autowired
-    RoomRepository roomRepository;
+    private RoomRepository roomRepository;
 
     @Autowired
-    CommonService commonService;
+    private CommonService commonService;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Autowired
     private BuildingRepository buildingRepository;
@@ -54,12 +58,23 @@ public class SpeakerServiceTest {
         Speaker speaker = new Speaker();
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation hsaSensor = hsa.getSensorStations().stream().findFirst().get();
+
         speaker.setRoom(hsa);
         speaker.setSensorStation(hsaSensor);
+
         assertDoesNotThrow(() -> speakerService.saveSpeaker(speaker));
+
         assertTrue(speakerRepository.findAll().contains(speaker));
+
+        entityManager.flush(); // Refreshing the Persistence-Context on the Object Layer
+        entityManager.clear();
+
+        hsa = roomRepository.findByName("HSA").get();
         assertTrue(hsa.getSpeakers().contains(speaker));
+
+        hsaSensor = hsa.getSensorStations().stream().findFirst().get();
         assertTrue(hsaSensor.getSpeakers().contains(speaker));
+
         assertEquals(speaker.getRoom(), hsa);
         assertEquals(speaker.getSensorStation(), hsaSensor);
     }
@@ -71,11 +86,14 @@ public class SpeakerServiceTest {
         Speaker speaker = speakerRepository.findById(1L).get();
         Room rr14 = roomRepository.findByName("RR-14").get();
         SensorStation rr14Sensor = rr14.getSensorStations().stream().findFirst().get();
+
         Speaker updateSpeaker = new Speaker();
         updateSpeaker.setId(speaker.getId());
         updateSpeaker.setRoom(rr14);
         updateSpeaker.setSensorStation(rr14Sensor);
+
         System.out.println(speakerRepository.findAll());
+
         assertDoesNotThrow(() -> speakerService.saveSpeaker(updateSpeaker));
         assertTrue(rr14Sensor.getSpeakers().contains(updateSpeaker));
         assertTrue(rr14.getSpeakers().contains(updateSpeaker));
