@@ -43,17 +43,10 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
-<<<<<<< Updated upstream
-    @OneToMany(mappedBy = "room", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private Set<Speaker> speakers = new HashSet<>();
-
-    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
-=======
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Speaker> speakers = new HashSet<>();
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
->>>>>>> Stashed changes
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @Column
