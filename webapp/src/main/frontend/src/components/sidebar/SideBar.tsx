@@ -48,7 +48,7 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
         {
             text: "Networks",
             icon: "pi-sitemap",
-            canSee: [UserxRole.SYSTEM_ADMIN],
+            canSee: [UserxRole.SYSTEM_ADMIN, UserxRole.NET_ADMIN],
             url: NetworkRoute.url,
         },
         {

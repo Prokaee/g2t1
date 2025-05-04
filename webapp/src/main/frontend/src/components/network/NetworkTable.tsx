@@ -1,12 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import DataTable from "../widgets/DataTable";
-import {NetworkControllerApi, NetworkDTO} from "../../generated-skeleton-api";
+import {NetworkControllerApi, NetworkDTO, UserxRole} from "../../generated-skeleton-api";
 import EditButton from "../user-management/EditButton";
 import NetworkDialog from "./NetworkDialog";
 import GroovyButton from "../widgets/GroovyButton";
 import "../../styles/Network.css";
 import {Button} from "primereact/button";
 import "../../styles/Button.css"
+import {useUser} from "../../Contexts/AuthenticatedUserContext";
 
 interface NetworkTableProps {
 }
@@ -17,6 +18,11 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
     const [dialogVisibility, setDialogVisibility] = useState<boolean>(false);
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [isNewNetwork, setIsNewNetwork] = useState<boolean>(false);
+    const [isSysAdmin, setIsSysAdmin] = useState<boolean>(false);
+
+    // gets current user from context
+    const { getCurrentUser } = useUser();
+    const user = getCurrentUser();
 
     /**
      * Fetch the list of networks on component mount
@@ -26,9 +32,18 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
             try {
                 setLoading(true);
                 const networkController = new NetworkControllerApi();
-                const networkData = await networkController.getNetworks({withCredentials: true}).then(response => response.data);
-                console.log(networkData);
-                setNetworks(networkData);
+
+                // if user is system admin fetch all networks
+                if (user.roles?.some((r) => r === UserxRole.SYSTEM_ADMIN)) {
+                    setIsSysAdmin(true);
+                    const networkData = await networkController.getNetworks({withCredentials: true}).then(response => response.data);
+                    setNetworks(networkData);
+                } else {  // if user is net admin fetch available networks
+                    setIsSysAdmin(false);
+                    const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
+                    setNetworks(networkData);
+                }
+
             } catch (err) {
                 console.log(err);
             } finally {
@@ -63,15 +78,17 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                     />
                 ])}
                 topLeft={
-                    <GroovyButton
-                        inner="+"
-                        onClick={() => {
-                            setIsNewNetwork(true);
-                            setSelectedNetwork(null);
-                            setDialogVisibility(true);
-                        }}
-                        style={{height: '25px'}}
-                    />
+                    isSysAdmin && (
+                        <GroovyButton
+                            inner="+"
+                            onClick={() => {
+                                setIsNewNetwork(true);
+                                setSelectedNetwork(null);
+                                setDialogVisibility(true);
+                            }}
+                            style={{height: '25px'}}
+                        />
+                    )
                 }
                 filterable={true}
             />
@@ -83,6 +100,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 setNetworks={setNetworks}
                 selectedNetwork={selectedNetwork}
                 isNewNetwork={isNewNetwork}
+                isSysAdmin={isSysAdmin}
             />
         </div>
     );

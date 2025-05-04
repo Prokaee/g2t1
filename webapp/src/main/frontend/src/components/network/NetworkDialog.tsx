@@ -23,13 +23,14 @@ interface NetworkDialogProps {
     setNetworks: React.Dispatch<React.SetStateAction<NetworkDTO[]>>;
     selectedNetwork: NetworkDTO | null;
     isNewNetwork: boolean;
+    isSysAdmin: boolean;
 }
 
 /**
  * Dialog component for creating or editing a network
  */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
-    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork}) => {
+    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -266,6 +267,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
      * Handle delete: remove a network
      */
     const handleDelete = async () => {
+        if (!isSysAdmin) return;
         if (!selectedNetwork?.id) return;
 
         try {
@@ -305,7 +307,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
-            {!isNewNetwork && (
+            {!isNewNetwork && isSysAdmin && (
                 <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
             )}
             <Button
@@ -363,6 +365,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         onChange={(e) => setName(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
+                        disabled={!isSysAdmin}
                     />
                 </div>
 
