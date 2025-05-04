@@ -19,12 +19,11 @@ class Song(Base):
 
     song_id = Column(Integer, primary_key=True)
     song_name = Column(String)
-    song_data = Column(String)
+    artist = Column(String)
+    seconds = Column(Integer)
     song_path = Column(String)
-
     playlist_id = Column(Integer, ForeignKey("playlist.playlist_id"))
     playlist = relationship("Playlist", back_populates="songs")
-
     playlist_position = Column(Integer)
 
     def __repr__(self):

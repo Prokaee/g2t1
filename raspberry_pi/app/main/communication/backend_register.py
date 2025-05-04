@@ -2,10 +2,11 @@ import asyncio
 import httpx
 from main.database.database_helpers import get_webapp_port_generated_id
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.logger import logger
+from main.logger import setup_logger
 
-async def register(session: AsyncSession) -> httpx.Response:
+logger = setup_logger()
 
+async def register(session: AsyncSession) -> httpx.Response | None:
     BASE_URL, PORT, RASPBERRY_ID = await get_webapp_port_generated_id(session)
 
     if not BASE_URL or not PORT or not RASPBERRY_ID:
@@ -15,7 +16,7 @@ async def register(session: AsyncSession) -> httpx.Response:
     url = f"{BASE_URL}:{PORT}/device/raspberry-pi/{RASPBERRY_ID}/register"
     logger.debug(f"Registering at {url}")
 
-    max_attempts = 6
+    max_attempts = 100
     delay_seconds = 5
 
     async with httpx.AsyncClient() as client:
@@ -29,9 +30,10 @@ async def register(session: AsyncSession) -> httpx.Response:
                     logger.error(f"Attempt {attempt}: Failed with status code {response.status_code}")
             except httpx.RequestError as e:
                 logger.error(f"Attempt {attempt}: HTTP request failed: {e}")
+
             if attempt < max_attempts:
                 logger.info(f"Retrying in {delay_seconds} seconds...")
                 await asyncio.sleep(delay_seconds)
-        
-        logger.critical("Failed to register with backend after 6 attempts.")
-        raise ConnectionError("Unable to register Raspberry Pi after multiple attempts.")
+
+    logger.critical("Failed to register with backend after 100 attempts or interrupted.")
+    raise ConnectionError("Unable to register Raspberry Pi after multiple attempts.")
