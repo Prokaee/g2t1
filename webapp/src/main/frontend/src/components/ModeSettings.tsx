@@ -30,21 +30,52 @@ const ModeSettings: React.FC<SettingsDialogProps> = ({nightMode, setNightMode, e
     const [minutes, setMinutes] = useState<number | null>(null);
     const [seconds, setSeconds] = useState<number| null>(null);
 
+    /**
+     * Effect hook to generate the ISO-8601 duration string when the time values (days, hours, minutes, seconds) change.
+     */
     useEffect(() => {
-        const durationString = `P${days}DT${hours}H${minutes}M${seconds}S`;
+        const d = days ?? 0;
+        const h = hours ?? 0;
+        const m = minutes ?? 0;
+        const s = seconds ?? 0;
+
+        let duration = "P";  // Start of ISO-8601 duration string
+        if (d > 0) duration += `${d}D`;  // Add days if greater than 0
+
+        // If any of hours, minutes, or seconds are greater than 0, append the "T" separator and time units
+        if (h > 0 || m > 0 || s > 0) {
+            duration += "T";
+            if (h > 0) duration += `${h}H`;
+            if (m > 0) duration += `${m}M`;
+            if (s > 0) duration += `${s}S`;
+        }
+
+        // In case nothing is set at all
+        if (duration === "P") {
+            duration = "PT0S";
+        }
+
         if (setDurationString) {
-            setDurationString(durationString);
+            setDurationString(duration);
         }
     }, [days, hours, minutes, seconds]);
 
+    /**
+     * Helper function to parse the ISO-8601 duration string into a readable format.
+     * Converts the duration from "P1DT2H3M4S" format to "1 day, 2 hours, 3 minutes, 4 seconds".
+     * @param duration - ISO-8601 formatted duration string
+     * @returns {string} - A human-readable duration string (e.g., "1 day, 2 hours, 3 minutes, 4 seconds")
+     */
     function parseDurationToReadableFormat(duration: string| undefined): string {
         if (!duration) return "Invalid duration";
 
+        // Regular expression to match the ISO-8601 duration format
         const regex = /P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/;
         const match = duration.match(regex);
 
         if (!match) return "Invalid duration";
 
+        // Extract values for days, hours, minutes, and seconds (defaulting to 0 if not present)
         let days = parseInt(match[1] || "0", 10);
         let hours = parseInt(match[2] || "0", 10);
         const minutes = parseInt(match[3] || "0", 10);
@@ -56,6 +87,7 @@ const ModeSettings: React.FC<SettingsDialogProps> = ({nightMode, setNightMode, e
             hours = hours % 24;
         }
 
+        // Build the readable format string for the duration
         const parts = [];
         if (days) parts.push(`${days} day${days !== 1 ? "s" : ""}`);
         if (hours) parts.push(`${hours} hour${hours !== 1 ? "s" : ""}`);
@@ -137,10 +169,10 @@ const ModeSettings: React.FC<SettingsDialogProps> = ({nightMode, setNightMode, e
                 input ? ( // shows input fields
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <p style={{ marginBottom: "5pt" }}>Eco Mode Timeout</p>
-                        <InputNumber value={days} onValueChange={(e) => setDays(e.value ?? 0)} placeholder="Days" />
-                        <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? 0)} placeholder="Hours" />
-                        <InputNumber value={minutes} onValueChange={(e) => setMinutes(e.value ?? 0)} placeholder="Minutes" />
-                        <InputNumber value={seconds} onValueChange={(e) => setSeconds(e.value ?? 0)} placeholder="Seconds" />
+                        <InputNumber value={days} onValueChange={(e) => setDays(e.value ?? 0)} placeholder="Days (default = 0)" />
+                        <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? 0)} placeholder="Hours (default = 0)" />
+                        <InputNumber value={minutes} onValueChange={(e) => setMinutes(e.value ?? 0)} placeholder="Minutes (default = 0)" />
+                        <InputNumber value={seconds} onValueChange={(e) => setSeconds(e.value ?? 0)} placeholder="Seconds (default = 0)" />
                     </div>
                 ) : (  // shows duration string
                     <p>Cooldown: {parseDurationToReadableFormat(durationString)}</p>

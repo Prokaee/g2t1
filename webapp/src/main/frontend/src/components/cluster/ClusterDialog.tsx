@@ -24,6 +24,7 @@ import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import ModeSettings from "../ModeSettings";
+import {validateModes} from "../../utilities/modeValidation";
 
 /**
  * Props passed to ClusterDialog
@@ -64,7 +65,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
 
     /**
-     * Initialize form fields when the dialog opens.
+     * Initialize form fields when the dialog opens and resets mode settings to default values
      */
     useEffect(() => {
         if (isNewCluster) {
@@ -78,6 +79,13 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             setPlaylist1(playlists.find(playlist => playlist.id === selectedCluster.playlist1) || null);
             setPlaylist2(playlists.find(playlist => playlist.id === selectedCluster.playlist2) || null);
         }
+        setNightMode(false);
+        setStartTime("");
+        setEndTime("");
+        setEcoModeEnabled(false);
+        setTimedPlaybackEnabled(false);
+        setTimedPlaybackStart("");
+        setEcoModeTimeout("");
     }, [selectedCluster, reSync]);
 
 
@@ -160,6 +168,22 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         } else {
             // update existing cluster
             if (!selectedCluster?.id) return;
+
+            // validate mode settings
+            if (!validateModes({
+                nightMode,
+                startTime,
+                endTime,
+                ecoModeEnabled,
+                ecoModeTimeout,
+                timedPlaybackEnabled,
+                timedPlaybackStart,
+                showToast: ({ summary, detail }) => {
+                    toastRef.current?.show({ severity: 'warn', summary, detail, life: 3000 });
+                }
+            })) {
+                return;
+            }
 
             const updatedCluster : ClusterDTO = {
                 ...selectedCluster,

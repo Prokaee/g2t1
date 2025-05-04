@@ -14,6 +14,7 @@ import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
 import ModeSettings from "../ModeSettings";
+import {validateModes} from "../../utilities/modeValidation";
 
 /** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
@@ -49,7 +50,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const [ecoModeTimeout, setEcoModeTimeout] = useState<string>("");
 
     /**
-     * Sync network name and users based on selected network and creation mode
+     * Sync network name and users based on selected network and creation mode and resets mode settings to default values
      */
     useEffect(() => {
         if (isNewNetwork) {
@@ -66,6 +67,13 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             setNetworkUsers(matchedUsers);
             setSelectedUsers(matchedUsers);
         }
+        setNightMode(false);
+        setStartTime("");
+        setEndTime("");
+        setEcoModeEnabled(false);
+        setTimedPlaybackEnabled(false);
+        setTimedPlaybackStart("");
+        setEcoModeTimeout("");
     }, [selectedNetwork, isNewNetwork, allUsers, reSync]);
 
     /**
@@ -111,8 +119,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
 
         fetchUsersOfNetwork();
     }, [selectedNetwork, allUsers]);
-
-    // TODO fetch current settings
 
     /**
      * Handles cancel action: closes dialog and resets name input
@@ -189,6 +195,22 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         } else {
             // Update existing network
             if (!selectedNetwork?.id) return;
+
+            // validate mode settings
+            if (!validateModes({
+                nightMode,
+                startTime,
+                endTime,
+                ecoModeEnabled,
+                ecoModeTimeout,
+                timedPlaybackEnabled,
+                timedPlaybackStart,
+                showToast: ({ summary, detail }) => {
+                    toastRef.current?.show({ severity: 'warn', summary, detail, life: 3000 });
+                }
+            })) {
+                return;
+            }
 
             const updatedNetwork: NetworkDTO = {
                 id: selectedNetwork.id,
