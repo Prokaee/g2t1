@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.models import StateFile, Song, SensoryStation
+from main.models import SensorStation
+from main.models import StateFile, Song
 from typing import Any
 
 
@@ -66,7 +67,7 @@ async def update_nightmode_for_all_stations(session: AsyncSession, state: bool, 
     Returns:
         bool: True if stations were updated.
     """
-    result = await session.execute(select(SensoryStation))
+    result = await session.execute(select(SensorStation))
     stations = result.scalars().all()
 
     if not stations:

@@ -16,27 +16,27 @@ class TestStateFileInit:
 
     async def test_get_next_song_in_playlist(self, session):
 
-        playlist = Playlist(playlist_name="TestPlaylist")
+        playlist = Playlist(title="TestPlaylist")
         session.add(playlist)
         await session.flush()
 
         songs = [
-            Song(song_name="Chill Vibes1", song_data="Lofi · 2023 · 4:20", song_path="/music/chill_vibes1.mp3", playlist_id=playlist.playlist_id, playlist_position=0),
-            Song(song_name="Chill Vibes2", song_data="Lofi · 2023 · 5:10", song_path="/music/chill_vibes2.mp3", playlist_id=playlist.playlist_id, playlist_position=1),
-            Song(song_name="Chill Vibes3", song_data="Lofi · 2023 · 2:10", song_path="/music/chill_vibes3.mp3", playlist_id=playlist.playlist_id, playlist_position=2),
+            Song(song_name="Chill Vibes1", song_path="/music/chill_vibes1.mp3", playlist_id=playlist.id, playlist_position=0),
+            Song(song_name="Chill Vibes2", song_path="/music/chill_vibes2.mp3", playlist_id=playlist.id, playlist_position=1),
+            Song(song_name="Chill Vibes3", song_path="/music/chill_vibes3.mp3", playlist_id=playlist.id, playlist_position=2),
         ]
         session.add_all(songs)
         await session.flush()
 
         statefile = StateFile(
-            stateFile_id=1,
+            id=1,
             webapp_assigned_device_id="test_device",
             device_room_id=1,
             cluster_id=1,
             web_server_address="localhost",
             web_server_port=8000,
             currently_running_song_id=songs[0].song_id,
-            currently_running_playlist_id=playlist.playlist_id
+            currently_running_playlist_id=playlist.id
         )
         session.add(statefile)
         await session.commit()
