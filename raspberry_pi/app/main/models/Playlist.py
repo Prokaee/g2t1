@@ -1,25 +1,24 @@
+from sqlalchemy import Column, Integer, String, Enum, Table, ForeignKey
 from sqlalchemy.orm import relationship
-from sqlalchemy import Column, Integer, String, Boolean
 from .Base import Base
+import enum
+
+class PlaylistVisibility(str, enum.Enum):
+    PRIVATE = "PRIVATE"
+    INTERN = "INTERN"
+    PUBLIC = "PUBLIC"
+
+playlist_songs = Table(
+    "playlist_songs", Base.metadata,
+    Column("playlist_id", Integer, ForeignKey("playlist.id")),
+    Column("song_id", Integer, ForeignKey("song.song_id"))
+)
 
 class Playlist(Base):
-    """
-    Represents a music playlist.
-
-    Attributes:
-        playlist_id (int): Primary key.
-        is_favorite (bool): Marks the playlist as a favorite.
-        playlist_name (str): Name of the playlist.
-        songs (List[Song]): List of songs in this playlist.
-    """
-
     __tablename__ = "playlist"
 
-    playlist_id = Column(Integer, primary_key=True)
-    is_favorite = Column(Boolean, default=False)
-    playlist_name = Column(String)
-
-    songs = relationship("Song", back_populates="playlist", cascade="all, delete")
-
-    def __repr__(self):
-        return f"<Playlist(id={self.playlist_id}, name='{self.playlist_name}')>"
+    id = Column(Integer, primary_key=True)
+    title = Column(String)
+    visibility = Column(Enum(PlaylistVisibility))
+    
+    songs = relationship("Song", secondary=playlist_songs, back_populates="playlists")

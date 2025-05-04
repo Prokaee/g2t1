@@ -1,31 +1,23 @@
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Time, Interval
 from sqlalchemy.orm import relationship
-from sqlalchemy import Column, Integer, String, Boolean
-from main.models.Base import Base
+from .Base import Base
 
 class Room(Base):
-
-    """
-    Represents a physical room containing devices.
-
-    Attributes:
-        room_id (int): Primary key.
-        name (str): Name of the room.
-
-        sensory_station (SensoryStation): 1:1 link to a sensory station.
-        speakers (List[Speaker]): 1:n relationship to connected speakers.
-    """
-
     __tablename__ = "room"
 
-    room_id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
+    id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True)
+    nightModeEnabled = Column(Boolean)
+    startTime = Column(Time)
+    endTime = Column(Time)
 
-    sensory_station = relationship("SensoryStation", back_populates="room", uselist=False)
+    ecoModeEnabled = Column(Boolean)
+    ecoModeCooldown = Column(Interval)
+    timedPlaybackEnabled = Column(Boolean)
+    timedPlaybackStart = Column(Time)
+
+    cluster_id = Column(Integer, ForeignKey("cluster.id"))
+    cluster = relationship("Cluster", back_populates="rooms")
 
     speakers = relationship("Speaker", back_populates="room")
-
-    def __repr__(self):
-        return (
-            f"<Room(id={self.room_id}, name='{self.name}', "
-            f"nightmode_state={self.nightmode_state})>"
-        )
+    sensorStations = relationship("SensorStation", back_populates="room")
