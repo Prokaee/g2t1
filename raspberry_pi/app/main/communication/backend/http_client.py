@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
 from sqlalchemy import Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.main.database.database_helpers import get_webapp_port_generated_id
+from main.database.database_helpers import get_webapp_port_generated_id
 
 
 async def build_base_url(session: AsyncSession) -> str:
