@@ -68,34 +68,6 @@ async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> 
     await session.commit()
     return True
 
-#TODO WRITE TESTS
-async def update_nightmode_for_all_stations(session: AsyncSession, state: bool, starttime: str, endtime: str) -> bool:
-    """
-    Updates nightmode settings for all sensory stations.
-
-    Args:
-        session (AsyncSession): Active session.
-        state (bool): Nightmode active.
-        starttime (str): ISO start.
-        endtime (str): ISO end.
-
-    Returns:
-        bool: True if stations were updated.
-    """
-    result = await session.execute(select(SensoryStation))
-    stations = result.scalars().all()
-
-    if not stations:
-        return False
-
-    for station in stations:
-        station.nightmode_state = state
-        station.nightmode_start_time = starttime
-        station.nightmode_end_time = endtime
-
-    await session.commit()
-    return True
-
 
 async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
     """
