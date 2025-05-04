@@ -1,6 +1,7 @@
 package at.qe.skeleton.monitors.interceptors;
 
 import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.monitors.diff.BooleanDiff;
@@ -9,7 +10,7 @@ import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
-import at.qe.skeleton.monitors.notifications.NotificationVisibility;
+import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -19,8 +20,8 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Set;
-import java.util.function.Function;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Aspect
 @Component
@@ -37,13 +38,12 @@ public class UserxInterceptor implements Interceptor, Notifier<Userx> {
         this.commonService = commonService;
         this.entityManager = entityManager;
 
-        Function<Userx, EntityNotification> notificationInitializer = this::initializeNotification;
-        Function<Userx, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
                 "User",
-                notificationInitializer,
-                diff,
+                this::initializeNotification,
+                this::addInboxKeys,
+                this::getDiff,
                 logger
         );
     }
@@ -65,13 +65,27 @@ public class UserxInterceptor implements Interceptor, Notifier<Userx> {
         return new EntityNotification(
                 "User: " + entity.getUsername(),
                 entity.getClass().getSimpleName(),
-                Set.of(NotificationVisibility.SYS_ADMIN, NotificationVisibility.NET_ADMIN, NotificationVisibility.NETWORK_WIDE)
+                Inbox.NETWORK_ADMINISTRATION
         );
     }
 
     @Override
+    public void addInboxKeys(EntityNotification notification, Userx entity, boolean reload) {
+        if (entity == null) {
+            return;
+        }
+        if (reload && entity.getId() != null) {
+            entity = (Userx) commonService.loadFresh(commonService::loadUser, entity.getId());
+        }
+        notification.getInboxKeys().addAll(entity.getNetworks().stream()
+                .map(Network::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+    }
+
+    @Override
     public String getDiff(Userx newUser) {
-        newUser.getRoles().size();
+        int ignored = newUser.getRoles().size();
         entityManager.detach(newUser);
 
         Userx oldUser = (Userx) commonService.loadFresh(commonService::loadUser, newUser.getId());

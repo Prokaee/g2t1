@@ -1,13 +1,12 @@
 package at.qe.skeleton.monitors.interceptors;
 
-import at.qe.skeleton.model.Playlist;
-import at.qe.skeleton.model.Song;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
-import at.qe.skeleton.monitors.notifications.NotificationVisibility;
+import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
@@ -18,8 +17,9 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Aspect
 @Component
@@ -36,13 +36,12 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
                                RaspberryPiUpdater raspberryPiUpdater, EntityManager entityManager) {
         this.raspberryPiUpdater = raspberryPiUpdater;
         this.entityManager = entityManager;
-        Function<Playlist, EntityNotification> notificationInitializer = this::initializeNotification;
-        Function<Playlist, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
                 "Playlist",
-                notificationInitializer,
-                diff,
+                this::initializeNotification,
+                this::addInboxKeys,
+                this::getDiff,
                 logger
         );
         this.commonService = commonService;
@@ -69,8 +68,46 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
         return new EntityNotification(
                 "Playlist: " + entity.getTitle(),
                 entity.getClass().getSimpleName(),
-                Set.of(NotificationVisibility.SYS_ADMIN, NotificationVisibility.PLAYLIST_VISIBILITY)
+                Inbox.NETWORK
         );
+    }
+
+    @Override
+    public void addInboxKeys(EntityNotification notification, Playlist entity, boolean reload) {
+        if (entity == null || entity.getVisibility() == null) {
+            return;
+        }
+
+        if (reload && entity.getId() != null) {
+            entity = (Playlist) commonService.loadFresh(commonService::loadPlaylist, entity.getId());
+        }
+
+        switch (entity.getVisibility()) {
+            case PUBLIC:
+                notification.getInboxKeys().add(EntityNotification.MATCH_ANY_KEY);
+                break;
+            case INTERN:
+                Userx creator;
+                try {
+                    creator = commonService.loadUser(entity.getCreatedBy().getId());
+                } catch (Exception e) {
+                    return;
+                }
+
+                if (creator == null) {
+                    return;
+                }
+
+                notification.getInboxKeys().addAll(
+                        creator.getNetworks().stream()
+                            .map(Network::getId)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toSet()));
+                break;
+            default:
+                break;
+        }
+
     }
 
     @Override
@@ -83,8 +120,12 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
         Differ<String> titleDiff = new ElementDiff<>("Title", oldPlaylist.getTitle(), newPlaylist.getTitle(), sb);
         titleDiff.appendDiff();
 
+        Differ<PlaylistVisibility> visibilityDiff = new ElementDiff<>("Visibility", oldPlaylist.getVisibility(), newPlaylist.getVisibility(), sb);
+        visibilityDiff.appendDiff();
+
         Differ<Song> songDiff = new CollectionDiff<>("Song", oldPlaylist.getSongs(), newPlaylist.getSongs(), sb);
         songDiff.appendDiff();
+
 
         return sb.toString();
     }

@@ -6,7 +6,7 @@ import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
-import at.qe.skeleton.monitors.notifications.NotificationVisibility;
+import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -15,9 +15,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import java.util.Set;
-import java.util.function.Function;
 
 @Aspect
 @Component
@@ -32,14 +29,14 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
                            CommonService commonService, EntityLogger<Room> logger,
                            EntityManager entityManager) {
         this.entityManager = entityManager;
-        Function<Room, EntityNotification> notificationInitializer = this::initializeNotification;
-        Function<Room, String> diff = this::getDiff;
         entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
                 "Room",
-                notificationInitializer,
-                diff,
-                logger);
+                this::initializeNotification,
+                this::addInboxKeys,
+                this::getDiff,
+                logger
+        );
         this.commonService = commonService;
     }
 
@@ -60,8 +57,26 @@ public class RoomInterceptor implements Interceptor, Notifier<Room> {
         return new EntityNotification(
                 "Room: " + entity.getName(),
                 entity.getClass().getSimpleName(),
-                Set.of(NotificationVisibility.SYS_ADMIN, NotificationVisibility.NET_ADMIN, NotificationVisibility.NETWORK_WIDE)
+                Inbox.NETWORK
         );
+    }
+
+    @Override
+    public void addInboxKeys(EntityNotification notification, Room entity, boolean reload) {
+        if (entity == null) {
+            return;
+        }
+        if (reload && entity.getId() != null) {
+            entity = (Room) commonService.loadFresh(commonService::loadRoom, entity.getId());
+        }
+        Cluster cluster = entity.getCluster();
+        if (cluster == null) {
+            return;
+        }
+        Network network = cluster.getNetwork();
+        if (network != null && network.getId() != null) {
+            notification.getInboxKeys().add(cluster.getNetwork().getId());
+        }
     }
 
     @Override
