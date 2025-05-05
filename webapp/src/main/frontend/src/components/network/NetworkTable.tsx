@@ -1,13 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import DataTable from "../widgets/DataTable";
 import {NetworkControllerApi, NetworkDTO, UserxRole} from "../../generated-skeleton-api";
-import EditButton from "../user-management/EditButton";
 import NetworkDialog from "./NetworkDialog";
 import GroovyButton from "../widgets/GroovyButton";
 import "../../styles/Network.css";
 import {Button} from "primereact/button";
 import "../../styles/Button.css"
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
+import NightModeSettings from "../NightModeSettings";
+import EcoModeSettings from "../EcoModeSettings";
+import TimedPlaybackSettings from "../../TimedPlaybackSettings";
 
 interface NetworkTableProps {
 }
@@ -19,6 +21,9 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
     const [selectedNetwork, setSelectedNetwork] = useState<NetworkDTO | null>(null);
     const [isNewNetwork, setIsNewNetwork] = useState<boolean>(false);
     const [isSysAdmin, setIsSysAdmin] = useState<boolean>(false);
+    const [nightModeDialogVisibility, setNightModeDialogVisibility] = useState<boolean>(false);
+    const [ecoModeDialogVisibility, setEcoModeDialogVisibility] = useState<boolean>(false);
+    const [timedPlaybackDialogVisibility, setTimedPlaybackDialogVisibility] = useState<boolean>(false);
 
     // gets current user from context
     const { getCurrentUser } = useUser();
@@ -65,17 +70,49 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 data={networks.map((network) => [
                     network.name,
                     network.users?.length || 0,
-                    <Button
-                        key={`edit${network.id}`}
-                        icon="pi pi-pencil"
-                        onClick={() => {
-                            setSelectedNetwork(network);
-                            setIsNewNetwork(false);
-                            setDialogVisibility(true);
-                        }}
-                        className="custom-button"
-                        tooltip="Edit Network"
-                    />
+                    <>
+                        <Button
+                            key={`edit${network.id}`}
+                            icon="pi pi-pencil"
+                            onClick={() => {
+                                setSelectedNetwork(network);
+                                setIsNewNetwork(false);
+                                setDialogVisibility(true);
+                            }}
+                            className="custom-button"
+                            tooltip="Edit Network"
+                        />
+                        <Button
+                            key={`nightMode-${network.id}`}
+                            icon="pi pi-moon"
+                            className="custom-button"
+                            tooltip="Night Mode"
+                            onClick={() => {
+                                setSelectedNetwork(network);
+                                setNightModeDialogVisibility(true);
+                            }}
+                        />
+                        <Button
+                            key={`ecoMode-${network.id}`}
+                            icon="pi pi-bolt"
+                            className="custom-button"
+                            tooltip="Eco Mode"
+                            onClick={() => {
+                                setSelectedNetwork(network);
+                                setEcoModeDialogVisibility(true);
+                            }}
+                        />
+                        <Button
+                            key={`timedPlayback-${network.id}`}
+                            icon="pi pi-clock"
+                            className="custom-button"
+                            tooltip="Timed Playback"
+                            onClick={() => {
+                                setSelectedNetwork(network);
+                                setTimedPlaybackDialogVisibility(true);
+                            }}
+                        />
+                    </>
                 ])}
                 topLeft={
                     isSysAdmin && (
@@ -102,6 +139,33 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 isNewNetwork={isNewNetwork}
                 isSysAdmin={isSysAdmin}
             />
+
+            {/* Dialog for Night mode settings */}
+            {selectedNetwork && (
+                <NightModeSettings
+                    dialogVisibility={nightModeDialogVisibility}
+                    setDialogVisibility={setNightModeDialogVisibility}
+                    cluster={selectedNetwork}
+                />
+            )}
+
+            {/* Dialog for EcoMode settings */}
+            {selectedNetwork && (
+                <EcoModeSettings
+                    dialogVisibility={ecoModeDialogVisibility}
+                    setDialogVisibility={setEcoModeDialogVisibility}
+                    cluster={selectedNetwork}
+                />
+            )}
+
+            {/* Dialog for timed Playback */}
+            {selectedNetwork && (
+                <TimedPlaybackSettings
+                    dialogVisibility={timedPlaybackDialogVisibility}
+                    setDialogVisibility={setTimedPlaybackDialogVisibility}
+                    cluster={selectedNetwork}
+                />
+            )}
         </div>
     );
 };

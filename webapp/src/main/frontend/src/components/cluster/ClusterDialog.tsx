@@ -2,17 +2,12 @@ import {
     ClusterControllerApi,
     ClusterCreateDTO,
     ClusterDTO,
-    EcoModeSettingsDTO,
-    LocalTime,
     NetworkDTO,
-    NightModeSettingsDTO,
     PlaylistDTO,
     RaspberryPiControllerApi,
     RaspberryPiDTO,
     RoomControllerApi,
     RoomDTO,
-    SettingsControllerApi,
-    TimedPlaybackDTO,
     UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
@@ -23,8 +18,6 @@ import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
-import ModeSettings from "../ModeSettings";
-import {validateModes} from "../../utilities/modeValidation";
 
 /**
  * Props passed to ClusterDialog
@@ -55,13 +48,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
     const [raspberries, setRaspberries] = useState<RaspberryPiDTO[]>([]);
-    const [nightMode, setNightMode] = useState<boolean>(false);
-    const [startTime, setStartTime] = useState<string>("");
-    const [endTime, setEndTime] = useState<string>("");
-    const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
-    const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
-    const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
-    const [ecoModeTimeout, setEcoModeTimeout] = useState<string>("");
 
 
     /**
@@ -79,13 +65,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             setPlaylist1(playlists.find(playlist => playlist.id === selectedCluster.playlist1) || null);
             setPlaylist2(playlists.find(playlist => playlist.id === selectedCluster.playlist2) || null);
         }
-        setNightMode(false);
-        setStartTime("");
-        setEndTime("");
-        setEcoModeEnabled(false);
-        setTimedPlaybackEnabled(false);
-        setTimedPlaybackStart("");
-        setEcoModeTimeout("");
     }, [selectedCluster, reSync]);
 
 
@@ -169,22 +148,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             // update existing cluster
             if (!selectedCluster?.id) return;
 
-            // validate mode settings
-            if (!validateModes({
-                nightMode,
-                startTime,
-                endTime,
-                ecoModeEnabled,
-                ecoModeTimeout,
-                timedPlaybackEnabled,
-                timedPlaybackStart,
-                showToast: ({ summary, detail }) => {
-                    toastRef.current?.show({ severity: 'warn', summary, detail, life: 3000 });
-                }
-            })) {
-                return;
-            }
-
             const updatedCluster : ClusterDTO = {
                 ...selectedCluster,
                 name: name,
@@ -196,40 +159,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             };
 
             try {
-                const settingsController = new SettingsControllerApi();
-
-                // handle night mode
-                if (nightMode) {  // activate night mode
-                    const updatedNightMode : NightModeSettingsDTO = {
-                        startTime: startTime as LocalTime,
-                        endTime: endTime as LocalTime,
-                    }
-                    await clusterController.activateNightMode1({id: selectedCluster.id!}, {withCredentials: true});
-                    await settingsController.configureNightMode1({id: selectedCluster.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
-                } else {  // deactivate night mode
-                    await clusterController.deactivateNightMode1({id: selectedCluster.id!}, {withCredentials: true});
-                }
-
-                if (ecoModeEnabled) {  // activate eco mode
-                    const updatedEcoMode : EcoModeSettingsDTO = {
-                        timeout: ecoModeTimeout as LocalTime,
-                    }
-                    await clusterController.activateEcoMode1({id: selectedCluster.id!}, {withCredentials: true});
-                    await settingsController.configureEcoMode1({id: selectedCluster.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
-                } else {  // deactivate eco mode
-                    await clusterController.deactivateEcoMode1({id: selectedCluster.id!}, {withCredentials: true});
-                }
-
-                if (timedPlaybackEnabled) {  // activate timed playback
-                    const newTimedPlayback : TimedPlaybackDTO = {
-                        startTime: timedPlaybackStart as LocalTime,
-                    }
-                    await clusterController.activateTimedPlayback1({id: selectedCluster.id!}, {withCredentials: true});
-                    await settingsController.configureTimedPlayback1({id: selectedCluster.id!, timedPlaybackDTO: newTimedPlayback}, {withCredentials: true});
-                } else {  // deactivate timed playback
-                    await clusterController.deactivateTimedPlayback1({id: selectedCluster.id!}, {withCredentials: true});
-                }
-
                 await clusterController.updateCluster({id: selectedCluster.id, clusterDTO: updatedCluster});
 
 
@@ -337,16 +266,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 onHide={handleCancel}
                 modal
             >
-                {!isNewCluster && (
-                    <div className="p-3 mt-4 text-sm text-yellow-800 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <strong>Note:</strong> All mode settings are initialized with empty values.
-                        If you click <strong>Save</strong>, any settings that have not been modified
-                        will be stored as <code>null</code> or left with default values.
-                        Please review all settings carefully before saving.
-                    </div>
-
-                )}
-
                 {/* Input field for building name */}
                 <div className="p-field">
                     <h3>Cluster name</h3>
@@ -430,29 +349,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                                 <Column field="generatedId" header="Generated ID" />
                             </DataTable>
                         </div>
-
-                        {/* displays current settings of cluster */}
-                        <hr />
-                        <h3>Settings</h3>
-
-                        <ModeSettings
-                            nightMode={nightMode}
-                            setNightMode={setNightMode}
-                            ecoModeEnabled={ecoModeEnabled}
-                            setEcoModeEnabled={setEcoModeEnabled}
-                            timedPlaybackEnabled={timedPlaybackEnabled}
-                            setTimedPlaybackEnabled={setTimedPlaybackEnabled}
-                            timedPlaybackStart={timedPlaybackStart}
-                            setTimedPlaybackStart={setTimedPlaybackStart}
-                            startTime={startTime}
-                            setStartTime={setStartTime}
-                            endTime={endTime}
-                            setEndTime={setEndTime}
-                            disabled={false}
-                            input={true}
-                            durationString={ecoModeTimeout}
-                            setDurationString={setEcoModeTimeout}
-                        />
                     </>
                 )}
 

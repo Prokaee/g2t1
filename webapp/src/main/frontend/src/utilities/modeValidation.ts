@@ -1,20 +1,19 @@
 /**
- * Validates the settings for Night Mode, Eco Mode, and Timed Playback.
- * Ensures that the start and end times for Night Mode are in HH:mm format,
- * Eco Mode timeout follows the ISO-8601 duration format, and Timed Playback start time is in HH:mm format.
+ * Validates the start and end times for Night Mode.
+ * Ensures both times are in the correct "HH:mm" 24-hour format if night mode is enabled.
  *
- * @param options - The options containing the settings to validate.
- * @returns {boolean} - Returns true if all validations pass, otherwise false.
+ * @param options - Object containing:
+ *   - nightMode: whether night mode is enabled.
+ *   - startTime: start time string in HH:mm format.
+ *   - endTime: end time string in HH:mm format.
+ *   - showToast: function to show warning messages.
+ * @returns true if valid or night mode is disabled, false otherwise.
  */
-export function validateModes(
+export function validateNightMode (
     options: {
         nightMode: boolean;
         startTime: string;
         endTime: string;
-        ecoModeEnabled: boolean;
-        ecoModeTimeout: string;
-        timedPlaybackEnabled: boolean;
-        timedPlaybackStart: string;
         showToast: (options: { severity: string, summary: string, detail: string }) => void;
     }
 ): boolean {
@@ -22,15 +21,7 @@ export function validateModes(
     // Regular expression to match valid time in HH:mm format
     const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-    // Regular expression to match valid ISO-8601 duration format (e.g., P1DT2H or PT30S)
-    const durationRegex = /^P(?!$)(\d+D)?(T(?=\d|$)(\d+H)?(\d+M)?(\d+S)?)?$/;
-
-    const {
-        nightMode, startTime, endTime,
-        ecoModeEnabled, ecoModeTimeout,
-        timedPlaybackEnabled, timedPlaybackStart,
-        showToast
-    } = options;
+    const {nightMode, startTime, endTime, showToast} = options;
 
     if (nightMode && (!timeRegex.test(startTime) || !timeRegex.test(endTime))) {
         showToast({
@@ -41,6 +32,32 @@ export function validateModes(
         return false;
     }
 
+    return true;
+}
+
+/**
+ * Validates the timeout duration for Eco Mode.
+ * Ensures the timeout is in valid ISO-8601 duration format if eco mode is enabled.
+ *
+ * @param options - Object containing:
+ *   - ecoModeEnabled: whether eco mode is enabled.
+ *   - ecoModeTimeout: timeout duration string in ISO-8601 format.
+ *   - showToast: function to show warning messages.
+ * @returns true if valid or eco mode is disabled, false otherwise.
+ */
+export function validateEcoMode (
+    options: {
+        ecoModeEnabled: boolean;
+        ecoModeTimeout: string;
+        showToast: (options: { severity: string, summary: string, detail: string }) => void;
+    }
+): boolean  {
+
+    // Regular expression to match valid ISO-8601 duration format (e.g., P1DT2H or PT30S)
+    const durationRegex = /^P(?=\d|T)(\d+Y)?(\d+M)?(\d+D)?(T(\d+H)?(\d+M)?(\d+S)?)?$/;
+
+    const {ecoModeEnabled, ecoModeTimeout, showToast} = options;
+
     if (ecoModeEnabled && !durationRegex.test(ecoModeTimeout)) {
         showToast({
             severity: 'warn',
@@ -49,6 +66,32 @@ export function validateModes(
         });
         return false;
     }
+
+    return true;
+}
+
+/**
+ * Validates the start time for Timed Playback.
+ * Ensures the time is in "HH:mm" format if timed playback is enabled.
+ *
+ * @param options - Object containing:
+ *   - timedPlaybackEnabled: whether timed playback is enabled.
+ *   - timedPlaybackStart: start time string in HH:mm format.
+ *   - showToast: function to show warning messages.
+ * @returns true if valid or timed playback is disabled, false otherwise.
+ */
+export function validateTimedPlayback (
+    options: {
+        timedPlaybackEnabled: boolean;
+        timedPlaybackStart: string;
+        showToast: (options: { severity: string, summary: string, detail: string }) => void;
+    }
+) : boolean {
+
+    // Regular expression to match valid time in HH:mm format
+    const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+    const {timedPlaybackEnabled, timedPlaybackStart, showToast} = options;
 
     if (timedPlaybackEnabled && !timeRegex.test(timedPlaybackStart)) {
         showToast({
