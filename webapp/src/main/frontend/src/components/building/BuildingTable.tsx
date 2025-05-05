@@ -6,6 +6,7 @@ import BuildingDialog from "./BuildingDialog";
 import DataTable from "../widgets/DataTable";
 import EditButton from "../user-management/EditButton";
 import GroovyButton from "../widgets/GroovyButton";
+import "../../styles/Button.css"
 
 const BuildingTable = () => {
 
@@ -51,11 +52,17 @@ const BuildingTable = () => {
                 data={buildings.map((building) => [
                     building.name,
                     building.rooms?.length || 0,
-                    <EditButton key={building.id} onClick={() => {
-                        setSelectedBuilding(building);
-                        setIsNewBuilding(false);
-                        setDialogVisibility(true);
-                    }} />,
+                    <Button
+                        key={`edit${building.id}`}
+                        icon="pi pi-pencil"
+                        onClick={() => {
+                            setSelectedBuilding(building);
+                            setIsNewBuilding(false);
+                            setDialogVisibility(true);
+                        }}
+                        className="custom-button"
+                        tooltip="Edit Building"
+                    />
                 ])}
                 topLeft={
                     <GroovyButton

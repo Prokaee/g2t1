@@ -6,7 +6,7 @@ import {Button} from "primereact/button";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Toast} from "primereact/toast";
-import Playlists from "../../views/Playlists";
+import "../../styles/Button.css"
 
 interface PlaylistTableProps {
 }

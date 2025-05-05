@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     ClusterControllerApi,
     ClusterDTO,
@@ -8,12 +8,15 @@ import {
 } from "../../generated-skeleton-api";
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
-import EditButton from "../user-management/EditButton";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import ClusterMergingDialog from "./ClusterMergingDialog";
 import ClusterSplittingDialog from "./ClusterSplittingDialog";
+import "../../styles/Button.css"
+import NightModeSettings from "../NightModeSettings";
+import EcoModeSettings from "../EcoModeSettings";
+import TimedPlaybackSettings from "../../TimedPlaybackSettings";
 
 const ClusterTable = () => {
 
@@ -26,6 +29,9 @@ const ClusterTable = () => {
     const [selectedCluster, setSelectedCluster] = useState<ClusterDTO | null>(null);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
     const [availableNetworks, setAvailableNetworks] = useState<NetworkDTO[]>([]);
+    const [nightModeDialogVisibility, setNightModeDialogVisibility] = useState<boolean>(false);
+    const [ecoModeDialogVisibility, setEcoModeDialogVisibility] = useState<boolean>(false);
+    const [timedPlaybackDialogVisibility, setTimedPlaybackDialogVisibility] = useState<boolean>(false);
 
     const menuRef = useRef<Menu>(null);
 
@@ -143,17 +149,55 @@ const ClusterTable = () => {
                     { node: 'Cluster Name', hideWhenSmall: null},
                     { node: 'Playlist 1', hideWhenSmall: 800},
                     { node: 'Playlist 2', hideWhenSmall: 800},
-                    { node: 'Action', hideWhenSmall: null},
+                    { node: 'Actions', hideWhenSmall: null},
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
                     findPlaylistName(cluster.playlist1),
                     findPlaylistName(cluster.playlist2),
-                    <EditButton key={cluster.id} onClick={() => {
-                        setSelectedCluster(cluster);
-                        setIsNewCluster(false);
-                        setEditDialogVisibility(true);
-                    }} />,
+                    <>
+                        <Button
+                            key={`edit${cluster.id}`}
+                            icon="pi pi-pencil"
+                            onClick={() => {
+                                setSelectedCluster(cluster);
+                                setIsNewCluster(false);
+                                setEditDialogVisibility(true);
+                            }}
+                            className="custom-button"
+                            tooltip="Edit Cluster"
+                        />
+                        <Button
+                            key={`nightMode-${cluster.id}`}
+                            icon="pi pi-moon"
+                            className="custom-button"
+                            tooltip="Night Mode"
+                            onClick={() => {
+                                setSelectedCluster(cluster);
+                                setNightModeDialogVisibility(true);
+                            }}
+                        />
+                        <Button
+                            key={`ecoMode-${cluster.id}`}
+                            icon="pi pi-bolt"
+                            className="custom-button"
+                            tooltip="Eco Mode"
+                            onClick={() => {
+                                setSelectedCluster(cluster);
+                                setEcoModeDialogVisibility(true);
+                            }}
+                        />
+                        <Button
+                            key={`timedPlayback-${cluster.id}`}
+                            icon="pi pi-clock"
+                            className="custom-button"
+                            tooltip="Timed Playback"
+                            onClick={() => {
+                                setSelectedCluster(cluster);
+                                setTimedPlaybackDialogVisibility(true);
+                            }}
+                        />
+                    </>
                 ])}
                 topLeft={
                     <>
@@ -212,6 +256,33 @@ const ClusterTable = () => {
                 networks={availableNetworks}
                 playlists={playlists}
                 />
+
+            {/* Dialog for Night mode settings */}
+            {selectedCluster && (
+                <NightModeSettings
+                    dialogVisibility={nightModeDialogVisibility}
+                    setDialogVisibility={setNightModeDialogVisibility}
+                    cluster={selectedCluster}
+                />
+            )}
+
+            {/* Dialog for EcoMode settings */}
+            {selectedCluster && (
+                <EcoModeSettings
+                    dialogVisibility={ecoModeDialogVisibility}
+                    setDialogVisibility={setEcoModeDialogVisibility}
+                    cluster={selectedCluster}
+                />
+            )}
+
+            {/* Dialog for timed Playback */}
+            {selectedCluster && (
+                <TimedPlaybackSettings
+                    dialogVisibility={timedPlaybackDialogVisibility}
+                    setDialogVisibility={setTimedPlaybackDialogVisibility}
+                    cluster={selectedCluster}
+                />
+            )}
         </div>
     )
 }

@@ -1,12 +1,18 @@
 import {
-    ClusterControllerApi, ClusterCreateDTO,
+    ClusterControllerApi,
+    ClusterCreateDTO,
     ClusterDTO,
     NetworkDTO,
-    PlaylistDTO, RaspberryPiControllerApi, RaspberryPiDTO, RoomControllerApi, RoomDTO, UserxDTO
+    PlaylistDTO,
+    RaspberryPiControllerApi,
+    RaspberryPiDTO,
+    RoomControllerApi,
+    RoomDTO,
+    UserxDTO
 } from "../../generated-skeleton-api";
 import {Dialog} from "primereact/dialog";
 import {Button} from "primereact/button";
-import {useEffect, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {InputText} from "primereact/inputtext";
 import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
@@ -45,7 +51,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
 
     /**
-     * Initialize form fields when the dialog opens.
+     * Initialize form fields when the dialog opens and resets mode settings to default values
      */
     useEffect(() => {
         if (isNewCluster) {
@@ -87,7 +93,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
         fetchRaspberriesAndRooms();
     }, [selectedCluster]);
-
 
     /**
      * Handles saving/updating a cluster.
@@ -155,6 +160,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
             try {
                 await clusterController.updateCluster({id: selectedCluster.id, clusterDTO: updatedCluster});
+
 
                 if (toastRef.current) {
                     toastRef.current.show({
@@ -260,7 +266,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 onHide={handleCancel}
                 modal
             >
-
                 {/* Input field for building name */}
                 <div className="p-field">
                     <h3>Cluster name</h3>

@@ -22,13 +22,14 @@ interface NetworkDialogProps {
     setNetworks: React.Dispatch<React.SetStateAction<NetworkDTO[]>>;
     selectedNetwork: NetworkDTO | null;
     isNewNetwork: boolean;
+    isSysAdmin: boolean;
 }
 
 /**
  * Dialog component for creating or editing a network
  */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
-    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork}) => {
+    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -38,9 +39,16 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [networkUsers, setNetworkUsers] = useState<UserxDTO[]>([]);
     const [selectedUsers, setSelectedUsers] = useState<UserxDTO[]>([]);
+    const [nightMode, setNightMode] = useState<boolean>(false);
+    const [startTime, setStartTime] = useState<string>("");
+    const [endTime, setEndTime] = useState<string>("");
+    const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
+    const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
+    const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
+    const [ecoModeTimeout, setEcoModeTimeout] = useState<string>("");
 
     /**
-     * Sync network name and users based on selected network and creation mode
+     * Sync network name and users based on selected network and creation mode and resets mode settings to default values
      */
     useEffect(() => {
         if (isNewNetwork) {
@@ -57,6 +65,13 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             setNetworkUsers(matchedUsers);
             setSelectedUsers(matchedUsers);
         }
+        setNightMode(false);
+        setStartTime("");
+        setEndTime("");
+        setEcoModeEnabled(false);
+        setTimedPlaybackEnabled(false);
+        setTimedPlaybackStart("");
+        setEcoModeTimeout("");
     }, [selectedNetwork, isNewNetwork, allUsers, reSync]);
 
     /**
@@ -186,10 +201,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             };
 
             try {
-                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {
-                    headers: { "Content-Type": "application/json" },
-                    withCredentials: true
-                });
+                await networkController.updateNetwork({ id: selectedNetwork.id, networkDTO: updatedNetwork }, {withCredentials: true});
 
                 if (toastRef.current) {
                     toastRef.current.show({
@@ -226,6 +238,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
      * Handle delete: remove a network
      */
     const handleDelete = async () => {
+        if (!isSysAdmin) return;
         if (!selectedNetwork?.id) return;
 
         try {
@@ -265,7 +278,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
-            {!isNewNetwork && (
+            {!isNewNetwork && isSysAdmin && (
                 <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
             )}
             <Button
@@ -314,6 +327,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         onChange={(e) => setName(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
+                        disabled={!isSysAdmin}
                     />
                 </div>
 
@@ -364,7 +378,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                         filter
                     />
                 </div>
-
             </Dialog>
 
             <Toast ref={toastRef} />
