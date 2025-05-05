@@ -1,38 +1,24 @@
-# app/tests/conftest.py
 import os
 import sys
-
-# ─────────────────────────────────────────────────────────────
-# 1) Sys.path so erweitern, dass "import app.main..." funktioniert.
-#    Wir gehen davon aus, dass dieser conftest in app/tests/ liegt,
-#    also eine Ebene tiefer als der app-Ordner.
-proj_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-# proj_root = .../raspberry_pi/app — das muss im sys.path sein
-if proj_root not in sys.path:
-    sys.path.insert(0, proj_root)
-# ─────────────────────────────────────────────────────────────
-
-import asyncio
 import pytest
 import shutil
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-# 2) Jetzt kommen die Importe exakt so, wie du sie in deinem Code nutzt:
+# ─────────────────────────────────────────────────────────────
+# Füge das Verzeichnis unter app/ dem PYTHONPATH hinzu
+proj_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if proj_root not in sys.path:
+    sys.path.insert(0, proj_root)
+# ─────────────────────────────────────────────────────────────
+
 from main.models.Base import Base
 import main.database.database as db_module
 import main.communication.backend.file_utils as file_utils
 
-# 3) In-Memory-Datenbank-URL
+# In-Memory-SQLite-URL
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
-
-@pytest.fixture(scope="session")
-def event_loop():
-    """Gibt pytest-asyncio einen eigenen Event Loop."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 @pytest.fixture(scope="session")
 async def db_engine():
@@ -45,23 +31,23 @@ async def db_engine():
 
 @pytest.fixture
 async def db_session(db_engine):
-    """Pro Test eine frische AsyncSession."""
-    AsyncSessionLocal = sessionmaker(
+    """AsyncSession für jeden Test."""
+    SessionLocal = sessionmaker(
         db_engine, class_=AsyncSession, expire_on_commit=False
     )
-    async with AsyncSessionLocal() as session:
+    async with SessionLocal() as session:
         yield session
 
 @pytest.fixture
 async def session(db_session):
-    """Alias, falls deine Tests weiterhin 'session' erwarten."""
+    """Alias für Tests, die 'session' erwarten."""
     yield db_session
 
 @pytest.fixture(autouse=True)
 def override_get_session(monkeypatch, db_session):
     """
-    Patch für FastAPI-Depends:
-    Jede Route, die Depends(get_session) nutzt, bekommt unsere Test-Session.
+    Patch get_session für FastAPI-Depends, damit Routes im Test
+    die In-Memory-Session verwenden.
     """
     async def _get_session():
         yield db_session
@@ -70,8 +56,7 @@ def override_get_session(monkeypatch, db_session):
 @pytest.fixture(autouse=True)
 def temp_song_dir(tmp_path, monkeypatch):
     """
-    Leitet alle Dateizugriffe auf SONG_DIRECTORY
-    in ein temporäres Verzeichnis um.
+    Leitet SONG_DIRECTORY auf tmp_path/songs um und räumt danach auf.
     """
     tmp_songs = tmp_path / "songs"
     tmp_songs.mkdir()
