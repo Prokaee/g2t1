@@ -49,10 +49,10 @@ public class SensorStationMapper implements DTOMapper<SensorStation, SensorStati
         SensorStation sensorStation = (SensorStation) commonService.loadSafe(sensorStationLoader, dto.id(), LoadType.STRICT, SensorStation.class);
 
         Function<Long, Room> roomLoader = commonService::loadRoom;
-        sensorStation.setRoom((Room) commonService.loadSafe(roomLoader, dto.id()));
+        sensorStation.setRoom((Room) commonService.loadSafe(roomLoader, dto.room()));
 
         Function<Long, RaspberryPi> raspberryPiLoader = commonService::loadRaspberryPi;
-        sensorStation.setRaspberryPi((RaspberryPi) commonService.loadSafe(raspberryPiLoader, dto.id(), LoadType.STRICT, RaspberryPi.class));
+        sensorStation.setRaspberryPi((RaspberryPi) commonService.loadSafe(raspberryPiLoader, dto.raspberryPi(), LoadType.STRICT, RaspberryPi.class));
         return sensorStation;
     }
 }
