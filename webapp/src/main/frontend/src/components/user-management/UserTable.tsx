@@ -11,6 +11,8 @@ import {beautifyRole} from '../../utilities/userUtilities';
 import UserDialog from './UserDialog';
 import NewUserDialog from "./NewUserDialog";
 import GroovyButton from "../widgets/GroovyButton";
+import {Button} from "primereact/button";
+import "../../styles/Button.css"
 
 const UserTable: React.FC = () => {
     const [users, setUsers] = useState<UserxDTO[]>([]);
@@ -60,7 +62,7 @@ const UserTable: React.FC = () => {
         u.phone ?? '',
         mapRoles(u.roles),
         u.enabled ? 'Enabled' : 'Disabled',
-        <EditButton key={u.id} onClick={() => openDialog(u)}/>,
+        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="custom-button" tooltip="Edit User" />
     ]);
 
     return (
