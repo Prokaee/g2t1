@@ -58,10 +58,6 @@ public class SongMapper implements DTOMapper<Song, SongDTO> {
 
         Function<Long, Playlist> playlistLoader = commonService::loadPlaylist;
         song.getPlaylists().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         song.getPlaylists().addAll(
                 dto.playlists().stream()
                         .map(p -> (Playlist) commonService.loadSafe(playlistLoader, p))

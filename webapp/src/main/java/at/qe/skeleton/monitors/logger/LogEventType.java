@@ -5,4 +5,5 @@ public enum LogEventType {
     UPDATED,
     DELETED,
     EXCEPTION,
+    OTHER
 }

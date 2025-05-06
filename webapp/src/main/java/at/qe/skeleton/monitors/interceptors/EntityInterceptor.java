@@ -1,9 +1,11 @@
 package at.qe.skeleton.monitors.interceptors;
 
+import at.qe.skeleton.exceptions.NotificationNotGeneratedException;
 import at.qe.skeleton.monitors.logger.Loggable;
 import at.qe.skeleton.monitors.logger.Logger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
+import org.apache.logging.log4j.util.TriConsumer;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.springframework.data.domain.Persistable;
 
@@ -14,13 +16,18 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
     private final EntityNotificationService entityNotificationService;
     private final String label;
     private final Function<T, EntityNotification> notificationInitializer;
+    private final TriConsumer<EntityNotification, T, Boolean> inboxKeyAdder;
     private final Function<T, String> diff;
     private final Logger<T> logger;
 
-    public EntityInterceptor(EntityNotificationService entityNotificationService, String label, Function<T, EntityNotification> notificationInitializer, Function<T, String> diff, Logger<T> logger) {
+    public EntityInterceptor(EntityNotificationService entityNotificationService,
+                             String label, Function<T, EntityNotification> notificationInitializer,
+                             TriConsumer<EntityNotification, T, Boolean> inboxKeyAdder, Function<T, String> diff,
+                             Logger<T> logger) {
         this.entityNotificationService = entityNotificationService;
         this.label = label;
         this.notificationInitializer = notificationInitializer;
+        this.inboxKeyAdder = inboxKeyAdder;
         this.diff = diff;
         this.logger = logger;
     }
@@ -46,19 +53,26 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
                 entityNotification.setBody(label + " updated.");
             }
         }
+        try {
+            inboxKeyAdder.accept(entityNotification, entity, true);
+        } catch (Exception ignored) {}
 
-        Object result = joinPoint.proceed();
+        T result = (T) joinPoint.proceed();
 
-        Long id = ((T) result).getId();
+        try {
+            inboxKeyAdder.accept(entityNotification, result, false);
+        } catch (Exception ignored) {}
+
+        Long id = result.getId();
         entityNotification.setEntityId(id);
         entityNotification.setSubject(entityNotification.getSubject().formatted(id));
 
-        try {
-            entityNotificationService.save(entityNotification);
-        } catch (Exception e) {
-            /*
-                TODO: Leave marker for Logging AOP to log Failure.
-            */
+        if (!entityNotification.getBody().isEmpty()) {
+            try {
+                entityNotificationService.save(entityNotification);
+            } catch (Exception e) {
+                throw new NotificationNotGeneratedException("Could not generate Message: " + entityNotification);
+            }
         }
 
         if (isCreate) {
@@ -79,6 +93,8 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
         EntityNotification entityNotification = notificationInitializer.apply(entity);
 
         Long id = entity.getId();
+
+        inboxKeyAdder.accept(entityNotification, entity, false);
 
         Object result = joinPoint.proceed();
 

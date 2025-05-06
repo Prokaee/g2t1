@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PlaylistRepository extends AbstractRepository<Playlist, Long> {
-    @EntityGraph(attributePaths = {"songs"})
+    @EntityGraph(attributePaths = {"songs", "createdBy"})
     Optional<Playlist> findById(Long id);
 
-    @EntityGraph(attributePaths = {"songs"})
+    @EntityGraph(attributePaths = {"songs", "createdBy"})
     List<Playlist> findAll();
 
     @Modifying

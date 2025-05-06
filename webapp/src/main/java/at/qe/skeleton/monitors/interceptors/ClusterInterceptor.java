@@ -1,12 +1,14 @@
 package at.qe.skeleton.monitors.interceptors;
 
+import at.qe.skeleton.exceptions.NotificationNotGeneratedException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
-import at.qe.skeleton.monitors.notifications.NotificationVisibility;
+import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -16,40 +18,131 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
-import java.util.function.Function;
 
 @Aspect
 @Component
-public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
+public class ClusterInterceptor implements Interceptor, Notifier<Cluster>, RaspberryPiNotifier {
 
     private final EntityInterceptor<Cluster> entityInterceptor;
     private final CommonService commonService;
+    private final EntityNotificationService entityNotificationService;
+    private final EntityLogger entityLogger;
+    private final RaspberryPiUpdater raspberryPiUpdater;
 
     @Autowired
     public ClusterInterceptor(EntityNotificationService entityNotificationService,
-                              EntityLogger<Cluster> logger, CommonService commonService) {
-        Function<Cluster, EntityNotification> notificationInitializer = this::initializeNotification;
-        Function<Cluster, String> diff = this::getDiff;
+                              EntityLogger<Cluster> logger, CommonService commonService, EntityLogger entityLogger, RaspberryPiUpdater raspberryPiUpdater) {
         this.entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
                 "Cluster",
-                notificationInitializer,
-                diff,
+                this::initializeNotification,
+                this::addInboxKeys,
+                this::getDiff,
                 logger
         );
         this.commonService = commonService;
+        this.entityNotificationService = entityNotificationService;
+        this.entityLogger = entityLogger;
+        this.raspberryPiUpdater = raspberryPiUpdater;
     }
 
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.ClusterService.saveCluster(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
-        return entityInterceptor.interceptAroundSave(joinPoint);
+        Object ret = entityInterceptor.interceptAroundSave(joinPoint);
+
+        Cluster cluster = (Cluster) joinPoint.getArgs()[0];
+        notifyRaspberryPi(Set.of(cluster));
+        return ret;
     }
 
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.ClusterService.deleteCluster(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
-        return entityInterceptor.interceptAroundDelete(joinPoint);
+        Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
+
+        Cluster cluster = (Cluster) joinPoint.getArgs()[0];
+        notifyRaspberryPi(Set.of(cluster));
+        return ret;
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.mergeClusters(..)))")
+    public Object interceptAroundMerge(ProceedingJoinPoint joinPoint) throws Throwable {
+        Cluster cluster1 = commonService.loadCluster((Long) joinPoint.getArgs()[0]);
+        Cluster cluster2 = commonService.loadCluster((Long) joinPoint.getArgs()[1]);
+
+        if (cluster1 == null || cluster2 == null) {
+            throw new IllegalArgumentException("Clusters cannot be null.");
+        }
+
+        EntityNotification entityNotification = initializeNotification(cluster1);
+
+        entityNotification.setBody(cluster2 + " merged into " + cluster1);
+
+        try {
+            addInboxKeys(entityNotification, cluster1, true);
+        } catch (Exception ignored) {}
+
+        Cluster result = (Cluster) joinPoint.proceed();
+
+        notifyRaspberryPi(Set.of(result));
+
+        try {
+            addInboxKeys(entityNotification, result, false);
+        } catch (Exception ignored) {}
+
+        Long id = result.getId();
+        entityNotification.setEntityId(id);
+        entityNotification.setSubject(entityNotification.getSubject().formatted(id));
+
+        if (!entityNotification.getBody().isEmpty()) {
+            try {
+                entityNotificationService.save(entityNotification);
+            } catch (Exception e) {
+                throw new NotificationNotGeneratedException("Could not generate Message: " + entityNotification);
+            }
+        }
+
+        entityLogger.logEvent(joinPoint, result, cluster2 + " merged into " + cluster1);
+        return result;
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.splitCluster(..)))")
+    public Object interceptAroundSplit(ProceedingJoinPoint joinPoint) throws Throwable {
+        Cluster cluster1 = commonService.loadCluster((Long) joinPoint.getArgs()[0]);
+
+        if (cluster1 == null) {
+            throw new IllegalArgumentException("Clusters cannot be null.");
+        }
+
+        EntityNotification entityNotification = initializeNotification(cluster1);
+
+        try {
+            addInboxKeys(entityNotification, cluster1, true);
+        } catch (Exception ignored) {}
+
+        Cluster result = (Cluster) joinPoint.proceed();
+
+        try {
+            addInboxKeys(entityNotification, result, false);
+        } catch (Exception ignored) {}
+
+        Long id = result.getId();
+        entityNotification.setBody(cluster1 + " was split up. New Cluster: " + result);
+        entityNotification.setEntityId(id);
+        entityNotification.setSubject(entityNotification.getSubject().formatted(id));
+
+        if (!entityNotification.getBody().isEmpty()) {
+            try {
+                entityNotificationService.save(entityNotification);
+            } catch (Exception e) {
+                throw new NotificationNotGeneratedException("Could not generate Message: " + entityNotification);
+            }
+        }
+
+        entityLogger.logEvent(joinPoint, result, "Cluster " + cluster1 + " was split up. New Cluster: " + result);
+
+        return result;
     }
 
     @Override
@@ -57,8 +150,22 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
         return new EntityNotification(
                 "Cluster: " + cluster.getName(),
                 cluster.getClass().getSimpleName(),
-                Set.of(NotificationVisibility.NETWORK_WIDE, NotificationVisibility.SYS_ADMIN)
+                Inbox.NETWORK
         );
+    }
+
+    @Override
+    public void addInboxKeys(EntityNotification notification, Cluster entity, boolean reload) {
+        if (entity == null) {
+            return;
+        }
+        if (reload && entity.getId() != null) {
+            entity = (Cluster) commonService.loadFresh(commonService::loadCluster, entity.getId());
+        }
+        Network network = entity.getNetwork();
+        if (network != null && network.getId() != null) {
+            notification.getInboxKeys().add(network.getId());
+        }
     }
 
     @Override
@@ -86,5 +193,12 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster> {
         roomDiff.appendDiff();
 
         return sb.toString();
+    }
+
+    @Override
+    public void notifyRaspberryPi(Set<Cluster> clusters) {
+        try {
+            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
+        } catch (Exception ignored) {}
     }
 }

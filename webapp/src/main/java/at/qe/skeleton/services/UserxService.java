@@ -1,8 +1,7 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.exceptions.FatalException;
+import at.qe.skeleton.exceptions.ErrorException;
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
-import at.qe.skeleton.exceptions.WarningException;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.repositories.NetworkRepository;
@@ -10,14 +9,13 @@ import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Optional;
@@ -91,6 +89,7 @@ public class UserxService implements UserDetailsService {
       }
       user.setPassword(passwordEncoder.encode(user.getPassword()));
       user.setCreateUser(commonService.getAuthenticatedUser());
+      user.setLastCheckedNotifications(LocalDateTime.now());
     } else {
       user.setUpdateUser(commonService.getAuthenticatedUser());
     }
@@ -108,7 +107,7 @@ public class UserxService implements UserDetailsService {
     Userx workingUser = commonService.getAuthenticatedUser();
     userOpt.ifPresent(userx -> {
       if(workingUser.equals(userx)) {
-        throw new WarningException("You cannot delete yourself!");
+        throw new ErrorException("You cannot delete yourself!");
       }
       userx.getCreatedPlaylists().forEach(playlistService::deletePlaylist);
       userx.getNetworks().forEach(network -> {

@@ -49,10 +49,6 @@ public class NetworkMapper implements DTOMapper<Network, NetworkDTO> {
 
         Function<Long, Userx> userLoader = commonService::loadUser;
         entity.getUsers().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         entity.getUsers().addAll(
                 dto.users().stream()
                         .map(userId -> (Userx) commonService.loadSafe(userLoader, userId, LoadType.RELAXED, Userx.class))

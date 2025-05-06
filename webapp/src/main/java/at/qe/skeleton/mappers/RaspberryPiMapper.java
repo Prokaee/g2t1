@@ -53,10 +53,6 @@ public class RaspberryPiMapper implements DTOMapper<RaspberryPi, RaspberryPiDTO>
         Function<Long, Cluster> clusterLoader = commonService::loadCluster;
         entity.setCluster((Cluster) commonService.loadSafe(clusterLoader, dto.cluster()));
         entity.getSensorStations().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         Function<Long, SensorStation> sensorLoader = commonService::loadSensorStation;
         entity.getSensorStations().addAll(
                 dto.sensorStations().stream()

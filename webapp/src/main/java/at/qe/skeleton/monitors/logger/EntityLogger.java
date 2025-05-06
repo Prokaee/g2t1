@@ -33,6 +33,11 @@ public class EntityLogger <T extends Loggable & Persistable<Long>> implements Lo
     @Override
     public void logEvent(JoinPoint joinPoint, Loggable loggable, LogEventType eventType) {
         LogEvent logEvent = logService.createLogEvent(joinPoint, eventType, loggable);
-        logService.info(logEvent.getMessage());
+        logService.info(logEvent.toString());
+    }
+
+    public void logEvent(JoinPoint joinPoint, Loggable loggable, String message) {
+        LogEvent logEvent = logService.createLogEvent(joinPoint, message, loggable);
+        logService.info(logEvent.toString());
     }
 }

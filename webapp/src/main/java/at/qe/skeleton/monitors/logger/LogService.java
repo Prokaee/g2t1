@@ -51,8 +51,44 @@ public class LogService {
         );
     }
 
+    public LogEvent createLogEvent(JoinPoint joinpoint, String message, Loggable loggable) {
+        message = Spy.invokeMethod(joinpoint) + message;
+        LocalDateTime now = LocalDateTime.now();
+        Userx currentUser;
+        try {
+            currentUser = commonService.getAuthenticatedUser();
+        } catch (Exception e) {
+            currentUser = null;
+        }
+
+        return new LogEvent(
+                currentUser,
+                LogSeverity.INFO,
+                LogEventType.OTHER,
+                now.toLocalDate(),
+                now.toLocalTime(),
+                message,
+                loggable
+        );
+    }
+
     public LogEvent createLogEvent(JoinPoint joinpoint, LogSeverity logSeverity, Throwable throwable) {
         String message = Spy.invokeMethod(joinpoint);
+        LocalDateTime now = LocalDateTime.now();
+
+        return new LogEvent(
+                null,
+                logSeverity,
+                LogEventType.EXCEPTION,
+                now.toLocalDate(),
+                now.toLocalTime(),
+                message,
+                throwable
+        );
+    }
+
+    public LogEvent createLogEvent(String methodName, String params, LogSeverity logSeverity, Throwable throwable) {
+        String message = methodName + " " + params;
         LocalDateTime now = LocalDateTime.now();
 
         return new LogEvent(

@@ -4,5 +4,4 @@ public enum LogSeverity {
     INFO,
     WARNING,
     ERROR,
-    FATAL
 }

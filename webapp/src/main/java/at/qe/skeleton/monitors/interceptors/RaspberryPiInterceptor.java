@@ -1,14 +1,12 @@
 package at.qe.skeleton.monitors.interceptors;
 
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.SensorStation;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
 import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
-import at.qe.skeleton.monitors.notifications.NotificationVisibility;
+import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -18,8 +16,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Set;
-import java.util.function.Function;
+import java.util.Objects;
 
 @Aspect
 @Component
@@ -33,13 +30,12 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
                                CommonService commonService, EntityLogger<RaspberryPi> logger,
                                EntityManager entityManager) {
         this.entityManager = entityManager;
-        Function<RaspberryPi, EntityNotification> notificationInitializer = this::initializeNotification;
-        Function<RaspberryPi, String> diff = this::getDiff;
         this.entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
                 "RaspberryPi",
-                notificationInitializer,
-                diff,
+                this::initializeNotification,
+                this::addInboxKeys,
+                this::getDiff,
                 logger
         );
         this.commonService = commonService;
@@ -62,8 +58,26 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
         return new EntityNotification(
                 "RaspberryPi: %s",
                 entity.getClass().getSimpleName(),
-                Set.of(NotificationVisibility.NET_ADMIN, NotificationVisibility.SYS_ADMIN)
+                Inbox.NETWORK_ADMINISTRATION
         );
+    }
+
+    @Override
+    public void addInboxKeys(EntityNotification notification, RaspberryPi entity, boolean reload) {
+        if (entity == null) {
+            return;
+        }
+        if (reload && entity.getId() != null) {
+            entity = (RaspberryPi) commonService.loadFresh(commonService::loadRaspberryPi, entity.getId());
+        }
+        Cluster cluster = entity.getCluster();
+        if (cluster == null) {
+            return;
+        }
+        Network network = cluster.getNetwork();
+        if (network != null && network.getId() != null) {
+            notification.getInboxKeys().add(network.getId());
+        }
     }
 
     @Override

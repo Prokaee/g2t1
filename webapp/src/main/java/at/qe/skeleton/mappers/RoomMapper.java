@@ -69,10 +69,6 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
 
         Function<Long, SensorStation> sensorStationLoader = commonService::loadSensorStation;
         room.getSensorStations().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         room.getSensorStations().addAll(
                 dto.sensorStations().stream()
                         .map(s -> (SensorStation) commonService.loadSafe(sensorStationLoader, s))
@@ -82,10 +78,6 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
 
         Function<Long, Speaker> speakerLoader = commonService::loadSpeaker;
         room.getSpeakers().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         room.getSpeakers().addAll(
                 (dto.speakers().stream()
                         .map(s -> (Speaker) commonService.loadSafe(speakerLoader, s))

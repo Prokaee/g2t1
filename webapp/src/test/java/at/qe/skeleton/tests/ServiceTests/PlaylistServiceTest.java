@@ -161,7 +161,7 @@ public class PlaylistServiceTest {
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testDeletePlaylistException() {
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> playlistService.deletePlaylist((Playlist) null)
+                IllegalArgumentException.class, () -> playlistService.deletePlaylist(null)
         );
 
 
