@@ -5,6 +5,7 @@ import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.repositories.UserxRepository;
 import at.qe.skeleton.repositories.notificationRepositories.EntityNotificationRepository;
 import at.qe.skeleton.services.CommonService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,11 +20,13 @@ import java.util.stream.Collectors;
 public class EntityNotificationService {
     private final EntityNotificationRepository entityNotificationRepository;
     private final CommonService commonService;
+    private final UserxRepository userxRepository;
 
     @Autowired
-    public EntityNotificationService(EntityNotificationRepository entityNotificationRepository, CommonService commonService) {
+    public EntityNotificationService(EntityNotificationRepository entityNotificationRepository, CommonService commonService, UserxRepository userxRepository) {
         this.entityNotificationRepository = entityNotificationRepository;
         this.commonService = commonService;
+        this.userxRepository = userxRepository;
     }
 
     public EntityNotification save(EntityNotification entityNotification) {
@@ -36,96 +39,166 @@ public class EntityNotificationService {
         return entityNotification;
     }
 
-    public Set<EntityNotification> fetchInboxes() {
+    public boolean existsNewNotification() {
         Userx user = commonService.getAuthenticatedUser();
-        Set<Long> baseKeys = new HashSet<>(Set.of(-1L));
-        Set<UserxRole> roles = user != null ? user.getRoles() : Set.of();
-
-        Set<EntityNotification> notifications = new HashSet<>();
-
-        Set<Long> networkKeys = new HashSet<>(baseKeys);
-        if (user != null) {
-            networkKeys.addAll(user.getNetworks().stream()
-                    .map(Network::getId)
-                    .collect(Collectors.toSet()));
+        if (user != null && user.getLastCheckedNotifications() != null) {
+            return entityNotificationRepository.existsByTimestampAfter(user.getLastCheckedNotifications());
         }
-
-        Set<Long> personalKeys = new HashSet<>(baseKeys);
-        if (user != null && user.getId() != null) {
-            personalKeys.add(user.getId());
-        }
-
-        if (roles.contains(UserxRole.NET_ADMIN)) {
-            notifications.addAll(fetchNetworkAdministrationInbox(networkKeys));
-        }
-        notifications.addAll(fetchNetworkInbox(networkKeys));
-        notifications.addAll(fetchPersonalInbox(personalKeys));
-        return notifications;
+        return false;
     }
 
     public Set<EntityNotification> fetchNewInboxes() {
+        LocalDateTime now = LocalDateTime.now();
         Userx user = commonService.getAuthenticatedUser();
         if (user == null) {
             return new HashSet<>();
         }
-        Set<Long> baseKeys = new HashSet<>(Set.of(-1L));
         Set<UserxRole> roles = user.getRoles();
-        LocalDateTime lastChecked = user.getLastCheckedNotifications();
         Set<EntityNotification> notifications = new HashSet<>();
+        LocalDateTime lastChecked = user.getLastCheckedNotifications();
 
-        Set<Long> networkKeys = new HashSet<>(baseKeys);
-        networkKeys.addAll(user.getNetworks().stream()
-                .map(Network::getId)
-                .collect(Collectors.toSet()));
+        if (roles.contains(UserxRole.SYSTEM_ADMIN)) {
+            notifications.addAll(fetchNetworkInboxByTimestampAfter(lastChecked));
+            notifications.addAll(fetchNetworkAdministrationInboxByTimestampAfter(lastChecked));
+            notifications.addAll(fetchPersonalInboxByTimestampAfter(lastChecked));
+        } else {
 
-        Set<Long> personalKeys = new HashSet<>(baseKeys);
-        if (user.getId() != null) {
-            personalKeys.add(user.getId());
+            Set<Long> baseKeys = new HashSet<>(Set.of(-1L));
+            Set<Long> networkKeys = new HashSet<>(baseKeys);
+            networkKeys.addAll(user.getNetworks().stream()
+                    .map(Network::getId)
+                    .collect(Collectors.toSet()));
+
+            Set<Long> personalKeys = new HashSet<>(baseKeys);
+            if (user.getId() != null) {
+                personalKeys.add(user.getId());
+            }
+
+            if (roles.contains(UserxRole.NET_ADMIN)) {
+                notifications.addAll(fetchNewNetworkAdministrationInboxByKeys(networkKeys, lastChecked));
+            }
+            notifications.addAll(fetchNewNetworkInboxByKeys(networkKeys, lastChecked));
+            notifications.addAll(fetchNewPersonalInboxByKeys(personalKeys, lastChecked));
+
         }
 
-        if (roles.contains(UserxRole.NET_ADMIN)) {
-            notifications.addAll(fetchNewNetworkAdministrationInbox(networkKeys, lastChecked));
-        }
-        notifications.addAll(fetchNewNetworkInbox(networkKeys, lastChecked));
-        notifications.addAll(fetchNewPersonalInbox(personalKeys, lastChecked));
+        user.setLastCheckedNotifications(now);
+        userxRepository.save(user);
         return notifications;
     }
 
-    public Set<EntityNotification> fetchPersonalInbox(Set<Long> personalKeys) {
-        return findAllByInboxAndKey(Inbox.PERSONAL, personalKeys);
+    public Set<EntityNotification> fetchInboxesBetween(LocalDateTime from, LocalDateTime to) {
+        LocalDateTime now = LocalDateTime.now();
+        Userx user = commonService.getAuthenticatedUser();
+        if (user == null) {
+            return new HashSet<>();
+        }
+        Set<UserxRole> roles = user.getRoles();
+        Set<EntityNotification> notifications = new HashSet<>();
+
+        if (roles.contains(UserxRole.SYSTEM_ADMIN)) {
+            notifications.addAll(fetchNetworkInboxByTimestampBetween(from, to));
+            notifications.addAll(fetchNetworkAdministrationInboxByTimestampBetween(from, to));
+            notifications.addAll(fetchPersonalInboxByTimestampBetween(from, to));
+        } else {
+
+            Set<Long> baseKeys = new HashSet<>(Set.of(-1L));
+            Set<Long> networkKeys = new HashSet<>(baseKeys);
+            networkKeys.addAll(user.getNetworks().stream()
+                    .map(Network::getId)
+                    .collect(Collectors.toSet()));
+
+            Set<Long> personalKeys = new HashSet<>(baseKeys);
+            if (user.getId() != null) {
+                personalKeys.add(user.getId());
+            }
+
+            if (roles.contains(UserxRole.NET_ADMIN)) {
+                notifications.addAll(fetchNetworkAdministrationInboxByKeysAndTimestampBetween(networkKeys, from, to));
+            }
+            notifications.addAll(fetchNetworkInboxByKeysAndTimestampBetween(networkKeys, from, to));
+            notifications.addAll(fetchPersonalInboxByKeysAndTimestampBetween(personalKeys, from, to));
+
+        }
+
+        user.setLastCheckedNotifications(now);
+        userxRepository.save(user);
+        return notifications;
     }
 
-    public Set<EntityNotification> fetchNewPersonalInbox(Set<Long> personalKeys, LocalDateTime timestamp) {
+    private Set<EntityNotification> fetchNewPersonalInboxByKeys(Set<Long> personalKeys, LocalDateTime timestamp) {
         return findAllNewByInboxAndKey(Inbox.PERSONAL, personalKeys, timestamp);
     }
 
-    public Set<EntityNotification> fetchNetworkAdministrationInbox(Set<Long> networkKeys) {
-        return findAllByInboxAndKey(Inbox.NETWORK_ADMINISTRATION, networkKeys);
-    }
-
-    public Set<EntityNotification> fetchNewNetworkAdministrationInbox(Set<Long> networkKeys, LocalDateTime timestamp) {
+    private Set<EntityNotification> fetchNewNetworkAdministrationInboxByKeys(Set<Long> networkKeys, LocalDateTime timestamp) {
         return findAllNewByInboxAndKey(Inbox.NETWORK_ADMINISTRATION, networkKeys, timestamp);
     }
 
-    public Set<EntityNotification> fetchNetworkInbox(Set<Long> networkKeys) {
-        return findAllByInboxAndKey(Inbox.NETWORK, networkKeys);
-    }
-
-    public Set<EntityNotification> fetchNewNetworkInbox(Set<Long> networkKeys, LocalDateTime timestamp) {
+    private Set<EntityNotification> fetchNewNetworkInboxByKeys(Set<Long> networkKeys, LocalDateTime timestamp) {
         return findAllNewByInboxAndKey(Inbox.NETWORK, networkKeys, timestamp);
     }
 
-    public Set<EntityNotification> findAllByInboxAndKey(Inbox inbox, Set<Long> keys) {
-        if (inbox == null) {
+    public Set<EntityNotification> findAllNewByInboxAndKey(Inbox inbox, Set<Long> keys, LocalDateTime timestamp) {
+        if (inbox == null || keys == null || keys.isEmpty() || timestamp == null) {
             return Set.of();
         }
-        return entityNotificationRepository.findAllByInboxAndInboxKeysContains(inbox, keys);
+        return entityNotificationRepository.findAllByInboxAndInboxKeysContainsAndTimestampAfter(inbox, keys, timestamp);
     }
 
-    public Set<EntityNotification> findAllNewByInboxAndKey(Inbox inbox, Set<Long> keys, LocalDateTime timestamp) {
-        if (inbox == null) {
+    private Set<EntityNotification> fetchPersonalInboxByKeysAndTimestampBetween(Set<Long> personalKeys, LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndKeyAndTimestampBetween(Inbox.PERSONAL, personalKeys, timestampAfter, timestampBefore);
+    }
+
+    private Set<EntityNotification> fetchNetworkAdministrationInboxByKeysAndTimestampBetween(Set<Long> networkKeys, LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndKeyAndTimestampBetween(Inbox.NETWORK_ADMINISTRATION, networkKeys, timestampAfter, timestampBefore);
+    }
+
+    private Set<EntityNotification> fetchNetworkInboxByKeysAndTimestampBetween(Set<Long> networkKeys, LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndKeyAndTimestampBetween(Inbox.NETWORK, networkKeys, timestampAfter, timestampBefore);
+    }
+
+    public Set<EntityNotification> findAllByInboxAndKeyAndTimestampBetween(Inbox inbox, Set<Long> keys, LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        if (inbox == null || keys == null || keys.isEmpty() || timestampAfter == null || timestampBefore == null) {
             return Set.of();
         }
-        return entityNotificationRepository.findAllByInboxAndInboxKeysContainsAndTimestamp(inbox, keys, timestamp);
+        return entityNotificationRepository.findAllByInboxAndInboxKeysContainsAndTimestampBetween(inbox, keys, timestampAfter, timestampBefore);
+    }
+
+    private Set<EntityNotification> fetchNetworkInboxByTimestampAfter(LocalDateTime timestamp) {
+        return findAllNewByInbox(Inbox.NETWORK, timestamp);
+    }
+
+    private Set<EntityNotification> fetchNetworkAdministrationInboxByTimestampAfter(LocalDateTime timestamp) {
+        return findAllNewByInbox(Inbox.NETWORK_ADMINISTRATION, timestamp);
+    }
+
+    private Set<EntityNotification> fetchPersonalInboxByTimestampAfter(LocalDateTime timestamp) {
+        return findAllNewByInbox(Inbox.PERSONAL, timestamp);
+    }
+
+    public Set<EntityNotification> findAllNewByInbox(Inbox inbox, LocalDateTime timestamp) {
+        if (inbox == null || timestamp == null) {
+            return Set.of();
+        }
+        return entityNotificationRepository.findAllByInboxAndTimestampAfter(inbox, timestamp);
+    }
+
+    private Set<EntityNotification> fetchNetworkInboxByTimestampBetween(LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndTimestampBetween(Inbox.NETWORK, timestampAfter, timestampBefore);
+    }
+
+    private Set<EntityNotification> fetchNetworkAdministrationInboxByTimestampBetween(LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndTimestampBetween(Inbox.NETWORK_ADMINISTRATION, timestampAfter, timestampBefore);
+    }
+
+    private Set<EntityNotification> fetchPersonalInboxByTimestampBetween(LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        return findAllByInboxAndTimestampBetween(Inbox.PERSONAL, timestampAfter, timestampBefore);
+    }
+
+    public Set<EntityNotification> findAllByInboxAndTimestampBetween(Inbox inbox, LocalDateTime timestampAfter, LocalDateTime timestampBefore) {
+        if (inbox == null || timestampAfter == null || timestampBefore == null) {
+            return Set.of();
+        }
+        return entityNotificationRepository.findAllByInboxAndTimestampBetween(inbox, timestampAfter, timestampBefore);
     }
 }

@@ -38,10 +38,6 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
 
         Function<Long, RaspberryPi> raspberryPiLoader = commonService::loadRaspberryPi;
         entity.getRaspberryPis().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         entity.getRaspberryPis().addAll(
                 dto.raspberryPis().stream()
                         .map(rp -> (RaspberryPi) commonService.loadSafe(raspberryPiLoader, rp))
@@ -51,10 +47,6 @@ public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO>
 
         Function<Long, Room> roomLoader = commonService::loadRoom;
         entity.getRooms().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         entity.getRooms().addAll(
                 dto.rooms().stream()
                         .map(r -> (Room) commonService.loadSafe(roomLoader, r))

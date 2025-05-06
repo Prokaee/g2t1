@@ -8,6 +8,7 @@ import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
+import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -17,23 +18,25 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Aspect
 @Component
-public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
+public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, RaspberryPiNotifier {
 
     private final EntityInterceptor<Playlist> entityInterceptor;
     private final CommonService commonService;
     private final RaspberryPiUpdater raspberryPiUpdater;
     private final EntityManager entityManager;
+    private final ClusterRepository clusterRepository;
 
     @Autowired
     public PlaylistInterceptor(EntityNotificationService entityNotificationService,
                                CommonService commonService, EntityLogger<Playlist> logger,
-                               RaspberryPiUpdater raspberryPiUpdater, EntityManager entityManager) {
+                               RaspberryPiUpdater raspberryPiUpdater, EntityManager entityManager, ClusterRepository clusterRepository) {
         this.raspberryPiUpdater = raspberryPiUpdater;
         this.entityManager = entityManager;
         this.entityInterceptor = new EntityInterceptor<>(
@@ -45,13 +48,16 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
                 logger
         );
         this.commonService = commonService;
+        this.clusterRepository = clusterRepository;
     }
 
     @Override
     @Around("execution(* at.qe.skeleton.services.PlaylistService.savePlaylist(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
         Object ret = entityInterceptor.interceptAroundSave(joinPoint);
-        raspberryPiUpdater.notifyPlaylistUpdate(joinPoint);
+
+        Playlist playlist = (Playlist) joinPoint.getArgs()[0];
+        notifyRaspberryPi(findClusters(playlist));
         return ret;
     }
 
@@ -59,7 +65,9 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
     @Around("execution(* at.qe.skeleton.services.PlaylistService.deletePlaylist(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
         Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
-        raspberryPiUpdater.notifyPlaylistUpdate(joinPoint);
+
+        Playlist playlist = (Playlist) joinPoint.getArgs()[0];
+        notifyRaspberryPi(findClusters(playlist));
         return ret;
     }
 
@@ -107,7 +115,6 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
             default:
                 break;
         }
-
     }
 
     @Override
@@ -128,5 +135,18 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist> {
 
 
         return sb.toString();
+    }
+
+    @Override
+    public void notifyRaspberryPi(Set<Cluster> clusters) {
+        try {
+            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
+        } catch (Exception ignored) {}
+    }
+
+    private Set<Cluster> findClusters(Playlist playlist) {
+        Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
+        clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));
+        return clustersWithPlaylist;
     }
 }

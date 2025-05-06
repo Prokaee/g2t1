@@ -36,10 +36,6 @@ public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateD
 
         Function<Long, Song> songLoader = commonService::loadSong;
         entity.getSongs().clear();
-        /*
-            TODO:   after .map(), check if there are any null values and call a warning method (Logging extension Feature)
-                    Catch Method using AOP.
-        */
         entity.getSongs().addAll(
                 dto.songs().stream()
                         .map(song -> (Song) commonService.loadSafe(songLoader, song, LoadType.RELAXED, Song.class))

@@ -52,6 +52,10 @@ public class PlaybackController {
     }
 
     public ResponseEntity<Map<Long, String>> buildResponse(Map<Long, String> response) {
+        if (response == null) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
         for (Map.Entry<Long, String> entry : response.entrySet()) {
             if (!entry.getValue().startsWith("2")) {
                 return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(response);

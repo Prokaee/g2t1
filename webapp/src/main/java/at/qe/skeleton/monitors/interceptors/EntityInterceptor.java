@@ -1,6 +1,6 @@
 package at.qe.skeleton.monitors.interceptors;
 
-import at.qe.skeleton.model.Speaker;
+import at.qe.skeleton.exceptions.NotificationNotGeneratedException;
 import at.qe.skeleton.monitors.logger.Loggable;
 import at.qe.skeleton.monitors.logger.Logger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
@@ -9,7 +9,6 @@ import org.apache.logging.log4j.util.TriConsumer;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.springframework.data.domain.Persistable;
 
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public class EntityInterceptor <T extends Persistable<Long> & Loggable> implements Interceptor{
@@ -72,9 +71,7 @@ public class EntityInterceptor <T extends Persistable<Long> & Loggable> implemen
             try {
                 entityNotificationService.save(entityNotification);
             } catch (Exception e) {
-            /*
-                TODO: Leave marker for Logging AOP to log Failure.
-            */
+                throw new NotificationNotGeneratedException("Could not generate Message: " + entityNotification);
             }
         }
 

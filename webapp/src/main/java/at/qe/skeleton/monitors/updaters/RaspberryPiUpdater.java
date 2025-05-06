@@ -1,53 +1,66 @@
 package at.qe.skeleton.monitors.updaters;
 
+import at.qe.skeleton.exceptions.BadReturnFromRaspberryPiException;
+import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.repositories.ClusterRepository;
-import at.qe.skeleton.services.CommonService;
-import org.aspectj.lang.JoinPoint;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 @Service
-public class RaspberryPiUpdater implements Updater {
-    private final static String PORT = "9000";
-    private final CommonService commonService;
+public class RaspberryPiUpdater {
+    private final static String PORT = "8001";
     private RestTemplate restTemplate;
-    private final ClusterRepository clusterRepository;
 
-    public RaspberryPiUpdater(CommonService commonService, ClusterRepository clusterRepository) {
-        RestTemplate restTemplate = new RestTemplate();
+    @Autowired
+    public RaspberryPiUpdater(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(3000);
         restTemplate.setRequestFactory(factory);
-        this.commonService = commonService;
-        this.clusterRepository = clusterRepository;
     }
 
-    public void notifyPlaylistUpdate(JoinPoint joinPoint) {
-        Playlist playlist = (Playlist) joinPoint.getArgs()[0];
-        Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
-        clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));
-
+    @Async
+    public void handleNotificationRequest(Set<Cluster> clusters, String subject) {
         Map<RaspberryPi, String> responses = new HashMap<>();
 
-        clustersWithPlaylist.forEach(cluster -> {
-            responses.putAll(makeRequest(cluster, "http://%s:%s/notify/playlist/update"));
+        clusters.parallelStream().forEach(cluster -> {
+            responses.putAll(send(cluster, "http://%s:%s/notify/" + subject));
         });
-        /*
-            TODO: Leave Marker for Logging AOP to log success and failure of RaspberryPis using the 'responses' Map.
-        */
+        handleReturnValues(responses);
     }
 
-    public Map<RaspberryPi, String> makeRequest(Cluster cluster, String url) {
+    @Async
+    public CompletableFuture<Map<RaspberryPi, String>> handlePlaybackRequest(Set<Cluster> clusters, String subject) {
+        Map<RaspberryPi, String> responses = new HashMap<>();
+
+        clusters.parallelStream().forEach(cluster -> {
+            responses.putAll(send(cluster, "http://%s:%s/playback/" + subject));
+        });
+        return CompletableFuture.completedFuture(responses);
+    }
+
+    public void handleReturnValues (Map<RaspberryPi, String> responses) {
+        for (Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
+            if (entry.getValue() == null || entry.getValue().isEmpty() || !entry.getValue().startsWith("2")) {
+                if (entry.getValue() == null) {
+                    throw new CouldNotConnectToRaspberryPiException("Raspberry Pi update failed: Unable to connect");
+                }
+                throw new BadReturnFromRaspberryPiException("Bad return value from RaspberryPi: " + entry.getValue());
+            }
+        }
+    }
+
+    private Map<RaspberryPi, String> send(Cluster cluster, String url) {
         Map<RaspberryPi, String> responses = new HashMap<>();
         cluster.getRaspberryPis().forEach(
                 raspberryPi -> {
