@@ -29,6 +29,7 @@ backend-unit-tests:
     - mvn clean verify -Dskip.frontend=true
     # for sonar-scanner in next stage
     - mvn dependency:copy-dependencies
+    - cd ..
   artifacts:
     paths:
       # for sonar-scanner in next stage
