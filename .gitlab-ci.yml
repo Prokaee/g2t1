@@ -27,12 +27,13 @@ backend-unit-tests:
     # to also generate Jacoco report (see pom.xml)
     - cd webapp/
     - mvn clean verify -Dskip.frontend=true
+    - cd ..
     # for sonar-scanner in next stage
     - mvn dependency:copy-dependencies
   artifacts:
     paths:
       # for sonar-scanner in next stage
-      - target
+      - webapp/target
   rules:
     - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
     - if: '$CI_MERGE_REQUEST_ID'
