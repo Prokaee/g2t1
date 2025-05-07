@@ -50,8 +50,7 @@ sonarqube-analysis:
     - unzip sonar-scanner.zip
     - export PATH="$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH"
     - cd webapp
-    - sonar-scanner -X
-  dependencies:
+    - sonar-scanner -Dsonar.login=$SONAR_TOKEN -X
   rules:
     - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "webapp/sonar-cube"'
