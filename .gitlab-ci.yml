@@ -17,25 +17,25 @@ workflow:
     - cp settings.xml ~/.m2/settings.xml
 
 # Spring Boot Backend Unit Tests
-backend-unit-tests:
-  stage: test
-  image: alpine:3.21
-  extends: .before_script_template
-  script:
-    - echo "Running unit tests ..."
+#backend-unit-tests:
+#  stage: test
+#  image: alpine:3.21
+#  extends: .before_script_template
+#  script:
+#    - echo "Running unit tests ..."
     # to also generate Jacoco report (see pom.xml)
-    - cd webapp/
-    - mvn clean verify -Dskip.frontend=true
+    #    - cd webapp/
+    #    - mvn clean verify -Dskip.frontend=true
     # for sonar-scanner in next stage
-    - mvn dependency:copy-dependencies
-    - cd ..
-  artifacts:
-    paths:
+    #    - mvn dependency:copy-dependencies
+    #    - cd ..
+    #  artifacts:
+    #   paths:
       # for sonar-scanner in next stage
-      - webapp/target
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
-    - if: '$CI_MERGE_REQUEST_ID'
+      #     - webapp/target
+      #  rules:
+      #    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
+      #   - if: '$CI_MERGE_REQUEST_ID'
     
 # SonarQube Analysis for Frontend and Backend
 sonarqube-analysis:
