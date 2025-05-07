@@ -7,3 +7,4 @@ app/main/database/groovetrail.db
 TestProjekte
 logs/
 groovetrail_pi.egg-info
+.pytest_cache

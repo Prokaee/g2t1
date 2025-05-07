@@ -1,6 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.models import StateFile, Song, SensoryStation
+from main.models import StateFile, Song, SensorStation
 from typing import Any, Optional, Tuple
 
 

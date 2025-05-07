@@ -2,37 +2,37 @@
 import uvicorn
 from fastapi import FastAPI
 from main.communication.backend_routes import router as notify_playback_router
-from contextlib import asynccontextmanager
-import asyncio
 
-@asynccontextmanager
-async def custom_lifespan(app: FastAPI):
-    try:
-        yield
-    except asyncio.CancelledError:
+# Eigene Server-Klasse, die Uvicorns Signal-Handler unterdrückt
+class Server(uvicorn.Server):
+    def install_signal_handlers(self) -> None:
         pass
 
-def create_uvicorn_server():
-    # 1) FastAPI-Instanz mit deinem custom_lifespan
-    app = FastAPI(lifespan=custom_lifespan)
 
-    # 2) Hier hängst du deinen Router an:
+def create_uvicorn_server() -> Server:
+    # FastAPI-Anwendung erzeugen
+    app = FastAPI()
+
+    # Notification-Router unter /notify
     app.include_router(
         notify_playback_router,
-        prefix="/notify",    # alle /cluster, /playlist1… werden zu /notify/cluster etc.
+        prefix="/notify",
         tags=["notify"]
     )
+    # Playback-Router unter /playback
     app.include_router(
         notify_playback_router,
-        prefix="/playback",  # alle /start, /stop, /skip werden zu /playback/start etc.
+        prefix="/playback",
         tags=["playback"]
     )
 
-    # 4) Uvicorn-Server konfigurieren
+    # Uvicorn-Server-Konfiguration
     config = uvicorn.Config(
         app,
         host="0.0.0.0",
         port=8001,
         log_level="info"
     )
-    return uvicorn.Server(config)
+
+    # Verwende unsere Custom-Server-Klasse
+    return Server(config)

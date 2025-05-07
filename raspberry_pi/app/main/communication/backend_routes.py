@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request, Depends
 import asyncio
 from main.logger import setup_logger
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.core_logic.playlist_service import PlaylistService
+#from main.core_logic.playlist_service import PlaylistService
 from main.database.database import get_session
 
 
@@ -26,13 +26,13 @@ async def notify_cluster(request: Request):
 @router.post("/playlist1")
 async def notify_playlist1(request: Request,session: AsyncSession = Depends(get_session)):
     data = await request.json()
-    asyncio.create_task(PlaylistService.process_playlist1_update(session, data))
+    #asyncio.create_task(PlaylistService.process_playlist1_update(session, data))
     return {"status": "Playlist1 update received"}
 
 @router.post("/playlist2")
 async def notify_playlist2(request: Request,session: AsyncSession = Depends(get_session)):
     data = await request.json()
-    asyncio.create_task(PlaylistService.process_playlist2_update(session, data))
+    #asyncio.create_task(PlaylistService.process_playlist2_update(session, data))
     return {"status": "Playlist2 update received"}
 
 @router.post("/rooms")

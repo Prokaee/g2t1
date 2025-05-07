@@ -28,7 +28,7 @@ async def setup():
     app_server = create_uvicorn_server()
 
     try:
-        # REST-Server starten
+
         rest_task = asyncio.create_task(app_server.serve())
         background_tasks.append(rest_task)
 

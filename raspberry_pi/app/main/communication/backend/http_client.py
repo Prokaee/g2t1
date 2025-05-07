@@ -2,7 +2,7 @@ import httpx
 from sqlalchemy.future import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
-from sqlalchemy import Tuple
+from typing import Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.database.database_helpers import get_webapp_port_generated_id
 
