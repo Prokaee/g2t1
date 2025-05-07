@@ -1,7 +1,6 @@
 #include <rgb_lcd.h> // Grove LCD library
 #include <ArduinoBLE.h> // Arduino Low Energy Bluetooth library
 
-
 const char* DEVICE_NAME = "GroveTrail Sensorstation"; // Device name for BLE
 
 // BLE Settings for the Medial Control Service
@@ -87,13 +86,16 @@ BLEDescriptor nextTimedPlaybackDescriptor("2901", "Next Timed Playback"); // Nex
 #define MOTION_REFRESH_INTERVAL 750
 #define SCROLLING_INTERVAL 750 // Interval for scrolling the display
 
+
 //Global Constants
+const char *ARDUINO_ID = "1234"; // Arduino ID for the device
 String INIT_TRACK_TITLE = "Waiting...  "; // Default track title
 String INIT_NEXT_TRACK_TITLE = "None selected...  "; // Default next track title
 String INIT_PLAYLIST_NAME = "No playlist selected...  "; // Default playlist name
 int INIT_NIGHT_TIME = 0; // Default night time in minutes
 
 // Global variables
+String raspberryPiAddress = ""; // MAC address of the Raspberry Pi
 rgb_lcd lcd;
 String padding  = "                "; // Padding for LCD display
 bool lastMotionState = false;
@@ -191,8 +193,8 @@ void setup() {
     while (1);
   }
 
-  BLE.setDeviceName(DEVICE_NAME); // Set the device name
-  BLE.setLocalName(DEVICE_NAME); // Set the local name of the BLE device
+  BLE.setDeviceName(ARDUINO_ID); // Set the device name
+  BLE.setLocalName(ARDUINO_ID); // Set the local name of the BLE device
 
 
   BLE.setAdvertisedService(mscService); // Set the advertised service 
@@ -273,6 +275,16 @@ void loop() {
 
     lcd.clear();
     lcd.setCursor(0, 0);
+
+    if (raspberryPiAddress == "") {
+      // First-time connection — store MAC address
+      raspberryPiAddress = central.address();
+      Serial.println("First device authorized!");
+    } else if (central.address() != raspberryPiAddress) {
+      Serial.println("Unauthorized device, disconnecting...");
+      central.disconnect();
+      return;
+    }
 
     // Perform actions while connected
     while (central.connected()) {
