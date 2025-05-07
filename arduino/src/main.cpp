@@ -54,8 +54,8 @@ const char* NEXT_TIMED_PLAYBACK_UUID = "8630d5ae-5cae-4a9f-8123-1489066f8c78"; /
 BLEService modeService(MODE_SERVICE_UUID); // Create the Mode Service
 BLECharacteristic nightModeStatusChar(NIGHT_MODE_STATUS_UUID, BLERead | BLEWrite | BLENotify, 1); // Night Mode Status Characteristic - Type: Boolean
 BLECharacteristic nightModeIsNighttimeChar(NIGHT_MODE_IS_NIGHTTIME_UUID, BLERead | BLEWrite, 1); // Night Mode Is Nighttime Characteristic - Type: Boolean
-BLECharacteristic nightModeStartChar(NIGHT_MODE_START_UUID, BLERead | BLEWrite, 4); // Night Mode Start Time Characteristic - Type: signed Integer - Displaytime in minutes
-BLECharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite, 4); // Night Mode End Time Characteristic - Type: signed Integer - Displaytime in minutes
+BLEUnsignedIntCharacteristic nightModeStartChar(NIGHT_MODE_START_UUID, BLERead | BLEWrite); // Night Mode Start Time Characteristic - Type: signed Integer - Displaytime in minutes
+BLEUnsignedIntCharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite); // Night Mode End Time Characteristic - Type: signed Integer - Displaytime in minutes
 BLECharacteristic ecoModeStatusChar(ECO_MODE_STATUS_UUID, BLERead | BLEWrite, 1); // Eco Mode Status Characteristic - Type: Boolean
 BLEUnsignedIntCharacteristic ecoModeSensorTimeoutChar(ECO_MODE_SENSOR_TIMEOUT_UUID, BLERead | BLEWrite); // Eco Mode Sensor Timeout Characteristic - Type: signed Integer - Displaytime in ms
 BLECharacteristic ecoModeSensorValueChar(ECO_MODE_SENSOR_VALUE_UUID, BLERead | BLENotify, 1); // Eco Mode Sensor Value Characteristic - Type: signed Integer - Displaytime in ms
@@ -87,6 +87,11 @@ BLEDescriptor nextTimedPlaybackDescriptor("2901", "Next Timed Playback"); // Nex
 #define MOTION_REFRESH_INTERVAL 750
 #define SCROLLING_INTERVAL 750 // Interval for scrolling the display
 
+//Global Constants
+String INIT_TRACK_TITLE = "Waiting...  "; // Default track title
+String INIT_NEXT_TRACK_TITLE = "None selected...  "; // Default next track title
+String INIT_PLAYLIST_NAME = "No playlist selected...  "; // Default playlist name
+int INIT_NIGHT_TIME = 0; // Default night time in minutes
 
 // Global variables
 rgb_lcd lcd;
@@ -104,7 +109,6 @@ unsigned int infoButtonCounter = 0; // Button state for the info button regardin
 unsigned int scrollingTimer = 0;
 int scrollPos = 0; // Scrolling position for the display
 String scrollText = ""; // Text to be scrolled on the display
-
 
 
 // Display state tracking
@@ -129,7 +133,6 @@ bool isDisplayStateChanged = false; // Flag to check if the display state has ch
 
 // initial values for characteristics
 String playerName = "GrooveTrail Sensorstation"; // Player name
-String currentTrackTitle = "Waiting...";
 int32_t trackDuration = 18000; // 3 minutes in 0.01s steps
 int32_t trackPosition = 0;
 uint8_t mediaState = 0x00; // 0 = Inactive
@@ -174,10 +177,8 @@ void setup() {
   
   // Initialize LCD
   lcd.begin(LCD_COLS, LCD_ROWS);
-  lcd.setCursor(0, 0);
-  lcd.print("PIR Sensor Ready");
-  
-  
+
+
   // Wait for serial if needed but don't block indefinitely
   unsigned long startTime = millis();
   while (!Serial && (millis() - startTime < 3000));
@@ -238,17 +239,25 @@ void setup() {
 
   // Start advertising
   Serial.println("BLE device is now advertising...");
-  lcd.println("BLE device is now advertising...");
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.println("Groovetrail rdy ");
+  lcd.setCursor(0, 1);
+  lcd.print("Advertising...");  
   BLE.advertise();
 
   //initial values for characteristics
   playerNameChar.writeValue(playerName);
-  trackTitleChar.writeValue(currentTrackTitle);
+  trackTitleChar.writeValue(INIT_TRACK_TITLE); // Set the initial track title
   trackDurationChar.setValue((uint8_t*)&trackDuration, sizeof(trackDuration));
   trackPositionChar.setValue((uint8_t*)&trackPosition, sizeof(trackPosition));
   mediaStateChar.setValue(&mediaState, sizeof(mediaState));
   contentControlIdChar.setValue(&contentControlId, sizeof(contentControlId));
   mediaControlPointOpcodesSupportedChar.setValue(supportedOpcodes, sizeof(supportedOpcodes));
+  playlistNameChar.writeValue(INIT_PLAYLIST_NAME); // Set the initial playlist name
+  nextTrackTitleChar.writeValue(INIT_NEXT_TRACK_TITLE); // Set the initial next track title
+  nightModeStartChar.writeValue(INIT_NIGHT_TIME); // Set the initial night mode start time
+  nightModeEndChar.writeValue(INIT_NIGHT_TIME); // Set the initial night mode end time
 
   delay(1000); // Reduced delay
 }
@@ -286,7 +295,9 @@ void loop() {
     Serial.println("Central disconnected");
     lcd.clear();
     lcd.setCursor(0, 0);
-    lcd.print("Waiting for Bluetooth connection...");
+    lcd.print("Waiting for BLE");
+    lcd.setCursor(0, 1);
+    lcd.print("Connection...  ");
   }
 }
 
@@ -369,7 +380,8 @@ void handleButtonAction(int buttonIndex) {
       // Play music by sending a notification to the raspberry pi
       mediaState = 0x01; // Playing
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
-      setDisplayState(START_PLAYING); // Set display state to START_PLAYING     
+      setDisplayState(START_PLAYING); // Set display state to START_PLAYING   
+      lcd.clear(); // Clear the LCD display  
      }
 
       break;
@@ -377,6 +389,7 @@ void handleButtonAction(int buttonIndex) {
       mediaState = 0x02; // Paused
       mediaStateChar.setValue(&mediaState, sizeof(mediaState));
       setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
+      lcd.clear(); // Clear the LCD display
       break;
     case SKIP: {
       // Skip to next track by sending a notification to the raspberry pi
@@ -385,12 +398,14 @@ void handleButtonAction(int buttonIndex) {
       trackChangedFlag = 0;
       trackChangedChar.setValue(&trackChangedFlag, 1); //reset flag to 0
       setDisplayState(SKIP_TRACK); // Set display state to SKIP_TRACK
+      lcd.clear(); // Clear the LCD display
       break;
     }
     case NIGHT_MODE_BUTTON:
       isNightMode = !isNightMode; // Toggle night mode
       nightModeStatusChar.setValue((uint8_t *) &isNightMode, sizeof(isNightMode)); // Update the characteristic value    
       setDisplayState(NIGHT_MODE); // Set display state to NIGHT_MODE
+      lcd.clear(); // Clear the LCD display
       break;
     case CHANGE_DISPLAY:
       handleDisplayButton(); // Handle the display button action
@@ -410,13 +425,17 @@ void handleMediaControl() {
       Serial.println("BLE CMD: Play");
 
       setDisplayState(START_PLAYING); // Set display state to START_PLAYING  
+      lcd.clear(); // Clear the LCD display
       break;
+
     case 0x02: // Pause (as Stop)
       mediaState = 0x02; // Paused
       Serial.println("BLE CMD: Pause");
 
       setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
+      lcd.clear(); // Clear the LCD display
       break;
+
     default:
       Serial.print("Unknown opcode: ");
       Serial.println(opcode);
@@ -425,15 +444,15 @@ void handleMediaControl() {
 
 void printNightmodeTimeOnLCD(uint8_t lcdCol, uint8_t lcdRow) {
   // Read the start and end time from the characteristics
-  int32_t startTime = nightModeStartChar.value()[0]; // Start time in minutes
-  int32_t endTime = nightModeEndChar.value()[0]; // End time in minutes
+  int32_t startTime = nightModeStartChar.value(); // Start time in minutes
+  int32_t endTime = nightModeEndChar.value(); // End time in minutes
 
   // Convert time in minutes to hours:minutes
   int hoursStart = startTime / 60;
   int minutesStart = endTime % 60;
   int hoursEnd = endTime / 60;
   int minutesEnd = endTime % 60;
-  String timeString = "From " + String(hoursStart) + ":" + String(minutesStart) + " to " + String(hoursEnd) + ":" + String(minutesEnd);
+  String timeString = "From " + String(hoursStart) + ":" + String(minutesStart) + "-" + String(hoursEnd) + ":" + String(minutesEnd);
   lcd.setCursor(lcdCol, lcdRow);
   lcd.print(timeString);
   lcd.print(padding); // Clear the rest of the line
@@ -529,18 +548,25 @@ void updateDisplay() {
     
     case STATUS_ECO_MODE:
       lcd.setCursor(0, 0);
-      lcd.print("Eco Mode:      ");
+      lcd.print("Eco Mode: ");
       isEcoMode ? lcd.print("ON ") : lcd.print("OFF");
+      lcd.print(padding); // Clear the rest of the line
       lcd.setCursor(0, 1);
-      lcd.print("Timeout: ");
-      lcd.print(ecoModeSensorTimeoutChar.value());
+      lcd.print("Timeout:");
+      lcd.print(ecoModeSensorTimeoutChar.value() / 1000); // Convert to seconds
+      lcd.print("s ");
+      lcd.print(padding); // Clear the rest of the line
       break;
 
     case NEXT_TIMED_PLAYBACK:
       lcd.setCursor(0, 0);
       lcd.print("Next Playback:  ");
       lcd.setCursor(0, 1);
-      lcd.print(nextTimedPlaybackChar.value());
+      int hours = nextTimedPlaybackChar.value() / 60; // Convert to hours
+      int minutes = nextTimedPlaybackChar.value() % 60; // Get the remaining minutes
+      lcd.print(hours);
+      lcd.print(":");
+      lcd.print(minutes);
       lcd.print(padding); // Clear the rest of the line
       break;
 
@@ -569,7 +595,7 @@ void updateDisplay() {
     
 
     lcd.setCursor(0, 1);  // Second row
-    lcd.print(display + " ");
+    lcd.print(display);
 
     scrollPos = (scrollPos + 1) % scrollText.length();  // Wrap position
   }
@@ -578,6 +604,7 @@ void updateDisplay() {
 
 void handleDisplayButton() {
   infoButtonCounter += 1; // Increment the button state
+  lcd.clear(); // Clear the LCD display
   Serial.print("Info Button pressed, counter: ");
   Serial.println(infoButtonCounter);
   if(isPlaylistActive) {
