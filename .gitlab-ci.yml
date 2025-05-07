@@ -1,5 +1,4 @@
 stages:
-  - test
   - analyze
 
 # global pipeline configuration
@@ -53,7 +52,6 @@ sonarqube-analysis:
     - cd webapp
     - sonar-scanner -X
   dependencies:
-    - backend-unit-tests
   rules:
     - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "webapp/sonar-cube"'

@@ -103,7 +103,6 @@ public class RoomServiceTest {
 
     @Test
     @Transactional
-    @Disabled("Test succeeds but fails on sonar-cube backend-test stage (not our fault)")
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testUpdateSuccess() {
         Room hsa = roomRepository.findByName("HSA").get();
