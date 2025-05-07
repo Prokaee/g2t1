@@ -27,7 +27,6 @@ backend-unit-tests:
     # to also generate Jacoco report (see pom.xml)
     - cd webapp/
     - mvn clean verify -Dskip.frontend=true
-    - cd ..
     # for sonar-scanner in next stage
     - mvn dependency:copy-dependencies
   artifacts:
