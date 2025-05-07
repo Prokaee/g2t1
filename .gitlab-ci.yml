@@ -41,7 +41,7 @@ backend-unit-tests:
 # SonarQube Analysis for Frontend and Backend
 sonarqube-analysis:
   stage: analyze
-  image: openjdk:21-alpine
+  image: eclipse-temurin:21-alpine
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/code/.sonar"
     GIT_DEPTH: "0"
