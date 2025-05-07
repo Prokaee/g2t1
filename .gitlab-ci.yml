@@ -41,13 +41,17 @@ backend-unit-tests:
 # SonarQube Analysis for Frontend and Backend
 sonarqube-analysis:
   stage: analyze
-  image: sonarsource/sonar-scanner-cli:latest
+  image: openjdk:21-alpine
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/code/.sonar"
     GIT_DEPTH: "0"
   script:
-    # configuration in sonar-project.properties file
-    - sonar-scanner -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName="${CI_PROJECT_NAME} ${GITLAB_USER_NAME}"
+    - apk add --no-cache curl unzip
+    - curl -sSLo sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+    - unzip sonar-scanner.zip
+    - export PATH="$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH"
+    - cd webapp
+    - sonar-scanner -X
   dependencies:
     - backend-unit-tests
   rules:
