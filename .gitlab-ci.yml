@@ -47,6 +47,7 @@ sonarqube-analysis:
     GIT_DEPTH: "0"
   script:
     # configuration in sonar-project.properties file
+    - cd webapp/
     - sonar-scanner -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName="${CI_PROJECT_NAME} ${GITLAB_USER_NAME}"
   dependencies:
     - backend-unit-tests
