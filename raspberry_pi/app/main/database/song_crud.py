@@ -12,6 +12,4 @@ class SongManager:
     async def create(session: AsyncSession, **kwargs) -> Song:
         song = Song(**kwargs)
         session.add(song)
-        await session.commit()
-        await session.refresh(song)
         return song

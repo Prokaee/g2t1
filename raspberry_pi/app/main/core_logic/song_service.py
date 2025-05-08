@@ -1,13 +1,13 @@
-# main/services/song_service.py
 import os
 import aiofiles
 import aiofiles.os
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from main.communication.backend.http_client import download_song_bytes, build_base_url
+from main.communication.backend_http_client import download_song_bytes, build_base_url
 from main.database.song_crud import SongManager
 from main.models.Playlist import Playlist
 from main.models.Song import Song
+from main.logger import logger
 
 # Verzeichnis, in das Songs gespeichert werden
 SONG_DIRECTORY = "/songs"
@@ -16,54 +16,51 @@ SONG_DIRECTORY = "/songs"
 async def fetch_or_create_song(
     session: AsyncSession,
     song_id: int,
-    playlist_id: int,
+    target_playlist: Playlist # Pass the actual Playlist DB object
 ) -> Song:
-    # 1) Prüfe, ob der Song bereits in der DB existiert
-    existing: Song | None = await SongManager.get_by_id(session, song_id)
-    if existing:
-        # 1a) Playlist-Zuordnung ergänzen, falls nötig
-        await attach_to_playlist(session, existing, playlist_id)
-        return existing
+    # 1) Check DB
+    existing_song: Song | None = await SongManager.get_by_id(session, song_id)
+    if existing_song:
+        await attach_to_playlist(session, existing_song, target_playlist)
+        return existing_song
 
-    # 2) Lade Bytes & Dateiname per HTTP
-    base_url, _ = await build_base_url(session)
-    url = f"{base_url}/download/song/{song_id}"
-    data, filename = await download_song_bytes(url)
+    # 2) Download
+    base_url, _ = await build_base_url(session) # build_base_url likely from http_client.py
+    url = f"{base_url}/download/song/{song_id}" # Ensure build_base_url is correct
+    data, filename = await download_song_bytes(url) # from http_client.py
 
-    # 3) Speichere Datei asynchron lokal
-    filepath = await save_to_local_async(data, filename)
+    # 3) Save file
+    filepath = await save_to_local_async(data, filename) # Ensure SONG_DIRECTORY is configured
 
-    # 4) Metadaten aus Dateiname parsen
+    # 4) Parse metadata
     title, artist, seconds = parse_metadata_from_filename(filename)
 
-    # 5) Neuen Song in der DB anlegen
-    song = await SongManager.create(
+    # 5) Create Song object (does not commit)
+    new_song = await SongManager.create(
         session,
-        song_id=song_id,
-        song_name=title,
-        artist=artist,
-        seconds=seconds,
+        song_id=song_id, song_name=title, artist=artist, seconds=seconds,
         song_path=filepath,
-        playlist_id=None,
-        playlist_position=song_id,
+        # playlist_id=None, # Consider if Song.playlist_id is still needed (see model notes)
+        # playlist_position=song_id # Consider if Song.playlist_position is still needed
     )
-    # 6) In Playlist verknüpfen
-    await attach_to_playlist(session, song, playlist_id)
-    return song
+
+    # 6) Attach to the target playlist (does not commit)
+    await attach_to_playlist(session, new_song, target_playlist)
+    return new_song
 
 
 async def attach_to_playlist(
     session: AsyncSession,
     song: Song,
-    playlist_id: int
+    playlist: Playlist
 ):
-    """
-    Hängt den Song an die Playlist an, wenn die Beziehung noch nicht besteht.
-    """
-    if all(pl.id != playlist_id for pl in song.playlists):
-        pl = await session.get(Playlist, playlist_id)
-        song.playlists.append(pl)
-        await session.commit()
+    """Attaches song to playlist if not already associated. Does NOT commit."""
+    if playlist and song not in playlist.songs: # Assuming playlist.songs is loaded
+        playlist.songs.append(song)
+        # await session.commit()  # <--- REMOVE THIS
+        logger.info(f"Staged association of song {song.song_id} with playlist {playlist.id}")
+    elif not playlist:
+        logger.warning(f"Attempted to attach song {song.song_id} to a non-existent playlist object.")
 
 
 async def save_to_local_async(data: bytes, filename: str) -> str:

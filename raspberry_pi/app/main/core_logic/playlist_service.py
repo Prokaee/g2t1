@@ -1,67 +1,67 @@
+import asyncio
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Dict, List
+from main.database.playlist_crud import PlaylistManager
+from main.core_logic.song_service import fetch_or_create_song 
+from main.models import Playlist, Song
+from main.logger import logger
 
-# import asyncio
-# from sqlalchemy.ext.asyncio import AsyncSession
-# from typing import Dict, List
+class PlaylistService:
+    @staticmethod
+    async def process_playlist_update_from_backend(
+        session: AsyncSession,
+        playlist_notification_data: Dict
+    ):
+        """
+        Processes a playlist update notification received from the backend.
+        This entire method should be called within an 'async with session.begin():' block
+        in the API route handler.
+        """
+        backend_playlist_id = playlist_notification_data.get("playlist_id")
+        if not backend_playlist_id:
+            raise ValueError("playlist_id missing from notification data")
 
-# from main.database.song_crud import SongManager
-# from main.core_logic.song_service import download_if_missing_and_fetch
-# from main.database.playlist_crud import PlaylistManager
-# from main.logger import logger
+        songs_in_notification = playlist_notification_data.get("songs", []) # List of {"song_id": int, "position": int}
 
-# class PlaylistService:
+        # 1. Get or create the Playlist database object
+        # You'll need a PlaylistManager.get_or_create similar to SongManager
+        playlist_db_obj = await PlaylistManager.get_or_create(
+            session,
+            playlist_id=backend_playlist_id,
+            defaults={"title": playlist_notification_data.get("title", f"Playlist {backend_playlist_id}")}
+        )
+        # Ensure relationships are loaded if needed for diffing, or handle it carefully
+        await session.refresh(playlist_db_obj, attribute_names=['songs'])
 
-#     @staticmethod
-#     async def process_playlist1_update(session: AsyncSession, data: Dict):
-#         """
-#         Erwartet in data mindestens:
-#         - playlist_id: int
-#         - songs: List[{"song_id": int, "position": int}]
-#         Lädt fehlende Songs nach und synchronisiert die Playlist.
-#         """
-#         playlist_id = data["playlist_id"]
-#         songs = data.get("songs", [])
 
-#         # 1) Hole oder erstelle Playlist-Objekt
-#         playlist = await PlaylistManager.get_by_id(session, playlist_id)
-#         if not playlist:
-#             logger.info(f"Playlist {playlist_id} nicht gefunden, lege neu an.")
-#             playlist = await PlaylistManager.create(session, {"playlist_id": playlist_id})
+        # 2. Process songs from the notification
+        current_song_ids_in_db_playlist = {song.song_id for song in playlist_db_obj.songs}
+        song_ids_in_notification_set = set()
+        newly_associated_songs = []
 
-#         # 2) Für jeden Eintrag prüfen, ob der Song schon in DB ist – sonst downloaden
-#         for entry in songs:
-#             song_id = entry["song_id"]
-#             pos     = entry["position"]
+        for song_data_from_backend in songs_in_notification:
+            song_id = song_data_from_backend["song_id"]
+            # position = song_data_from_backend.get("position") # For later use with association table
 
-#             # download_if_missing_and_fetch kümmert sich um DB-Inserts
-#             await download_if_missing_and_fetch(
-#                 session, song_id,
-#                 playlist_id=playlist_id,
-#                 playlist_position=pos
-#             )
+            song_ids_in_notification_set.add(song_id)
 
-#         # 3) Playlist-Songs ggf. neu laden oder Reihenfolge anpassen
-#         #    (je nach PlaylistManager-Implementierung)
-#         await PlaylistManager.sync_songs(session, playlist, songs)
+            # This will download if new, save to DB (no commit), and stage association
+            song_object = await fetch_or_create_song(session, song_id, playlist_db_obj)
+            # The modified fetch_or_create_song now handles associating with playlist_db_obj
+            
+            # If using position_in_playlist on an association object/table, update it here.
+            # Example (if playlist_songs is an association object):
+            # assoc = next((item for item in playlist_db_obj.song_associations if item.song_id == song_id), None)
+            # if assoc:
+            #    assoc.position_in_playlist = position
 
-#         logger.info(f"Playlist1 {playlist_id} synchronisiert: {len(songs)} Songs.")
+        # 3. Synchronize: Remove songs from THIS playlist if they are no longer in the notification
+        song_ids_to_remove_from_this_playlist = current_song_ids_in_db_playlist - song_ids_in_notification_set
+        for song_id_to_remove in song_ids_to_remove_from_this_playlist:
+            song_to_disassociate = await session.get(Song, song_id_to_remove) # Or get from playlist_db_obj.songs
+            if song_to_disassociate and song_to_disassociate in playlist_db_obj.songs:
+                playlist_db_obj.songs.remove(song_to_disassociate)
+                logger.info(f"Disassociated song {song_id_to_remove} from playlist {playlist_db_obj.id}")
 
-#     @staticmethod
-#     async def process_playlist2_update(session: AsyncSession, data: Dict):
-#         """
-#         Wenn hier nur einzelne Song-Updates kommen (z. B. Änderungen an einem Song in Playlist),
-#         kann man ähnlich vorgehen:
-#         """
-#         # Beispiel: data = {"playlist_id": 7, "song_id": 42, "position": 3}
-#         playlist_id = data["playlist_id"]
-#         song_id     = data["song_id"]
-#         pos         = data.get("position", None)
-
-#         # Download + DB-Insert falls nötig
-#         await download_if_missing_and_fetch(
-#             session, song_id,
-#             playlist_id=playlist_id,
-#             playlist_position=pos or 0
-#         )
-
-#         # Optional: PlaylistManager.update_position(session, playlist_id, song_id, pos)
-#         logger.info(f"Playlist2-Update: Song {song_id} in Playlist {playlist_id}.")
+        logger.info(f"Playlist {playlist_db_obj.id} processed. Staged changes for commit.")
+        # The actual commit happens in the API route handler's session.begin() block
