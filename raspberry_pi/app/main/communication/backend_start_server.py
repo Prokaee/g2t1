@@ -1,38 +1,46 @@
-# main/communication/backend_start_server.py
 import uvicorn
 from fastapi import FastAPI
-from main.communication.backend_routes import router as notify_playback_router
+from main.communication.backend_routes import router as backend_api_router 
 
-# Eigene Server-Klasse, die Uvicorns Signal-Handler unterdrückt
 class Server(uvicorn.Server):
+    """Custom Uvicorn Server that overrides signal handler installation."""
     def install_signal_handlers(self) -> None:
+        """Prevent Uvicorn from installing its own signal handlers."""
         pass
 
 
 def create_uvicorn_server() -> Server:
-    # FastAPI-Anwendung erzeugen
-    app = FastAPI()
+    """
+    Create and configure the FastAPI application and the custom Uvicorn server.
 
-    # Notification-Router unter /notify
+    Initializes the FastAPI app, includes the API routers under their
+    respective prefixes ('/notify' and '/playback'), configures Uvicorn
+    settings (host, port, log level), and returns an instance of the
+    custom `Server` class, ready to be served.
+
+    Returns:
+        An instance of the custom `Server` class wrapping the configured app.
+    """
+
+    app = FastAPI(title="Raspberry Pi Backend Listener")
+
     app.include_router(
-        notify_playback_router,
+        backend_api_router,
         prefix="/notify",
-        tags=["notify"]
-    )
-    # Playback-Router unter /playback
-    app.include_router(
-        notify_playback_router,
-        prefix="/playback",
-        tags=["playback"]
+        tags=["notifications"] 
     )
 
-    # Uvicorn-Server-Konfiguration
+    app.include_router(
+        backend_api_router,
+        prefix="/playback",
+        tags=["playback"] 
+    )
+
     config = uvicorn.Config(
         app,
-        host="0.0.0.0",
-        port=8001,
-        log_level="info"
+        host="0.0.0.0", 
+        port=8001,      
+        log_level="info" 
     )
 
-    # Verwende unsere Custom-Server-Klasse
     return Server(config)

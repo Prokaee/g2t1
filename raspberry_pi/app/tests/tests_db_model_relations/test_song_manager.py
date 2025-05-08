@@ -6,7 +6,19 @@ from main.database.song_crud import SongManager
 
 @pytest.mark.asyncio
 async def test_song_crud(db_session):
-    # 1) Zu Beginn darf es keinen Song mit song_id=123 geben
+    """
+    Test basic CRUD operations for Songs using SongManager.
+
+    Steps:
+    1. Verify song with test ID does not exist initially.
+    2. Create a new song using SongManager.create and commit.
+    3. Check if the returned object is a Song instance with the correct ID.
+    4. Fetch the song by ID and verify it matches.
+    5. Expunge session to simulate detached objects.
+    6. Attempt to create a song with the same ID, expecting an IntegrityError
+    due to primary key constraint upon commit.
+    7. Rollback the session after the expected error.
+    """
     assert await SongManager.get_by_id(db_session, 123) is None
 
     data = {
@@ -19,24 +31,17 @@ async def test_song_crud(db_session):
         "playlist_position": 1
     }
 
-    # 2) Song anlegen und committen
     new_song = await SongManager.create(db_session, **data)
     await db_session.commit()
 
-    # 3) Rückgabe überprüfen
     assert isinstance(new_song, Song)
     assert new_song.song_id == 123
 
-    # 4) Fetch liefert dasselbe Objekt
     fetched = await SongManager.get_by_id(db_session, 123)
     assert fetched.song_id == 123
 
-    # 5) Alle Instanzen aus Session entfernen, um Konflikte zu vermeiden
     db_session.expunge_all()
-
-    # 6) Zweiten create-Versuch: muss jetzt einen PK-Konflikt auf DB-Ebene werfen
     with pytest.raises(IntegrityError):
         await SongManager.create(db_session, **data)
         await db_session.commit()
-    # Cleanup: rollback, damit die Transaction nicht offen bleibt
     await db_session.rollback()

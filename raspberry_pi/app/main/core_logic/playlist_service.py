@@ -1,71 +1,85 @@
 # main/core_logic/playlist_service.py
+"""
+Provides services for managing playlist synchronization with the backend data.
+
+This module contains the core logic for processing playlist updates received
+from the backend, ensuring local playlists reflect the state communicated
+by the backend notifications.
+"""
 
 import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Dict, List, Optional # Optional hinzugefügt
-from main.database.playlist_crud import PlaylistManager # Bleibt gleich
-from main.core_logic.song_service import fetch_or_create_song # Verwendet die oben angepasste Version
+from typing import Dict, List, Optional
+from main.database.playlist_crud import PlaylistManager
+from main.core_logic.song_service import fetch_or_create_song
 from main.models import Playlist, Song
 from main.logger import setup_logger
 
-logger = setup_logger()
+logger = setup_logger(__name__) # Initialize logger for this module
 
 class PlaylistService:
+    """Encapsulates logic for handling playlist operations and synchronization."""
+
     @staticmethod
     async def process_playlist_update_from_backend(
         session: AsyncSession,
         playlist_notification_data: Dict
     ):
         """
-        Verarbeitet eine Playlist-Aktualisierungsbenachrichtigung vom Backend.
-        Verwendet den "Replace All"-Ansatz für die Song-Liste.
-        Diese Methode sollte innerhalb eines 'async with session.begin():'-Blocks aufgerufen werden.
+        Process a playlist update notification received from the backend.
+
+        This method synchronizes a single local playlist based on the data provided.
+        It uses a "Replace All" strategy for the playlist's song list:
+        1. Retrieves or creates the local Playlist object based on the ID.
+        2. Fetches or creates Song objects for all song IDs listed in the notification data.
+        3. Replaces the entire `songs` collection of the local Playlist object
+           with the list of fetched/created Song objects. SQLAlchemy handles
+           updating the underlying association table upon commit.
+
+        Important: This method stages changes in the session but does NOT commit them.
+        It should be called within an `async with session.begin():` block by the caller
+        to ensure atomic updates.
+
+        Args:
+            session: The SQLAlchemy async session.
+            playlist_notification_data: A dictionary containing the playlist details
+                                        from the backend, including 'playlist_id'
+                                        and a list of 'songs' (each with 'song_id').
+
+        Raises:
+            ValueError: If 'playlist_id' is missing in the notification data.
         """
         backend_playlist_id = playlist_notification_data.get("playlist_id")
         if not backend_playlist_id:
-            logger.error("playlist_id fehlt in den Benachrichtigungsdaten.")
+            logger.error("playlist_id missing from notification data.")
             raise ValueError("playlist_id missing from notification data")
 
         songs_data_from_backend = playlist_notification_data.get("songs", [])
 
-        # 1. Playlist-Objekt holen oder erstellen (PlaylistManager bleibt unverändert)
         playlist_db_obj = await PlaylistManager.get_or_create(
             session,
-            playlist_id=backend_playlist_id, # Dies ist die ID für Playlist.id
+            playlist_id=backend_playlist_id,
             defaults={"title": playlist_notification_data.get("title", f"Playlist {backend_playlist_id}")}
         )
 
-        # 2. Neue Song-Liste für die Playlist erstellen
         new_song_list_for_this_playlist: List[Song] = []
         if songs_data_from_backend:
-            logger.info(f"Verarbeite {len(songs_data_from_backend)} Song-Einträge für Playlist {backend_playlist_id}...")
+            logger.info(f"Processing {len(songs_data_from_backend)} song entries for Playlist {backend_playlist_id}...")
             for song_data in songs_data_from_backend:
                 song_id = song_data.get("song_id")
                 if song_id is None:
-                    logger.warning(f"song_id fehlt in Song-Daten für Playlist {backend_playlist_id}: {song_data}")
+                    logger.warning(f"song_id missing in song data for Playlist {backend_playlist_id}: {song_data}")
                     continue
 
-                # fetch_or_create_song (die angepasste Version) kümmert sich um Download/Erstellung,
-                # aber NICHT mehr um die direkte Verknüpfung mit einer target_playlist.
                 song_object = await fetch_or_create_song(session, song_id)
-                
+
                 if song_object:
                     new_song_list_for_this_playlist.append(song_object)
                 else:
-                    # Log ist schon in fetch_or_create_song, hier ggf. spezifischer für Playlist-Kontext
-                    logger.warning(f"Konnte Song-Objekt für ID {song_id} nicht erstellen/abrufen. Wird nicht zur Playlist {backend_playlist_id} hinzugefügt.")
+                    logger.warning(f"Could not fetch or create Song object for ID {song_id}. It will not be added to Playlist {backend_playlist_id}.")
         else:
-            logger.info(f"Keine Song-Einträge in Benachrichtigung für Playlist {backend_playlist_id}. Playlist wird leer sein.")
-        
-        # 3. Die Song-Liste der Playlist komplett mit der neuen Liste ersetzen.
-        # SQLAlchemy handhabt die notwendigen Änderungen in der Assoziationstabelle (playlist_songs).
-        # Bestehende Verknüpfungen werden entfernt, neue hinzugefügt.
-        # Die Song-Objekte selbst werden nicht gelöscht (außer sie wären danach verwaist und
-        # ein separater Cleanup-Prozess würde sie entfernen).
-        playlist_db_obj.songs = new_song_list_for_this_playlist
-        
-        # session.add(playlist_db_obj) ist normalerweise nicht nötig, da die Zuweisung zu einer
-        # Relationship von SQLAlchemy getrackt wird, wenn playlist_db_obj bereits Teil der Session ist
-        # (was durch PlaylistManager.get_or_create sichergestellt wird).
+            logger.info(f"No song entries in notification for Playlist {backend_playlist_id}. Playlist will be empty.")
 
-        logger.info(f"Playlist {playlist_db_obj.id} (Titel: '{playlist_db_obj.title}') wurde mit {len(new_song_list_for_this_playlist)} Songs aktualisiert. Änderungen für Commit vorgemerkt.")
+        playlist_db_obj.songs = new_song_list_for_this_playlist
+
+        logger.info(f"Playlist {playlist_db_obj.id} (Title: '{playlist_db_obj.title}') updated with {len(new_song_list_for_this_playlist)} songs. Changes staged for commit.")

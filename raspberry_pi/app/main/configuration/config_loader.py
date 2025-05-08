@@ -14,7 +14,13 @@ REQUIRED_FIELDS = [
 ]
 
 def load_config(path: str = "config.yaml" ) -> dict:
+    """
+    Load configuration data from a YAML file.
 
+    Locates the YAML file relative to the project root (assumed to be 3 levels
+    up from this file's directory), loads it, and validates that all
+    REQUIRED_FIELDS are present.
+    """
     config_path = Path(__file__).resolve().parents[3] / path
 
     if not config_path.exists():

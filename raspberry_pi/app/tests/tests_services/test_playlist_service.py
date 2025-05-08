@@ -1,28 +1,39 @@
 # tests/tests_services/test_playlist_service.py
+"""
+Test suite for the PlaylistService class.
+
+Focuses on testing the `process_playlist_update_from_backend` method,
+which synchronizes the local database representation of a playlist
+with data received from the backend, using the 'Replace All' strategy
+for managing the songs within the playlist.
+"""
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, call 
+from unittest.mock import AsyncMock, MagicMock, call
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# Importiere die zu testenden Klassen/Funktionen
 from main.core_logic.playlist_service import PlaylistService
-# Importiere die Funktion, die vom PlaylistService aufgerufen und gemockt wird
-# (Importieren für Typ-Hinweise etc., aber Patch zielt auf den Ort des Aufrufs)
-# from main.core_logic.song_service import fetch_or_create_song 
-
-# Importiere deine Modelle für die Erstellung von Mock-Daten und Typ-Annotationen
 from main.models import Playlist, Song
 
-# Markiere alle Tests in dieser Datei als asyncio-Tests
 pytestmark = pytest.mark.asyncio
 
 
 async def test_process_new_playlist_with_new_songs(db_session: AsyncSession, mocker):
     """
-    Testet das Erstellen einer neuen Playlist mit neuen Songs.
-    Verwendet den "Replace All"-Ansatz.
+    Test `process_playlist_update_from_backend` for a new playlist.
+
+    Scenario:
+    - The backend notifies about a playlist ID that does not exist locally.
+    - The notification includes a list of new songs.
+
+    Expected behavior:
+    - `PlaylistManager.get_or_create` should be called to create the new playlist.
+    - `fetch_or_create_song` should be called for each song in the notification.
+    - The `songs` attribute of the returned (mocked) playlist object should be
+      populated with the (mocked) song objects in the correct order.
+    - `session.refresh` should be mocked as it's called within the service.
     """
-    # --- ARRANGE ---
     playlist_id_from_backend = 101
     playlist_title = "Rock Classics"
     song1_id = 201
@@ -31,56 +42,45 @@ async def test_process_new_playlist_with_new_songs(db_session: AsyncSession, moc
     notification_data = {
         "playlist_id": playlist_id_from_backend,
         "title": playlist_title,
-        "songs": [ 
+        "songs": [
             {"song_id": song1_id, "position": 1},
             {"song_id": song2_id, "position": 2},
         ],
     }
 
-    # Mock für PlaylistManager.get_or_create:
     mock_playlist_being_processed = Playlist(id=playlist_id_from_backend, title=playlist_title)
-    mock_playlist_being_processed.songs = [] 
+    mock_playlist_being_processed.songs = []
 
     mock_get_or_create_playlist = mocker.patch(
         "main.database.playlist_crud.PlaylistManager.get_or_create",
         return_value=mock_playlist_being_processed
     )
 
-    # Mock für song_service.fetch_or_create_song:
     mock_song_obj1 = Song(song_id=song1_id, song_name="Highway to Code", artist="Dev/AC")
     mock_song_obj2 = Song(song_id=song2_id, song_name="Stairway to Debugging", artist="Led Coder")
 
-    # Patch fetch_or_create_song dort, wo PlaylistService es aufruft!
     mock_fetch_song_func = mocker.patch(
-        "main.core_logic.playlist_service.fetch_or_create_song", # <--- Korrekter Patch-Pfad
+        "main.core_logic.playlist_service.fetch_or_create_song",
         side_effect=[mock_song_obj1, mock_song_obj2]
     )
-    
-    # Mock session.refresh (wird im Service aufgerufen)
+
     mocker.patch.object(db_session, 'refresh', AsyncMock())
-    
-    # KEIN Mock für build_base_url hier!
 
-
-    # --- ACT ---
     await PlaylistService.process_playlist_update_from_backend(db_session, notification_data)
 
-    # --- ASSERT ---
     mock_get_or_create_playlist.assert_called_once_with(
         db_session,
         playlist_id=playlist_id_from_backend,
         defaults={"title": playlist_title}
     )
 
-    # Prüfe, ob der Mock für fetch_or_create_song aufgerufen wurde
     assert mock_fetch_song_func.call_count == 2
     expected_fetch_song_calls = [
-        call(db_session, song1_id), 
+        call(db_session, song1_id),
         call(db_session, song2_id),
     ]
     mock_fetch_song_func.assert_has_calls(expected_fetch_song_calls, any_order=False)
 
-    # Prüfe das Ergebnis der Zuweisung im Service
     assert len(mock_playlist_being_processed.songs) == 2
     assert mock_playlist_being_processed.songs[0] == mock_song_obj1
     assert mock_playlist_being_processed.songs[1] == mock_song_obj2
@@ -88,10 +88,22 @@ async def test_process_new_playlist_with_new_songs(db_session: AsyncSession, moc
 
 async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSession, mocker):
     """
-    Testet die Aktualisierung einer Playlist: Ein Song wird entfernt, einer bleibt, einer kommt neu hinzu.
-    Verwendet den "Replace All"-Ansatz.
+    Test `process_playlist_update_from_backend` for an existing playlist update.
+
+    Scenario:
+    - An existing playlist is updated.
+    - The backend notification contains a list of songs where one existing song
+      is removed, one existing song is kept, and one new song is added.
+
+    Expected behavior:
+    - `PlaylistManager.get_or_create` should return the existing playlist mock.
+    - `fetch_or_create_song` should be called only for the songs present in the
+      notification data (the new one and the kept one).
+    - The `songs` attribute of the playlist object should be updated to reflect
+      the new list of songs exactly as provided in the notification, replacing
+      the old list. The removed song should no longer be associated.
+    - `session.refresh` should be mocked.
     """
-    # --- ARRANGE ---
     playlist_id_from_backend = 102
     playlist_title = "Mixed Feelings Playlist"
 
@@ -100,35 +112,32 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
     new_song_to_be_added = Song(song_id=303, song_name="Future Bugs")
 
     mock_playlist_being_processed = Playlist(id=playlist_id_from_backend, title=playlist_title)
-    mock_playlist_being_processed.songs = [existing_song_to_be_removed, existing_song_to_be_kept] # Alter Zustand
+    # Simulate the state before the update
+    mock_playlist_being_processed.songs = [existing_song_to_be_removed, existing_song_to_be_kept]
 
     mocker.patch(
         "main.database.playlist_crud.PlaylistManager.get_or_create",
         return_value=mock_playlist_being_processed
     )
-    mocker.patch.object(db_session, 'refresh', AsyncMock()) 
+    mocker.patch.object(db_session, 'refresh', AsyncMock())
 
+    # Backend sends the new desired state
     notification_data = {
         "playlist_id": playlist_id_from_backend,
         "title": playlist_title,
-        "songs": [ # Neuer Zustand vom Backend
+        "songs": [
             {"song_id": new_song_to_be_added.song_id, "position": 1},
             {"song_id": existing_song_to_be_kept.song_id, "position": 2},
         ],
     }
 
-    # Mock fetch_or_create_song dort, wo PlaylistService es aufruft!
     mock_fetch_song_func = mocker.patch(
-        "main.core_logic.playlist_service.fetch_or_create_song", # <--- Korrekter Patch-Pfad
-        side_effect=[new_song_to_be_added, existing_song_to_be_kept] 
+        "main.core_logic.playlist_service.fetch_or_create_song",
+        side_effect=[new_song_to_be_added, existing_song_to_be_kept]
     )
-    
-    # KEIN Mock für build_base_url hier!
 
-    # --- ACT ---
     await PlaylistService.process_playlist_update_from_backend(db_session, notification_data)
 
-    # --- ASSERT ---
     assert mock_fetch_song_func.call_count == 2
     expected_fetch_song_calls = [
         call(db_session, new_song_to_be_added.song_id),
@@ -136,7 +145,7 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
     ]
     mock_fetch_song_func.assert_has_calls(expected_fetch_song_calls, any_order=False)
 
-    # Prüfe den neuen Zustand der Playlist-Songs
+    # Verify the playlist's song list was replaced correctly
     assert len(mock_playlist_being_processed.songs) == 2
     assert mock_playlist_being_processed.songs[0] == new_song_to_be_added
     assert mock_playlist_being_processed.songs[1] == existing_song_to_be_kept
@@ -145,9 +154,19 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
 
 async def test_process_empty_song_list_clears_playlist(db_session: AsyncSession, mocker):
     """
-    Testet, ob eine leere Song-Liste vom Backend die Playlist leert.
+    Test `process_playlist_update_from_backend` with an empty song list.
+
+    Scenario:
+    - An existing playlist with songs receives an update notification
+    containing an empty list of songs.
+
+    Expected behavior:
+    - `PlaylistManager.get_or_create` should return the existing playlist mock.
+    - `fetch_or_create_song` should NOT be called at all.
+    - The `songs` attribute of the playlist object should be updated to an
+    empty list, effectively clearing the playlist associations.
+    - `session.refresh` should be mocked.
     """
-    # --- ARRANGE ---
     playlist_id_from_backend = 103
     playlist_title = "Silence is Golden"
 
@@ -155,7 +174,8 @@ async def test_process_empty_song_list_clears_playlist(db_session: AsyncSession,
     existing_song2 = Song(song_id=402, song_name="Noise2")
 
     mock_playlist_being_processed = Playlist(id=playlist_id_from_backend, title=playlist_title)
-    mock_playlist_being_processed.songs = [existing_song1, existing_song2] # Playlist ist nicht leer
+    # Simulate playlist initially having songs
+    mock_playlist_being_processed.songs = [existing_song1, existing_song2]
 
     mocker.patch(
         "main.database.playlist_crud.PlaylistManager.get_or_create",
@@ -163,23 +183,17 @@ async def test_process_empty_song_list_clears_playlist(db_session: AsyncSession,
     )
     mocker.patch.object(db_session, 'refresh', AsyncMock())
 
+    # Backend sends an empty song list
     notification_data = {
         "playlist_id": playlist_id_from_backend,
         "title": playlist_title,
-        "songs": [], # Leere Liste!
+        "songs": [],
     }
 
-    # Mock fetch_or_create_song dort, wo PlaylistService es aufruft!
-    mock_fetch_song_func = mocker.patch(
-        "main.core_logic.playlist_service.fetch_or_create_song" # <--- Korrekter Patch-Pfad
-    )
-    
-    # KEIN Mock für build_base_url hier!
+    mock_fetch_song_func = mocker.patch("main.core_logic.playlist_service.fetch_or_create_song")
 
-    # --- ACT ---
     await PlaylistService.process_playlist_update_from_backend(db_session, notification_data)
 
-    # --- ASSERT ---
-    mock_fetch_song_func.assert_not_called() 
+    mock_fetch_song_func.assert_not_called()
     assert len(mock_playlist_being_processed.songs) == 0
-    assert not mock_playlist_being_processed.songs 
+    assert not mock_playlist_being_processed.songs
