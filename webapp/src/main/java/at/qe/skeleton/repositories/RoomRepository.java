@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RoomRepository extends AbstractRepository<Room, Long> {
-    @EntityGraph(attributePaths = {"speakers", "sensorStations"})
+    @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     Optional<Room> findById(Long id);
 
-    @EntityGraph(attributePaths = {"speakers", "sensorStations"})
+    @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     List<Room> findAll();
 
     @Modifying
@@ -27,6 +27,7 @@ public interface RoomRepository extends AbstractRepository<Room, Long> {
     @Query("DELETE FROM Cluster")
     void deleteAll();
 
+    @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     Optional<Room> findByName(String name);
 
     List<Room> findByNightModeEnabled(Boolean nightModeEnabled);

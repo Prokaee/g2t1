@@ -280,6 +280,71 @@ export interface EcoModeSettingsDTOTimeoutUnitsInnerDuration {
 /**
  * 
  * @export
+ * @interface EntityNotificationDTO
+ */
+export interface EntityNotificationDTO {
+    /**
+     * 
+     * @type {number}
+     * @memberof EntityNotificationDTO
+     */
+    'id'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof EntityNotificationDTO
+     */
+    'entityId'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof EntityNotificationDTO
+     */
+    'entityName'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof EntityNotificationDTO
+     */
+    'subject'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof EntityNotificationDTO
+     */
+    'body'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof EntityNotificationDTO
+     */
+    'timestamp'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof EntityNotificationDTO
+     */
+    'inbox'?: EntityNotificationDTOInboxEnum;
+    /**
+     * 
+     * @type {Set<number>}
+     * @memberof EntityNotificationDTO
+     */
+    'inboxKeys'?: Set<number>;
+}
+
+export const EntityNotificationDTOInboxEnum = {
+    ALL: 'ALL',
+    NETWORK: 'NETWORK',
+    NETWORK_ADMINISTRATION: 'NETWORK_ADMINISTRATION',
+    PERSONAL: 'PERSONAL'
+} as const;
+
+export type EntityNotificationDTOInboxEnum = typeof EntityNotificationDTOInboxEnum[keyof typeof EntityNotificationDTOInboxEnum];
+
+/**
+ * 
+ * @export
  * @interface LocalTime
  */
 export interface LocalTime {
@@ -5063,6 +5128,735 @@ export class NetworkControllerApi extends BaseAPI {
 
 
 /**
+ * NotificationControllerApi - axios parameter creator
+ * @export
+ */
+export const NotificationControllerApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Check for new Notifications for authenticated User without fetching.
+         * @summary Check for new Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        existNewNotifications: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/notification/all-inboxes/check-new`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch the newest Notifications for authenticated User.
+         * @summary Fetch the newest Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotifications: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/notification/all-inboxes`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all new Notifications from NetworkAdministrationInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkAdministrationInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromNetworkAdministrationInbox: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/notification/network-administration-inbox`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all new Notifications from NetworkInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromNetworkInbox: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/notification/network-inbox`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all new Notifications from PersonalInbox for authenticated User
+         * @summary Fetch new Notifications from PersonalInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromPersonalInbox: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/notification/personal-inbox`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch Notifications between an interval for authenticated User.
+         * @summary Fetch Notifications from an interval
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromInterval: async (from: string, to: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'from' is not null or undefined
+            assertParamExists('fetchNotificationsFromInterval', 'from', from)
+            // verify required parameter 'to' is not null or undefined
+            assertParamExists('fetchNotificationsFromInterval', 'to', to)
+            const localVarPath = `/api/notification/all-inboxes/{from}/{to}`
+                .replace(`{${"from"}}`, encodeURIComponent(String(from)))
+                .replace(`{${"to"}}`, encodeURIComponent(String(to)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all Notifications from NetworkAdministrationInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkAdministrationInbox from Interavl
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromNetworkAdministrationInboxFromInterval: async (from: string, to: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'from' is not null or undefined
+            assertParamExists('fetchNotificationsFromNetworkAdministrationInboxFromInterval', 'from', from)
+            // verify required parameter 'to' is not null or undefined
+            assertParamExists('fetchNotificationsFromNetworkAdministrationInboxFromInterval', 'to', to)
+            const localVarPath = `/api/notification/network-administration-inbox/{from}/{to}`
+                .replace(`{${"from"}}`, encodeURIComponent(String(from)))
+                .replace(`{${"to"}}`, encodeURIComponent(String(to)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all Notifications from NetworkInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkInbox from Interval
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromNetworkInboxFromInterval: async (from: string, to: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'from' is not null or undefined
+            assertParamExists('fetchNotificationsFromNetworkInboxFromInterval', 'from', from)
+            // verify required parameter 'to' is not null or undefined
+            assertParamExists('fetchNotificationsFromNetworkInboxFromInterval', 'to', to)
+            const localVarPath = `/api/notification/network-inbox/{from}/{to}`
+                .replace(`{${"from"}}`, encodeURIComponent(String(from)))
+                .replace(`{${"to"}}`, encodeURIComponent(String(to)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Fetch all Notifications from Interval from PersonalInbox for authenticated User
+         * @summary Fetch Notifications from Interval from PersonalInbox
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromPersonalInboxFromInterval: async (from: string, to: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'from' is not null or undefined
+            assertParamExists('fetchNotificationsFromPersonalInboxFromInterval', 'from', from)
+            // verify required parameter 'to' is not null or undefined
+            assertParamExists('fetchNotificationsFromPersonalInboxFromInterval', 'to', to)
+            const localVarPath = `/api/notification/personal-inbox/{from}/{to}`
+                .replace(`{${"from"}}`, encodeURIComponent(String(from)))
+                .replace(`{${"to"}}`, encodeURIComponent(String(to)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationControllerApi - functional programming interface
+ * @export
+ */
+export const NotificationControllerApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationControllerApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Check for new Notifications for authenticated User without fetching.
+         * @summary Check for new Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async existNewNotifications(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<boolean>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.existNewNotifications(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.existNewNotifications']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch the newest Notifications for authenticated User.
+         * @summary Fetch the newest Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNewNotifications(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNewNotifications(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNewNotifications']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all new Notifications from NetworkAdministrationInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkAdministrationInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNewNotificationsFromNetworkAdministrationInbox(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNewNotificationsFromNetworkAdministrationInbox(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNewNotificationsFromNetworkAdministrationInbox']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all new Notifications from NetworkInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNewNotificationsFromNetworkInbox(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNewNotificationsFromNetworkInbox(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNewNotificationsFromNetworkInbox']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all new Notifications from PersonalInbox for authenticated User
+         * @summary Fetch new Notifications from PersonalInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNewNotificationsFromPersonalInbox(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNewNotificationsFromPersonalInbox(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNewNotificationsFromPersonalInbox']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch Notifications between an interval for authenticated User.
+         * @summary Fetch Notifications from an interval
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNotificationsFromInterval(from: string, to: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNotificationsFromInterval(from, to, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNotificationsFromInterval']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all Notifications from NetworkAdministrationInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkAdministrationInbox from Interavl
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNotificationsFromNetworkAdministrationInboxFromInterval(from: string, to: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNotificationsFromNetworkAdministrationInboxFromInterval(from, to, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNotificationsFromNetworkAdministrationInboxFromInterval']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all Notifications from NetworkInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkInbox from Interval
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNotificationsFromNetworkInboxFromInterval(from: string, to: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNotificationsFromNetworkInboxFromInterval(from, to, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNotificationsFromNetworkInboxFromInterval']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Fetch all Notifications from Interval from PersonalInbox for authenticated User
+         * @summary Fetch Notifications from Interval from PersonalInbox
+         * @param {string} from A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+         * @param {string} to A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async fetchNotificationsFromPersonalInboxFromInterval(from: string, to: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Set<EntityNotificationDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.fetchNotificationsFromPersonalInboxFromInterval(from, to, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationControllerApi.fetchNotificationsFromPersonalInboxFromInterval']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationControllerApi - factory interface
+ * @export
+ */
+export const NotificationControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationControllerApiFp(configuration)
+    return {
+        /**
+         * Check for new Notifications for authenticated User without fetching.
+         * @summary Check for new Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        existNewNotifications(options?: RawAxiosRequestConfig): AxiosPromise<boolean> {
+            return localVarFp.existNewNotifications(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch the newest Notifications for authenticated User.
+         * @summary Fetch the newest Notifications
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotifications(options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNewNotifications(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all new Notifications from NetworkAdministrationInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkAdministrationInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromNetworkAdministrationInbox(options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNewNotificationsFromNetworkAdministrationInbox(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all new Notifications from NetworkInbox for authenticated User
+         * @summary Fetch new Notifications from NetworkInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromNetworkInbox(options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNewNotificationsFromNetworkInbox(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all new Notifications from PersonalInbox for authenticated User
+         * @summary Fetch new Notifications from PersonalInbox
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNewNotificationsFromPersonalInbox(options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNewNotificationsFromPersonalInbox(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch Notifications between an interval for authenticated User.
+         * @summary Fetch Notifications from an interval
+         * @param {NotificationControllerApiFetchNotificationsFromIntervalRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromIntervalRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNotificationsFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all Notifications from NetworkAdministrationInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkAdministrationInbox from Interavl
+         * @param {NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromNetworkAdministrationInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNotificationsFromNetworkAdministrationInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all Notifications from NetworkInbox from Interval for authenticated User
+         * @summary Fetch Notifications from NetworkInbox from Interval
+         * @param {NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromNetworkInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNotificationsFromNetworkInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Fetch all Notifications from Interval from PersonalInbox for authenticated User
+         * @summary Fetch Notifications from Interval from PersonalInbox
+         * @param {NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        fetchNotificationsFromPersonalInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest, options?: RawAxiosRequestConfig): AxiosPromise<Set<EntityNotificationDTO>> {
+            return localVarFp.fetchNotificationsFromPersonalInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for fetchNotificationsFromInterval operation in NotificationControllerApi.
+ * @export
+ * @interface NotificationControllerApiFetchNotificationsFromIntervalRequest
+ */
+export interface NotificationControllerApiFetchNotificationsFromIntervalRequest {
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromInterval
+     */
+    readonly from: string
+
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromInterval
+     */
+    readonly to: string
+}
+
+/**
+ * Request parameters for fetchNotificationsFromNetworkAdministrationInboxFromInterval operation in NotificationControllerApi.
+ * @export
+ * @interface NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest
+ */
+export interface NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest {
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromInterval
+     */
+    readonly from: string
+
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromInterval
+     */
+    readonly to: string
+}
+
+/**
+ * Request parameters for fetchNotificationsFromNetworkInboxFromInterval operation in NotificationControllerApi.
+ * @export
+ * @interface NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest
+ */
+export interface NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest {
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromNetworkInboxFromInterval
+     */
+    readonly from: string
+
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromNetworkInboxFromInterval
+     */
+    readonly to: string
+}
+
+/**
+ * Request parameters for fetchNotificationsFromPersonalInboxFromInterval operation in NotificationControllerApi.
+ * @export
+ * @interface NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest
+ */
+export interface NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest {
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the start of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromPersonalInboxFromInterval
+     */
+    readonly from: string
+
+    /**
+     * A Timestamp (ISO-8601 Standard) that defines the end of the interval.
+     * @type {string}
+     * @memberof NotificationControllerApiFetchNotificationsFromPersonalInboxFromInterval
+     */
+    readonly to: string
+}
+
+/**
+ * NotificationControllerApi - object-oriented interface
+ * @export
+ * @class NotificationControllerApi
+ * @extends {BaseAPI}
+ */
+export class NotificationControllerApi extends BaseAPI {
+    /**
+     * Check for new Notifications for authenticated User without fetching.
+     * @summary Check for new Notifications
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public existNewNotifications(options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).existNewNotifications(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch the newest Notifications for authenticated User.
+     * @summary Fetch the newest Notifications
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNewNotifications(options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNewNotifications(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all new Notifications from NetworkAdministrationInbox for authenticated User
+     * @summary Fetch new Notifications from NetworkAdministrationInbox
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNewNotificationsFromNetworkAdministrationInbox(options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNewNotificationsFromNetworkAdministrationInbox(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all new Notifications from NetworkInbox for authenticated User
+     * @summary Fetch new Notifications from NetworkInbox
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNewNotificationsFromNetworkInbox(options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNewNotificationsFromNetworkInbox(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all new Notifications from PersonalInbox for authenticated User
+     * @summary Fetch new Notifications from PersonalInbox
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNewNotificationsFromPersonalInbox(options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNewNotificationsFromPersonalInbox(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch Notifications between an interval for authenticated User.
+     * @summary Fetch Notifications from an interval
+     * @param {NotificationControllerApiFetchNotificationsFromIntervalRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNotificationsFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromIntervalRequest, options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNotificationsFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all Notifications from NetworkAdministrationInbox from Interval for authenticated User
+     * @summary Fetch Notifications from NetworkAdministrationInbox from Interavl
+     * @param {NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNotificationsFromNetworkAdministrationInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromNetworkAdministrationInboxFromIntervalRequest, options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNotificationsFromNetworkAdministrationInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all Notifications from NetworkInbox from Interval for authenticated User
+     * @summary Fetch Notifications from NetworkInbox from Interval
+     * @param {NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNotificationsFromNetworkInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromNetworkInboxFromIntervalRequest, options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNotificationsFromNetworkInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Fetch all Notifications from Interval from PersonalInbox for authenticated User
+     * @summary Fetch Notifications from Interval from PersonalInbox
+     * @param {NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof NotificationControllerApi
+     */
+    public fetchNotificationsFromPersonalInboxFromInterval(requestParameters: NotificationControllerApiFetchNotificationsFromPersonalInboxFromIntervalRequest, options?: RawAxiosRequestConfig) {
+        return NotificationControllerApiFp(this.configuration).fetchNotificationsFromPersonalInboxFromInterval(requestParameters.from, requestParameters.to, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * PlaybackControllerApi - axios parameter creator
  * @export
  */
@@ -5103,16 +5897,50 @@ export const PlaybackControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * Start Playback in Cluster by id.
-         * @summary Start Playback
+         * Start Playback of Alternative Playlist in Cluster by id.
+         * @summary Start Playback of Alternative Playlist
          * @param {number} id The id of the Cluster to start Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        startPlayback: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        startPlaybackAlternative: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('startPlayback', 'id', id)
-            const localVarPath = `/api/playback/start/{id}`
+            assertParamExists('startPlaybackAlternative', 'id', id)
+            const localVarPath = `/api/playback/start-alternative/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Start Playback of Default Playlist in Cluster by id.
+         * @summary Start Playback of Default Playlist
+         * @param {number} id The id of the Cluster to start Playback in.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPlaybackDefault: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('startPlaybackDefault', 'id', id)
+            const localVarPath = `/api/playback/start-default/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -5194,16 +6022,29 @@ export const PlaybackControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Start Playback in Cluster by id.
-         * @summary Start Playback
+         * Start Playback of Alternative Playlist in Cluster by id.
+         * @summary Start Playback of Alternative Playlist
          * @param {number} id The id of the Cluster to start Playback in.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async startPlayback(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.startPlayback(id, options);
+        async startPlaybackAlternative(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.startPlaybackAlternative(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.startPlayback']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.startPlaybackAlternative']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Start Playback of Default Playlist in Cluster by id.
+         * @summary Start Playback of Default Playlist
+         * @param {number} id The id of the Cluster to start Playback in.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async startPlaybackDefault(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: string; }>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.startPlaybackDefault(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PlaybackControllerApi.startPlaybackDefault']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -5240,14 +6081,24 @@ export const PlaybackControllerApiFactory = function (configuration?: Configurat
             return localVarFp.skipPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Start Playback in Cluster by id.
-         * @summary Start Playback
-         * @param {PlaybackControllerApiStartPlaybackRequest} requestParameters Request parameters.
+         * Start Playback of Alternative Playlist in Cluster by id.
+         * @summary Start Playback of Alternative Playlist
+         * @param {PlaybackControllerApiStartPlaybackAlternativeRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        startPlayback(requestParameters: PlaybackControllerApiStartPlaybackRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
-            return localVarFp.startPlayback(requestParameters.id, options).then((request) => request(axios, basePath));
+        startPlaybackAlternative(requestParameters: PlaybackControllerApiStartPlaybackAlternativeRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
+            return localVarFp.startPlaybackAlternative(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Start Playback of Default Playlist in Cluster by id.
+         * @summary Start Playback of Default Playlist
+         * @param {PlaybackControllerApiStartPlaybackDefaultRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPlaybackDefault(requestParameters: PlaybackControllerApiStartPlaybackDefaultRequest, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: string; }> {
+            return localVarFp.startPlaybackDefault(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Stop Playback in Cluster by id.
@@ -5277,15 +6128,29 @@ export interface PlaybackControllerApiSkipPlaybackRequest {
 }
 
 /**
- * Request parameters for startPlayback operation in PlaybackControllerApi.
+ * Request parameters for startPlaybackAlternative operation in PlaybackControllerApi.
  * @export
- * @interface PlaybackControllerApiStartPlaybackRequest
+ * @interface PlaybackControllerApiStartPlaybackAlternativeRequest
  */
-export interface PlaybackControllerApiStartPlaybackRequest {
+export interface PlaybackControllerApiStartPlaybackAlternativeRequest {
     /**
      * The id of the Cluster to start Playback in.
      * @type {number}
-     * @memberof PlaybackControllerApiStartPlayback
+     * @memberof PlaybackControllerApiStartPlaybackAlternative
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for startPlaybackDefault operation in PlaybackControllerApi.
+ * @export
+ * @interface PlaybackControllerApiStartPlaybackDefaultRequest
+ */
+export interface PlaybackControllerApiStartPlaybackDefaultRequest {
+    /**
+     * The id of the Cluster to start Playback in.
+     * @type {number}
+     * @memberof PlaybackControllerApiStartPlaybackDefault
      */
     readonly id: number
 }
@@ -5324,15 +6189,27 @@ export class PlaybackControllerApi extends BaseAPI {
     }
 
     /**
-     * Start Playback in Cluster by id.
-     * @summary Start Playback
-     * @param {PlaybackControllerApiStartPlaybackRequest} requestParameters Request parameters.
+     * Start Playback of Alternative Playlist in Cluster by id.
+     * @summary Start Playback of Alternative Playlist
+     * @param {PlaybackControllerApiStartPlaybackAlternativeRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof PlaybackControllerApi
      */
-    public startPlayback(requestParameters: PlaybackControllerApiStartPlaybackRequest, options?: RawAxiosRequestConfig) {
-        return PlaybackControllerApiFp(this.configuration).startPlayback(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    public startPlaybackAlternative(requestParameters: PlaybackControllerApiStartPlaybackAlternativeRequest, options?: RawAxiosRequestConfig) {
+        return PlaybackControllerApiFp(this.configuration).startPlaybackAlternative(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Start Playback of Default Playlist in Cluster by id.
+     * @summary Start Playback of Default Playlist
+     * @param {PlaybackControllerApiStartPlaybackDefaultRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PlaybackControllerApi
+     */
+    public startPlaybackDefault(requestParameters: PlaybackControllerApiStartPlaybackDefaultRequest, options?: RawAxiosRequestConfig) {
+        return PlaybackControllerApiFp(this.configuration).startPlaybackDefault(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

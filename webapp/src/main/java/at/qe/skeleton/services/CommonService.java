@@ -4,7 +4,6 @@ import at.qe.skeleton.exceptions.ErrorException;
 import at.qe.skeleton.exceptions.UnknownException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,10 +45,8 @@ public class CommonService {
 
     private final SongRepository songRepository;
 
-    private final EntityManager entityManager;
-
     @Autowired
-    public CommonService(UserxRepository userRepository, BuildingRepository buildingRepository, RoomRepository roomRepository, SpeakerRepository speakerRepository, RaspberryPiRepository raspberryPiRepository, SensorStationRepository sensorStationRepository, ClusterRepository clusterRepository, NetworkRepository networkRepository, PlaylistRepository playlistRepository, SongRepository songRepository, EntityManager entityManager) {
+    public CommonService(UserxRepository userRepository, BuildingRepository buildingRepository, RoomRepository roomRepository, SpeakerRepository speakerRepository, RaspberryPiRepository raspberryPiRepository, SensorStationRepository sensorStationRepository, ClusterRepository clusterRepository, NetworkRepository networkRepository, PlaylistRepository playlistRepository, SongRepository songRepository) {
         this.userRepository = userRepository;
         this.buildingRepository = buildingRepository;
         this.roomRepository = roomRepository;
@@ -60,7 +57,6 @@ public class CommonService {
         this.networkRepository = networkRepository;
         this.playlistRepository = playlistRepository;
         this.songRepository = songRepository;
-        this.entityManager = entityManager;
     }
 
     /**
@@ -204,10 +200,9 @@ public class CommonService {
         }
     }
 
-     @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
     public <T extends Persistable<Long>> Persistable<Long> loadFresh(Function<Long, T> load, Long id) {
         T object = load.apply(id);
-        //entityManager.detach(object);
         return object;
     }
 }
