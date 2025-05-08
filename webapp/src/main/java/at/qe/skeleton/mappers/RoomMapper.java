@@ -1,31 +1,22 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.RoomDTO;
-import at.qe.skeleton.model.Room;
-import at.qe.skeleton.model.SensorStation;
-import at.qe.skeleton.model.Speaker;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class RoomMapper implements DTOMapper<Room, RoomDTO> {
-    private final RoomService roomService;
-    private final BuildingService buildingService;
-    private final ClusterService clusterService;
-    private final SensorStationService sensorStationService;
-    private final SpeakerService speakerService;
     private final CommonService commonService;
 
     @Autowired
-    public RoomMapper(RoomService roomService, BuildingService buildingService, ClusterService clusterService, SensorStationService sensorStationService, SpeakerService speakerService, CommonService commonService) {
-        this.roomService = roomService;
-        this.buildingService = buildingService;
-        this.clusterService = clusterService;
-        this.sensorStationService = sensorStationService;
-        this.speakerService = speakerService;
+    public RoomMapper(CommonService commonService) {
         this.commonService = commonService;
     }
 
@@ -40,10 +31,18 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
                 entity.getNightModeEnabled(),
                 entity.getStartTime(),
                 entity.getEndTime(),
-                entity.getBuilding().getId(),
-                entity.getCluster().getId(),
-                entity.getSpeakers().stream().map(Speaker::getId).collect(Collectors.toSet()),
-                entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet()),
+                entity.getBuilding() != null
+                        ? entity.getBuilding().getId()
+                        : null,
+                entity.getCluster() != null
+                        ? entity.getCluster().getId()
+                        : null,
+                entity.getSpeakers() != null
+                        ? entity.getSpeakers().stream().map(Speaker::getId).collect(Collectors.toSet())
+                        : Set.of(),
+                entity.getSensorStations() != null
+                        ? entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet())
+                        : Set.of(),
                 entity.isEcoModeEnabled(),
                 entity.getEcoModeCooldown(),
                 entity.isTimedPlaybackEnabled(),
@@ -54,30 +53,49 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
     @Override
     public Room mapFrom(RoomDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("Room DTO cannot be null");
         }
-        Room room = new Room();
-        if (dto.id() != null) {
-            room = commonService.loadRoom(dto.id());
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("RoomDTO.id cannot be null");
         }
-        room.setName(dto.name());
-        room.setNightModeEnabled(dto.nightModeEnabled());
-        room.setStartTime(dto.startTime());
-        room.setEndTime(dto.endTime());
-        room.setBuilding(commonService.loadBuilding(dto.building()));
-        room.setCluster(commonService.loadCluster(dto.cluster()));
+        Function<Long, Room> roomLoader = commonService::loadRoom;
+        Room room = (Room) commonService.loadSafe(roomLoader, dto.id(), LoadType.STRICT, Room.class);
+
+        Function<Long, Building> buildingLoader = commonService::loadBuilding;
+        room.setBuilding((Building) commonService.loadSafe(buildingLoader, dto.building(), LoadType.STRICT, Building.class));
+
+        Function<Long, Cluster> clusterLoader = commonService::loadCluster;
+        room.setCluster((Cluster) commonService.loadSafe(clusterLoader, dto.cluster()));
+
+        Function<Long, SensorStation> sensorStationLoader = commonService::loadSensorStation;
         room.getSensorStations().clear();
         room.getSensorStations().addAll(
-                dto.sensorStations().stream().map(commonService::loadSensorStation).collect(Collectors.toSet())
+                dto.sensorStations().stream()
+                        .map(s -> (SensorStation) commonService.loadSafe(sensorStationLoader, s))
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet())
         );
+
+        Function<Long, Speaker> speakerLoader = commonService::loadSpeaker;
         room.getSpeakers().clear();
         room.getSpeakers().addAll(
-                (dto.speakers().stream().map(commonService::loadSpeaker).collect(Collectors.toSet()))
+                (dto.speakers().stream()
+                        .map(s -> (Speaker) commonService.loadSafe(speakerLoader, s))
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet()))
         );
+
         room.setEcoModeEnabled(dto.ecoModeEnabled());
         room.setEcoModeCooldown(dto.ecoModeCooldown());
         room.setTimedPlaybackEnabled(dto.timedPlaybackEnabled());
         room.setTimedPlaybackStart(dto.timedPlaybackStart());
+
+        room.setNightModeEnabled(dto.nightModeEnabled());
+        room.setStartTime(dto.startTime());
+        room.setEndTime(dto.endTime());
+
+        room.setName(dto.name());
+
         return room;
     }
 }

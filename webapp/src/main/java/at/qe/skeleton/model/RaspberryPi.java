@@ -1,14 +1,11 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
-import java.io.Serializable;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,7 +28,8 @@ public class RaspberryPi extends GrooveTrailDevice {
     @Column
     private String ipAddress;
 
-    @ManyToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
     @OneToMany(mappedBy = "raspberryPi", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)

@@ -3,7 +3,7 @@ import React, {ReactNode} from 'react';
 interface GroovyButtonProps {
     inner?: ReactNode;
     className?: string;
-    onClick?: () => void;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
     type?: "submit" | "reset" | "button";
     style?: React.CSSProperties;
 }

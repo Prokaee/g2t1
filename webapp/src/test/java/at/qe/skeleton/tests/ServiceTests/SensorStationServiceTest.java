@@ -5,13 +5,15 @@ import at.qe.skeleton.repositories.*;
 import at.qe.skeleton.services.SensorStationService;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.jdbc.Sql;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,6 +38,10 @@ public class SensorStationServiceTest {
 
     @Autowired
     private RoomRepository roomRepository;
+
+    @Autowired
+    private SpeakerRepository speakerRepository;
+
 
     Building viktorFranzHessHaus;
     Building architekturGebaude;
@@ -70,7 +76,7 @@ public class SensorStationServiceTest {
         SensorStation sensorStation = new SensorStation();
         sensorStation.setRaspberryPi(raspberryPiViktor);
         sensorStation.setRoom(roomRepository.findByName("HSA").get());
-        assertDoesNotThrow(() -> sensorStationService.save(sensorStation));
+        assertDoesNotThrow(() -> sensorStationService.saveSensorStation(sensorStation));
         assertTrue(sensorStationRepository.findAll().contains(sensorStation));
         assertTrue(raspberryPiViktor.getSensorStations().contains(sensorStation));
         assertTrue(roomRepository.findByName("HSA").get().getSensorStations().contains(sensorStation));
@@ -82,9 +88,11 @@ public class SensorStationServiceTest {
     public void createSensorStationFailureRaspberry(){
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation sensorStationHsa = hsa.getSensorStations().stream().findFirst().get();
-        entityManager.detach(sensorStationHsa);
-        sensorStationHsa.setRaspberryPi(raspberryPiArchitektur);
-        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.save(sensorStationHsa));
+        SensorStation updatedSensorStation = new SensorStation();
+        updatedSensorStation.setId(sensorStationHsa.getId());
+        updatedSensorStation.setRoom(sensorStationHsa.getRoom());
+        updatedSensorStation.setRaspberryPi(raspberryPiArchitektur);
+        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(updatedSensorStation));
         assertEquals("User user1 is not authorized to load this raspberryPi", e.getMessage());
     }
 
@@ -94,9 +102,11 @@ public class SensorStationServiceTest {
     public void createSensorStationFailureRoom(){
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation sensorStationHsa = hsa.getSensorStations().stream().findFirst().get();
-        entityManager.detach(sensorStationHsa);
-        sensorStationHsa.setRoom(roomRepository.findByName("RR-14").get());
-        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.save(sensorStationHsa));
+        SensorStation updatedSensorStation = new SensorStation();
+        updatedSensorStation.setId(sensorStationHsa.getId());
+        updatedSensorStation.setRoom(roomRepository.findByName("RR-14").get());
+        updatedSensorStation.setRaspberryPi(sensorStationHsa.getRaspberryPi());
+        SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.saveSensorStation(updatedSensorStation));
         assertEquals("User user1 is not authorized to load this room", e.getMessage());
     }
 
@@ -106,15 +116,20 @@ public class SensorStationServiceTest {
     public void updateSensorStationSuccess() {
         Room hsa = roomRepository.findByName("HSA").get();
         SensorStation sensorStationHsa = hsa.getSensorStations().stream().findFirst().get();
-        Hibernate.initialize(sensorStationHsa.getSpeakers());
-        entityManager.detach(sensorStationHsa);
-        sensorStationHsa.setRoom(roomRepository.findByName("RR-14").get());
-        sensorStationHsa.setRaspberryPi(raspberryPiArchitektur);
-        assertDoesNotThrow(() -> sensorStationService.save(sensorStationHsa));
+        SensorStation updatedSensorStation = new SensorStation();
+        updatedSensorStation.setId(sensorStationHsa.getId());
+        updatedSensorStation.setRoom(roomRepository.findByName("RR-14").get());
+        updatedSensorStation.setRaspberryPi(raspberryPiArchitektur);
+        updatedSensorStation.setSpeakers(new HashSet<>(speakerRepository.findAll()));
+        assertDoesNotThrow(() -> sensorStationService.saveSensorStation(updatedSensorStation));
         assertTrue(raspberryPiArchitektur.getSensorStations().contains(sensorStationHsa));
         assertTrue(roomRepository.findByName("RR-14").get().getSensorStations().contains(sensorStationHsa));
         assertFalse(raspberryPiViktor.getSensorStations().contains(sensorStationHsa));
         assertFalse(roomRepository.findByName("HSA").get().getSensorStations().contains(sensorStationHsa));
+        assertEquals(new HashSet<>(speakerRepository.findAll()), sensorStationHsa.getSpeakers());
+        speakerRepository.findAll().forEach(speaker -> {
+            assertEquals(sensorStationHsa, speaker.getSensorStation());
+        });
     }
 
     @Test
@@ -134,5 +149,15 @@ public class SensorStationServiceTest {
         SensorStation sensorStation = raspberryPiArchitektur.getSensorStations().stream().findFirst().get();
         SecurityException e = assertThrows(SecurityException.class, () -> sensorStationService.deleteSensorStation(sensorStation));
         assertEquals("User user1 is not authorized to create/delete this sensorStation", e.getMessage());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "user1", authorities = "NET_ADMIN")
+    public void testGetAllVisibleSensorStations() {
+        Set<SensorStation> sensorStations = roomRepository.findByName("HSA").get().getSensorStations();
+        sensorStations.addAll(roomRepository.findByName("HSB").get().getSensorStations());
+        sensorStations.addAll(roomRepository.findByName("Gr-HS").get().getSensorStations());
+        assertEquals(sensorStations, sensorStationService.getAllVisibleSensorStations());
     }
 }

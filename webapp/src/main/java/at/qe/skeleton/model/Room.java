@@ -1,10 +1,13 @@
 package at.qe.skeleton.model;
 
 
-import at.qe.skeleton.logger.Loggable;
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Cascade;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -33,16 +36,17 @@ public class Room extends AccessControl implements Persistable<Long>, Serializab
     @Column
     private LocalTime endTime;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Building building;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Cluster cluster;
 
-    @OneToMany(mappedBy = "room", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Speaker> speakers = new HashSet<>();
 
-    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<SensorStation> sensorStations = new HashSet<>();
 
     @Column

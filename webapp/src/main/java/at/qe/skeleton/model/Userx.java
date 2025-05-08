@@ -1,13 +1,13 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.javers.core.metamodel.annotation.DiffIgnore;
 import org.springframework.data.domain.Persistable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -35,20 +35,23 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @DiffIgnore
   @ManyToOne(optional = false)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private Userx createUser;
 
   @Column(nullable = false)
   @CreationTimestamp
   private LocalDateTime createDate;
 
-  @DiffIgnore
   @ManyToOne(optional = true)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private Userx updateUser;
   @UpdateTimestamp
   private LocalDateTime updateDate;
-  
+
+  @OneToMany(mappedBy = "createdBy", fetch = FetchType.LAZY)
+  private Set<Playlist> createdPlaylists = new HashSet<>();
+
   @Column(unique = true, nullable = false, length = 100)
   private String username;
   private String password;
@@ -64,9 +67,21 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   private Set<UserxRole> roles = new HashSet<>();
 
   @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
-  Set<Network> networks = new HashSet<>();
+  private Set<Network> networks = new HashSet<>();
 
-  boolean enabled;
+  @ManyToMany(mappedBy = "favorizedByUsers", fetch = FetchType.LAZY)
+  private Set<Playlist> favorizedPlaylists = new HashSet<>();
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(
+          name = "userx_saved_playlists",
+          joinColumns = @JoinColumn(name = "userx_id"),
+          inverseJoinColumns = @JoinColumn(name = "playlist_id")
+  )
+  private Set<Playlist> savedPlaylists = new HashSet<>();
+
+  private LocalDateTime lastCheckedNotifications;
+  private boolean enabled;
   
   @Override
   public boolean isAccountNonExpired() {

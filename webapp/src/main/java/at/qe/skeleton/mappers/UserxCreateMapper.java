@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 /**
  * Mapping between UserxCreateDTO and Userx.
- *
  * This class is part of the skeleton project provided for students of the
 * course "Software Engineering" offered by Innsbruck University.
  */

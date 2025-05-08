@@ -65,6 +65,7 @@
     display: table;
     width: 100%;
     table-layout: fixed;
+
 }
 
 .datatable th,
@@ -73,6 +74,7 @@
     border: 1px solid #5a558a;
     text-align: left;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .datatable tbody tr:nth-child(even) {

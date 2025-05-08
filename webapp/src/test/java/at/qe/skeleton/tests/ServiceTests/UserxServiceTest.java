@@ -91,6 +91,7 @@ public class UserxServiceTest {
   }
 
   @DirtiesContext
+  @Transactional
   @Test
   @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
   public void testDeleteUser() {

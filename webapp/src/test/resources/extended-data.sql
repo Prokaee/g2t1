@@ -39,16 +39,18 @@ values (1, 1, 1),
        (2, 3, 3),
        (3,4, 2);
 
-insert into speaker(id, room_id)
+insert into speaker(id, room_id, sensor_station_id)
 values
-    (1, 1),
-    (2, 4);
+    (1, 1, 1),
+    (2, 4, 3);
 
 insert into network_user(network_id, userx_id)
 VALUES (1, 2000),
+       (1, 1000),
        (1, 3000);
 
 ALTER TABLE room ALTER COLUMN id RESTART WITH 100;
+ALTER TABLE cluster ALTER COLUMN id RESTART WITH 100;
 ALTER TABLE speaker ALTER COLUMN id RESTART WITH 100;
 ALTER TABLE sensor_station ALTER COLUMN id RESTART WITH 100;
 ALTER table raspberry_pi ALTER COLUMN id RESTART WITH 100;

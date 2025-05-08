@@ -9,9 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class RaspberryPiService {
@@ -34,7 +32,24 @@ public class RaspberryPiService {
         return raspberryPiRepository.findAll();
     }
 
-    public RaspberryPi save(RaspberryPi raspberryPi) {
+    public Set<RaspberryPi> findByCluster(Cluster cluster) {
+        return cluster.getRaspberryPis();
+    }
+
+    public Set<RaspberryPi> getAllVisibleRaspberryPis() {
+        Set<RaspberryPi> visibleRaspberryPis = new HashSet<>();
+        Set<RaspberryPi> allRaspberryPis = new HashSet<>(raspberryPiRepository.findAll());
+        allRaspberryPis.forEach(raspberryPi -> {
+            try{
+                commonService.loadRaspberryPi(raspberryPi.getId());
+                visibleRaspberryPis.add(raspberryPi);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleRaspberryPis;
+    }
+
+    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
         RaspberryPi original;
         Cluster newCluster = commonService.loadCluster(raspberryPi.getCluster().getId());
         if(raspberryPi.isNew()){
@@ -42,9 +57,10 @@ public class RaspberryPiService {
             original = raspberryPi;
         }
         else{
-            original = commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+            commonService.loadRaspberryPi(raspberryPi.getId(), AccessControlOperation.UPDATE);
+            original = (RaspberryPi) commonService.loadFresh(commonService::loadRaspberryPi, raspberryPi.getId());
 
-            Cluster originalCluster = original.getCluster();
+            Cluster originalCluster = commonService.loadCluster(original.getCluster().getId());
             originalCluster.getRaspberryPis().remove(original);
             clusterRepository.save(originalCluster);
 
@@ -78,17 +94,17 @@ public class RaspberryPiService {
         );
     }
 
-    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
-        if (raspberryPi == null) {
-            throw new IllegalArgumentException("RaspberryPi cannot be null");
-        }
-        if (raspberryPi.isNew()) {
-            raspberryPi.setGenerateId(null);
-        }
-        raspberryPi.getCluster().getRaspberryPis().add(raspberryPi);
-        raspberryPi.getSensorStations().forEach(station -> station.setRaspberryPi(raspberryPi));
-        return raspberryPiRepository.save(raspberryPi);
-    }
+//    public RaspberryPi saveRaspberryPi(RaspberryPi raspberryPi) {
+//        if (raspberryPi == null) {
+//            throw new IllegalArgumentException("RaspberryPi cannot be null");
+//        }
+//        if (raspberryPi.isNew()) {
+//            raspberryPi.setGenerateId(null);
+//        }
+//        raspberryPi.getCluster().getRaspberryPis().add(raspberryPi);
+//        raspberryPi.getSensorStations().forEach(station -> station.setRaspberryPi(raspberryPi));
+//        return raspberryPiRepository.save(raspberryPi);
+//    }
 
     public RaspberryPi registerRaspberryPi(Long generatedId, String ip) {
         if (generatedId == null) {

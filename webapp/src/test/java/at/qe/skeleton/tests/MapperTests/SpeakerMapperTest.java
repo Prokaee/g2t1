@@ -72,12 +72,7 @@ public class SpeakerMapperTest {
                 1L
         );
 
-        Speaker speaker = speakerMapper.mapFrom(speakerDTO);
-
-        Assertions.assertNotNull(speaker);
-        Assertions.assertNull(speaker.getId());
-        Assertions.assertEquals(1L, speaker.getRoom().getId());
-        Assertions.assertEquals(1L, speaker.getSensorStation().getId());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> speakerMapper.mapFrom(speakerDTO));
     }
 
     @Test

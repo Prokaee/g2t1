@@ -82,10 +82,7 @@ public class ClusterMapperTest {
                 "A brand new Cluster"
         );
 
-        Cluster cluster = clusterMapper.mapFrom(clusterDTO);
-
-        Assertions.assertNotNull(cluster);
-        Assertions.assertNull(cluster.getId());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> clusterMapper.mapFrom(clusterDTO));
     }
 
     @Test

@@ -1,0 +1,5 @@
+.network-table-wrapper {
+    flex-grow: 1;
+    overflow: hidden;
+    max-height: 100vh;
+}

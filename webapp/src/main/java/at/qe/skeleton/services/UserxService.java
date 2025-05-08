@@ -1,19 +1,21 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.ErrorException;
 import at.qe.skeleton.exceptions.UsernameDuplicateException;
 import at.qe.skeleton.model.Network;
 import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.repositories.NetworkRepository;
+import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Optional;
@@ -34,11 +36,20 @@ public class UserxService implements UserDetailsService {
 
   private final CommonService commonService;
 
+  private final PlaylistService playlistService;
+
+  private final PlaylistRepository playlistRepository;
+
+  private final NetworkRepository networkRepository;
+
   @Autowired
-  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService) {
+  public UserxService(UserxRepository userRepository, PasswordEncoder passwordEncoder, CommonService commonService, PlaylistService playlistService, PlaylistRepository playlistRepository, NetworkRepository networkRepository) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.commonService = commonService;
+      this.playlistService = playlistService;
+      this.playlistRepository = playlistRepository;
+      this.networkRepository = networkRepository;
   }
 
   /**
@@ -46,7 +57,7 @@ public class UserxService implements UserDetailsService {
    *
    * @return the userx collection
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Collection<Userx> getAllUsers() {
     return userRepository.findAll();
   }
@@ -57,7 +68,7 @@ public class UserxService implements UserDetailsService {
    * @param id the id to search for
    * @return the user with the id
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Optional<Userx> loadUser(Long id) {
     return userRepository.findById(id);
   }
@@ -67,17 +78,21 @@ public class UserxService implements UserDetailsService {
    * {@link Userx#updateDate} for updated entities. The user requesting this operation will also be
    * stored as {@link Userx#createDate} or {@link Userx#updateUser} respectively.
    *
-   * @param user the user to save
+   * @param user the user to saveRoom
    * @return the updated user
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Userx saveUser(Userx user) {
+    if (user == null) {
+      throw new IllegalArgumentException("Userx cannot be null");
+    }
     if (user.isNew()) {
       if (userRepository.existsByUsername(user.getUsername())) {
         throw new UsernameDuplicateException("Username " + user.getUsername() + " not available");
       }
       user.setPassword(passwordEncoder.encode(user.getPassword()));
       user.setCreateUser(commonService.getAuthenticatedUser());
+      user.setLastCheckedNotifications(LocalDateTime.now());
     } else {
       user.setUpdateUser(commonService.getAuthenticatedUser());
     }
@@ -92,7 +107,22 @@ public class UserxService implements UserDetailsService {
   @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
   public void deleteUser(Userx user) {
     Optional<Userx> userOpt = userRepository.findById(user.getId());
-    userOpt.ifPresent(userx -> userRepository.delete(userx));
+    Userx workingUser = commonService.getAuthenticatedUser();
+    userOpt.ifPresent(userx -> {
+      if(workingUser.equals(userx)) {
+        throw new ErrorException("You cannot delete yourself!");
+      }
+      userx.getCreatedPlaylists().forEach(playlistService::deletePlaylist);
+      userx.getNetworks().forEach(network -> {
+        network.getUsers().remove(userx);
+        networkRepository.save(network);
+      });
+      userx.getFavorizedPlaylists().forEach(playlist ->  {
+        playlist.getFavorizedByUsers().remove(userx);
+        playlistRepository.save(playlist);
+      });
+      userRepository.delete(userx);
+    });
   }
 
   public Userx getUserByUsername(String username) {
@@ -121,7 +151,7 @@ public class UserxService implements UserDetailsService {
     return commonService.getAuthenticatedUser();
   }
 
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Set<Userx> getAllUsersByNetwork(Long id) {
     if (id == null) {
       return new HashSet<>();

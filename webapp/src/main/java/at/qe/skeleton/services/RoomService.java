@@ -1,19 +1,15 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.model.Building;
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.Network;
-import at.qe.skeleton.model.Room;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
-import jakarta.transaction.Transactional;
-import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class RoomService{
@@ -39,8 +35,26 @@ public class RoomService{
         return roomRepository.findAll();
     }
 
+    public Set<Room> getRoomsByCluster(Long clusterId) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+        return cluster.getRooms();
+    }
 
-    public Room save(Room room) {
+    public Set<Room> getAllVisibleRooms() {
+        Set<Room> visibleRooms = new HashSet<>();
+        Set<Room> allRooms = new HashSet<>(roomRepository.findAll());
+        allRooms.forEach(room -> {
+            try{
+                commonService.loadRoom(room.getId());
+                visibleRooms.add(room);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleRooms;
+    }
+
+
+    public Room saveRoom(Room room) {
         Room original;
         Cluster cluster = commonService.loadCluster(room.getCluster().getId());
         Building building = commonService.loadBuilding(room.getBuilding().getId());
@@ -59,19 +73,35 @@ public class RoomService{
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
+
             original.setBuilding(room.getBuilding());
+
             original.setCluster(room.getCluster());
-            original.setSpeakers(room.getSpeakers());
-            original.setSensorStations(room.getSensorStations());
+
+            Set<Speaker> removedSpeakers = new HashSet<>(original.getSpeakers());
+            removedSpeakers.removeAll(room.getSpeakers());
+            original.getSpeakers().removeAll(removedSpeakers);
+            original.getSpeakers().addAll(room.getSpeakers());
+
+            Set<SensorStation> removedSensorStations = new HashSet<>(original.getSensorStations());
+            removedSensorStations.removeAll(room.getSensorStations());
+            original.getSensorStations().removeAll(removedSensorStations);
+            original.getSensorStations().addAll(room.getSensorStations());
         }
         else{
             original = room;
             commonService.authorizeCreateOperation(original);
         }
-
         cluster.getRooms().add(original);
         building.getRooms().add(original);
-
+        Collection<Speaker> speakers = new ArrayList<>(original.getSpeakers());
+        Collection<SensorStation> sensorStations = new ArrayList<>(original.getSensorStations());
+        speakers.forEach(speaker -> {
+            speaker.setRoom(original);
+        });
+        sensorStations.forEach(sensorStation -> {
+            sensorStation.setRoom(original);
+        });
         roomRepository.save(original);
         clusterRepository.save(cluster);
         buildingRepository.save(building);
