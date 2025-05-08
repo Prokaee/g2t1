@@ -1,147 +1,115 @@
-import os
+# main
 import asyncio
-import logging
 import signal
-import traceback
-from logging.handlers import RotatingFileHandler
+import socket
+import httpx
+import main.communication.backend_register as backend_register
+from main.database.database import get_session
+from main.logger import setup_logger
+from main.communication.backend_start_server import create_uvicorn_server
 
 
-def setup_logger(name: str = "groovetrail", level=logging.INFO) -> logging.Logger:
-    """
-    Sets up and returns a configured logger with console and rotating file output.
-    Creates a 'logs' directory if it doesn't exist.
-
-    Args:
-        name (str): Name of the logger.
-        level (int): Logging level (e.g., logging.DEBUG).
-
-    Returns:
-        logging.Logger: Configured logger instance.
-    """
-    
-    formatter = logging.Formatter(
-        " %(asctime)s | %(levelname)s |%(lineno)d | %(name)s | %(message)s"
-    )
-    logger = logging.getLogger(name)
-    logger.setLevel(level)
-
-    if not logger.handlers:
-        console_handler = logging.StreamHandler()
-        console_handler.setFormatter(formatter)
-        logger.addHandler(console_handler)
-
-        os.makedirs("logs", exist_ok=True)
-        file_handler = RotatingFileHandler(
-            "logs/groovetrail.log",
-            maxBytes=1_000_000,
-            backupCount=3,
-            encoding="utf-8"
-        )
-        file_handler.setFormatter(formatter)
-        logger.addHandler(file_handler)
-        logger.propagate = False
-
-    logger.info("Logger initialized")
-    return logger
-
-logger = setup_logger(level=logging.DEBUG)
 shutdown_event = asyncio.Event()
-background_tasks = list()
+background_tasks = []
+logger = setup_logger()
 
 
-async def example_background_task1():
-    logger.info("Background task 1 started")
-    while not shutdown_event.is_set():
-        await asyncio.sleep(1)
-        logger.info("Background task 1 running...")
+# -------------------------------------------
+# Helfer für DB
+# -------------------------------------------
+async def run_with_session(task_func):
+    async with get_session() as session:
+        return await task_func(session)
 
+# -------------------------------------------
+# Setup: Server und Registrierung
+# -------------------------------------------
 async def setup():
-    """
-    Performs initial async setup logic (e.g. loading BLE, REST, etc.).
-    This runs once before the main loop starts.
-    """
+    app_server = create_uvicorn_server()
 
-    backgroundtask1 =  asyncio.create_task(example_background_task1())
+    try:
 
-    logger.info("Running setup()")
-    await asyncio.sleep(0.1)
+        rest_task = asyncio.create_task(app_server.serve())
+        background_tasks.append(rest_task)
 
-async def example_work1():
-    logger.info("work1")
+        await run_with_session(backend_register.register)
 
-async def example_work2():
-    logger.info("work2")
+    except (ConnectionError, httpx.RequestError, socket.gaierror, OSError) as e:
+        logger.error(f"Expected setup failure: {e}", exc_info=True)
+        shutdown_event.set()
 
-async def example_work3():
-    logger.info("work3")
+    except asyncio.CancelledError:
+        logger.warning("Setup cancelled via shutdown_event")
+        raise
 
+    except Exception as e:
+        logger.critical(f"Unexpected setup error: {e}", exc_info=True)
+        shutdown_event.set()
 
+# -------------------------------------------
+# Main loop
+# -------------------------------------------
 async def main_loop():
-    """
-    The main application loop that runs until shutdown is triggered.
-    Simulates periodic work and handles cancellation gracefully.
-    """
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
-
-            await example_work1()
-            await example_work2()
-            await example_work3()
-
             logger.info("Main loop heartbeat...")
-            await asyncio.sleep(1)  # Simuliert Workload
+            await asyncio.sleep(1)
     except asyncio.CancelledError:
         logger.info("Main loop cancelled.")
+    finally:
+        logger.info("Main loop exiting")
 
+# -------------------------------------------
+# Shutdown helper
+# -------------------------------------------
+async def shutdown():
+    logger.info("Shutdown initiated. Cancelling tasks...")
+    for task in background_tasks:
+        task.cancel()
+    await asyncio.gather(*background_tasks, return_exceptions=True)
+    logger.info("All background tasks completed")
 
-def handle_signal(sig_name):
-    """
-    Signal handler that sets the shutdown event to gracefully terminate the program.
-
-    Args:
-        sig_name (str): Name of the signal received (e.g., 'SIGINT', 'SIGTERM').
-    """
-    logger.info(f"Received signal {sig_name}, initiating shutdown...")
-    if not shutdown_event.is_set():
-        shutdown_event.set()
-
+# -------------------------------------------
+# Signal handling
+# -------------------------------------------
 def setup_signal_handlers():
-    """
-    Registers signal handlers for SIGINT and SIGTERM to allow graceful shutdown.
-    """
-    logger.info("Setting up signal handlers")
-    loop = asyncio.get_running_loop()
-    loop.add_signal_handler(signal.SIGINT, handle_signal, "SIGINT")
-    loop.add_signal_handler(signal.SIGTERM, handle_signal, "SIGTERM")
-
-
-async def main():
-    """
-    Main entry point of the application. Handles setup, main loop execution,
-    and graceful shutdown.
-    """
-    logger.info("Starting main function")
-    setup_signal_handlers()
-    await setup()
+    def signal_handler():
+        logger.info("Signal received, setting shutdown_event")
+        shutdown_event.set()
 
     try:
-        await main_loop()
-    finally:
-        logger.info("Shutdown triggered")
+        loop = asyncio.get_event_loop()
+        loop.add_signal_handler(signal.SIGINT, signal_handler)
+        loop.add_signal_handler(signal.SIGTERM, signal_handler)
+    except NotImplementedError:
+        # Fallback für Windows
+        signal.signal(signal.SIGINT, lambda s, f: shutdown_event.set())
+        signal.signal(signal.SIGTERM, lambda s, f: shutdown_event.set())
+
+# -------------------------------------------
+# Startpunkt
+# -------------------------------------------
+async def async_main():
+    await setup()
+    await main_loop()
+    await shutdown()
+
+def main():
+    logger.info("Starting GrooveTrail main service")
+    setup_signal_handlers()
+    try:
+        asyncio.run(async_main())
+    except KeyboardInterrupt:
+        logger.warning("KeyboardInterrupt received  triggering shutdown")
         shutdown_event.set()
-        for task in background_tasks:
-            logger.info(f"Cancelling task: {task.get_name()}")
-            task.cancel()
-        await asyncio.gather(*background_tasks, return_exceptions=True)
-        logger.info("Shutdown complete")
+    except asyncio.CancelledError:
+        logger.info("CancelledError during shutdown  expected and handled cleanly.")
+    except Exception as e:
+        logger.critical(f"Unhandled Exception: {e}", exc_info=True)
+    finally:
+        logger.info("Main function terminated")
 
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except Exception as e:
-        logger.critical(f"Unhandled Exception: {e}")
-        logger.error(traceback.format_exc())
-    finally:
-        logger.info("Main function terminated")
+    main()

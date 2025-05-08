@@ -1,8 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.models import SensorStation
-from main.models import StateFile, Song
-from typing import Any
+from main.models import StateFile, Song, SensorStation
+from typing import Any, Optional, Tuple
 
 
 
@@ -33,6 +32,22 @@ async def get_statefile_field(session: AsyncSession, field: str) -> Any:
     statefile = await get_statefile(session)
     return getattr(statefile, field) if statefile else None
 
+#get url and port of the webapp
+async def get_webapp_port_generated_id(session: AsyncSession) -> str:
+    """
+    Retrieves the webapp URL and port from the StateFile.
+
+    Args:
+        session (AsyncSession): Active session.
+
+    Returns:
+        str, str | None: The webapp URL and port or None.
+    """
+    statefile = await get_statefile(session)
+    if not statefile:
+        return None, None, None
+    return statefile.web_server_address, statefile.web_server_port, statefile.webapp_assigned_device_id
+
 
 async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> bool:
     """
@@ -50,34 +65,6 @@ async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> 
     if not statefile:
         return False
     setattr(statefile, field, value)
-    await session.commit()
-    return True
-
-#TODO WRITE TESTS
-async def update_nightmode_for_all_stations(session: AsyncSession, state: bool, starttime: str, endtime: str) -> bool:
-    """
-    Updates nightmode settings for all sensory stations.
-
-    Args:
-        session (AsyncSession): Active session.
-        state (bool): Nightmode active.
-        starttime (str): ISO start.
-        endtime (str): ISO end.
-
-    Returns:
-        bool: True if stations were updated.
-    """
-    result = await session.execute(select(SensorStation))
-    stations = result.scalars().all()
-
-    if not stations:
-        return False
-
-    for station in stations:
-        station.nightmode_state = state
-        station.nightmode_start_time = starttime
-        station.nightmode_end_time = endtime
-
     await session.commit()
     return True
 
