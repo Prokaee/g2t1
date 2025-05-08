@@ -2,6 +2,7 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RoomService;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -50,6 +51,8 @@ public class RoomServiceTest {
     Building architekturGebaude;
     Cluster viktorFranzHessCluster;
     Cluster architekturGebaudeCluster;
+    @Autowired
+    private CommonService commonService;
 
     @BeforeEach
     public void beforeEach() {
@@ -115,10 +118,20 @@ public class RoomServiceTest {
         hsa.setCluster(architekturGebaudeCluster);
         assertDoesNotThrow(() -> roomService.saveRoom(hsa));
         Room updatedHSA = roomRepository.findByName("HSA_Updated").get();
-        assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
+
+        viktorFranzHessCluster = commonService.loadCluster(viktorFranzHessCluster.getId());
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
+
+        viktorFranzHessHaus = commonService.loadBuilding(viktorFranzHessHaus.getId());
+        assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
+
+        architekturGebaude = commonService.loadBuilding(architekturGebaude.getId());
         assertTrue(architekturGebaude.getRooms().contains(updatedHSA));
+
+        architekturGebaudeCluster = commonService.loadCluster(architekturGebaudeCluster.getId());
         assertTrue(architekturGebaudeCluster.getRooms().contains(updatedHSA));
+
+
         assertEquals("HSA_Updated", updatedHSA.getName());
         assertEquals(new HashSet<>(speakerRepository.findAll()), updatedHSA.getSpeakers());
         assertEquals(new HashSet<>(sensorStationRepository.findAll()), updatedHSA.getSensorStations());
@@ -155,7 +168,9 @@ public class RoomServiceTest {
         hsa.setBuilding(architekturGebaude);
         SecurityException e = assertThrows(SecurityException.class, () -> roomService.saveRoom(hsa));
         assertEquals("User user1 is not authorized to load this building", e.getMessage());
-        assertEquals(viktorFranzHessHaus, roomRepository.findByName("HSA").get().getBuilding());
+        Room room = roomRepository.findByName("HSA").get();
+        Building building = commonService.loadBuilding(room.getBuilding().getId());
+        assertEquals(viktorFranzHessHaus.getId(), building.getId());
     }
 
     @Test

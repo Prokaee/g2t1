@@ -25,7 +25,7 @@ public class LogEvent {
         this.loggable = new Loggable() {
             @Override
             public String toString() {
-                return e.getClass().getSimpleName().split("\\$")[0];
+                return String.format("%s cause: %s", e.getClass().getSimpleName().split("\\$")[0], e.getMessage());
             }
         };
         this.user = user;

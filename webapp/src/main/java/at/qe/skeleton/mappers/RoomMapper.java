@@ -65,7 +65,7 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
         room.setBuilding((Building) commonService.loadSafe(buildingLoader, dto.building(), LoadType.STRICT, Building.class));
 
         Function<Long, Cluster> clusterLoader = commonService::loadCluster;
-        room.setCluster((Cluster) commonService.loadSafe(clusterLoader, dto.id()));
+        room.setCluster((Cluster) commonService.loadSafe(clusterLoader, dto.cluster()));
 
         Function<Long, SensorStation> sensorStationLoader = commonService::loadSensorStation;
         room.getSensorStations().clear();
