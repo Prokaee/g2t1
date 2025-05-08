@@ -57,7 +57,7 @@ public class UserxService implements UserDetailsService {
    *
    * @return the userx collection
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Collection<Userx> getAllUsers() {
     return userRepository.findAll();
   }
@@ -68,7 +68,7 @@ public class UserxService implements UserDetailsService {
    * @param id the id to search for
    * @return the user with the id
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Optional<Userx> loadUser(Long id) {
     return userRepository.findById(id);
   }
@@ -81,7 +81,7 @@ public class UserxService implements UserDetailsService {
    * @param user the user to saveRoom
    * @return the updated user
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Userx saveUser(Userx user) {
     if (user.isNew()) {
       if (userRepository.existsByUsername(user.getUsername())) {
@@ -148,7 +148,7 @@ public class UserxService implements UserDetailsService {
     return commonService.getAuthenticatedUser();
   }
 
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Set<Userx> getAllUsersByNetwork(Long id) {
     if (id == null) {
       return new HashSet<>();
