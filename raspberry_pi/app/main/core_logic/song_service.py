@@ -1,40 +1,59 @@
-# main/core_logic/song_service.py (oder wo fetch_or_create_song definiert ist)
-
-import os # Für os.path.join
-import aiofiles # Für asynchrones File I/O
-import aiofiles.os # Für aiofiles.os.makedirs, aiofiles.os.stat
+import os
+import aiofiles
+import aiofiles.os
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional, Tuple # Tuple hinzugefügt
+from typing import Optional, Tuple
 
-from main.communication.backend_http_client import download_song_bytes, build_base_url # ANNAHME: Diese Funktion existiert und ist korrekt importiert
+from main.communication.backend_http_client import download_song_bytes, build_base_url
 from main.database.song_crud import SongManager
-from main.models import Playlist, Song # Playlist hier ggf. nicht mehr nötig, wenn target_playlist entfernt wird
+from main.models import Song
 from main.logger import setup_logger
 
-logger = setup_logger()
+logger = setup_logger(__name__)
 
-# Stelle sicher, dass SONG_DIRECTORY hier oder global zugänglich definiert ist
-SONG_DIRECTORY = "/songs" # Oder besser aus einer Konfigurationsdatei
+# TODO: Make SONG_DIRECTORY configurable instead of hardcoding
+SONG_DIRECTORY = "/songs" 
 
-# Hilfsfunktionen, die du schon hattest und hier gebraucht werden:
 async def save_to_local_async(data: bytes, filename: str) -> str:
+    """
+    Asynchronously save byte data to a local file in the SONG_DIRECTORY.
+
+    Creates the directory if it doesn't exist. Avoids overwriting if the
+    file already exists (simple check via stat).
+
+    Args:
+        data: The byte content of the song file.
+        filename: The desired filename for the song.
+
+    Returns:
+        The full path to the saved file.
+    """
     await aiofiles.os.makedirs(SONG_DIRECTORY, exist_ok=True)
     path = os.path.join(SONG_DIRECTORY, filename)
-    # Nur schreiben, wenn Datei nicht existiert, um Überschreiben zu vermeiden, falls derselbe Song parallel verarbeitet wird
-    # (Obwohl die übergeordnete Logik das verhindern sollte, ist es hier eine zusätzliche Sicherheit)
     try:
         await aiofiles.os.stat(path)
-        logger.debug(f"Datei {path} existiert bereits. Überspringe Schreiben.")
+        logger.debug(f"File {path} already exists. Skipping write.")
     except FileNotFoundError:
         async with aiofiles.open(path, "wb") as f:
             await f.write(data)
-        logger.info(f"Song-Daten in {path} gespeichert.")
+        logger.info(f"Song data saved to {path}.")
     return path
 
 def parse_metadata_from_filename(filename: str) -> Tuple[str, str, Optional[int]]:
-    # Deine bestehende Implementierung hier...
+    """
+    Extract Title, Artist, and Duration (seconds) from a filename.
+
+    Assumes a format like "Title - Artist - Seconds.ext". Falls back gracefully
+    if parts are missing or the seconds part is not a valid integer.
+
+    Args:
+        filename: The filename to parse (e.g., "Cool Song - Great Band - 210.mp3").
+
+    Returns:
+        A tuple containing (title, artist, seconds). Seconds is None if parsing fails.
+    """
     name_without_ext, _ = os.path.splitext(filename)
-    title = name_without_ext 
+    title = name_without_ext
     artist = "Unknown Artist"
     seconds: Optional[int] = None
 
@@ -45,68 +64,65 @@ def parse_metadata_from_filename(filename: str) -> Tuple[str, str, Optional[int]
             artist = parts[-2].strip()
             title = " - ".join(parts[:-2]).strip()
         except ValueError:
-            logger.warning(f"Konnte Sekunden nicht aus '{parts[-1]}' in Dateinamen '{filename}' parsen. Versuche Künstler und Titel.")
+            logger.warning(f"Could not parse seconds from '{parts[-1]}' in filename '{filename}'. Attempting Artist and Title.")
             if len(parts) >= 2:
                 artist = parts[-1].strip()
                 title = " - ".join(parts[:-1]).strip()
     elif len(parts) == 2:
         artist = parts[-1].strip()
         title = parts[0].strip()
-    
+
     if not title: title = "Unknown Title"
     return title, artist, seconds
-
-
-
 
 async def fetch_or_create_song(
     session: AsyncSession,
     song_id: int,
 ) -> Optional[Song]:
+    """
+    Ensure a Song object exists locally for the given song_id.
+
+    Checks the local database first. If the song doesn't exist, it attempts
+    to download the song file from the backend, save it locally, parse metadata
+    from the filename, and create a corresponding entry in the local database.
+    This function does NOT commit the session.
+
+    Args:
+        session: The SQLAlchemy async session.
+        song_id: The ID of the song to fetch or create.
+
+    Returns:
+        The existing or newly created Song object, or None if download/creation fails.
+    """
     existing_song: Optional[Song] = await SongManager.get_by_id(session, song_id)
     if existing_song:
-        logger.debug(f"Song {song_id} bereits lokal in DB vorhanden.")
+        logger.debug(f"Song {song_id} found locally in DB.")
         return existing_song
 
-    logger.info(f"Song {song_id} nicht lokal gefunden. Starte Download und Erstellung.")
+    logger.info(f"Song {song_id} not found locally. Starting download and creation.")
 
-    # --- HIER DIE ÄNDERUNG ---
-    # 1. Baue die Download-URL zusammen
-    #    build_base_url gibt (base_part_of_url, pi_generated_id) zurück.
-    #    Der pi_generated_id wird hier nicht direkt für die Song-Download-URL benötigt,
-    #    da die API /download/song/{id} ohne Pi-ID ist.
-    base_pi_api_url, _ = await build_base_url(session) # Ruft build_base_url aus backend_fetch.py
+    base_pi_api_url, _ = await build_base_url(session)
     if not base_pi_api_url:
-        logger.error(f"Konnte Basis-URL für Download von Song {song_id} nicht ermitteln.")
+        logger.error(f"Could not determine base URL for downloading song {song_id}.")
         return None
-    
-    # Die Song-Download-URL ist relativ zur Webapp-Basis, nicht zur Pi-spezifischen URL.
-    # Annahme: base_pi_api_url ist sowas wie "http://host:port/device/raspberry-pi"
-    # Wir müssen daraus die echte Basis-URL der Webapp ableiten oder eine separate Funktion dafür haben.
-    # Für den Moment gehen wir davon aus, dass build_base_url die URL liefert, die wir für /download/song brauchen,
-    # oder wir passen es an.
-    # Gemäß API-Doku: GET /download/song/{id} unter dem Suffix http://:/device/raspberry-pi
-    # Also ist die URL: {base_pi_api_url}/download/song/{song_id}
-    
-    song_download_url = f"{base_pi_api_url}/download/song/{song_id}"
-    logger.debug(f"Versuche Song-Download von URL: {song_download_url}")
 
-    # 2. Rufe die korrigierte download_song_bytes Funktion mit der URL auf
+    song_download_url = f"{base_pi_api_url}/download/song/{song_id}"
+    logger.debug(f"Attempting song download from URL: {song_download_url}")
+
     try:
-        # download_song_bytes erwartet nur die URL
-        song_bytes, filename = await download_song_bytes(song_download_url) 
-    except Exception as e: # Fange Fehler vom Download ab
-        logger.error(f"Fehler beim Aufruf von download_song_bytes für URL {song_download_url}: {e}", exc_info=True)
+        song_bytes, filename = await download_song_bytes(song_download_url)
+    except Exception as e:
+        logger.error(f"Error calling download_song_bytes for URL {song_download_url}: {e}", exc_info=True)
         return None
-    # --- ENDE DER ÄNDERUNG ---
 
     if not song_bytes or not filename:
-        logger.error(f"Download für Song {song_id} von {song_download_url} fehlgeschlagen oder keine Daten/Dateinamen erhalten.")
+        logger.error(f"Download failed or missing data/filename for song {song_id} from {song_download_url}.")
         return None
 
     filepath = await save_to_local_async(song_bytes, filename)
     parsed_title, parsed_artist, parsed_seconds = parse_metadata_from_filename(filename)
 
+    # SongManager.create only stages the object, does not commit.
     new_song = await SongManager.create(
         session,
         song_id=song_id,
@@ -115,5 +131,5 @@ async def fetch_or_create_song(
         seconds=parsed_seconds,
         song_path=filepath,
     )
-    logger.info(f"Neuer Song {song_id} ('{parsed_title}') für DB-Erstellung vorbereitet.")
+    logger.info(f"New song {song_id} ('{parsed_title}') staged for DB creation.")
     return new_song

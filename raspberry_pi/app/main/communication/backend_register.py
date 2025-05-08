@@ -9,6 +9,26 @@ from main.logger import setup_logger
 logger = setup_logger()
 
 async def register(session: AsyncSession) -> httpx.Response | None:
+    """
+    Attempt to register this device with the backend API, retrying on failure.
+
+    Fetches necessary connection details (backend URL, port, Pi ID) from the
+    local StateFile. Constructs the registration URL and attempts to POST to it.
+    Retries up to `max_attempts` times with a delay if the request fails or
+    does not return a 200 OK status.
+
+    Args:
+        session: The SQLAlchemy async session, used to fetch configuration details.
+
+    Returns:
+        True if registration was successful (received 200 OK), False otherwise.
+
+    Raises:
+        ValueError: If essential configuration values (URL, port, ID) are missing.
+        ConnectionError: If registration fails after all retry attempts.
+    """
+
+
     BASE_URL, PORT, RASPBERRY_ID = await get_webapp_port_generated_id(session)
 
     if not BASE_URL or not PORT or not RASPBERRY_ID:

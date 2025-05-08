@@ -1,5 +1,3 @@
-# main/database/playlist_crud.py
-
 from sqlalchemy.future import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any, Optional
@@ -7,13 +5,22 @@ from typing import Dict, Any, Optional
 from main.models import Playlist 
 from main.logger import setup_logger
 
-logger = setup_logger()
+logger = setup_logger(__name__) # Initialize logger for this module
 
 class PlaylistManager:
+    """Manages database operations for Playlist models without committing transactions."""
+
     @staticmethod
     async def get_by_id(session: AsyncSession, playlist_id: int) -> Optional[Playlist]:
         """
-        Ruft eine Playlist anhand ihrer ID ab.
+        Retrieve a Playlist by its primary key (ID).
+
+        Args:
+            session: The SQLAlchemy async session.
+            playlist_id: The ID of the playlist to retrieve.
+
+        Returns:
+            The Playlist object if found, otherwise None.
         """
         try:
             result = await session.execute(
@@ -27,30 +34,43 @@ class PlaylistManager:
     @staticmethod
     async def create(session: AsyncSession, playlist_data: Dict[str, Any]) -> Playlist:
         """
-        Erstellt ein neues Playlist-Objekt und fügt es der Session hinzu (ohne Commit).
-        playlist_data sollte die Attribute des Playlist-Modells enthalten.
-        z.B. {"id": backend_playlist_id, "title": "Meine Playlist", "visibility": PlaylistVisibility.PRIVATE}
+        Create a new Playlist instance and add it to the session (stages for commit).
+
+        Args:
+            session: The SQLAlchemy async session.
+            playlist_data: A dictionary containing the attributes for the new playlist,
+                           including its primary key 'id'. 
+                           Example: {"id": 101, "title": "My Playlist", ...}
+
+        Returns:
+            The newly created (but not yet committed) Playlist object.
         """
-        # Stelle sicher, dass die ID, falls sie vom Backend kommt, auch als 'id' übergeben wird
-        # oder passe den Code entsprechend an, wenn der Key in playlist_data anders heißt.
-        # Das 'id' Attribut in Playlist ist der Primary Key.
         new_playlist = Playlist(**playlist_data)
         session.add(new_playlist)
         logger.info(f"Staged new playlist for creation with data: {playlist_data}")
-        # Kein session.commit() hier!
-        # Kein session.refresh() hier, das geschieht nach dem Commit der Gesamttransaktion.
         return new_playlist
 
     @staticmethod
     async def get_or_create(
         session: AsyncSession,
-        playlist_id: int, # Der Primary Key der Playlist
+        playlist_id: int, 
         defaults: Optional[Dict[str, Any]] = None
     ) -> Playlist:
         """
-        Versucht, eine Playlist anhand ihrer ID abzurufen.
-        Wenn sie nicht existiert, wird sie mit den `playlist_id` und den `defaults` erstellt.
-        Macht keinen Commit.
+        Retrieve a Playlist by ID, or create it if it doesn't exist.
+
+        Checks if a playlist with the given `playlist_id` exists. If yes, returns it.
+        If not, creates a new playlist using the `playlist_id` as the primary key
+        and any key-value pairs provided in the `defaults` dictionary for other attributes.
+        Does not commit the transaction.
+
+        Args:
+            session: The SQLAlchemy async session.
+            playlist_id: The primary key ID of the playlist to get or create.
+            defaults: A dictionary of default values for other attributes if creating.
+
+        Returns:
+            The existing or newly created Playlist object.
         """
         playlist_instance = await PlaylistManager.get_by_id(session, playlist_id)
         if playlist_instance:
@@ -61,11 +81,7 @@ class PlaylistManager:
             if defaults is None:
                 defaults = {}
             
-            # Stelle sicher, dass die playlist_id auch im create-Aufruf als 'id' für das Modell verwendet wird.
-            # Wenn dein Playlist-Modell z.B. einen anderen Namen für die ID hat, die vom Backend kommt
-            # (z.B. `backend_id`), müsstest du das hier mappen. Aber da Playlist.id der PK ist,
-            # ist `id=playlist_id` korrekt.
             creation_data = defaults.copy()
-            creation_data['id'] = playlist_id # Setze den Primärschlüssel explizit
+            creation_data['id'] = playlist_id # Explicitly set the primary key for creation
 
             return await PlaylistManager.create(session, creation_data)

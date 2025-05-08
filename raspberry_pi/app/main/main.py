@@ -1,4 +1,3 @@
-# main
 import asyncio
 import signal
 import socket
@@ -88,7 +87,7 @@ def setup_signal_handlers():
         signal.signal(signal.SIGTERM, lambda s, f: shutdown_event.set())
 
 # -------------------------------------------
-# Startpunkt
+# Startpoint
 # -------------------------------------------
 async def async_main():
     await setup()
