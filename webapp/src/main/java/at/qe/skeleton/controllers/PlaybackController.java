@@ -23,12 +23,21 @@ public class PlaybackController {
         this.playbackService = playbackService;
     }
 
-    @Operation(summary = "Start Playback", description = "Start Playback in Cluster by id.")
+    @Operation(summary = "Start Playback of Default Playlist", description = "Start Playback of Default Playlist in Cluster by id.")
     @ApiResponse(responseCode = "200", description = "Playback started.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
-    @PostMapping("/start/{id}")
-    public ResponseEntity<Map<Long, String>> startPlayback(@Parameter(description = "The id of the Cluster to start Playback in.") @PathVariable Long id) {
-        Map<Long, String> response = playbackService.startPlayback(id);
+    @PostMapping("/start-default/{id}")
+    public ResponseEntity<Map<Long, String>> startPlaybackDefault(@Parameter(description = "The id of the Cluster to start Playback in.") @PathVariable Long id) {
+        Map<Long, String> response = playbackService.startPlaybackDefault(id);
+        return buildResponse(response);
+    }
+
+    @Operation(summary = "Start Playback of Alternative Playlist", description = "Start Playback of Alternative Playlist in Cluster by id.")
+    @ApiResponse(responseCode = "200", description = "Playback started.")
+    @ApiResponse(responseCode = "404", description = "Cluster not found.")
+    @PostMapping("/start-alternative/{id}")
+    public ResponseEntity<Map<Long, String>> startPlaybackAlternative(@Parameter(description = "The id of the Cluster to start Playback in.") @PathVariable Long id) {
+        Map<Long, String> response = playbackService.startPlaybackAlternative(id);
         return buildResponse(response);
     }
 

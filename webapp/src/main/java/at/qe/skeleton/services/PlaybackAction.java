@@ -1,7 +1,8 @@
 package at.qe.skeleton.services;
 
 public enum PlaybackAction {
-    START,
+    START_DEFAULT,
+    START_ALTERNATIVE,
     STOP,
     SKIP
 }

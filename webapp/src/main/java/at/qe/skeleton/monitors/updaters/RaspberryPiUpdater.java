@@ -40,11 +40,11 @@ public class RaspberryPiUpdater {
     }
 
     @Async
-    public CompletableFuture<Map<RaspberryPi, String>> handlePlaybackRequest(Set<Cluster> clusters, String subject) {
+    public CompletableFuture<Map<RaspberryPi, String>> handlePlaybackRequestDefault(Set<Cluster> clusters, String action) {
         Map<RaspberryPi, String> responses = new HashMap<>();
 
         clusters.parallelStream().forEach(cluster -> {
-            responses.putAll(send(cluster, "http://%s:%s/playback/" + subject));
+            responses.putAll(send(cluster, "http://%s:%s/playback/" + action));
         });
         return CompletableFuture.completedFuture(responses);
     }
