@@ -25,4 +25,7 @@ pip install --upgrade pip
 echo -e "${GREEN}>>> Installiere Pakete aus requirements.txt...${NC}"
 pip install -r requirements.txt
 
+echo -e "${GREEN}>>> Installiere dein Package im editable Modus...${NC}"
+pip install -e .
+
 echo -e "${GREEN}>>> Installation abgeschlossen!${NC}"

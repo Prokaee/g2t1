@@ -1,6 +1,6 @@
-webapp_assigned_device_id: "device_1"
-device_room_id: 1
-cluster_id: 1
-web_server_address: "http://example.com"
+webapp_assigned_device_id: 200
+device_room_id: 100
+cluster_id: 50
+web_server_address: "http://10.0.0.35"
 web_server_port: 8080
-echo_mode_timeout: 500
+echomode_timeout: 1800
