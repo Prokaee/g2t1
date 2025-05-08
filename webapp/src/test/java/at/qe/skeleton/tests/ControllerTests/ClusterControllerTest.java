@@ -6,6 +6,7 @@ import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,11 +61,9 @@ public class ClusterControllerTest {
         cluster.setName(clusterName);
         cluster.setNetwork(network);
 
-        network.getClusters().add(cluster);
-
         Mockito
-                .when(commonService.loadNetwork(Mockito.anyLong()))
-                .thenReturn(network);
+                .when(clusterService.getAllClustersByNetwork(networkId))
+                .thenReturn(Set.of(cluster));
 
         Mockito
                 .when(clusterMapper.mapTo(cluster))
@@ -112,6 +111,52 @@ public class ClusterControllerTest {
 
         mockMvc
                 .perform(MockMvcRequestBuilders.get("/api/cluster"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(clusterId))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].name").value(clusterName));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testGetClusterByUser() throws Exception {
+        Long networkId = 1L;
+        String networkName = "Network";
+        Network network = new Network();
+        network.setId(networkId);
+        network.setName(networkName);
+
+        Long clusterId = 1L;
+        String clusterName = "Cluster";
+        Cluster cluster = new Cluster();
+        cluster.setId(clusterId);
+        cluster.setName(clusterName);
+        cluster.setNetwork(network);
+
+        Long userId = 1L;
+        String username = "admin";
+        Userx userx = new Userx();
+        userx.setId(userId);
+        userx.setUsername(username);
+        userx.getNetworks().add(network);
+
+        Mockito
+                .when(clusterMapper.mapTo(cluster))
+                .thenReturn(new ClusterDTO(
+                        clusterId,
+                        null,
+                        null,
+                        null,
+                        Set.of(),
+                        Set.of(),
+                        clusterName
+                ));
+
+        Mockito
+                .when(clusterService.getAllClustersByUser(userId))
+                .thenReturn(Set.of(cluster));
+
+        mockMvc
+                .perform(MockMvcRequestBuilders.get("/api/cluster/user/" + userId))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(clusterId))
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].name").value(clusterName));
@@ -299,58 +344,8 @@ public class ClusterControllerTest {
         result.setId(1L);
         result.setName(name);
 
-        ClusterDTO clusterDTO = new ClusterDTO(
-                resultId,
-                null,
-                null,
-                null,
-                Set.of(),
-                Set.of(),
-                name
-        );
-
-        String json = objectMapper.writeValueAsString(clusterDTO);
-
         Mockito
-                .when(clusterService.mergeClusters(Mockito.anyLong(), Mockito.anyLong(), Mockito.any()))
-                .thenReturn(result);
-
-        Mockito
-                .when(clusterMapper.mapTo(result))
-                .thenReturn(new ClusterDTO(
-                        resultId,
-                        null,
-                        null,
-                        null,
-                        Set.of(),
-                        Set.of(),
-                        name
-                ));
-
-        Mockito
-                .when(clusterMapper.mapFrom(clusterDTO))
-                .thenReturn(result);
-
-        mockMvc
-                .perform(MockMvcRequestBuilders.post("/api/cluster/merge/1/2")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(resultId))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value(name));
-    }
-
-    @Test
-    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
-    public void testAutoMergeClusters() throws Exception {
-        Long resultId = 1L;
-        String name = "Cluster";
-        Cluster result = new Cluster();
-        result.setId(1L);
-        result.setName(name);
-
-        Mockito
-                .when(clusterService.autoMergeClusters(Mockito.anyLong(), Mockito.anyLong()))
+                .when(clusterService.mergeClusters(Mockito.anyLong(), Mockito.anyLong()))
                 .thenReturn(result);
 
         Mockito
@@ -366,7 +361,7 @@ public class ClusterControllerTest {
                 ));
 
         mockMvc
-                .perform(MockMvcRequestBuilders.post("/api/cluster/auto-merge/1/2"))
+                .perform(MockMvcRequestBuilders.post("/api/cluster/merge/1/2"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(resultId))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.name").value(name));

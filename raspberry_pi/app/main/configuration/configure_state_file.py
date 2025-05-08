@@ -1,51 +1,58 @@
-import os
+"""
+Script to configure the initial StateFile entry in the database.
+
+Reads configuration from a file, deletes any existing StateFile entry with ID 1,
+and creates a new StateFile entry with ID 1 based on the loaded configuration.
+This is typically run once during initial setup.
+"""
+
 import asyncio
-from   main.database.database import get_session
-from   main.models import StateFile
+from main.configuration.config_loader import load_config
+from main.database.database import get_session
+from main.models import StateFile
+from sqlalchemy.ext.asyncio import AsyncSession 
 
-async def init_state_file() -> int:
+async def configure_statefile():
+    """
+    Load configuration and initialize/overwrite the StateFile entry (ID=1).
+
+    Connects to the database, deletes any existing StateFile with ID 1,
+    creates a new StateFile with ID 1 using values from the loaded configuration,
+    and commits the changes. Prints status messages and returns an exit code.
+
+    Returns:
+        0 on success, 1 on failure.
+    """
+    config = load_config()
     try:
-        device_id = os.getenv("DEVICE_ID")
-        room_id = os.getenv("DEVICE_ROOM_ID")
-        cluster_id = os.getenv("CLUSTER_ID")
-        server_address = os.getenv("WEB_SERVER_ADDRESS")
-        server_port = os.getenv("WEB_SERVER_PORT")
-        echo_timeout = os.getenv("ECHO_MODE_TIMEOUT")
-
-
-        if not all([device_id, room_id, cluster_id, server_address, server_port, echo_timeout]):
-            print("One or more environment variables are missing or empty.")
-            return 1
-
-        async with get_session() as session:
+        async with get_session() as session: 
             existing = await session.get(StateFile, 1)
             if existing:
+                print("Found existing StateFile(id=1), deleting...")
                 await session.delete(existing)
-                await session.commit()
+                await session.commit() 
+                print("Existing StateFile deleted.")
 
+            print("Creating new StateFile(id=1) from configuration...")
             statefile = StateFile(
-                stateFile_id=1,
-                webapp_assigned_device_id=device_id,
-                device_room_id=int(room_id),
-                cluster_id=int(cluster_id),
-                web_server_address=server_address,
-                web_server_port=int(server_port),
-                echo_mode_timeout=echo_timeout,
-                cluster_play=False,
-                echo_mode_settings=False,
-                echo_mode_end="00:00",
-                timed_playback_settings=False,
-                timed_playback_start="00:00",
+                id=1,
+                webapp_assigned_device_id=config["webapp_assigned_device_id"],
+                device_room_id=config["device_room_id"],
+                cluster_id=config["cluster_id"],
+                web_server_address=config["web_server_address"],
+                web_server_port=config["web_server_port"],
+                echomode_timeout=config["echomode_timeout"],
+                cluster_play=False 
             )
             session.add(statefile)
-            await session.commit()
-            print("StateFile has been successfully saved.")
+            await session.commit() 
+            print("StateFile saved successfully.")
             return 0
-
     except Exception as e:
-        print(f"Error during initialization: {e}")
+        print(f"Error configuring StateFile: {e}")
         return 1
 
 if __name__ == "__main__":
-    exit_code = asyncio.run(init_state_file())
-    print(f"Program exited with code {exit_code}")
+    print("Running StateFile configuration...")
+    exit_code = asyncio.run(configure_statefile())
+    print(f"Configuration script finished with exit code {exit_code}")

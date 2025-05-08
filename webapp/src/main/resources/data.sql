@@ -3,20 +3,20 @@ BEGIN;
 ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
 
 -- Insert users into USERX table
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE)
-VALUES (TRUE, 'Admin', 'Istrator', '{noop}passwd', 'admin', NULL, '2024-01-01 00:00:00')
+INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
+VALUES (TRUE, 'Admin', 'Istrator', '{noop}passwd', 'admin', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE)
-VALUES (TRUE, 'Susi', 'Kaufgern', '{noop}passwd', 'user1', NULL, '2024-01-01 00:00:00')
+INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
+VALUES (TRUE, 'Susi', 'Kaufgern', '{noop}passwd', 'user1', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE)
-VALUES (TRUE, 'Max', 'Mustermann', '{noop}passwd', 'user2', NULL, '2024-01-01 00:00:00')
+INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
+VALUES (TRUE, 'Max', 'Mustermann', '{noop}passwd', 'user2', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
-INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE)
-VALUES (TRUE, 'Elvis', 'The King', '{noop}passwd', 'elvis', NULL, '2024-01-01 00:00:00')
+INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
+VALUES (TRUE, 'Elvis', 'The King', '{noop}passwd', 'elvis', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
 -- Insert roles into USERX_USERX_ROLE table by looking up the corresponding user ID
@@ -26,6 +26,10 @@ VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'SYSTEM_ADMIN')
 
 INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
 VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'NET_USER')
+    ON CONFLICT DO NOTHING;
+
+INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
+VALUES ((SELECT ID FROM USERX WHERE USERNAME = 'admin'), 'NET_ADMIN')
     ON CONFLICT DO NOTHING;
 
 INSERT INTO USERX_USERX_ROLE (USERX_ID, ROLES)
@@ -81,22 +85,21 @@ INSERT INTO song (SECONDS, ARTIST, TITLE) VALUES
 
 
 -- insert playlists into PLAYLIST table
-INSERT INTO playlist (ID, CREATED_BY_ID, TITLE, VISIBILITY) VALUES
-                                                                (1, 1, 'Chill Vibes', 'PRIVATE'),
-                                                                (2, 2, 'Workout Rock', 'PUBLIC'),
-                                                                (3, 3, 'Roadtrip Anthems', 'INTERN'),
-                                                                (4, 4, 'Sunday Mellow', 'PRIVATE'),
-                                                                (5, 1, 'Party Starters', 'PUBLIC'),
-                                                                (6, 2, 'Focus Mode', 'INTERN'),
-                                                                (7, 3, '90s Rock Revival', 'PUBLIC'),
-                                                                (8, 4, 'Late Night Jams', 'PRIVATE'),
-                                                                (9, 1, 'Summer Hits', 'INTERN'),
-                                                                (10, 2, 'Classic Rock Essentials', 'PUBLIC');
+INSERT INTO playlist (CREATED_BY_ID, TITLE, VISIBILITY) VALUES
+                                                            (1, 'Chill Vibes', 'PRIVATE'),
+                                                            (2, 'Workout Rock', 'PUBLIC'),
+                                                            (3, 'Roadtrip Anthems', 'INTERN'),
+                                                            (4, 'Sunday Mellow', 'PRIVATE'),
+                                                            (1, 'Party Starters', 'PUBLIC'),
+                                                            (2, 'Focus Mode', 'INTERN'),
+                                                            (3, '90s Rock Revival', 'PUBLIC'),
+                                                            (4, 'Late Night Jams', 'PRIVATE'),
+                                                            (1, 'Summer Hits', 'INTERN'),
+                                                            (2, 'Classic Rock Essentials', 'PUBLIC');
 
 
 -- insert songs into PLAYLIST_SONGS table
--- TODO: might break at any point of schema is fixed
-INSERT INTO playlist_songs (PLAYLIST_ID, STUDENT_ID) VALUES
+INSERT INTO playlist_songs (PLAYLIST_ID, SONG_ID) VALUES
                                                          (1, 1),  -- Chill Vibes
                                                          (1, 2),  -- Chill Vibes
                                                          (1, 3),  -- Chill Vibes
@@ -127,10 +130,10 @@ INSERT INTO playlist_songs (PLAYLIST_ID, STUDENT_ID) VALUES
 
 
 -- insert networks into NETWORK table
-INSERT INTO network (ID, CREATED_BY_ID, NAME) VALUES
-                                                  (1, 1, 'NETWORK 1'),
-                                                  (2, 1, 'NETWORK 2'),
-                                                  (3, 1, 'NETWORK 3');
+INSERT INTO network (CREATED_BY_ID, NAME) VALUES
+                                              (1, 'NETWORK 1'),
+                                              (1, 'NETWORK 2'),
+                                              (1, 'NETWORK 3');
 
 
 -- insert network users into NETWORK_USER table
@@ -145,29 +148,19 @@ INSERT INTO network_user (NETWORK_ID, USERX_ID) VALUES
 
 
 -- insert clusters into CLUSTER table
-INSERT INTO cluster (TIMED_PLAYBACK_START, CREATED_BY_ID, ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
-                                                                                                                (NULL, 2, 1, 1, 1, 2, 'Morning Vibes'),
-                                                                                                                ('2025-04-24 08:00:00', 2, 2, 2, 3, 4, 'Workout Motivation'),
-                                                                                                                ('2025-04-24 18:30:00', 2, 3, 3, 5, 6, 'Chill Evening'),
-                                                                                                                (NULL, 2, 4, 1, 7, 8, 'Party Time'),
-                                                                                                                ('2025-04-24 22:00:00', 2, 5, 3, 9, 10, 'Late Night Grooves');
-
-
--- insert network-clusters into NETWORK_CLUSTER table
--- TODO: this might break at any point when one network_cluster gets deleted
-INSERT INTO network_clusters (CLUSTERS_ID, NETWORK_ID) VALUES
-                                                           (1, 1),
-                                                           (2, 1),
-                                                           (3, 2),
-                                                           (4, 2),
-                                                           (5, 3);
+INSERT INTO cluster (CREATED_BY_ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
+                                                                                                            (2, 1, 1, 2, 'Morning Vibes'),
+                                                                                                            (2, 2, 3, 4, 'Workout Motivation'),
+                                                                                                            (2, 3, 5, 6, 'Chill Evening'),
+                                                                                                            (2, 1, 7, 8, 'Party Time'),
+                                                                                                            (2, 3, 9, 10, 'Late Night Grooves');
 
 -- insert buildings into BUILDING table
-INSERT INTO building (ID, NAME) VALUES
-                                    (1, 'Victor Franz Hess'),
-                                    (2, 'Agnes Heller'),
-                                    (3, 'Einstein Tower'),
-                                    (4, 'Galileo Building');
+INSERT INTO building (NAME) VALUES
+                                ('Victor Franz Hess'),
+                                ('Agnes Heller'),
+                                ('Einstein Tower'),
+                                ('Galileo Building');
 
 -- insert rooms into ROOM table
 INSERT INTO room (
@@ -180,7 +173,6 @@ INSERT INTO room (
     TIMED_PLAYBACK_START,
     BUILDING_ID,
     CLUSTER_ID,
-    ID,
     NAME
 ) VALUES
       (20,
@@ -192,7 +184,6 @@ INSERT INTO room (
        '08:00:00',
        1,
        2,
-       1,
        'Conference Room A'),
       (15,
        FALSE,
@@ -203,7 +194,6 @@ INSERT INTO room (
        NULL,
        2,
        3,
-       2,
        'Meeting Room B'
       ),
       (
@@ -216,7 +206,6 @@ INSERT INTO room (
           '10:00:00',
           3,
           1,
-          3,
           'Break Room'
       ),
       (
@@ -229,7 +218,6 @@ INSERT INTO room (
           NULL,
           1,
           2,
-          4,
           'Training Room'
       ),
       (
@@ -242,38 +230,35 @@ INSERT INTO room (
           '12:00:00',
           2,
           3,
-          5,
           'Innovation Hub'
       );
 
 
--- TODO: insert data for raspberry_pi, sensor_station, speaker
--- insert raspberry_pis into RASPBERYY_PI table // TODO: check generated_id and ip_address if it fits schema
-INSERT INTO raspberry_pi (CLUSTER_ID, GENERATE_ID, ID, IP_ADDRESS) VALUES
-                                                                       (1, 123123, 1, '192.168.0.1'),
-                                                                       (2, 456456, 2, '192.168.186'),
-                                                                       (3, 789789, 3, '127.0.0.1'),
-                                                                       (3, 158158, 4, '210.231.0.12'),
-                                                                       (4, 951753, 5, '192.168.4.100'),
-                                                                       (5, 357159, 6, '192.168.5.101');
+INSERT INTO raspberry_pi (CLUSTER_ID, GENERATE_ID, IP_ADDRESS) VALUES
+                                                                   (1, 123123, '192.168.0.1'),
+                                                                   (2, 456456, '192.168.186'),
+                                                                   (3, 789789, '127.0.0.1'),
+                                                                   (3, 158158, '210.231.0.12'),
+                                                                   (4, 951753, '192.168.4.100'),
+                                                                   (5, 357159, '192.168.5.101');
 
 -- insert sensor-stations into SENSOR_STATION table
-INSERT INTO sensor_station (GENERATE_ID, ID, RASPBERRY_PI_ID, ROOM_ID) VALUES
-                                                                           (111001, 1, 1, 1),
-                                                                           (111002, 2, 2, 2),
-                                                                           (111003, 3, 3, 3),
-                                                                           (111004, 4, 4, 4),
-                                                                           (111005, 5, 5, 5),
-                                                                           (111006, 6, 6, 1);
+INSERT INTO sensor_station (GENERATE_ID, RASPBERRY_PI_ID, ROOM_ID) VALUES
+                                                                       (111001, 1, 1),
+                                                                       (111002, 2, 2),
+                                                                       (111003, 3, 3),
+                                                                       (111004, 4, 4),
+                                                                       (111005, 5, 5),
+                                                                       (111006, 6, 1);
 
 -- insert speakers into SPEAKER table
-INSERT INTO speaker (ID, ROOM_ID, SENSOR_STATION_ID) VALUES
-                                                         (1, 1, 1),
-                                                         (2, 2, 2),
-                                                         (3, 3, 3),
-                                                         (4, 4, 4),
-                                                         (5, 5, 5),
-                                                         (6, 1, 6);
+INSERT INTO speaker (ROOM_ID, SENSOR_STATION_ID) VALUES
+                                                     (1, 1),
+                                                     (2, 2),
+                                                     (3, 3),
+                                                     (4, 4),
+                                                     (5, 5),
+                                                     (1, 6);
 
 
 COMMIT;

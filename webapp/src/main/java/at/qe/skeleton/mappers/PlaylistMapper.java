@@ -4,11 +4,12 @@ import at.qe.skeleton.dtos.PlaylistDTO;
 import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.Song;
 import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.PlaylistService;
-import at.qe.skeleton.services.SongService;
+import at.qe.skeleton.services.LoadType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,14 +42,16 @@ public class PlaylistMapper implements DTOMapper<Playlist, PlaylistDTO> {
         if (dto == null) {
             return null;
         }
-        Playlist entity = new Playlist();
-        if (dto.id() != null) {
-            entity = commonService.loadPlaylist(dto.id());
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("PlaylistDTO.id cannot be null");
         }
+        Playlist entity = commonService.loadPlaylist(dto.id());
+        Function<Long, Song> songLoader = commonService::loadSong;
         entity.getSongs().clear();
         entity.getSongs().addAll(
                 dto.Songs().stream()
-                        .map(commonService::loadSong)
+                        .map(song -> (Song) commonService.loadSafe(songLoader, song, LoadType.RELAXED, Song.class))
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet())
         );
         entity.setTitle(dto.title());

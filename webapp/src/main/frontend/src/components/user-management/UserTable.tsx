@@ -5,12 +5,14 @@ import {
     UserxRole,
 } from '../../generated-skeleton-api';
 import '../../styles/UserManagement.css';
-import DataTable from '../DataTable';
+import DataTable from '../widgets/DataTable';
 import EditButton from './EditButton';
 import {beautifyRole} from '../../utilities/userUtilities';
 import UserDialog from './UserDialog';
 import NewUserDialog from "./NewUserDialog";
 import GroovyButton from "../widgets/GroovyButton";
+import {Button} from "primereact/button";
+import "../../styles/Button.css"
 
 const UserTable: React.FC = () => {
     const [users, setUsers] = useState<UserxDTO[]>([]);
@@ -60,7 +62,7 @@ const UserTable: React.FC = () => {
         u.phone ?? '',
         mapRoles(u.roles),
         u.enabled ? 'Enabled' : 'Disabled',
-        <EditButton key={u.id} onClick={() => openDialog(u)}/>,
+        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="custom-button" tooltip="Edit User" />
     ]);
 
     return (
@@ -68,14 +70,14 @@ const UserTable: React.FC = () => {
             <DataTable
                 filterable
                 header={[
-                    'Username',
-                    'First Name',
-                    'Last Name',
-                    'Email',
-                    'Phone',
-                    'Roles',
-                    'Enabled',
-                    'Action',
+                    { node: 'Username', hideWhenSmall: null},
+                    { node: 'First Name', hideWhenSmall: null},
+                    { node: 'Last Name', hideWhenSmall: null},
+                    { node: 'Email', hideWhenSmall: 800},
+                    { node: 'Phone', hideWhenSmall: 800},
+                    { node: 'Roles', hideWhenSmall: 800},
+                    { node: 'Enabled', hideWhenSmall: 800},
+                    { node: 'Action', hideWhenSmall: null},
                 ]}
                 data={rows}
                 topLeft={

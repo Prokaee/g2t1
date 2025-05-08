@@ -1,0 +1,15 @@
+.playlist-table-wrapper {
+    flex-grow: 1;
+    overflow: hidden;
+    max-height: 100vh;
+}
+
+.no-focus-outline {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.no-focus-outline:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}

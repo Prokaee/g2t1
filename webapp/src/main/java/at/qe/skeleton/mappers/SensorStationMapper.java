@@ -1,13 +1,15 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.SensorStationDTO;
+import at.qe.skeleton.exceptions.UnknownException;
+import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.SensorStation;
-import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.RaspberryPiService;
-import at.qe.skeleton.services.RoomService;
-import at.qe.skeleton.services.SensorStationService;
+import at.qe.skeleton.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.function.Function;
 
 @Service
 public class SensorStationMapper implements DTOMapper<SensorStation, SensorStationDTO> {
@@ -25,22 +27,32 @@ public class SensorStationMapper implements DTOMapper<SensorStation, SensorStati
         }
         return new SensorStationDTO(
                 entity.getId(),
-                entity.getRoom().getId(),
-                entity.getRaspberryPi().getId()
+                entity.getRoom() != null
+                        ? entity.getRoom().getId()
+                        : null,
+                entity.getRaspberryPi() != null
+                        ? entity.getRaspberryPi().getId()
+                        : null
         );
     }
 
     @Override
     public SensorStation mapFrom(SensorStationDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("SensorStationDTO cannot be null");
         }
-        SensorStation sensorStation = new SensorStation();
-        if (dto.id() != null) {
-            sensorStation = commonService.loadSensorStation(dto.id());
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("SensorStationDTO.id cannot be null");
         }
-        sensorStation.setRoom(commonService.loadRoom(dto.room()));
-        sensorStation.setRaspberryPi(commonService.loadRaspberryPi(dto.raspberryPi()));
+
+        Function<Long, SensorStation> sensorStationLoader = commonService::loadSensorStation;
+        SensorStation sensorStation = (SensorStation) commonService.loadSafe(sensorStationLoader, dto.id(), LoadType.STRICT, SensorStation.class);
+
+        Function<Long, Room> roomLoader = commonService::loadRoom;
+        sensorStation.setRoom((Room) commonService.loadSafe(roomLoader, dto.room()));
+
+        Function<Long, RaspberryPi> raspberryPiLoader = commonService::loadRaspberryPi;
+        sensorStation.setRaspberryPi((RaspberryPi) commonService.loadSafe(raspberryPiLoader, dto.raspberryPi(), LoadType.STRICT, RaspberryPi.class));
         return sensorStation;
     }
 }

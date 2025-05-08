@@ -1,6 +1,7 @@
 package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Building;
+import at.qe.skeleton.model.Room;
 import at.qe.skeleton.repositories.BuildingRepository;
 import at.qe.skeleton.repositories.UserxRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Service
@@ -31,6 +34,19 @@ public class BuildingService {
         return buildingRepository.findAll();
     }
 
+    public Set<Building> getAllVisibleBuildings() {
+        Set<Building> visibleBuildings = new HashSet<>();
+        Set<Building> allBuildings = new HashSet<>(buildingRepository.findAll());
+        allBuildings.forEach(building -> {
+            try{
+                commonService.loadBuilding(building.getId());
+                visibleBuildings.add(building);
+            }
+            catch (SecurityException ignored){}
+        });
+        return visibleBuildings;
+    }
+
     public Building save(Building building) {
         Building original;
         if(!building.isNew()){
@@ -43,6 +59,13 @@ public class BuildingService {
             original = building;
         }
         buildingRepository.save(original);
+        Set<Room> updateRooms = new HashSet<>(original.getRooms());
+        updateRooms.forEach(room -> {
+            Building oldBuildingOfRoom = room.getBuilding();
+            oldBuildingOfRoom.getRooms().remove(room);
+            buildingRepository.save(oldBuildingOfRoom);
+            room.setBuilding(original);
+        });
         return original;
     }
 

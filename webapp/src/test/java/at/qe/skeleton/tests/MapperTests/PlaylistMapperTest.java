@@ -80,10 +80,7 @@ public class PlaylistMapperTest {
                 PlaylistVisibility.PRIVATE
         );
 
-        Playlist playlist = playlistMapper.mapFrom(playlistDTO);
-
-        Assertions.assertNotNull(playlist);
-        Assertions.assertNull(playlist.getId());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> playlistMapper.mapFrom(playlistDTO));
     }
 
     @Test

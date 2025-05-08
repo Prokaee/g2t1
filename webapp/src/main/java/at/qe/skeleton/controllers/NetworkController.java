@@ -2,7 +2,6 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.NetworkCreateDTO;
 import at.qe.skeleton.dtos.NetworkDTO;
-import at.qe.skeleton.dtos.NightModeSettingsDTO;
 import at.qe.skeleton.mappers.NetworkCreateMapper;
 import at.qe.skeleton.mappers.NetworkMapper;
 import at.qe.skeleton.model.Userx;
@@ -63,6 +62,13 @@ public class NetworkController {
                 .ok(networkService.getAllNetworks().stream()
                         .map(networkMapper::mapTo)
                         .collect(Collectors.toSet()));
+    }
+
+    @Operation(summary = "Get all Networks for a user", description = "Get all Networks that contain the current user.")
+    @ApiResponse(responseCode = "200", description = "Networks returned.")
+    @GetMapping("/member")
+    public ResponseEntity<Collection<NetworkDTO>> getNetworksOfUser(){
+        return ResponseEntity.ok(networkService.getAllNetworksOfUser().stream().map(networkMapper::mapTo).toList());
     }
 
     @Operation(summary = "Get a Network", description = "Get an existing Network.")

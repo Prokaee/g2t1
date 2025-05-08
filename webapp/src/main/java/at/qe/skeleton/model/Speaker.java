@@ -1,9 +1,12 @@
 package at.qe.skeleton.model;
 
-import at.qe.skeleton.logger.Loggable;
+import at.qe.skeleton.monitors.logger.Loggable;
+import at.qe.skeleton.model.listener.SpeakerListener;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -12,6 +15,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
+@EntityListeners(SpeakerListener.class)
 public class Speaker extends AccessControl implements Serializable, Persistable<Long>, Loggable {
     private static final long serialVersionUID = 1L;
 
@@ -23,6 +27,7 @@ public class Speaker extends AccessControl implements Serializable, Persistable<
     private Room room;
 
     @ManyToOne(optional = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private SensorStation sensorStation;
 
     @Override

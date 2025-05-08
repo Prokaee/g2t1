@@ -1,16 +1,13 @@
 package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.ClusterDTO;
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.Room;
-import at.qe.skeleton.services.ClusterService;
-import at.qe.skeleton.services.CommonService;
-import at.qe.skeleton.services.RaspberryPiService;
-import at.qe.skeleton.services.RoomService;
+import at.qe.skeleton.model.*;
+import at.qe.skeleton.services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,9 +27,9 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
         }
         return new ClusterDTO(
                 entity.getId(),
-                entity.getPlaylist1().getId(),
-                entity.getPlaylist2().getId(),
-                entity.getNetwork().getId(),
+                entity.getPlaylist1() != null ? entity.getPlaylist1().getId() : null,
+                entity.getPlaylist2() != null ? entity.getPlaylist2().getId() : null,
+                entity.getNetwork() != null ? entity.getNetwork().getId() : null,
                 entity.getRaspberryPis().stream()
                         .map(RaspberryPi::getId)
                         .collect(Collectors.toSet()),
@@ -46,25 +43,37 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
     @Override
     public Cluster mapFrom(ClusterDTO dto) {
         if (dto == null) {
-            return null;
+            throw new IllegalArgumentException("Cluster cannot be null.");
         }
-
-        Cluster entity = new Cluster();
-        if (dto.id() != null) {
-            entity = commonService.loadCluster(dto.id());
+        if (dto.id() == null) {
+            throw new IllegalArgumentException("ClusterDTO.id cannot be null.");
         }
+        Function<Long, Cluster> clusterLoader = commonService::loadCluster;
+        Cluster entity = (Cluster) commonService.loadSafe(clusterLoader, dto.id(), LoadType.STRICT, Cluster.class);
 
+        Function<Long, RaspberryPi> raspberryPiLoader = commonService::loadRaspberryPi;
         entity.getRaspberryPis().clear();
         entity.getRaspberryPis().addAll(
                 dto.raspberryPis().stream()
-                        .map(commonService::loadRaspberryPi)
+                        .map(rp -> (RaspberryPi) commonService.loadSafe(raspberryPiLoader, rp))
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet()));
+
+        Function<Long, Room> roomLoader = commonService::loadRoom;
         entity.getRooms().clear();
         entity.getRooms().addAll(
                 dto.rooms().stream()
-                        .map(commonService::loadRoom)
+                        .map(r -> (Room) commonService.loadSafe(roomLoader, r))
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet())
         );
+
+        Function<Long, Network> networkLoader = commonService::loadNetwork;
+        entity.setNetwork((Network) commonService.loadSafe(networkLoader, dto.network(), LoadType.STRICT, Network.class));
+
+        Function<Long, Playlist> playlistLoader = commonService::loadPlaylist;
+        entity.setPlaylist1((Playlist) commonService.loadSafe(playlistLoader, dto.playlist1()));
+        entity.setPlaylist2((Playlist) commonService.loadSafe(playlistLoader, dto.playlist2()));
         entity.setName(dto.name());
         return entity;
     }
