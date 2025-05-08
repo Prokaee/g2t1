@@ -5,6 +5,7 @@ import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
@@ -41,12 +42,10 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
 
     @Override
     public boolean equals(Object obj) {
-        if(obj == null){
-            return false;
-        }
-        if(!(obj instanceof Building other)){
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null) return false;
+        if (Hibernate.getClass(this) != Hibernate.getClass(obj)) return false;
+        Building other = (Building) obj;
         return Objects.equals(id, other.id);
     }
 

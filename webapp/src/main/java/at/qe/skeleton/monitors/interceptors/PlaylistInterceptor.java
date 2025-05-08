@@ -120,7 +120,8 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     @Override
     public String getDiff(Playlist newPlaylist) {
         StringBuilder sb = new StringBuilder();
-        entityManager.detach(newPlaylist);
+        entityManager.flush();
+        entityManager.clear();
 
         Playlist oldPlaylist = (Playlist) commonService.loadFresh(commonService::loadPlaylist, newPlaylist.getId());
 

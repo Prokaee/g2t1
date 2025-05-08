@@ -88,7 +88,8 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
 
     @Override
     public String getDiff(Building newBuilding) {
-        entityManager.detach(newBuilding);
+        entityManager.flush();
+        entityManager.clear();
 
         Building oldBuilding = (Building) commonService.loadFresh(commonService::loadBuilding, newBuilding.getId());
         StringBuilder sb = new StringBuilder();

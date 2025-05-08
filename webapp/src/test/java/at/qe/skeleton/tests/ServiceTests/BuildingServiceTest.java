@@ -120,6 +120,9 @@ public class BuildingServiceTest {
         assertTrue(buildingRepository.findByName("Hello World").isPresent());
         assertTrue(buildingRepository.findByName("ArchitectureBuilding").get().getRooms().isEmpty());
         assertEquals(Set.of(room1, room2), buildingRepository.findByName("Hello World").get().getRooms());
+
+        room1 = commonService.loadRoom(room1.getId());
+        room2 = commonService.loadRoom(room2.getId());
         assertEquals(buildingRepository.findByName("Hello World").get(), room1.getBuilding());
         assertEquals(buildingRepository.findByName("Hello World").get(), room2.getBuilding());
     }

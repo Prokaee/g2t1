@@ -83,6 +83,9 @@ public class UserxService implements UserDetailsService {
    */
   @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Userx saveUser(Userx user) {
+    if (user == null) {
+      throw new IllegalArgumentException("Userx cannot be null");
+    }
     if (user.isNew()) {
       if (userRepository.existsByUsername(user.getUsername())) {
         throw new UsernameDuplicateException("Username " + user.getUsername() + " not available");

@@ -85,8 +85,9 @@ public class UserxInterceptor implements Interceptor, Notifier<Userx> {
 
     @Override
     public String getDiff(Userx newUser) {
-        int ignored = newUser.getRoles().size();
-        entityManager.detach(newUser);
+        //int ignored = newUser.getRoles().size();
+        entityManager.flush();
+        entityManager.clear();
 
         Userx oldUser = (Userx) commonService.loadFresh(commonService::loadUser, newUser.getId());
         StringBuilder sb = new StringBuilder();
