@@ -31,22 +31,26 @@ public class PlaybackService {
         this.exceptionLogger = exceptionLogger;
     }
 
-    public Map<Long, String> startPlayback(Long id) {
-        return playbackRequest(id, PlaybackAction.START);
+    public Map<Long, String> startPlaybackDefault(Long id) {
+        return playbackRequestDefault(id, PlaybackAction.START_DEFAULT);
+    }
+
+    public Map<Long, String> startPlaybackAlternative(Long id) {
+        return playbackRequestDefault(id, PlaybackAction.START_ALTERNATIVE);
     }
 
     public Map<Long, String> stopPlayback(Long id) {
-        return playbackRequest(id, PlaybackAction.STOP);
+        return playbackRequestDefault(id, PlaybackAction.STOP);
     }
 
     public Map<Long, String> skipPlayback(Long id) {
-        return playbackRequest(id, PlaybackAction.SKIP);
+        return playbackRequestDefault(id, PlaybackAction.SKIP);
     }
 
-    public Map<Long, String> playbackRequest(Long id, PlaybackAction action) {
+    private Map<Long, String> playbackRequestDefault(Long id, PlaybackAction action) {
         Cluster cluster = commonService.loadCluster(id);
 
-        CompletableFuture<Map<RaspberryPi, String>> futureConflictMap = raspberryPiUpdater.handlePlaybackRequest(Set.of(cluster), action.toString().toLowerCase());
+        CompletableFuture<Map<RaspberryPi, String>> futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase());
 
         Map<Long, String> conflicts;
         try {

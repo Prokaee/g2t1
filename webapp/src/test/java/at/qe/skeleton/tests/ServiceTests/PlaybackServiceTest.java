@@ -57,8 +57,8 @@ public class PlaybackServiceTest {
                 .when(restTemplate.postForObject(Mockito.anyString(), Mockito.any(), Mockito.any()))
                 .thenReturn("200");
 
-        Assertions.assertDoesNotThrow(() -> playbackService.startPlayback(cluster.getId()));
-        Assertions.assertTrue(playbackService.startPlayback(cluster.getId()).values().stream()
+        Assertions.assertDoesNotThrow(() -> playbackService.startPlaybackDefault(cluster.getId()));
+        Assertions.assertTrue(playbackService.startPlaybackDefault(cluster.getId()).values().stream()
                 .allMatch(str -> str.equals("200")));
     }
 
