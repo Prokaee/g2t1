@@ -57,7 +57,7 @@ public class UserxService implements UserDetailsService {
    *
    * @return the userx collection
    */
-  @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Collection<Userx> getAllUsers() {
     return userRepository.findAll();
   }
