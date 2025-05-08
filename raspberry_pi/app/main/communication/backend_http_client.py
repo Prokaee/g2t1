@@ -1,4 +1,4 @@
-# backend_fetch.py
+#backend_http_client.py
 
 import os
 import httpx
@@ -10,15 +10,21 @@ from main.logger import setup_logger
 from sqlalchemy.future import select
 from main.models.Song import Song 
 from typing import Tuple
-from main.logger import logger
+from main.logger import setup_logger
 
 logger = setup_logger()
 
 SONG_DIRECTORY = "main/songs"
 
 async def build_base_url(session: AsyncSession) -> str:
-    webapp_address , webapp_port, generated_id= await get_webapp_port_generated_id(session)
-    return f"{webapp_address}:{webapp_port}/device/raspberry-pi", generated_id
+    webapp_address, webapp_port, generated_id = await get_webapp_port_generated_id(session)
+    if not webapp_address or not webapp_port:
+        logger.warning("build_base_url: webapp_address oder webapp_port nicht in StateFile gefunden.")
+        return None, generated_id # Gib zumindest die ID zurück, falls vorhanden
+    
+    # Füge das Protokoll hinzu! Annahme: http
+    base_url_with_protocol = f"http://{webapp_address}:{webapp_port}/device/raspberry-pi"
+    return base_url_with_protocol, generated_id
 
 
 async def fetch_json(endpoint: str) -> dict:
@@ -71,5 +77,3 @@ async def fetch_playlist2(session: AsyncSession) -> dict:
 async def fetch_rooms(session: AsyncSession) -> list:
     base_url, raspberry_id = await build_base_url(session)
     return await fetch_json(f"{base_url}/{raspberry_id}/rooms")
-
-

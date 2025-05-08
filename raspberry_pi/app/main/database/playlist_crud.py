@@ -5,7 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Dict, Any, Optional
 
 from main.models import Playlist 
-from main.logger import logger 
+from main.logger import setup_logger
+
+logger = setup_logger()
 
 class PlaylistManager:
     @staticmethod
