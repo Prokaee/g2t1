@@ -156,12 +156,11 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         setDialogVisibility(false);
     }
 
-    // TODO: finish saving logic for creating and updating room
     /** Handles room creation or update */
     const handleSave = async () => {
         const roomController = new RoomControllerApi();
 
-        /** Create new room */
+        // Create new room
         if (isNewRoom) {
             const newRoomDTO : RoomCreateDTO = {
                 name: name,
@@ -204,7 +203,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
 
             }
         } else {
-            /** Update existing room */
+            // Update existing room
             if (!selectedRoom?.id) return;
 
             try {
