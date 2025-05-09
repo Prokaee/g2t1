@@ -11,14 +11,6 @@ from main.core_logic.playlist_service import PlaylistService
 logger = setup_logger(__name__)
 router = APIRouter()
 
-# main/communication/backend_routes.py
-"""
-Defines FastAPI routes for handling notifications and playback commands from the backend.
-
-Receives notifications about changes (e.g., playlist updates) and triggers
-background tasks to fetch and process the actual data. Also includes endpoints
-for direct playback control commands.
-"""
 
 import asyncio
 from fastapi import APIRouter, Request, Depends, BackgroundTasks 
@@ -26,17 +18,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from main.database.database import get_session
 from main.logger import setup_logger
 
-# Importiere die HTTP-Client-Funktionen
+
 from main.communication.backend_http_client import (
     fetch_playlist1, fetch_playlist2, fetch_cluster, fetch_rooms
 )
-# Importiere den PlaylistService
+from main.core_logic.playback_control_service import PlaybackControlService
 from main.core_logic.playlist_service import PlaylistService
-# Importiere StateFile nur für das Debugging-Log im Task, falls du es beibehalten willst
+
 from main.models import StateFile
 
 
-logger = setup_logger(__name__) # Logger für dieses Modul
+logger = setup_logger(__name__) 
 router = APIRouter()
 
 async def task_fetch_and_process_playlist_data(session: AsyncSession, playlist_number: int, playlist_name_for_log: str):
@@ -52,10 +44,8 @@ async def task_fetch_and_process_playlist_data(session: AsyncSession, playlist_n
         playlist_number: Internal identifier (e.g., 1 or 2) for the playlist logic.
         playlist_name_for_log: Descriptive name for logging (e.g., "Playlist1").
     """
-    # Dieses Log ist gut für das Debugging des Integrationstests
+
     logger.info(f"BG TASK {playlist_name_for_log}: START")
-    
-    # Optional: Überprüfe StateFile direkt hier für Debugging-Zwecke im Integrationstest
     try:
         statefile_in_task = await session.get(StateFile, 1)
         if statefile_in_task:
@@ -80,7 +70,7 @@ async def task_fetch_and_process_playlist_data(session: AsyncSession, playlist_n
             logger.error(f"BG TASK {playlist_name_for_log}: Unknown playlist number: {playlist_number}")
             return
 
-        if playlist_data: # fetch_playlistX gibt None bei Fehler zurück
+        if playlist_data:
             logger.info(f"BG TASK {playlist_name_for_log}: Data received, proceeding to PlaylistService. Data: {str(playlist_data)[:200]}...") # Logge einen Teil der Daten
             async with session.begin():
                 logger.info(f"BG TASK {playlist_name_for_log}: Calling PlaylistService.process_playlist_update_from_backend")
@@ -117,6 +107,43 @@ async def notify_playlist2_update(
     return {"status": "Playlist2 notification received, processing initiated."}
 
 
+async def _execute_playback_action(action_func, session: AsyncSession, action_name: str):
+    """Generic wrapper to execute a playback action and commit."""
+    logger.info(f"Background task for {action_name} started.")
+    try:
+        async with session.begin(): 
+            success = await action_func(session)
+            if success:
+                logger.info(f"Playback action '{action_name}' processed successfully (state updated).")
+            else:
+                logger.warning(f"Playback action '{action_name}' did not result in a successful state change.")
+    except Exception as e:
+        logger.error(f"Exception in playback action task '{action_name}': {e}", exc_info=True)
+    finally:
+        logger.info(f"Background task for {action_name} finished.")
+
+
+@router.post("/start")
+async def playback_start_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    """Handle command to start playback by calling PlaybackControlService."""
+    logger.info("Received /playback/start command.")
+    background_tasks.add_task(_execute_playback_action, PlaybackControlService.start_playback, session, "start_playback")
+    return {"status": "Playback start command received, processing in background."}
+
+@router.post("/stop")
+async def playback_stop_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    """Handle command to stop playback by calling PlaybackControlService."""
+    logger.info("Received /playback/stop command.")
+    background_tasks.add_task(_execute_playback_action, PlaybackControlService.stop_playback, session, "stop_playback")
+    return {"status": "Playback stop command received, processing in background."}
+
+@router.post("/skip")
+async def playback_skip_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    """Handle command to skip to the next song by calling PlaybackControlService."""
+    logger.info("Received /playback/skip command.")
+    background_tasks.add_task(_execute_playback_action, PlaybackControlService.skip_song, session, "skip_song")
+    return {"status": "Playback skip command received, processing in background."}
+
 async def dummy(data: dict, name: str):
     """Placeholder async function for logging received data."""
     try:
@@ -126,7 +153,6 @@ async def dummy(data: dict, name: str):
         logger.error(f"Error in {name} task: {e}")
 
 
-# --- Placeholder/Direct Command Routes ---
 
 @router.post("/cluster")
 async def notify_cluster(request: Request):
@@ -144,30 +170,3 @@ async def notify_rooms(request: Request):
     data = await request.json()
     asyncio.create_task(dummy(data, "notify_rooms"))
     return {"status": "Room update notification received"}
-
-
-@router.post("/start")
-async def playback_start(request: Request):
-    """Handle command to start playback (currently uses dummy task)."""
-    # TODO: Implement actual playback start logic
-    data = await request.json()
-    asyncio.create_task(dummy(data, "playback_start"))
-    return {"status": "Playback start command received"}
-
-
-@router.post("/stop")
-async def playback_stop(request: Request):
-    """Handle command to stop playback (currently uses dummy task)."""
-    # TODO: Implement actual playback stop logic
-    data = await request.json()
-    asyncio.create_task(dummy(data, "playback_stop"))
-    return {"status": "Playback stop command received"}
-
-
-@router.post("/skip")
-async def playback_skip(request: Request):
-    """Handle command to skip playback (currently uses dummy task)."""
-    # TODO: Implement actual playback skip logic
-    data = await request.json()
-    asyncio.create_task(dummy(data, "playback_skip"))
-    return {"status": "Playback skip command received"}

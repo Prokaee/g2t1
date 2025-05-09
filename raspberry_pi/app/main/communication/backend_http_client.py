@@ -72,5 +72,3 @@ async def fetch_playlist2(session: AsyncSession) -> dict:
 async def fetch_rooms(session: AsyncSession) -> list:
     base_url, raspberry_id = await build_base_url(session)
     return await fetch_json(f"{base_url}/{raspberry_id}/rooms")
-
-
