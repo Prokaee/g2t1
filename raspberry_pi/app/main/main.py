@@ -5,13 +5,14 @@ import httpx
 import main.communication.backend_register as backend_register
 from main.database.database import get_session
 from main.logger import setup_logger
+from fastapi import FastAPI
 from main.communication.backend_start_server import create_uvicorn_server
 
 
 shutdown_event = asyncio.Event()
 background_tasks = []
 logger = setup_logger()
-
+app = FastAPI(title="RaspberryPiBackendListener")
 
 # -------------------------------------------
 # Helfer für DB
@@ -24,16 +25,16 @@ async def run_with_session(task_func):
 # Setup: Server und Registrierung
 # -------------------------------------------
 async def setup():
-    app_server = create_uvicorn_server()
+    app_server = create_uvicorn_server(app)
 
     try:
 
-        rest_task = asyncio.create_task(app_server.serve())
+        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
         background_tasks.append(rest_task)
 
         await run_with_session(backend_register.register)
 
-    except (ConnectionError, httpx.RequestError, socket.gaierror, OSError) as e:
+    except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
         shutdown_event.set()
 
