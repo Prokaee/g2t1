@@ -15,6 +15,7 @@ import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import NewSensorStationDialog from "./NewSensorStationDialog";
+import EditSensorStationDialog from "./EditSensorStationDIalog";
 
 interface SensorStationTableProps {
     swapTable: () => void;
@@ -27,6 +28,9 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
 
     const menuRef = useRef<Menu>(null);
     const [newSensorStationDialogVisibility, setNewSensorStationDialogVisibility] = useState<boolean>(false);
+
+    const [currentSensorStationToEdit, setCurrentSensorStationToEdit] = useState<SensorStationDTO | null>(null);
+    const [editSensorStationDialogVisibility, setEditSensorStationDialogVisibility] = useState<boolean>(false);
 
     const [sensorStations, setSensorStations] = useState<SensorStationDTO[]>([]);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
@@ -44,7 +48,7 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
             setSensorStations([]);
             setRooms([]);
             setRaspberryPis([]);
-            setClusters([]); // Clear clusters
+            setClusters([]);
             return;
         }
         try {
@@ -67,8 +71,6 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
             setRaspberryPis(piResponse.data || []);
 
             // Fetch all visible clusters for mapping
-            // Using getAllClusters as a general approach. If a more scoped endpoint
-            // like getClustersByUser is available and more appropriate, use that.
             const clusterResponse = await clusterApi.getAllClusters(
                 {withCredentials: true}
             );
@@ -139,7 +141,19 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
                 }}
                 availableRooms={rooms}
                 availableRaspberryPis={raspberryPis}
-                availableClusters={clusters} // Pass clusters to the dialog
+                availableClusters={clusters}
+            />
+            <EditSensorStationDialog
+                availableClusters={clusters}
+                availableRooms={rooms}
+                availableRaspberryPis={raspberryPis}
+                dialogVisibility={editSensorStationDialogVisibility}
+                onHide={() => {
+                    fetchAllData().then(_ => {});
+                    setEditSensorStationDialogVisibility(false);
+                    setCurrentSensorStationToEdit(null);
+                }}
+                sensorStationToEdit={currentSensorStationToEdit}
             />
 
             <DataTable
@@ -147,11 +161,22 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
                     {node: "Sensor Station Id", hideWhenSmall: null},
                     {node: "Room", hideWhenSmall: null},
                     {node: "Managing Raspberry Pi (Id)", hideWhenSmall: null},
+                    {node: 'Actions', hideWhenSmall: null},
                 ]}
                 data={sensorStations.map((ss) => [
                     ss.id,
                     '' + ss.room + ' - ' + findRoomName(ss.room),
                     findRaspberryPiGeneratedId(ss.raspberryPi),
+                    <Button
+                        key={`edit${ss.id}`}
+                        icon="pi pi-pencil"
+                        onClick={() => {
+                            setCurrentSensorStationToEdit(ss);
+                            setEditSensorStationDialogVisibility(true);
+                        }}
+                        className="custom-button"
+                        tooltip="Edit Sensor Station"
+                    />
                 ])}
                 filterable={true}
                 topLeft={<>

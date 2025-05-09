@@ -6,6 +6,7 @@ import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import NewRaspberryPiDialog from "./NewRaspberryPiDialog";
+import EditRaspberryPiDialog from "./EditRaspberryPiDialog";
 
 interface RaspberryPiTableProps {
     swapTable: () => void;
@@ -24,6 +25,14 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
 
     const piApi = new RaspberryPiControllerApi();
     const clusterApi = new ClusterControllerApi();
+
+    const [editPiDialogVisibility, setEditPiDialogVisibility] = useState<boolean>(false);
+    const [currentPiToEdit, setCurrentPiToEdit] = useState<RaspberryPiDTO | null>(null);
+
+    const openEditPiDialog = (raspberryPi: RaspberryPiDTO) => {
+        setCurrentPiToEdit(raspberryPi);
+        setEditPiDialogVisibility(true);
+    };
 
     const fetchAllData = async () => {
         if (!currentUserId) {
@@ -112,26 +121,46 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
             <NewRaspberryPiDialog
                 dialogVisibility={newRaspberryPiDialogVisibility}
                 onHide={() => {
-                    fetchAllData().then(r => {});
+                    fetchAllData().then(r => {
+                    });
                     setNewRaspberryPiDialogVisibility(false);
                 }}
                 availableClusters={clusters}
             />
-
+            <EditRaspberryPiDialog
+                dialogVisibility={editPiDialogVisibility}
+                onHide={() => {
+                    setEditPiDialogVisibility(false);
+                    setCurrentPiToEdit(null);
+                    fetchAllData();
+                }}
+                raspberryPiToEdit={currentPiToEdit}
+                availableClusters={clusters}
+            />
             <DataTable
                 header={[
                     {node: "Raspberry Pi Id", hideWhenSmall: null},
                     {node: "Cluster", hideWhenSmall: null},
                     {node: "Amount Sensor-stations", hideWhenSmall: null},
+                    {node: 'Actions', hideWhenSmall: null},
                 ]}
                 data={pis.map((pi) => [
                     pi.generatedId,
                     findClusterName(pi.cluster),
                     pi.sensorStations?.length || 0,
+                    <Button
+                        key={`edit${pi.id}`}
+                        icon="pi pi-pencil"
+                        onClick={() => {
+                            openEditPiDialog(pi);
+                        }}
+                        className="custom-button"
+                        tooltip="Edit Raspberry Pi"
+                    />
                 ])}
                 filterable={true}
                 topLeft={<>
-                    <Menu model={menu_items} popup ref={menuRef} />
+                    <Menu model={menu_items} popup ref={menuRef}/>
                     <Button
                         icon="pi pi-ellipsis-v"
                         className="custom-button"

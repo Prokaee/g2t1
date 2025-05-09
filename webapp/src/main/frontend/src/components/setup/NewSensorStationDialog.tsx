@@ -140,7 +140,7 @@ const NewSensorStationDialog = ({
                 />
             </div>
 
-            <div className="p-field p-col-12">
+            <div className="p-field p-col-12" style={{marginTop: "10px"}}>
                 <label>Room's Cluster</label>
                 <p style={{
                     margin: '0', padding: '0.75rem 0.75rem', border: '1px solid #ced4da', borderRadius: '3px',
@@ -151,7 +151,7 @@ const NewSensorStationDialog = ({
                 </p>
             </div>
 
-            <div className="p-field p-col-12">
+            <div className="p-field p-col-12" style={{marginTop: "10px"}}>
                 <label htmlFor="raspberryPiDropdown">Managing Raspberry Pi</label>
                 <Dropdown
                     id="raspberryPiDropdown"
@@ -167,7 +167,7 @@ const NewSensorStationDialog = ({
                 />
             </div>
 
-            <div className="p-col-12 p-d-flex p-jc-end" style={{marginTop: "20px"}}>
+            <div className="p-col-12 p-d-flex p-jc-end" style={{marginTop: "10px"}}>
                 <Button
                     label="Create Sensor Station"
                     icon={isLoading ? "pi pi-spin pi-spinner" : "pi pi-check"}
@@ -185,14 +185,12 @@ const NewSensorStationDialog = ({
             <p>Assigned to
                 Room: <strong>{selectedRoom?.name || `Id: ${selectedRoom?.id}`}</strong> (Cluster: {selectedRoomClusterName})
             </p>
-            <p>Managed by Raspberry Pi: <strong>{`RPi Id: ${selectedRaspberryPi?.generatedId || selectedRaspberryPi?.id}`}</strong></p>
+            <p>Managed by Raspberry
+                Pi: <strong>{`RPi Id: ${selectedRaspberryPi?.generatedId || selectedRaspberryPi?.id}`}</strong></p>
 
             <h5>To complete the Sensor Station setup:</h5>
             <ol>
                 <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.id}</strong> onto the Arduino device.
-                </li>
-                <li>Ensure the Arduino Sensor-Station is configured to connect to the Raspberry Pi
-                    (ID: {selectedRaspberryPi?.generatedId || selectedRaspberryPi?.id}).
                 </li>
             </ol>
 
