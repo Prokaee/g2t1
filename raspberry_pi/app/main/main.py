@@ -6,6 +6,7 @@ import main.communication.backend_register as backend_register
 from main.database.database import get_session
 from main.logger import setup_logger
 from main.communication.backend_start_server import create_uvicorn_server
+from main.communication.ble_arduino.ble_scanner import scan_for_devices
 
 
 shutdown_event = asyncio.Event()
@@ -30,6 +31,10 @@ async def setup():
 
         rest_task = asyncio.create_task(app_server.serve())
         background_tasks.append(rest_task)
+
+        ble_task = asyncio.create_task(scan_for_devices())
+        background_tasks.append(ble_task)
+
 
         await run_with_session(backend_register.register)
 
