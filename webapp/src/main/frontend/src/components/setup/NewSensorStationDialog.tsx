@@ -28,23 +28,23 @@ const NewSensorStationDialog = ({
                                 }: NewSensorStationDialogProps) => {
 
     const [selectedRoom, setSelectedRoom] = useState<RoomDTO | null>(null);
-    const [autoSelectedRaspberryPi, setAutoSelectedRaspberryPi] = useState<RaspberryPiDTO | null>(null);
+    const [selectedRaspberryPi, setSelectedRaspberryPi] = useState<RaspberryPiDTO | null>(null);
+    const [filteredRaspberryPis, setFilteredRaspberryPis] = useState<RaspberryPiDTO[]>([]);
     const [createdSensorStation, setCreatedSensorStation] = useState<SensorStationDTO | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [selectedRoomClusterName, setSelectedRoomClusterName] = useState<string>("-");
-    const [autoSelectedPiDisplayName, setAutoSelectedPiDisplayName] = useState<string>("-");
 
     const sensorStationController = new SensorStationControllerApi();
 
     const resetDialogState = () => {
         setSelectedRoom(null);
-        setAutoSelectedRaspberryPi(null);
+        setSelectedRaspberryPi(null);
+        setFilteredRaspberryPis([]);
         setCreatedSensorStation(null);
         setIsLoading(false);
         setError(null);
         setSelectedRoomClusterName("-");
-        setAutoSelectedPiDisplayName("-");
     };
 
     const handleDialogHide = () => {
@@ -66,19 +66,12 @@ const NewSensorStationDialog = ({
     }, [selectedRoom, availableClusters]);
 
     useEffect(() => {
+        setSelectedRaspberryPi(null); // Reset selected Pi when room changes
         if (selectedRoom && selectedRoom.cluster != null) {
             const rpisInCluster = availableRaspberryPis.filter(pi => pi.cluster === selectedRoom.cluster);
-            if (rpisInCluster.length > 0) {
-                const firstPi = rpisInCluster[0];
-                setAutoSelectedRaspberryPi(firstPi);
-                setAutoSelectedPiDisplayName(`RPi Id: ${firstPi.generatedId}`);
-            } else {
-                setAutoSelectedRaspberryPi(null);
-                setAutoSelectedPiDisplayName("None available in this room's cluster");
-            }
+            setFilteredRaspberryPis(rpisInCluster);
         } else {
-            setAutoSelectedRaspberryPi(null);
-            setAutoSelectedPiDisplayName("-");
+            setFilteredRaspberryPis([]);
         }
     }, [selectedRoom, availableRaspberryPis]);
 
@@ -88,8 +81,8 @@ const NewSensorStationDialog = ({
             setError("Please select a room.");
             return;
         }
-        if (!autoSelectedRaspberryPi?.id) {
-            setError("No managing Raspberry Pi could be determined for the selected room. Ensure the room's cluster has at least one Raspberry Pi.");
+        if (!selectedRaspberryPi?.id) {
+            setError("Please select a managing Raspberry Pi.");
             return;
         }
 
@@ -99,7 +92,7 @@ const NewSensorStationDialog = ({
         try {
             const sensorStationCreateDTO: SensorStationCreateDTO = {
                 room: selectedRoom.id,
-                raspberryPi: autoSelectedRaspberryPi.id
+                raspberryPi: selectedRaspberryPi.id
             };
             const response = await sensorStationController.createSensorStation(
                 {sensorStationCreateDTO},
@@ -159,20 +152,19 @@ const NewSensorStationDialog = ({
             </div>
 
             <div className="p-field p-col-12">
-                <label>Managing Raspberry Pi</label>
-                <p style={{
-                    margin: '0',
-                    padding: '0.75rem 0.75rem',
-                    border: '1px solid #ced4da',
-                    borderRadius: '3px',
-                    backgroundColor: '#e9ecef',
-                    color: autoSelectedPiDisplayName === "-" || autoSelectedPiDisplayName.startsWith("None") ? '#6c757d' : '#495057',
-                    minHeight: 'calc(1.5em + 0.75rem * 2 + 2px)',
-                    display: 'flex',
-                    alignItems: 'center'
-                }}>
-                    {autoSelectedPiDisplayName}
-                </p>
+                <label htmlFor="raspberryPiDropdown">Managing Raspberry Pi</label>
+                <Dropdown
+                    id="raspberryPiDropdown"
+                    placeholder={!selectedRoom ? "Select a room first" : filteredRaspberryPis.length === 0 ? "No RPi available in this cluster" : "Select Raspberry Pi"}
+                    options={filteredRaspberryPis.map(pi => ({
+                        label: `RPi Id: ${pi.generatedId || pi.id}`,
+                        value: pi
+                    }))}
+                    value={selectedRaspberryPi}
+                    onChange={(e) => setSelectedRaspberryPi(e.value)}
+                    disabled={isLoading || !selectedRoom || filteredRaspberryPis.length === 0}
+                    style={{width: '100%'}}
+                />
             </div>
 
             <div className="p-col-12 p-d-flex p-jc-end" style={{marginTop: "20px"}}>
@@ -180,7 +172,7 @@ const NewSensorStationDialog = ({
                     label="Create Sensor Station"
                     icon={isLoading ? "pi pi-spin pi-spinner" : "pi pi-check"}
                     onClick={handleCreateSensorStation}
-                    disabled={!selectedRoom || !autoSelectedRaspberryPi || isLoading}
+                    disabled={!selectedRoom || !selectedRaspberryPi || isLoading}
                 />
             </div>
         </div>
@@ -193,14 +185,14 @@ const NewSensorStationDialog = ({
             <p>Assigned to
                 Room: <strong>{selectedRoom?.name || `Id: ${selectedRoom?.id}`}</strong> (Cluster: {selectedRoomClusterName})
             </p>
-            <p>Managed by Raspberry Pi: <strong>{autoSelectedPiDisplayName}</strong></p>
+            <p>Managed by Raspberry Pi: <strong>{`RPi Id: ${selectedRaspberryPi?.generatedId || selectedRaspberryPi?.id}`}</strong></p>
 
             <h5>To complete the Sensor Station setup:</h5>
             <ol>
                 <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.id}</strong> onto the Arduino device.
                 </li>
                 <li>Ensure the Arduino Sensor-Station is configured to connect to the Raspberry Pi
-                    (ID: {autoSelectedRaspberryPi?.generatedId || autoSelectedRaspberryPi?.id}).
+                    (ID: {selectedRaspberryPi?.generatedId || selectedRaspberryPi?.id}).
                 </li>
             </ol>
 
