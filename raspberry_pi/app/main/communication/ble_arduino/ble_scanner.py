@@ -1,8 +1,9 @@
 import bleak
 import asyncio
-from main.main import setup_logger
+from main.logger import setup_logger
+from main.communication.ble_arduino.ble_connection_manager import initiate_ble_connection
 
-logger = setup_logger(__name__)
+logger = setup_logger(__name__, level="DEBUG")
 
 
 async def scan_for_devices():
@@ -20,15 +21,17 @@ async def scan_for_devices():
         try:
             logger.info("Scanning for Bluetooth devices...")
             async with bleak.BleakScanner() as scanner:
-                await scanner.start()
-                await asyncio.sleep(5)
+                await asyncio.sleep(10)
                 await scanner.stop()
             
             devices = scanner.discovered_devices
             
-            logger.info(f"Found {len(devices)} devices:")
+            logger.debug(f"Found {len(devices)} devices:")
             for device in devices:
-                logger.info(f"BLE Device found: {device.address}, Name: {device.name}")
+                logger.debug(f"BLE Device found: {device.address}, Name: {device.name}")
+                #TODO: Datenbankzugriff aud die Gesuchte GrooveTrail ID
+                if device.name == "GrooveTrail":
+                    await initiate_ble_connection(device.address)
                 
         except Exception as e:
             logger.error(f"Error during Bluetooth scanning: {e}", exc_info=True)
