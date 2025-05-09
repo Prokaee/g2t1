@@ -31,7 +31,7 @@ async def scan_for_devices():
                 logger.debug(f"BLE Device found: {device.address}, Name: {device.name}")
                 #TODO: Datenbankzugriff aud die Gesuchte GrooveTrail ID
                 if device.name == "GrooveTrail":
-                    await initiate_ble_connection(device.address)
+                    await initiate_ble_connection(device)
                 
         except Exception as e:
             logger.error(f"Error during Bluetooth scanning: {e}", exc_info=True)
