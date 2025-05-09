@@ -1,13 +1,3 @@
-# tests/tests_services/test_playlist_service.py
-"""
-Test suite for the PlaylistService class.
-
-Focuses on testing the `process_playlist_update_from_backend` method,
-which synchronizes the local database representation of a playlist
-with data received from the backend, using the 'Replace All' strategy
-for managing the songs within the playlist.
-"""
-
 import pytest
 from unittest.mock import AsyncMock, MagicMock, call
 
@@ -112,7 +102,6 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
     new_song_to_be_added = Song(song_id=303, song_name="Future Bugs")
 
     mock_playlist_being_processed = Playlist(id=playlist_id_from_backend, title=playlist_title)
-    # Simulate the state before the update
     mock_playlist_being_processed.songs = [existing_song_to_be_removed, existing_song_to_be_kept]
 
     mocker.patch(
@@ -121,7 +110,6 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
     )
     mocker.patch.object(db_session, 'refresh', AsyncMock())
 
-    # Backend sends the new desired state
     notification_data = {
         "playlist_id": playlist_id_from_backend,
         "title": playlist_title,
@@ -145,7 +133,6 @@ async def test_process_playlist_update_remove_and_add_songs(db_session: AsyncSes
     ]
     mock_fetch_song_func.assert_has_calls(expected_fetch_song_calls, any_order=False)
 
-    # Verify the playlist's song list was replaced correctly
     assert len(mock_playlist_being_processed.songs) == 2
     assert mock_playlist_being_processed.songs[0] == new_song_to_be_added
     assert mock_playlist_being_processed.songs[1] == existing_song_to_be_kept
@@ -174,7 +161,6 @@ async def test_process_empty_song_list_clears_playlist(db_session: AsyncSession,
     existing_song2 = Song(song_id=402, song_name="Noise2")
 
     mock_playlist_being_processed = Playlist(id=playlist_id_from_backend, title=playlist_title)
-    # Simulate playlist initially having songs
     mock_playlist_being_processed.songs = [existing_song1, existing_song2]
 
     mocker.patch(
@@ -183,7 +169,6 @@ async def test_process_empty_song_list_clears_playlist(db_session: AsyncSession,
     )
     mocker.patch.object(db_session, 'refresh', AsyncMock())
 
-    # Backend sends an empty song list
     notification_data = {
         "playlist_id": playlist_id_from_backend,
         "title": playlist_title,

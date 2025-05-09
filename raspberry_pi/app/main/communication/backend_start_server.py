@@ -9,7 +9,7 @@ class Server(uvicorn.Server):
         pass
 
 
-def create_uvicorn_server() -> Server:
+def create_uvicorn_server(app) -> Server:
     """
     Create and configure the FastAPI application and the custom Uvicorn server.
 
@@ -22,7 +22,6 @@ def create_uvicorn_server() -> Server:
         An instance of the custom `Server` class wrapping the configured app.
     """
 
-    app = FastAPI(title="Raspberry Pi Backend Listener")
 
     app.include_router(
         backend_api_router,

@@ -1,6 +1,3 @@
-# tests/conftest.py
-"""Configuration and fixtures for pytest."""
-
 import pytest
 import asyncio
 import shutil
@@ -11,21 +8,19 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from typing import AsyncGenerator
 
-# Add project root to sys.path for imports
 proj_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if proj_root not in sys.path:
     sys.path.insert(0, proj_root)
 
-# Import Base and all models for table creation
 from main.models.Base import Base
 from main.models import StateFile
 import main.models.Playlist
 import main.models.Song
-# ... import all other models ...
 
 # Import modules to be patched
 import main.database.database as app_db_module
 import main.core_logic.song_service as app_song_service
+from contextlib import asynccontextmanager
 
 # --- Test Database Configuration ---
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
@@ -81,18 +76,25 @@ async def db_session(db_engine) -> AsyncGenerator[AsyncSession, None]:
         )
         async with async_session_factory() as session:
             yield session
-            await session.rollback() # Ensure rollback after test yield
+            await session.rollback() 
 
-        if connection.in_transaction(): # Ensure outer transaction is rolled back
+        if connection.in_transaction(): 
             await connection.rollback()
 
 
 @pytest.fixture(autouse=True)
 def override_get_session(monkeypatch, db_session: AsyncSession):
-    """Auto-override the app's `get_session` dependency with the test session."""
-    async def _mock_get_session() -> AsyncGenerator[AsyncSession, None]:
-        yield db_session
-    monkeypatch.setattr(app_db_module, "get_session", _mock_get_session)
+    print("DEBUG_CONFTEST: override_get_session called") 
+
+    @asynccontextmanager
+    async def _mock_get_session_ctx() -> AsyncGenerator[AsyncSession, None]:
+        print(f"DEBUG_CONFTEST: _mock_get_session_ctx CALLED. Yielding db_session type: {type(db_session)}") 
+        try:
+            yield db_session
+        finally:
+            print("DEBUG_CONFTEST: _mock_get_session_ctx FINISHING")
+    
+    monkeypatch.setattr(app_db_module, "get_session", _mock_get_session_ctx)
 
 
 @pytest.fixture(autouse=True)

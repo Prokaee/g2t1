@@ -1,5 +1,3 @@
-# backend_fetch.py
-
 import os
 import httpx
 import asyncio
@@ -9,16 +7,20 @@ from main.database.database_helpers import get_webapp_port_generated_id
 from main.logger import setup_logger
 from sqlalchemy.future import select
 from main.models.Song import Song 
-from typing import Tuple
+from typing import Tuple, Optional
 from main.logger import setup_logger
 
-logger = setup_logger()
+
+logger = setup_logger(__name__)
 
 SONG_DIRECTORY = "main/songs"
 
-async def build_base_url(session: AsyncSession) -> str:
-    webapp_address , webapp_port, generated_id= await get_webapp_port_generated_id(session)
-    return f"{webapp_address}:{webapp_port}/device/raspberry-pi", generated_id
+async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional[str]]:
+    webapp_address, webapp_port, generated_id = await get_webapp_port_generated_id(session)
+    if not webapp_address or not webapp_port:
+        return None, generated_id
+    base_url_with_protocol = f"http://{webapp_address}:{webapp_port}/device/raspberry-pi"
+    return base_url_with_protocol, generated_id
 
 
 async def fetch_json(endpoint: str) -> dict:
@@ -34,14 +36,13 @@ async def download_song_bytes(url: str) -> Tuple[bytes, str]:
     """
     async with httpx.AsyncClient(timeout=60.0) as client: # Timeout für Downloads auf 60 idk vllt höher
         r = await client.get(url)
-        r.raise_for_status() # Löst Fehler aus für 4xx/5xx Status Codes
+        r.raise_for_status() 
 
 
         cd = r.headers.get("Content-Disposition", "")
         if "filename=" not in cd:
             logger.warning(f"Content-Disposition Header missing or 'filename=' not found for URL: {url}")
-            filename = f"unknown_song_{url.split('/')[-1]}.mp3" # Beispielhafter Default
-            # raise HTTPException(500, "Filename missing in Content-Disposition") # Alternative
+            filename = f"unknown_song_{url.split('/')[-1]}.mp3" 
         else:
             filename = cd.split("filename=")[1].strip('"')
         

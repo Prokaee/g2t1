@@ -2,7 +2,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.models import StateFile, Song, SensorStation
 from typing import Any, Optional, Tuple
+from main.logger import setup_logger
 
+logger = setup_logger(__name__)
 
 
 async def get_statefile(session: AsyncSession) -> StateFile | None:
@@ -32,41 +34,44 @@ async def get_statefile_field(session: AsyncSession, field: str) -> Any:
     statefile = await get_statefile(session)
     return getattr(statefile, field) if statefile else None
 
-#get url and port of the webapp
-async def get_webapp_port_generated_id(session: AsyncSession) -> str:
-    """
-    Retrieves the webapp URL and port from the StateFile.
-
-    Args:
-        session (AsyncSession): Active session.
-
-    Returns:
-        str, str | None: The webapp URL and port or None.
-    """
+async def get_webapp_port_generated_id(session: AsyncSession):
+    logger.debug("Attempting to get StateFile in get_webapp_port_generated_id")
     statefile = await get_statefile(session)
     if not statefile:
+        logger.warning("StateFile not found in get_webapp_port_generated_id! Returning Nones.")
         return None, None, None
+    logger.debug(f"StateFile found: addr={statefile.web_server_address}, port={statefile.web_server_port}, id={statefile.webapp_assigned_device_id}")
     return statefile.web_server_address, statefile.web_server_port, statefile.webapp_assigned_device_id
 
 
 async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> bool:
     """
-    Sets a field in the StateFile.
+    Sets a field in the StateFile. Does NOT commit the session.
 
     Args:
-        session (AsyncSession): Active session.
-        field (str): Field name.
-        value (Any): New value.
+        session: Active database session.
+        field: Field name.
+        value: New value.
 
     Returns:
-        bool: Success state.
+        True if successful in setting attribute, False if StateFile not found or field is invalid.
     """
     statefile = await get_statefile(session)
     if not statefile:
+        logger.warning(f"set_statefile_field: StateFile not found, cannot set field '{field}'.")
         return False
-    setattr(statefile, field, value)
-    await session.commit()
-    return True
+    
+    if not hasattr(statefile, field):
+        logger.error(f"set_statefile_field: Field '{field}' does not exist on StateFile model.")
+        return False 
+
+    try:
+        setattr(statefile, field, value)
+        logger.debug(f"set_statefile_field: Staged update for field '{field}' to '{value}'.")
+        return True
+    except Exception as e: # Fange andere mögliche Fehler bei setattr ab
+        logger.error(f"set_statefile_field: Error setting field '{field}' to '{value}': {e}", exc_info=True)
+        return False
 
 
 async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
@@ -87,7 +92,7 @@ async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
         return None
 
     result = await session.execute(
-        select(Song.playlist_position).where(Song.song_id == current_song_id)
+        select(Song.song_id).where(Song.song_id == current_song_id)
     )
     current_position = result.scalar_one_or_none()
     if current_position is None:
@@ -95,8 +100,8 @@ async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
 
     result = await session.execute(
         select(Song)
-        .where(Song.playlist_id == current_playlist_id, Song.playlist_position > current_position)
-        .order_by(Song.playlist_position)
+        .where(Song.playlist_id == current_playlist_id, Song.song_id > current_position)
+        .order_by(Song.song_id)
         .limit(1)
     )
     next_song = result.scalar_one_or_none()
@@ -105,7 +110,7 @@ async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
         result = await session.execute(
             select(Song)
             .where(Song.playlist_id == current_playlist_id)
-            .order_by(Song.playlist_position)
+            .order_by(Song.song_id)
             .limit(1)
         )
         next_song = result.scalar_one_or_none()
