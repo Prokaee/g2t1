@@ -34,10 +34,10 @@ unsigned long lastDebounceTime[5] = {0, 0, 0, 0, 0};
 unsigned long lastMotionUpdate = 0;
 unsigned long sensorTimeoutTimer = 0; // Sensor timeout for eco mode
 bool isMotionTimout = false; // Flag for motion timeout
-bool isEcoMode = false; // Flag for Eco Mode
-bool isNightMode = false; // Flag for Night Mode
-bool isNightTime = false; // Flag for Night Time
-bool isPlaylistActive = false; // Flag for Playlist Active
+//bool isEcoMode = false; // Flag for Eco Mode
+//bool isNightMode = false; // Flag for Night Mode
+//bool isNightTime = false; // Flag for Night Time
+//bool isPlaylistActive = false; // Flag for Playlist Active
 unsigned int infoButtonCounter = 0; // Button state for the info button regarding the display
 unsigned int scrollingTimer = 0;
 int scrollPos = 0; // Scrolling position for the display
@@ -139,6 +139,8 @@ void loop() {
     // A central device is connected
     Serial.print("Connected to central: ");
     Serial.println(central.address());
+    
+    initialize_char_values(); // Initialize characteristic values
 
     lcd.clear();
     lcd.setCursor(0, 0);
@@ -162,7 +164,7 @@ void loop() {
       // Button handling with edge detection
       checkButtons();
 
-      if(isEcoMode) {
+      if(ecoModeStatusChar.value()) {
         handleSensor(); // Handle the motion sensor in eco mode
       }
 
@@ -189,13 +191,13 @@ void checkForWrites() {
     
     handleMediaControl(); // Handle the media control command
   }
-
+  /*
   // Check if the night mode status characteristic has been written to
   if (nightModeStatusChar.written()) {
     // Read the value of the night mode status characteristic
     Serial.print("Night Mode Status written: ");
     Serial.println(nightModeStatusChar.value()[0], HEX);   
-    isNightMode = nightModeStatusChar.value()[0]; // Update the night mode status
+    nightModeStatusChar.value() = nightModeStatusChar.value()[0]; // Update the night mode status
   }
 
   if (nightModeIsNighttimeChar.written()) {
@@ -218,6 +220,7 @@ void checkForWrites() {
     Serial.println(isPlaylistActiveChar.value()[0], HEX);   
     isPlaylistActive = isPlaylistActiveChar.value()[0]; // Update the playlist active status
   }
+    */
 }
 
 void checkButtons() {
@@ -251,7 +254,7 @@ void checkButtons() {
 void handleButtonAction(int buttonIndex) {
   switch (buttonIndex) {
     case PLAY:
-    if(isNightMode && isNightTime) {
+    if(nightModeStartChar.value() && nightModeIsNighttimeChar.value()) {
       setDisplayState(PLAY_DURING_NIGHT_MODE); // Set display state to PLAY_DURING_NIGHT_MODE
       Serial.println("Night Mode is active, cannot play music.");
      }
@@ -280,12 +283,14 @@ void handleButtonAction(int buttonIndex) {
       lcd.clear(); // Clear the LCD display
       break;
     }
-    case NIGHT_MODE_BUTTON:
-      isNightMode = !isNightMode; // Toggle night mode
+    case NIGHT_MODE_BUTTON: {
+      uint8_t isNightMode = nightModeStartChar.value(); 
+      isNightMode = !isNightMode; // Toggle night mode status
       nightModeStatusChar.setValue((uint8_t *) &isNightMode, sizeof(isNightMode)); // Update the characteristic value    
       setDisplayState(NIGHT_MODE); // Set display state to NIGHT_MODE
       lcd.clear(); // Clear the LCD display
       break;
+    }
     case CHANGE_DISPLAY:
       handleDisplayButton(); // Handle the display button action
       break;
@@ -401,7 +406,7 @@ void updateDisplay() {
     case NIGHT_MODE:
       lcd.setCursor(0, 0);
       lcd.print("Night Mode: ");
-      isNightMode ? lcd.print("ON  ") : lcd.print("OFF ");
+      nightModeStartChar.value() ? lcd.print("ON  ") : lcd.print("OFF ");
       printNightmodeTimeOnLCD(0, 1); // Display the night mode time on the second row
       break;
 
@@ -428,7 +433,7 @@ void updateDisplay() {
     case STATUS_ECO_MODE:
       lcd.setCursor(0, 0);
       lcd.print("Eco Mode: ");
-      isEcoMode ? lcd.print("ON ") : lcd.print("OFF");
+      ecoModeStatusChar.value()[0] ? lcd.print("ON ") : lcd.print("OFF");
       lcd.print(padding); // Clear the rest of the line
       lcd.setCursor(0, 1);
       lcd.print("Timeout:");
@@ -486,7 +491,7 @@ void handleDisplayButton() {
   lcd.clear(); // Clear the LCD display
   Serial.print("Info Button pressed, counter: ");
   Serial.println(infoButtonCounter);
-  if(isPlaylistActive) {
+  if(isPlaylistActiveChar.value()) {
     switch(infoButtonCounter) {
       case 1:
         setDisplayState(NEXT_TRACK_TITLE); // Set display state to PLAYLIST_NAME
