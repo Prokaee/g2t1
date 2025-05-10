@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from main.models import StateFile, Song, SensorStation
 from typing import Any, Optional, Tuple
 from main.logger import setup_logger
+from main.models import Cluster
 
 logger = setup_logger(__name__)
 
@@ -19,6 +20,35 @@ async def get_statefile(session: AsyncSession) -> StateFile | None:
     """
     return await session.get(StateFile, 1)
 
+async def get_cluster_playlist_id(session: AsyncSession, playlist_number: int) -> Optional[int]:
+    """
+    Retrieves playlist1_id or playlist2_id from the device's assigned cluster.
+    Args:
+        session: The SQLAlchemy async session.
+        playlist_number: 1 for default (playlist1), 2 for alternative (playlist2).
+    Returns:
+        The ID of the specified playlist from the cluster, or None if not found.
+    """
+    logger.debug(f"Attempting to get cluster's playlist ID for number: {playlist_number}")
+    state = await get_statefile(session)
+    if not state or state.cluster_id is None:
+        logger.warning("No StateFile or cluster_id found to retrieve cluster playlists.")
+        return None
+
+    cluster = await session.get(Cluster, state.cluster_id)
+    if not cluster:
+        logger.warning(f"Cluster with ID {state.cluster_id} not found.")
+        return None
+
+    if playlist_number == 1:
+        logger.debug(f"Returning cluster.playlist1_id: {cluster.playlist1_id}")
+        return cluster.playlist1_id # Annahme: Cluster-Modell hat playlist1_id
+    elif playlist_number == 2:
+        logger.debug(f"Returning cluster.playlist2_id: {cluster.playlist2_id}")
+        return cluster.playlist2_id # Annahme: Cluster-Modell hat playlist2_id
+    else:
+        logger.error(f"Invalid playlist_number {playlist_number} requested from cluster.")
+        return None
 
 async def get_statefile_field(session: AsyncSession, field: str) -> Any:
     """
