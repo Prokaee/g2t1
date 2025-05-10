@@ -3,7 +3,7 @@ import asyncio
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_connection_manager import initiate_ble_connection
 
-logger = setup_logger(__name__, level="DEBUG")
+logger = setup_logger(__name__, level="INFO")
 
 
 async def scan_for_devices():
@@ -21,7 +21,8 @@ async def scan_for_devices():
         try:
             logger.info("Scanning for Bluetooth devices...")
             async with bleak.BleakScanner() as scanner:
-                await asyncio.sleep(10)
+                # TDOD: Set scan timout to 10 seconds
+                await asyncio.sleep(3)
                 await scanner.stop()
             
             devices = scanner.discovered_devices
