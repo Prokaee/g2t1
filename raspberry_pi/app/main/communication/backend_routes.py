@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from main.database.database import get_session
 from main.logger import setup_logger
 
-from main.communication.schemas import ClusterDTO, PlaylistNotificationDTO, RoomDTO
+from main.communication.schemas import ClusterDTO, RoomDTO
 from main.communication.backend_http_client import (
     fetch_cluster,
     fetch_rooms,
