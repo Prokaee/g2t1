@@ -33,7 +33,7 @@ async def register(session: AsyncSession) -> httpx.Response | None:
         logger.error("Missing config values for registration!")
         raise ValueError("Missing configuration for backend registration.")
 
-    url = f"{BASE_URL}:{PORT}/device/raspberry-pi/{RASPBERRY_ID}/register"
+    url = f"http://{BASE_URL}:{PORT}/device/raspberry-pi/{RASPBERRY_ID}/register"
     logger.debug(f"Registering at {url}")
 
     max_attempts = 100

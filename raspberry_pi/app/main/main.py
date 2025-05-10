@@ -7,6 +7,7 @@ from main.database.database import get_session
 from main.logger import setup_logger
 from fastapi import FastAPI
 from main.communication.backend_start_server import create_uvicorn_server
+from main.core_logic.sync_service import SyncService
 
 
 shutdown_event = asyncio.Event()
@@ -28,7 +29,6 @@ async def setup():
     app_server = create_uvicorn_server(app)
 
     try:
-
         rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
         background_tasks.append(rest_task)
 
@@ -45,6 +45,12 @@ async def setup():
     except Exception as e:
         logger.critical(f"Unexpected setup error: {e}", exc_info=True)
         shutdown_event.set()
+    
+    try:
+        await run_with_session(SyncService.perform_initial_synchronization)
+        logger.info("Initial synchronization completed successfully.")
+    except Exception as e:
+        logger.error(f"Initial synchronization failed: {e}", exc_info=True)
 
 # -------------------------------------------
 # Main loop

@@ -14,5 +14,3 @@ class Song(Base):
     playlist_id = Column(Integer, ForeignKey("playlist.id"))
     playlists = relationship("Playlist", secondary="playlist_songs", back_populates="songs")
 
-    def __repr__(self):
-        return f"<Song(id={self.song_id}, name='{self.song_name}', playlist_id={self.playlist_id})>"

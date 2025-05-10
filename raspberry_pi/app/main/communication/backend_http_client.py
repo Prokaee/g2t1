@@ -1,7 +1,6 @@
-import os
+
 import httpx
-import asyncio
-from fastapi import HTTPException
+from main.communication.schemas import RoomDTO, PlaylistDTO, ClusterDTO, RaspberryPiDTO
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.database.database_helpers import get_webapp_port_generated_id
 from main.logger import setup_logger
@@ -13,7 +12,6 @@ from main.logger import setup_logger
 
 logger = setup_logger(__name__)
 
-SONG_DIRECTORY = "main/songs"
 
 async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional[str]]:
     webapp_address, webapp_port, generated_id = await get_webapp_port_generated_id(session)
@@ -49,26 +47,31 @@ async def download_song_bytes(url: str) -> Tuple[bytes, str]:
         return r.content, filename
 
 
-async def fetch_raspberry_pi_details(session: AsyncSession) -> dict:
+async def fetch_raspberry_pi_details(session: AsyncSession) -> RaspberryPiDTO:
     base_url, raspberry_id = await build_base_url(session)
-    return await fetch_json(f"{base_url}/{raspberry_id}")
+    raw_raspberry_pi = await fetch_json(f"{base_url}/{raspberry_id}")
+    return RaspberryPiDTO.parse_obj(raw_raspberry_pi)
 
 
-async def fetch_cluster(session: AsyncSession) -> dict:
+async def fetch_cluster(session: AsyncSession) -> ClusterDTO:
     base_url, raspberry_id = await build_base_url(session)
-    return await fetch_json(f"{base_url}/{raspberry_id}/cluster")
+    raw_cluster = await fetch_json(f"{base_url}/{raspberry_id}/cluster")
+    return ClusterDTO.parse_obj(raw_cluster)
 
 
-async def fetch_playlist1(session: AsyncSession) -> dict:
+async def fetch_playlist1(session: AsyncSession) -> PlaylistDTO:
     base_url, raspberry_id = await build_base_url(session)
-    return await fetch_json(f"{base_url}/{raspberry_id}/playlist1")
+    raw_playlist = await fetch_json(f"{base_url}/{raspberry_id}/playlist1")
+    return PlaylistDTO.parse_obj(raw_playlist)
 
 
-async def fetch_playlist2(session: AsyncSession) -> dict:
+async def fetch_playlist2(session: AsyncSession) -> PlaylistDTO:
     base_url, raspberry_id = await build_base_url(session)
-    return await fetch_json(f"{base_url}/{raspberry_id}/playlist2")
+    raw_playlist = await fetch_json(f"{base_url}/{raspberry_id}/playlist2")
+    return PlaylistDTO.parse_obj(raw_playlist)
 
 
-async def fetch_rooms(session: AsyncSession) -> list:
+async def fetch_rooms(session: AsyncSession) -> list[RoomDTO]:
     base_url, raspberry_id = await build_base_url(session)
-    return await fetch_json(f"{base_url}/{raspberry_id}/rooms")
+    raw_list = await fetch_json(f"{base_url}/{raspberry_id}/rooms")
+    return [RoomDTO.parse_obj(item) for item in raw_list]

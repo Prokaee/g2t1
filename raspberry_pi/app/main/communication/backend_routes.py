@@ -1,168 +1,166 @@
 # main/communication/backend_routes.py
-"""
-Defines FastAPI routes for handling notifications and playback commands from the backend.
-"""
 
-import asyncio
-from fastapi import APIRouter, Request, Depends, BackgroundTasks # Request hier wieder für die Dummies
+from fastapi import APIRouter, Depends, BackgroundTasks
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from main.database.database import get_session
 from main.logger import setup_logger
 
-# Import HTTP client functions
+from main.communication.schemas import ClusterDTO, PlaylistNotificationDTO, RoomDTO
 from main.communication.backend_http_client import (
-    fetch_playlist1, fetch_playlist2, fetch_cluster, fetch_rooms # Behalte alle für Vollständigkeit
+    fetch_cluster,
+    fetch_rooms,
+    fetch_playlist1,
+    fetch_playlist2
 )
-# Import Services
+
+from main.core_logic.cluster_service import ClusterService
+from main.core_logic.room_service import RoomService
 from main.core_logic.playlist_service import PlaylistService
 from main.core_logic.playback_control_service import PlaybackControlService
 
-# Import Model for type hints and direct access if needed
-from main.models import StateFile
+from main.database.database_helpers import get_statefile_field
 
 logger = setup_logger(__name__)
-router = APIRouter()
 
 
-# --- Task for Playlist Data Processing ---
-async def task_fetch_and_process_playlist_data(session: AsyncSession, playlist_number: int, playlist_name_for_log: str):
-    """
-    Background task to fetch specific playlist data and process it.
-    Called by /notify/playlist1 and /notify/playlist2.
-    """
-    logger.info(f"BG TASK {playlist_name_for_log}: START - Fetching and processing playlist data.")
+notify_router = APIRouter(prefix="/notify", tags=["notify"])
+playback_router = APIRouter(prefix="/playback", tags=["playback"])
+
+
+async def _task_cluster(session: AsyncSession):
+    log_name = "NotifyCluster"
+    logger.info(f"BG TASK {log_name}: START")
     try:
-        # Optional: Check StateFile for debugging
-        statefile_in_task = await session.get(StateFile, 1)
-        if statefile_in_task:
-            logger.debug(f"BG TASK {playlist_name_for_log}: StateFile in task session - addr={statefile_in_task.web_server_address}, port={statefile_in_task.web_server_port}, id={statefile_in_task.webapp_assigned_device_id}")
-        else:
-            logger.error(f"BG TASK {playlist_name_for_log}: StateFile NOT FOUND in task session! This might cause issues in sub-functions.")
-            return 
-
-        playlist_data = None
-        if playlist_number == 1: # Corresponds to Cluster's Playlist 1 (Default)
-            logger.info(f"BG TASK {playlist_name_for_log}: Calling fetch_playlist1.")
-            playlist_data = await fetch_playlist1(session)
-        elif playlist_number == 2: # Corresponds to Cluster's Playlist 2 (Alternative)
-            logger.info(f"BG TASK {playlist_name_for_log}: Calling fetch_playlist2.")
-            playlist_data = await fetch_playlist2(session)
-        else:
-            logger.error(f"BG TASK {playlist_name_for_log}: Unknown playlist number: {playlist_number}.")
+        raw = await fetch_cluster(session)
+        if not raw:
+            logger.warning(f"BG TASK {log_name}: Empty response from backend")
             return
-
-        if playlist_data:
-            logger.info(f"BG TASK {playlist_name_for_log}: Data received from backend, type: {type(playlist_data)}. Processing with PlaylistService.")
-            async with session.begin():
-                await PlaylistService.process_playlist_update_from_backend(session, playlist_data)
-            logger.info(f"BG TASK {playlist_name_for_log}: PlaylistService processing complete and committed.")
-        else:
-            logger.warning(f"BG TASK {playlist_name_for_log}: No data returned from fetch_playlist function. Skipping processing.")
+        try:
+            dto = ClusterDTO.parse_obj(raw)
+        except ValidationError as e:
+            logger.error(f"BG TASK {log_name}: DTO validation error: {e}")
+            return
+        async with session.begin():
+            cluster = await ClusterService.process_cluster_update(session, dto)
+            if cluster:
+                logger.info(f"BG TASK {log_name}: Cluster {cluster.id} processed")
+            else:
+                logger.warning(f"BG TASK {log_name}: Processing returned no object")
     except Exception as e:
-        logger.error(f"BG TASK {playlist_name_for_log}: Unhandled EXCEPTION: {e}", exc_info=True)
+        logger.error(f"BG TASK {log_name}: Unhandled exception: {e}", exc_info=True)
     finally:
-        logger.info(f"BG TASK {playlist_name_for_log}: FINISHED.")
+        logger.info(f"BG TASK {log_name}: FINISHED")
 
+async def _task_rooms(session: AsyncSession):
+    log_name = "NotifyRooms"
+    logger.info(f"BG TASK {log_name}: START")
+    try:
+        cluster_id = await get_statefile_field(session, "cluster_id")
+        if cluster_id is None:
+            logger.error(f"BG TASK {log_name}: No cluster_id in StateFile")
+            return
+        raw_list = await fetch_rooms(session)
+        if not raw_list:
+            logger.warning(f"BG TASK {log_name}: Empty room list")
+            return
+        dtos: list[RoomDTO] = []
+        for raw in raw_list:
+            try:
+                dtos.append(RoomDTO.parse_obj(raw))
+            except ValidationError as e:
+                logger.warning(f"BG TASK {log_name}: Skipping invalid RoomDTO: {e}")
+        async with session.begin():
+            success = await RoomService.process_rooms_update_for_cluster(session, cluster_id, dtos)
+            if success:
+                logger.info(f"BG TASK {log_name}: Processed {len(dtos)} rooms")
+            else:
+                logger.warning(f"BG TASK {log_name}: Room processing reported failure")
+    except Exception as e:
+        logger.error(f"BG TASK {log_name}: Unhandled exception: {e}", exc_info=True)
+    finally:
+        logger.info(f"BG TASK {log_name}: FINISHED")
 
-# --- Generic Task Wrapper for Playback Actions ---
-async def _execute_playback_action(action_func, session: AsyncSession, action_name: str):
-    """Wrapper to execute a playback service method, managing transaction and logging."""
-    logger.info(f"Playback Action Task '{action_name}': START")
+async def _task_playlist(
+    session: AsyncSession,
+    playlist_number: int,
+    task_name: str
+):
+    logger.info(f"BG TASK {task_name}: START")
+    try:
+        raw = await (fetch_playlist1(session) if playlist_number == 1 else fetch_playlist2(session))
+        if not raw:
+            logger.warning(f"BG TASK {task_name}: Empty playlist data")
+            return
+        try:
+            dto = PlaylistNotificationDTO.parse_obj(raw)
+        except ValidationError as e:
+            logger.error(f"BG TASK {task_name}: Playlist DTO validation error: {e}")
+            return
+        async with session.begin():
+            playlist = await PlaylistService.process_playlist_update_from_backend(session, dto)
+            logger.info(f"BG TASK {task_name}: Playlist {playlist.id} processed")
+    except Exception as e:
+        logger.error(f"BG TASK {task_name}: Unhandled exception: {e}", exc_info=True)
+    finally:
+        logger.info(f"BG TASK {task_name}: FINISHED")
+
+async def _exec_playback(
+    action_func,
+    session: AsyncSession,
+    action_name: str
+):
+    logger.info(f"Playback Task {action_name}: START")
     try:
         async with session.begin():
-            success = await action_func(session) 
+            success = await action_func(session)
             if success:
-                logger.info(f"Playback Action Task '{action_name}': Service method executed successfully (state updated).")
+                logger.info(f"Playback Task {action_name}: Success")
             else:
-                logger.warning(f"Playback Action Task '{action_name}': Service method indicated no state change or failure.")
+                logger.warning(f"Playback Task {action_name}: No state change")
     except Exception as e:
-        logger.error(f"Playback Action Task '{action_name}': EXCEPTION: {e}", exc_info=True)
+        logger.error(f"Playback Task {action_name}: Exception: {e}", exc_info=True)
     finally:
-        logger.info(f"Playback Action Task '{action_name}': FINISHED")
+        logger.info(f"Playback Task {action_name}: FINISHED")
 
-
-# --- Notification Routes (Prefix: /notify) ---
-@router.post("/playlist1") 
-async def notify_playlist1_update( 
-    background_tasks: BackgroundTasks,
-    session: AsyncSession = Depends(get_session)
-):
-    """Handle notification for Cluster's default Playlist (Playlist 1) update."""
-    logger.info("Received /notify/playlist1 (Cluster's Playlist 1) notification.")
-    background_tasks.add_task(task_fetch_and_process_playlist_data, session, 1, "NotifyPlaylist1")
-    return {"status": "Playlist1 (default) notification received, processing initiated."}
-
-@router.post("/playlist2")
-async def notify_playlist2_update( 
-    background_tasks: BackgroundTasks,
-    session: AsyncSession = Depends(get_session)
-):
-    """Handle notification for Cluster's alternative Playlist (Playlist 2) update."""
-    logger.info("Received /notify/playlist2 (Cluster's Playlist 2) notification.")
-    background_tasks.add_task(task_fetch_and_process_playlist_data, session, 2, "NotifyPlaylist2")
-    return {"status": "Playlist2 (alternative) notification received, processing initiated."}
-
-
-
-
-
-# --- Playback Control Routes (Prefix: /playback) ---
-@router.post("/start-default") # NEUER Endpunkt
-async def playback_start_default_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
-    """Handle command to start playback of the cluster's default playlist."""
-    logger.info("Received /playback/start-default command.")
-    background_tasks.add_task(_execute_playback_action, PlaybackControlService.start_default_playlist, session, "start_default_playlist")
-    return {"status": "Start default playlist command received."}
-
-@router.post("/start-alternative") # NEUER Endpunkt
-async def playback_start_alternative_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
-    """Handle command to start playback of the cluster's alternative playlist."""
-    logger.info("Received /playback/start-alternative command.")
-    background_tasks.add_task(_execute_playback_action, PlaybackControlService.start_alternative_playlist, session, "start_alternative_playlist")
-    return {"status": "Start alternative playlist command received."}
-
-@router.post("/stop") # Bleibt, verwendet jetzt _execute_playback_action
-async def playback_stop_route( # Name beibehalten wie in deinem ursprünglichen Code
-    background_tasks: BackgroundTasks, 
-    session: AsyncSession = Depends(get_session)
-):
-    """Handle command to stop playback."""
-    logger.info("Received /playback/stop command.")
-    background_tasks.add_task(_execute_playback_action, PlaybackControlService.stop_playback, session, "stop_playback")
-    return {"status": "Playback stop command received."}
-
-@router.post("/skip") # Bleibt, verwendet jetzt _execute_playback_action
-async def playback_skip_route( # Name beibehalten wie in deinem ursprünglichen Code
-    background_tasks: BackgroundTasks, 
-    session: AsyncSession = Depends(get_session)
-):
-    """Handle command to skip to the next song."""
-    logger.info("Received /playback/skip command.")
-    background_tasks.add_task(_execute_playback_action, PlaybackControlService.skip_song, session, "skip_song")
-    return {"status": "Playback skip command received."}
-
-
-# --- Dummy-Funktion und unveränderte /notify/cluster, /notify/rooms ---
-async def dummy(data: dict, name: str): # Behalte `data` hier für diese Dummies
-    """Placeholder async function for logging received data (used by unmodified routes)."""
-    try:
-        await asyncio.sleep(0.5)
-        logger.info(f"[{name}] Dummy task processed data: {data}")
-    except Exception as e:
-        logger.error(f"Error in dummy task '{name}': {e}")
-
-@router.post("/cluster") # Unverändert, erwartet JSON Body und verwendet alte dummy Funktion
-async def notify_cluster(request: Request): # Behält request: Request
-    """Handle notification for cluster updates (currently uses dummy task)."""
-    logger.info("Received /notify/cluster notification.")
-    data = await request.json() # Erwartet hier weiterhin einen Body
-    asyncio.create_task(dummy(data, "notify_cluster_dummy"))
+@notify_router.post("/cluster", status_code=202)
+async def notify_cluster_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_task_cluster, session)
     return {"status": "Cluster update notification received"}
 
-@router.post("/rooms") # Unverändert, erwartet JSON Body und verwendet alte dummy Funktion
-async def notify_rooms(request: Request): # Behält request: Request
-    """Handle notification for room updates (currently uses dummy task)."""
-    logger.info("Received /notify/rooms notification.")
-    data = await request.json() # Erwartet hier weiterhin einen Body
-    asyncio.create_task(dummy(data, "notify_rooms_dummy"))
+@notify_router.post("/rooms", status_code=202)
+async def notify_rooms_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_task_rooms, session)
     return {"status": "Room update notification received"}
+
+@notify_router.post("/playlist1", status_code=202)
+async def notify_playlist1_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_task_playlist, session, 1, "NotifyPlaylist1")
+    return {"status": "Playlist1 update notification received"}
+
+@notify_router.post("/playlist2", status_code=202)
+async def notify_playlist2_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_task_playlist, session, 2, "NotifyPlaylist2")
+    return {"status": "Playlist2 update notification received"}
+
+# --- Playback Control Routes unter /playback ---
+@playback_router.post("/start-default", status_code=202)
+async def playback_start_default_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_exec_playback, PlaybackControlService.start_default_playlist, session, "start_default")
+    return {"status": "Start default command received"}
+
+@playback_router.post("/start-alternative", status_code=202)
+async def playback_start_alternative_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_exec_playback, PlaybackControlService.start_alternative_playlist, session, "start_alternative")
+    return {"status": "Start alternative command received"}
+
+@playback_router.post("/stop", status_code=202)
+async def playback_stop_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_exec_playback, PlaybackControlService.stop_playback, session, "stop_playback")
+    return {"status": "Stop command received"}
+
+@playback_router.post("/skip", status_code=202)
+async def playback_skip_route(background_tasks: BackgroundTasks, session: AsyncSession = Depends(get_session)):
+    background_tasks.add_task(_exec_playback, PlaybackControlService.skip_song, session, "skip_song")
+    return {"status": "Skip command received"}
