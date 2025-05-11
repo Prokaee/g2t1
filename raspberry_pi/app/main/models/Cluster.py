@@ -13,4 +13,5 @@ class Cluster(Base):
     playlist1 = relationship("Playlist", foreign_keys=[playlist1_id])
     playlist2 = relationship("Playlist", foreign_keys=[playlist2_id])
 
+    
     rooms = relationship("Room", back_populates="cluster")
