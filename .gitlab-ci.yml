@@ -1,10 +1,12 @@
 stages:
+  - test
   - analyze
 
 # global pipeline configuration
 workflow:
   rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"' # rule to always run the pipeline on main branch
+    - if: '$CI_COMMIT_BRANCH == "main"' # rule to always run the pipeline on main branch
+    - if: '$CI_COMMIT_BRANCH == "dependency-updates-and-react-integration"'
     - if: '$CI_MERGE_REQUEST_ID' # rule to run pipeline on merge requests (or at least parts of it)
     - when: never # don't run pipeline on other branches/in other cases
 
@@ -17,41 +19,39 @@ workflow:
     - cp settings.xml ~/.m2/settings.xml
 
 # Spring Boot Backend Unit Tests
-#backend-unit-tests:
-#  stage: test
-#  image: alpine:3.21
-#  extends: .before_script_template
-#  script:
-#    - echo "Running unit tests ..."
+backend-unit-tests:
+  stage: test
+  image: alpine:3.21
+  extends: .before_script_template
+  script:
+    - echo "Running unit tests ..."
     # to also generate Jacoco report (see pom.xml)
-    #    - cd webapp/
-    #    - mvn clean verify -Dskip.frontend=true
+    - cd webapp
+    - mvn clean verify -Dskip.frontend=true
     # for sonar-scanner in next stage
-    #    - mvn dependency:copy-dependencies
-    #    - cd ..
-    #  artifacts:
-    #   paths:
+    - mvn dependency:copy-dependencies
+  artifacts:
+    paths:
       # for sonar-scanner in next stage
-      #     - webapp/target
-      #  rules:
-      #    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
-      #   - if: '$CI_MERGE_REQUEST_ID'
+      - webapp/target
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_ID'
     
 # SonarQube Analysis for Frontend and Backend
 sonarqube-analysis:
   stage: analyze
-  image: eclipse-temurin:21-alpine
+  image: sonarsource/sonar-scanner-cli:latest
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/code/.sonar"
     GIT_DEPTH: "0"
   script:
-    - apk add --no-cache curl unzip
-    - curl -sSLo sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
-    - unzip sonar-scanner.zip
-    - export PATH="$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH"
+    # configuration in sonar-project.properties file
     - cd webapp
-    - sonar-scanner -Dsonar.login=$SONAR_TOKEN -X
+    - sonar-scanner -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName="${CI_PROJECT_NAME} ${GITLAB_USER_NAME}"
+  dependencies:
+    - backend-unit-tests
   rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-cube"'
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "webapp/sonar-cube"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
