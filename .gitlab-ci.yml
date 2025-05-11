@@ -35,7 +35,7 @@ backend-unit-tests:
       # for sonar-scanner in next stage
       - webapp/target
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-qube"'
     - if: '$CI_MERGE_REQUEST_ID'
     
 # SonarQube Analysis for Frontend and Backend
@@ -52,6 +52,6 @@ sonarqube-analysis:
   dependencies:
     - backend-unit-tests
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-qube"'
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
