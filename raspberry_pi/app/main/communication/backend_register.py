@@ -1,5 +1,3 @@
-
-
 import asyncio
 import httpx
 from main.database.database_helpers import get_webapp_port_generated_id
@@ -44,7 +42,7 @@ async def register(session: AsyncSession) -> httpx.Response | None:
     async with httpx.AsyncClient() as client:
         for attempt in range(1, max_attempts + 1):
             try:
-                response = await client.post(url)
+                response = await client.post(url, json={})
                 if response.status_code == 200:
                     logger.info(f"Successfully registered with backend on attempt {attempt}")
                     return response

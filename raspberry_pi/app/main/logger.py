@@ -19,7 +19,7 @@ def setup_logger(name: str = None, level=logging.INFO) -> logging.Logger:
     )
     logger = logging.getLogger(name)
     logger.setLevel(level)
-    logging.basicConfig(level=logging.WARNING)
+    logging.basicConfig(level=logging.INFO)
 
     if not logger.handlers:
         console_handler = logging.StreamHandler()
@@ -35,7 +35,6 @@ def setup_logger(name: str = None, level=logging.INFO) -> logging.Logger:
         )
         file_handler.setFormatter(formatter)
         logger.addHandler(file_handler)
-        logger.propagate = False
 
     return logger
 
