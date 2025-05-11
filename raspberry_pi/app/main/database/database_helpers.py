@@ -1,111 +1,60 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from main.models import StateFile, Song, SensorStation
 from typing import Any, Optional, Tuple
-from main.logger import setup_logger
 
-logger = setup_logger(__name__)
+from main.models import StateFile, Song, Cluster
 
-
-async def get_statefile(session: AsyncSession) -> StateFile | None:
-    """
-    Fetches the StateFile object with ID 1.
-
-    Args:
-        session (AsyncSession): Active database session.
-
-    Returns:
-        StateFile | None: The StateFile or None if not found.
-    """
+async def get_statefile(session: AsyncSession) -> Optional[StateFile]:
     return await session.get(StateFile, 1)
 
+async def get_cluster_playlist_id(session: AsyncSession, playlist_number: int) -> Optional[int]:
+    state = await get_statefile(session)
+    if not state or state.cluster_id is None:
+        return None
+
+    cluster = await session.get(Cluster, state.cluster_id)
+    if not cluster:
+        return None
+
+    if playlist_number == 1:
+        return cluster.playlist1_id
+    if playlist_number == 2:
+        return cluster.playlist2_id
+    return None
 
 async def get_statefile_field(session: AsyncSession, field: str) -> Any:
-    """
-    Retrieves a specific field from the StateFile.
-
-    Args:
-        session (AsyncSession): Active session.
-        field (str): Name of the field.
-
-    Returns:
-        Any: The value of the field or None.
-    """
     statefile = await get_statefile(session)
-    return getattr(statefile, field) if statefile else None
+    return getattr(statefile, field, None) if statefile else None
 
-async def get_webapp_port_generated_id(session: AsyncSession):
-    logger.debug("Attempting to get StateFile in get_webapp_port_generated_id")
-    statefile = await get_statefile(session)
-    if not statefile:
-        logger.warning("StateFile not found in get_webapp_port_generated_id! Returning Nones.")
+async def get_webapp_port_generated_id(session: AsyncSession) -> Tuple[Optional[str], Optional[int], Optional[int]]:
+    state = await get_statefile(session)
+    if not state:
         return None, None, None
-    logger.debug(f"StateFile found: addr={statefile.web_server_address}, port={statefile.web_server_port}, id={statefile.webapp_assigned_device_id}")
-    return statefile.web_server_address, statefile.web_server_port, statefile.webapp_assigned_device_id
-
+    return state.web_server_address, state.web_server_port, state.webapp_assigned_device_id
 
 async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> bool:
-    """
-    Sets a field in the StateFile. Does NOT commit the session.
-
-    Args:
-        session: Active database session.
-        field: Field name.
-        value: New value.
-
-    Returns:
-        True if successful in setting attribute, False if StateFile not found or field is invalid.
-    """
-    statefile = await get_statefile(session)
-    if not statefile:
-        logger.warning(f"set_statefile_field: StateFile not found, cannot set field '{field}'.")
+    state = await get_statefile(session)
+    if not state or not hasattr(state, field):
         return False
-    
-    if not hasattr(statefile, field):
-        logger.error(f"set_statefile_field: Field '{field}' does not exist on StateFile model.")
-        return False 
+    setattr(state, field, value)
+    return True
 
-    try:
-        setattr(statefile, field, value)
-        logger.debug(f"set_statefile_field: Staged update for field '{field}' to '{value}'.")
-        return True
-    except Exception as e: # Fange andere mögliche Fehler bei setattr ab
-        logger.error(f"set_statefile_field: Error setting field '{field}' to '{value}': {e}", exc_info=True)
-        return False
-
-
-async def get_next_song_in_playlist(session: AsyncSession) -> Song | None:
-    """
-    Returns the next song in the currently running playlist.
-    Also updates 'currently_running_song_id'.
-
-    Args:
-        session (AsyncSession): Active database session.
-
-    Returns:
-        Song | None: The next Song object or None.
-    """
+async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
     current_song_id = await get_statefile_field(session, 'currently_running_song_id')
     current_playlist_id = await get_statefile_field(session, 'currently_running_playlist_id')
-
     if not current_song_id or not current_playlist_id:
         return None
 
-    result = await session.execute(
-        select(Song.song_id).where(Song.song_id == current_song_id)
-    )
-    current_position = result.scalar_one_or_none()
-    if current_position is None:
-        return None
-
+    # find next song after current
     result = await session.execute(
         select(Song)
-        .where(Song.playlist_id == current_playlist_id, Song.song_id > current_position)
+        .where(Song.playlist_id == current_playlist_id, Song.song_id > current_song_id)
         .order_by(Song.song_id)
         .limit(1)
     )
     next_song = result.scalar_one_or_none()
 
+    # wrap to start if at end
     if not next_song:
         result = await session.execute(
             select(Song)

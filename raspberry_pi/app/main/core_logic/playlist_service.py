@@ -1,85 +1,74 @@
-# main/core_logic/playlist_service.py
-"""
-Provides services for managing playlist synchronization with the backend data.
-
-This module contains the core logic for processing playlist updates received
-from the backend, ensuring local playlists reflect the state communicated
-by the backend notifications.
-"""
-
-import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Dict, List, Optional
+from typing import List, Optional 
 from main.database.playlist_crud import PlaylistManager
 from main.core_logic.song_service import fetch_or_create_song
 from main.models import Playlist, Song
+from main.communication.schemas import PlaylistDTO 
 from main.logger import setup_logger
+from main.models.Playlist import playlist_songs
+from sqlalchemy import insert, delete
 
-logger = setup_logger(__name__) # Initialize logger for this module
+logger = setup_logger(__name__)
 
 class PlaylistService:
-    """Encapsulates logic for handling playlist operations and synchronization."""
+    """Handles business logic related to Playlists."""
 
     @staticmethod
     async def process_playlist_update_from_backend(
-        session: AsyncSession,
-        playlist_notification_data: Dict
-    ):
+        session: AsyncSession, 
+        playlist_dto: PlaylistDTO
+    ) -> Optional[Playlist]:
         """
-        Process a playlist update notification received from the backend.
+        Processes a validated PlaylistDTO to synchronize a local playlist.
 
-        This method synchronizes a single local playlist based on the data provided.
-        It uses a "Replace All" strategy for the playlist's song list:
-        1. Retrieves or creates the local Playlist object based on the ID.
-        2. Fetches or creates Song objects for all song IDs listed in the notification data.
-        3. Replaces the entire `songs` collection of the local Playlist object
-           with the list of fetched/created Song objects. SQLAlchemy handles
-           updating the underlying association table upon commit.
-
-        Important: This method stages changes in the session but does NOT commit them.
-        It should be called within an `async with session.begin():` block by the caller
-        to ensure atomic updates.
+        Uses the data from the provided `playlist_dto` to get or create a local
+        Playlist entity. Then, synchronizes its songs using the "Replace All"
+        strategy by calling `fetch_or_create_song` for each song item in the DTO.
+        All database changes are staged on the session; commit is handled by the caller.
 
         Args:
             session: The SQLAlchemy async session.
-            playlist_notification_data: A dictionary containing the playlist details
-                                        from the backend, including 'playlist_id'
-                                        and a list of 'songs' (each with 'song_id').
+            playlist_dto: A validated Pydantic PlaylistDTO object containing
+                        the playlist data from the backend.
 
-        Raises:
-            ValueError: If 'playlist_id' is missing in the notification data.
+        Returns:
+            The ORM Playlist object that was processed (created or updated),
+            or None if a critical error occurred (e.g., failed to get/create playlist).
         """
-        backend_playlist_id = playlist_notification_data.get("playlist_id")
-        if not backend_playlist_id:
-            logger.error("playlist_id missing from notification data.")
-            raise ValueError("playlist_id missing from notification data")
+        logger.info(f"PlaylistService: Processing update for Playlist ID: {playlist_dto.id}, Title: '{playlist_dto.title}'")
 
-        songs_data_from_backend = playlist_notification_data.get("songs", [])
+        if not playlist_dto:
+            logger.info("PlaylistService: No playlist DTO found.")
+            return None
 
         playlist_db_obj = await PlaylistManager.get_or_create(
             session,
-            playlist_id=backend_playlist_id,
-            defaults={"title": playlist_notification_data.get("title", f"Playlist {backend_playlist_id}")}
+            playlist_id=playlist_dto.id,
+            defaults={
+                "title": playlist_dto.title, 
+                "visibility": playlist_dto.visibility.value 
+            }
         )
+        
+        if not playlist_db_obj:
+            logger.error(f"PlaylistService: Failed to get or create playlist with ID {playlist_dto.id} via PlaylistManager.")
+            return None 
 
         new_song_list_for_this_playlist: List[Song] = []
-        if songs_data_from_backend:
-            logger.info(f"Processing {len(songs_data_from_backend)} song entries for Playlist {backend_playlist_id}...")
-            for song_data in songs_data_from_backend:
-                song_id = song_data.get("song_id")
-                if song_id is None:
-                    logger.warning(f"song_id missing in song data for Playlist {backend_playlist_id}: {song_data}")
-                    continue
-
+        if playlist_dto.songs:
+            logger.debug(f"PlaylistService: Processing {len(playlist_dto.songs)} song items for Playlist ID {playlist_dto.id}.")
+            for song_id in playlist_dto.songs:
                 song_object = await fetch_or_create_song(session, song_id)
-
                 if song_object:
                     new_song_list_for_this_playlist.append(song_object)
                 else:
-                    logger.warning(f"Could not fetch or create Song object for ID {song_id}. It will not be added to Playlist {backend_playlist_id}.")
+                    logger.warning(f"PlaylistService: Could not fetch/create Song ID {song_id} for Playlist {playlist_dto.id}.")
         else:
-            logger.info(f"No song entries in notification for Playlist {backend_playlist_id}. Playlist will be empty.")
+            logger.info(f"PlaylistService: PlaylistDTO for ID {playlist_dto.id} contains no songs.")
+        
+        song_ids = [song.song_id for song in new_song_list_for_this_playlist]
+        await PlaylistManager.replace_songs(session, playlist_db_obj.id, song_ids)
 
-        playlist_db_obj.songs = new_song_list_for_this_playlist
 
-        logger.info(f"Playlist {playlist_db_obj.id} (Title: '{playlist_db_obj.title}') updated with {len(new_song_list_for_this_playlist)} songs. Changes staged for commit.")
+        logger.info(f"Playlist ID {playlist_db_obj.id} songs updated with {len(new_song_list_for_this_playlist)} items. Changes staged.")
+        return playlist_db_obj
