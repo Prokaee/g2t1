@@ -5,7 +5,7 @@ stages:
 # global pipeline configuration
 workflow:
   rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-qube"' # rule to always run the pipeline on main branch
+    - if: '$CI_COMMIT_BRANCH == "main"' # rule to always run the pipeline on main branch
     - if: '$CI_COMMIT_BRANCH == "dependency-updates-and-react-integration"'
     - if: '$CI_MERGE_REQUEST_ID' # rule to run pipeline on merge requests (or at least parts of it)
     - when: never # don't run pipeline on other branches/in other cases
@@ -35,7 +35,7 @@ backend-unit-tests:
       # for sonar-scanner in next stage
       - webapp/target
   rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-qube"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_MERGE_REQUEST_ID'
     
 # SonarQube Analysis for Frontend and Backend
@@ -52,6 +52,6 @@ sonarqube-analysis:
   dependencies:
     - backend-unit-tests
   rules:
-    - if: '$CI_COMMIT_BRANCH == "webapp/sonar-qube"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
