@@ -35,7 +35,10 @@ class PlaylistService:
         """
         logger.info(f"PlaylistService: Processing update for Playlist ID: {playlist_dto.id}, Title: '{playlist_dto.title}'")
 
-        # get_or_create erwartet die ID und ein 'defaults'-Dictionary
+        if not playlist_dto:
+            logger.info("PlaylistService: No playlist DTO found.")
+            return None
+
         playlist_db_obj = await PlaylistManager.get_or_create(
             session,
             playlist_id=playlist_dto.id,

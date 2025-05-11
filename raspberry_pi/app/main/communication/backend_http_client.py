@@ -1,77 +1,126 @@
+# main/communication/backend_http_client.py
 
 import httpx
-from main.communication.schemas import RoomDTO, PlaylistDTO, ClusterDTO, RaspberryPiDTO
+import asyncio
+from typing import Optional, List, Type, TypeVar, Tuple
+
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from main.communication.schemas import (
+    RaspberryPiDTO, ClusterDTO, PlaylistDTO, RoomDTO
+)
 from main.database.database_helpers import get_webapp_port_generated_id
 from main.logger import setup_logger
-from sqlalchemy.future import select
-from main.models.Song import Song 
-from typing import Tuple, Optional
-from main.logger import setup_logger
-
 
 logger = setup_logger(__name__)
 
+T = TypeVar('T', bound=BaseModel)
+
 
 async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional[str]]:
-    webapp_address, webapp_port, generated_id = await get_webapp_port_generated_id(session)
-    if not webapp_address or not webapp_port:
-        return None, generated_id
-    base_url_with_protocol = f"http://{webapp_address}:{webapp_port}/device/raspberry-pi"
-    return base_url_with_protocol, generated_id
+    address, port, gen_id = await get_webapp_port_generated_id(session)
+    if not address or not port:
+        logger.warning("build_base_url: missing address or port")
+        return None, gen_id
+    return f"http://{address}:{port}/device/raspberry-pi", gen_id
 
 
-async def fetch_json(endpoint: str) -> dict:
-    async with httpx.AsyncClient(timeout=5.0) as client:
-        response = await client.get(endpoint)
-        response.raise_for_status()
-        return response.json()
-
-async def download_song_bytes(url: str) -> Tuple[bytes, str]:
-    """
-    Lädt Song-Bytes von der gegebenen URL herunter.
-    Extrahiert den Dateinamen aus dem Content-Disposition Header.
-    """
-    async with httpx.AsyncClient(timeout=60.0) as client: # Timeout für Downloads auf 60 idk vllt höher
-        r = await client.get(url)
-        r.raise_for_status() 
-
-
-        cd = r.headers.get("Content-Disposition", "")
-        if "filename=" not in cd:
-            logger.warning(f"Content-Disposition Header missing or 'filename=' not found for URL: {url}")
-            filename = f"unknown_song_{url.split('/')[-1]}.mp3" 
-        else:
-            filename = cd.split("filename=")[1].strip('"')
-        
-        return r.content, filename
+async def fetch_json(endpoint: str, timeout: float = 5.0) -> Optional[dict]:
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.get(endpoint)
+            resp.raise_for_status()
+            return resp.json()
+    except httpx.HTTPStatusError as e:
+        logger.warning(f"HTTP {e.response.status_code} at {endpoint}")
+    except httpx.RequestError as e:
+        logger.warning(f"Request error at {endpoint}: {e}")
+    except Exception as e:
+        logger.error(f"Unexpected error fetching {endpoint}: {e}", exc_info=True)
+    return None
 
 
-async def fetch_raspberry_pi_details(session: AsyncSession) -> RaspberryPiDTO:
-    base_url, raspberry_id = await build_base_url(session)
-    raw_raspberry_pi = await fetch_json(f"{base_url}/{raspberry_id}")
-    return RaspberryPiDTO.parse_obj(raw_raspberry_pi)
+async def _fetch_dto(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optional[T]:
+    base, gen_id = await build_base_url(session)
+    if not base or not gen_id:
+        return None
+    url = f"{base}/{gen_id}{path}"
+    logger.debug(f"GET {url} -> {dto_cls.__name__}")
+    raw = await fetch_json(url)
+    if raw is None:
+        return None
+    try:
+        return dto_cls.parse_obj(raw)
+    except ValidationError as e:
+        logger.warning(f"Parse {dto_cls.__name__} failed: {e}\nRaw: {raw}")
+        return None
 
 
-async def fetch_cluster(session: AsyncSession) -> ClusterDTO:
-    base_url, raspberry_id = await build_base_url(session)
-    raw_cluster = await fetch_json(f"{base_url}/{raspberry_id}/cluster")
-    return ClusterDTO.parse_obj(raw_cluster)
+async def _fetch_list(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optional[List[T]]:
+    base, gen_id = await build_base_url(session)
+    if not base or not gen_id:
+        return None
+    url = f"{base}/{gen_id}{path}"
+    logger.debug(f"GET {url} -> List[{dto_cls.__name__}]")
+    raw_list = await fetch_json(url)
+    if not isinstance(raw_list, list):
+        logger.warning(f"Expected list for {url}, got {type(raw_list)}")
+        return None
+    result: List[T] = []
+    for item in raw_list:
+        try:
+            result.append(dto_cls.parse_obj(item))
+        except ValidationError as e:
+            logger.warning(f"Skipping invalid {dto_cls.__name__} entry: {e}\nItem: {item}")
+    return result
 
 
-async def fetch_playlist1(session: AsyncSession) -> PlaylistDTO:
-    base_url, raspberry_id = await build_base_url(session)
-    raw_playlist = await fetch_json(f"{base_url}/{raspberry_id}/playlist1")
-    return PlaylistDTO.parse_obj(raw_playlist)
+# Public API
+
+async def fetch_raspberry_pi_details(
+    session: AsyncSession
+) -> Optional[RaspberryPiDTO]:
+    # path "" fetches /{gen_id}
+    return await _fetch_dto(session, "", RaspberryPiDTO)
 
 
-async def fetch_playlist2(session: AsyncSession) -> PlaylistDTO:
-    base_url, raspberry_id = await build_base_url(session)
-    raw_playlist = await fetch_json(f"{base_url}/{raspberry_id}/playlist2")
-    return PlaylistDTO.parse_obj(raw_playlist)
+async def fetch_cluster(
+    session: AsyncSession
+) -> Optional[ClusterDTO]:
+    return await _fetch_dto(session, "/cluster", ClusterDTO)
 
 
-async def fetch_rooms(session: AsyncSession) -> list[RoomDTO]:
-    base_url, raspberry_id = await build_base_url(session)
-    raw_list = await fetch_json(f"{base_url}/{raspberry_id}/rooms")
-    return [RoomDTO.parse_obj(item) for item in raw_list]
+async def fetch_playlist1(
+    session: AsyncSession
+) -> Optional[PlaylistDTO]:
+    return await _fetch_dto(session, "/playlist1", PlaylistDTO)
+
+
+async def fetch_playlist2(
+    session: AsyncSession
+) -> Optional[PlaylistDTO]:
+    return await _fetch_dto(session, "/playlist2", PlaylistDTO)
+
+
+async def fetch_rooms(
+    session: AsyncSession
+) -> Optional[List[RoomDTO]]:
+    return await _fetch_list(session, "/rooms", RoomDTO)
+
+
+async def download_song_bytes(
+    url: str
+) -> Optional[Tuple[bytes, str]]:
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            cd = resp.headers.get("Content-Disposition", "")
+            filename = (cd.split("filename=")[1].strip('"') 
+                        if "filename=" in cd else 
+                        f"unknown_{url.split('/')[-1]}")
+            return resp.content, filename
+    except Exception as e:
+        logger.error(f"download_song_bytes failed: {e}", exc_info=True)
+        return None

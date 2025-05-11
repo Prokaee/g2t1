@@ -34,7 +34,6 @@ class SyncService:
         """
         logger.info("SyncService: Starting initial data synchronization process.")
 
-        # Step 0: Fetch Raspberry Pi details and update local StateFile
         pi_dto = await fetch_raspberry_pi_details(session)
         if pi_dto:
             async with session.begin(): # Transaction for StateFile update
@@ -84,11 +83,11 @@ class SyncService:
         # Step 4: Fetch and process Room data
         logger.debug(f"SyncService: Fetching Room data for cluster_id {current_cluster_id}...")
         rooms_dto = await fetch_rooms(session)
-        if rooms_dto is not None: # Kann eine leere Liste sein, was okay ist
-            async with session.begin(): # Transaction for Room updates
+        if rooms_dto is not None: 
+            async with session.begin():
                 await RoomService.process_rooms_update_for_cluster(session, current_cluster_id, rooms_dto)
             logger.info("SyncService: Room data processed.")
-        else: # fetch_rooms gab None zurück, was auf einen Fehler hindeutet
+        else:
             logger.warning("SyncService: Failed to fetch room data (received None).")
         
         logger.info("SyncService: Initial data synchronization process finished.")
