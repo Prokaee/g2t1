@@ -20,7 +20,7 @@ public class AsyncConfig implements AsyncConfigurer {
 
     @Override
     public Executor getAsyncExecutor() {
-        return null; // Use Spring's default
+        return null;
     }
 
     @Override
