@@ -5,6 +5,8 @@ from main.core_logic.song_service import fetch_or_create_song
 from main.models import Playlist, Song
 from main.communication.schemas import PlaylistDTO 
 from main.logger import setup_logger
+from main.models.Playlist import playlist_songs
+from sqlalchemy import insert, delete
 
 logger = setup_logger(__name__)
 
@@ -53,18 +55,20 @@ class PlaylistService:
             return None 
 
         new_song_list_for_this_playlist: List[Song] = []
-        if playlist_dto.songs: 
+        if playlist_dto.songs:
             logger.debug(f"PlaylistService: Processing {len(playlist_dto.songs)} song items for Playlist ID {playlist_dto.id}.")
-            for song_item_dto in playlist_dto.songs: 
-                song_object = await fetch_or_create_song(session, song_item_dto.song_id)
+            for song_id in playlist_dto.songs:
+                song_object = await fetch_or_create_song(session, song_id)
                 if song_object:
                     new_song_list_for_this_playlist.append(song_object)
                 else:
-                    logger.warning(f"PlaylistService: Could not fetch/create Song ID {song_item_dto.song_id} for Playlist {playlist_dto.id}.")
+                    logger.warning(f"PlaylistService: Could not fetch/create Song ID {song_id} for Playlist {playlist_dto.id}.")
         else:
             logger.info(f"PlaylistService: PlaylistDTO for ID {playlist_dto.id} contains no songs.")
         
-        playlist_db_obj.songs = new_song_list_for_this_playlist
-        
+        song_ids = [song.song_id for song in new_song_list_for_this_playlist]
+        await PlaylistManager.replace_songs(session, playlist_db_obj.id, song_ids)
+
+
         logger.info(f"Playlist ID {playlist_db_obj.id} songs updated with {len(new_song_list_for_this_playlist)} items. Changes staged.")
         return playlist_db_obj

@@ -11,6 +11,5 @@ class Song(Base):
     seconds = Column(Integer)
     song_path = Column(String)
 
-    playlist_id = Column(Integer, ForeignKey("playlist.id"))
     playlists = relationship("Playlist", secondary="playlist_songs", back_populates="songs")
 

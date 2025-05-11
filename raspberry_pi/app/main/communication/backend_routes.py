@@ -47,20 +47,25 @@ async def _task_cluster(session: AsyncSession):
     finally:
         logger.info(f"BG TASK {log_name}: FINISHED")
 
+
+
+
 async def _task_rooms(session: AsyncSession):
     log_name = "NotifyRooms"
     logger.info(f"BG TASK {log_name}: START")
     try:
-        cluster_id = await get_statefile_field(session, "cluster_id")
-        if cluster_id is None:
-            logger.error(f"BG TASK {log_name}: No cluster_id in StateFile")
-            return
-        dtos: list[RoomDTO] = await fetch_rooms(session)
-        if not dtos:
-            logger.warning(f"BG TASK {log_name}: Empty RoomDTO list")
-            return
         async with session.begin():
-            success = await RoomService.process_rooms_update_for_cluster(session, cluster_id, dtos)
+            cluster_id = await get_statefile_field(session, "cluster_id")
+            if cluster_id is None:
+                logger.error(f"BG TASK {log_name}: No cluster_id in StateFile")
+                return
+            dtos: list[RoomDTO] = await fetch_rooms(session)
+            if not dtos:
+                logger.warning(f"BG TASK {log_name}: Empty RoomDTO list")
+                return
+            success = await RoomService.process_rooms_update_for_cluster(
+                session, cluster_id, dtos
+            )
             if success:
                 logger.info(f"BG TASK {log_name}: Processed {len(dtos)} rooms")
             else:
@@ -69,6 +74,9 @@ async def _task_rooms(session: AsyncSession):
         logger.error(f"BG TASK {log_name}: Unhandled exception: {e}", exc_info=True)
     finally:
         logger.info(f"BG TASK {log_name}: FINISHED")
+
+
+
 
 async def _task_playlist(
     session: AsyncSession,
@@ -159,6 +167,7 @@ async def playback_start_alternative_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
 ):
+    
     background_tasks.add_task(
         _exec_playback,
         PlaybackControlService.start_alternative_playback,

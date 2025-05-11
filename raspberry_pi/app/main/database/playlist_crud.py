@@ -1,10 +1,28 @@
 from sqlalchemy.future import select
+from sqlalchemy import insert, delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Dict, Any, Optional
-
+from typing import Dict, Any, Optional, List
 from main.models import Playlist
+from main.models.Playlist import playlist_songs
 
 class PlaylistManager:
+    
+    @staticmethod
+    async def replace_songs(session, playlist_id: int, song_ids: List[int]):
+        await session.execute(
+            delete(playlist_songs)
+            .where(playlist_songs.c.playlist_id == playlist_id)
+        )
+        if song_ids:
+            await session.execute(
+                insert(playlist_songs),
+                [
+                    {"playlist_id": playlist_id, "song_id": s}
+                    for s in song_ids
+                ]
+            )
+
+
     @staticmethod
     async def get_by_id(session: AsyncSession, playlist_id: int) -> Optional[Playlist]:
         return (

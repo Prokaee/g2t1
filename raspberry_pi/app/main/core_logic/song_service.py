@@ -13,8 +13,11 @@ from main.logger import setup_logger
 
 logger = setup_logger(__name__)
 
-# TODO: Make SONG_DIRECTORY configurable
-SONG_DIRECTORY = "/songs"
+from pathlib import Path
+
+# Statt "/songs" verwendest Du jetzt ein Verzeichnis neben Deinem Code:
+BASE_DIR = Path(__file__).resolve().parent.parent.parent  # bis zur app/ Wurzel
+SONG_DIRECTORY = BASE_DIR / "songs"
 
 async def save_to_local_async(data: bytes, filename: str) -> str:
     """Asynchronously save byte data to a local file."""

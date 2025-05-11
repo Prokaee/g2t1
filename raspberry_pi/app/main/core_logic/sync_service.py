@@ -33,61 +33,57 @@ class SyncService:
         Each major data processing step is wrapped in its own transaction.
         """
         logger.info("SyncService: Starting initial data synchronization process.")
-
-        pi_dto = await fetch_raspberry_pi_details(session)
-        if pi_dto:
-            async with session.begin(): # Transaction for StateFile update
+        async with session.begin():
+            pi_dto = await fetch_raspberry_pi_details(session)
+            if pi_dto:
                 await SyncService._update_statefile_from_pi_dto(session, pi_dto)
-            logger.info("SyncService: Local StateFile potentially updated from Pi details.")
-        else:
-            logger.error("SyncService: CRITICAL - Failed to fetch Pi details. Subsequent sync steps might use stale local config or fail.")
+                logger.info("SyncService: Local StateFile potentially updated from Pi details.")
+            else:
+                logger.error("SyncService: CRITICAL - Failed to fetch Pi details. Subsequent sync steps might use stale local config or fail.")
 
-        current_cluster_id = await get_statefile_field(session, "cluster_id")
-        if current_cluster_id is None:
-            logger.error("SyncService: No cluster_id in StateFile after Pi details sync. Cannot sync cluster-specific data (playlists, rooms).")
-            logger.info("SyncService: Initial data synchronization process finished due to missing cluster_id.")
-            return 
+            current_cluster_id = await get_statefile_field(session, "cluster_id")
 
-        logger.info(f"SyncService: Using cluster_id {current_cluster_id} for further operations.")
+            if current_cluster_id is None:
+                logger.error("SyncService: No cluster_id in StateFile after Pi details sync. Cannot sync cluster-specific data (playlists, rooms).")
+                logger.info("SyncService: Initial data synchronization process finished due to missing cluster_id.")
+                return 
 
-        # Step 1: Fetch and process Cluster data
-        logger.debug(f"SyncService: Fetching Cluster data...")
-        cluster_dto = await fetch_cluster(session) 
-        if cluster_dto:
-            async with session.begin():
+            logger.info(f"SyncService: Using cluster_id {current_cluster_id} for further operations.")
+
+            # Step 1: Fetch and process Cluster data
+            logger.debug(f"SyncService: Fetching Cluster data...")
+            cluster_dto = await fetch_cluster(session) 
+            if cluster_dto:
                 await ClusterService.process_cluster_update(session, cluster_dto)
-            logger.info("SyncService: Cluster data processed.")
-        else:
-            logger.warning("SyncService: No cluster data fetched from backend.")
+                logger.info("SyncService: Cluster data processed.")
+            else:
+                logger.warning("SyncService: No cluster data fetched from backend.")
 
-        # Step 2: Fetch and process Playlist 1 (Default)
-        logger.debug("SyncService: Fetching Playlist 1 (Default) data...")
-        playlist1_dto = await fetch_playlist1(session)
-        if playlist1_dto:
-            async with session.begin():
+            # Step 2: Fetch and process Playlist 1 (Default)
+            logger.debug("SyncService: Fetching Playlist 1 (Default) data...")
+            playlist1_dto = await fetch_playlist1(session)
+            if playlist1_dto:
                 await PlaylistService.process_playlist_update_from_backend(session, playlist1_dto)
-            logger.info("SyncService: Playlist 1 data processed.")
-        else:
-            logger.warning("SyncService: No data fetched for Playlist 1.")
+                logger.info("SyncService: Playlist 1 data processed.")
+            else:
+                logger.warning("SyncService: No data fetched for Playlist 1.")
 
-        # Step 3: Fetch and process Playlist 2 (Alternative)
-        logger.debug("SyncService: Fetching Playlist 2 (Alternative) data...")
-        playlist2_dto = await fetch_playlist2(session)
-        if playlist2_dto:
-            async with session.begin():
+            # Step 3: Fetch and process Playlist 2 (Alternative)
+            logger.debug("SyncService: Fetching Playlist 2 (Alternative) data...")
+            playlist2_dto = await fetch_playlist2(session)
+            if playlist2_dto:
                 await PlaylistService.process_playlist_update_from_backend(session, playlist2_dto)
-            logger.info("SyncService: Playlist 2 data processed.")
-        else:
-            logger.warning("SyncService: No data fetched for Playlist 2.")
+                logger.info("SyncService: Playlist 2 data processed.")
+            else:
+                logger.warning("SyncService: No data fetched for Playlist 2.")
 
-        # Step 4: Fetch and process Room data
-        logger.debug(f"SyncService: Fetching Room data for cluster_id {current_cluster_id}...")
-        rooms_dto = await fetch_rooms(session)
-        if rooms_dto is not None: 
-            async with session.begin():
+            # Step 4: Fetch and process Room data
+            logger.debug(f"SyncService: Fetching Room data for cluster_id {current_cluster_id}...")
+            rooms_dto = await fetch_rooms(session)
+            if rooms_dto is not None: 
                 await RoomService.process_rooms_update_for_cluster(session, current_cluster_id, rooms_dto)
-            logger.info("SyncService: Room data processed.")
-        else:
-            logger.warning("SyncService: Failed to fetch room data (received None).")
+                logger.info("SyncService: Room data processed.")
+            else:
+                logger.warning("SyncService: Failed to fetch room data (received None).")
         
         logger.info("SyncService: Initial data synchronization process finished.")

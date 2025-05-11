@@ -23,7 +23,7 @@ async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional
     if not address or not port:
         logger.warning("build_base_url: missing address or port")
         return None, gen_id
-    return f"http://{address}:{port}/device/raspberry-pi", gen_id
+    return f"{address}:{port}/device/raspberry-pi", gen_id
 
 
 async def fetch_json(endpoint: str, timeout: float = 5.0) -> Optional[dict]:

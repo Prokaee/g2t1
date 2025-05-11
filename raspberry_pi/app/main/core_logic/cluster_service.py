@@ -6,7 +6,6 @@ from main.database.cluster_crud import ClusterManager
 from main.models import Cluster
 from main.communication.schemas import ClusterDTO
 from main.logger import setup_logger
-from main.database.database_helpers import set_statefile_field, get_statefile_field
 
 logger = setup_logger(__name__)
 
@@ -21,14 +20,13 @@ class ClusterService:
         """
         logger.info(f"ClusterService: Upserting Cluster ID {cluster_dto.id}")
 
-        data = cluster_dto.dict(
-            by_alias=True,
-            exclude_unset=True,
-            exclude_none=True
-        )
-
-        data.setdefault('name', f"Cluster {cluster_dto.id}")
-        data['id'] = cluster_dto.id
+        # Wir mappen NUR die Columns, die unser Modell auch hat:
+        data = {
+            "id":             cluster_dto.id,
+            "name":           cluster_dto.name or f"Cluster {cluster_dto.id}",
+            "playlist1_id":   cluster_dto.playlist1Id,
+            "playlist2_id":   cluster_dto.playlist2Id,
+        }
 
         cluster = await ClusterManager.upsert(session, data)
         if cluster:

@@ -38,7 +38,7 @@ class RoomManager:
         return merged
 
     @staticmethod
-    async def delete_rooms_not_in_list(session: AsyncSession, cluster_id: int, room_ids_from_backend: set[int]) -> None:
+    async def delete_not_in(session: AsyncSession, cluster_id: int, room_ids_from_backend: set[int]) -> None:
         await session.execute(
             delete(Room)
             .where(Room.cluster_id == cluster_id)
