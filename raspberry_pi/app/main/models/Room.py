@@ -8,6 +8,7 @@ class Room(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True)
     nightModeEnabled = Column(Boolean)
+    nightModeisNighttime = Column(Boolean)
     startTime = Column(Time)
     endTime = Column(Time)
 

@@ -3,6 +3,7 @@ import asyncio
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_uuids import *
 from main.communication.ble_arduino.ble_notification_handler import *
+from main.database.database_ble_helpers import get_device_state
 
 
 logger = setup_logger(__name__, level="DEBUG")
@@ -104,6 +105,7 @@ async def update_device_data (client):
         "next_timed_playback": 60
     }
 
+    
 
     # Initialize characteristic values of the device
 

@@ -1,0 +1,79 @@
+"""
+This module contains helper functions for database operations related to BLE (Bluetooth Low Energy) devices.
+It includes functions to get the current state of a device and to update the device data in the database.
+"""
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Any, Optional, Tuple
+from main.models import StateFile, Song, Cluster, Room
+from main.database.database_helpers import *
+
+async def get_device_state(session: AsyncSession, arduino_id) -> Any:
+    """
+    Get the current state of the device from the database.
+
+    Args:
+        session (AsyncSession): The database session to use.
+
+    Returns:
+        Any: The current state of the device.
+    """
+    data = {
+        "track_title": None,
+        "next_track_title":None,
+        "playlist_name": None,
+        "track_duration": None,
+        "track_position": None,
+
+        "media_state": None,
+        "is_playlist_active": None,
+        
+        "night_mode_is_active": None,
+        "night_mode_is_nighttime": None,
+        "night_mode_start": None,
+        "night_mode_end": None,
+        
+        "eco_mode_status": None,
+        "eco_mode_sensor_timeout": None,
+
+        "next_timed_playback": None
+    }
+
+    
+    state_file_result = await session.execute(
+        select(StateFile)
+    )
+    state_file: Optional[StateFile] = state_file_result.scalar_one_or_none()
+
+    if state_file:
+        data["is_playlist_active"] = state_file.cluster_play
+
+        if state_file.running_song:
+            data["track_title"] = state_file.running_song.song_name
+            data["track_duration"] = state_file.running_song.seconds
+            # Assuming track_position is not directly stored, it would need to be calculated or retrieved from another source.
+
+        if state_file.running_playlist:
+            data["playlist_name"] = state_file.running_playlist.song_name
+
+            # Query for the next song in the playlist
+            if state_file.currently_running_song_id and state_file.currently_running_playlist_id:
+                next_song: Optional[Song] = get_next_song_in_playlist(session)
+                data["next_track_title"] = next_song.song_name
+
+        if state_file.device_room_id:
+            room_result = await session.execute(
+                select(Room).where(Room.sensorStations == arduino_id)
+            )
+            room: Optional[Room] = room_result.scalar_one_or_none()
+            if room:
+                data["night_mode_is_active"] = room.nightModeEnabled
+                data["night_mode_is_nighttime"] = room.nightModeisNighttime
+                data["night_mode_start"] = room.startTime.strftime("%H:%M:%S") if room.startTime else None
+                data["night_mode_end"] = room.endTime.strftime("%H:%M:%S") if room.endTime else None
+                data["eco_mode_status"] = room.ecoModeEnabled
+                data["eco_mode_sensor_timeout"] = room.ecoModeCooldown.total_seconds() if room.ecoModeCooldown else None
+                data["next_timed_playback"] = room.timedPlaybackStart.strftime("%H:%M:%S") if room.timedPlaybackStart else None
+
+    return data
