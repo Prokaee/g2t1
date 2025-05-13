@@ -4,6 +4,7 @@ import at.qe.skeleton.dtos.*;
 import at.qe.skeleton.mappers.*;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.Song;
+import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,7 +55,7 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/download/song/{id}")
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
-        Song song = commonService.loadSong(id);
+        Song song = commonService.loadSong(id, AccessControlOperation.LOAD_VIA_RASPBERRY);
 
         byte[] songData = song.getSongData();
         String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
@@ -75,20 +76,20 @@ public class GrooveTrailDeviceController {
     @GetMapping("{id}/cluster")
     public ResponseEntity<ClusterDTO> getClusterDetails(@PathVariable Long id) {
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
-        return ResponseEntity.ok(clusterMapper.mapTo(commonService.loadCluster(clusterId)));
+        return ResponseEntity.ok(clusterMapper.mapTo(commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY)));
     }
 
     @GetMapping("/{id}/playlist1")
     public ResponseEntity<PlaylistDTO> getPlaylist1(@PathVariable Long id) {
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
-        Cluster cluster = commonService.loadCluster(clusterId);
+        Cluster cluster = commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY);
         return ResponseEntity.ok(playlistMapper.mapTo(cluster.getPlaylist1()));
     }
 
     @GetMapping("/{id}/playlist2")
     public ResponseEntity<PlaylistDTO> getPlaylist2(@PathVariable Long id) {
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
-        Cluster cluster = commonService.loadCluster(clusterId);
+        Cluster cluster = commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY);
         return ResponseEntity.ok(playlistMapper.mapTo(cluster.getPlaylist2()));
     }
 

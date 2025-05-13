@@ -88,6 +88,8 @@ public class CommonService {
                     case DELETE:
                         accessControlEntity.authorizeDeleteOperation(getAuthenticatedUser());
                         break;
+                    case LOAD_VIA_RASPBERRY:
+                        break;
                 }
             }
         }
