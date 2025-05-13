@@ -26,9 +26,9 @@ async def register(session: AsyncSession) -> httpx.Response | None:
         ConnectionError: If registration fails after all retry attempts.
     """
 
-
+    logger.debug("Starting registration process...")
     BASE_URL, PORT, RASPBERRY_ID = await get_webapp_port_generated_id(session)
-
+    logger.debug(f"Base URL: {BASE_URL}, Port: {PORT}, Raspberry ID: {RASPBERRY_ID}")
     if not BASE_URL or not PORT or not RASPBERRY_ID:
         logger.error("Missing config values for registration!")
         raise ValueError("Missing configuration for backend registration.")
@@ -49,7 +49,7 @@ async def register(session: AsyncSession) -> httpx.Response | None:
                 else:
                     logger.error(f"Attempt {attempt}: Failed with status code {response.status_code}")
             except httpx.RequestError as e:
-                logger.error(f"Attempt {attempt}: HTTP request failed: {e}")
+                logger.error(f"Attempt {attempt} on address {url}: HTTP request failed: {e}")
 
             if attempt < max_attempts:
                 logger.info(f"Retrying in {delay_seconds} seconds...")

@@ -81,7 +81,6 @@ async def _fetch_list(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optio
 async def fetch_raspberry_pi_details(
     session: AsyncSession
 ) -> Optional[RaspberryPiDTO]:
-    # path "" fetches /{gen_id}
     return await _fetch_dto(session, "", RaspberryPiDTO)
 
 

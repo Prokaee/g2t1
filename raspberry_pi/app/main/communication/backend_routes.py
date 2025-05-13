@@ -20,14 +20,14 @@ from main.core_logic.room_service import RoomService
 from main.core_logic.playlist_service import PlaylistService
 from main.core_logic.playback_control_service import PlaybackControlService
 from main.database.database_helpers import get_statefile_field
+from main.core_logic.sync_service import SyncService
 
 logger = setup_logger(__name__)
 
-# Router groups with prefixes
-notify_router = APIRouter(prefix="/notify", tags=["notify"])
-playback_router = APIRouter(prefix="/playback", tags=["playback"])
 
-# --- Background Tasks ---
+router = APIRouter()
+
+
 async def _task_cluster(session: AsyncSession):
     log_name = "NotifyCluster"
     logger.info(f"BG TASK {log_name}: START")
@@ -46,8 +46,6 @@ async def _task_cluster(session: AsyncSession):
         logger.error(f"BG TASK {log_name}: Unhandled exception: {e}", exc_info=True)
     finally:
         logger.info(f"BG TASK {log_name}: FINISHED")
-
-
 
 
 async def _task_rooms(session: AsyncSession):
@@ -115,8 +113,16 @@ async def _exec_playback(
     finally:
         logger.info(f"Playback Task {action_name}: FINISHED")
 
+@router.post("/notify/raspberry-pi", status_code=202)
+async def notify_raspberry_pi_route(
+    background_tasks: BackgroundTasks,
+    session: AsyncSession = Depends(get_session)
+):
+    background_tasks.add_task(SyncService.perform_initial_synchronization, session)
+    return {"status": "Raspberry Pi update notification received"}
 
-@notify_router.post("/cluster", status_code=202)
+
+@router.post("/notify/cluster", status_code=202)
 async def notify_cluster_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -124,7 +130,7 @@ async def notify_cluster_route(
     background_tasks.add_task(_task_cluster, session)
     return {"status": "Cluster update notification received"}
 
-@notify_router.post("/rooms", status_code=202)
+@router.post("/notify/rooms", status_code=202)
 async def notify_rooms_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -132,7 +138,7 @@ async def notify_rooms_route(
     background_tasks.add_task(_task_rooms, session)
     return {"status": "Room update notification received"}
 
-@notify_router.post("/playlist1", status_code=202)
+@router.post("/notify/playlist1", status_code=202)
 async def notify_playlist1_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -140,7 +146,7 @@ async def notify_playlist1_route(
     background_tasks.add_task(_task_playlist, session, 1, "NotifyPlaylist1")
     return {"status": "Playlist1 update notification received"}
 
-@notify_router.post("/playlist2", status_code=202)
+@router.post("/notify/playlist2", status_code=202)
 async def notify_playlist2_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -149,7 +155,7 @@ async def notify_playlist2_route(
     return {"status": "Playlist2 update notification received"}
 
 # --- Playback Control Routes under /playback ---
-@playback_router.post("/start-default", status_code=202)
+@router.post("/playback/start-default", status_code=202)
 async def playback_start_default_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -162,7 +168,7 @@ async def playback_start_default_route(
     )
     return {"status": "Start default command received"}
 
-@playback_router.post("/start-alternative", status_code=202)
+@router.post("/playback/start-alternative", status_code=202)
 async def playback_start_alternative_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -176,7 +182,7 @@ async def playback_start_alternative_route(
     )
     return {"status": "Start alternative command received"}
 
-@playback_router.post("/stop", status_code=202)
+@router.post("/playback/stop", status_code=202)
 async def playback_stop_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)
@@ -189,7 +195,7 @@ async def playback_stop_route(
     )
     return {"status": "Stop command received"}
 
-@playback_router.post("/skip", status_code=202)
+@router.post("/playback/skip", status_code=202)
 async def playback_skip_route(
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_session)

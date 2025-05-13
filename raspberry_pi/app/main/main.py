@@ -35,7 +35,7 @@ async def setup():
         rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
         background_tasks.append(rest_task)
 
-        #await run_with_session(backend_register.register)
+        await run_with_session(backend_register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -61,7 +61,6 @@ async def shutdown():
     if app_server:
         app_server.should_exit = True
     for task in background_tasks:
-        print(type(task), task)
         task.cancel()
     await asyncio.gather(*background_tasks, return_exceptions=True)
     logger.info("All background tasks completed")

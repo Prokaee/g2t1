@@ -19,18 +19,16 @@ class ClusterDTO(BaseModel):
         allow_population_by_field_name = True
         orm_mode = True
 
-class SongItemDTO(BaseModel):
-    song_id: int = Field(..., alias="song_id")
-
-    class Config:
-        allow_population_by_field_name = True
-        orm_mode = True
-
+class PlaybackResponseDTO(BaseModel):
+    cluster_id: int = Field(..., alias="clusterId")
+    is_playing: bool = Field(..., alias="isPlaying")
+    current_song_id: Optional[int] = Field(None, alias="currentSong")
+    current_playlist_id: Optional[int] = Field(None, alias="currentPlaylist")
 
 class PlaylistDTO(BaseModel):
     id:         int
     title:      str
-    visibility: PlaylistVisibility    = Field(..., alias="visibility")
+    visibility: PlaylistVisibility    = Field(..., alias="playlistVisibility")
     songs:      List[int]         = Field(default_factory=list, alias="Songs")
 
     class Config:
@@ -92,9 +90,9 @@ class SensorStationDTO(BaseModel):
 
 class RaspberryPiDTO(BaseModel):
     id: int
-    generateId: int = Field(..., alias="generateId")
+    generateId: int = Field(..., alias="generatedId")
     clusterId: Optional[int] = Field(None, alias="clusterId")
-    sensorStations: List[SensorStationDTO] = Field(default_factory=list, alias="sensorStations")
+    sensorStations: List[int] = Field(default_factory=list, alias="sensorStations")
 
     class Config:
         allow_population_by_field_name = True

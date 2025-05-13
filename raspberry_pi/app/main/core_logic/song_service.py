@@ -82,8 +82,8 @@ async def fetch_or_create_song(
         return None
     
     song_bytes, filename = download_result
-    if not song_bytes or not filename: # Redundante Prüfung, aber sicher
-        logger.error(f"Download for song {song_id} returned invalid data/filename.")
+    if not filename: # Redundante Prüfung, aber sicher
+        logger.error(f"Download for song {song_id} with bytes: [{song_bytes}]  and filename [{filename}] returned invalid data/filename.")
         return None
 
     filepath = await save_to_local_async(song_bytes, filename)
@@ -99,3 +99,4 @@ async def fetch_or_create_song(
     else:
         logger.error(f"Failed to stage new song {song_id} ('{parsed_title}') for DB creation via SongManager.")
     return new_song
+
