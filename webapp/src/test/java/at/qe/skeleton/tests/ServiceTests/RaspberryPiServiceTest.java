@@ -81,18 +81,18 @@ public class RaspberryPiServiceTest {
 
     @Test
     @Transactional
-    @Disabled("Disabled Test because it works fine on postgres database." +
-            "Repeated the same test-process using Postman and checked for all cases" +
-            "In the 'Real' Test everything works as expected, but this test fails.")
     @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
     public void updateRaspberryPiSuccess(){
         RaspberryPi raspberryPiViktor = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis().stream().findFirst().get();
-        Hibernate.initialize(raspberryPiViktor.getSensorStations());
-        //entityManager.detach(raspberryPiViktor);
-        raspberryPiViktor.setCluster(architekturGebaudeCluster);
-        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(raspberryPiViktor));
-        assertFalse(commonService.loadCluster(viktorFranzHessCluster.getId()).getRaspberryPis().contains(raspberryPiViktor));
-        assertEquals(architekturGebaudeCluster, raspberryPiViktor.getCluster());
+        RaspberryPi updatedRaspberryPi = new RaspberryPi();
+        updatedRaspberryPi.setId(raspberryPiViktor.getId());
+        updatedRaspberryPi.setGenerateId(raspberryPiViktor.getGenerateId());
+        updatedRaspberryPi.setIpAddress(raspberryPiViktor.getIpAddress());
+        updatedRaspberryPi.setSensorStations(raspberryPiViktor.getSensorStations());
+        updatedRaspberryPi.setCluster(architekturGebaudeCluster);
+        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(updatedRaspberryPi));
+        assertFalse(commonService.loadCluster(viktorFranzHessCluster.getId()).getRaspberryPis().contains(updatedRaspberryPi));
+        assertEquals(architekturGebaudeCluster, raspberryPiRepository.findById(updatedRaspberryPi.getId()).get().getCluster());
         assertTrue(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
     }
 
