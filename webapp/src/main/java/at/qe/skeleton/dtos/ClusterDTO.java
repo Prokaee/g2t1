@@ -10,6 +10,9 @@ public record ClusterDTO (
         Long id,
         Long playlist1,
         Long playlist2,
+        Boolean isPlaying,
+        Long currentSongId,
+        Long currentPlaylistId,
         Long network,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> raspberryPis,

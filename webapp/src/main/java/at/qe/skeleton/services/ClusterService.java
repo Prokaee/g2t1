@@ -11,9 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -252,5 +250,47 @@ public class ClusterService {
                     roomRepository.save(room);
                 });
         saveCluster(cluster);
+    }
+
+    private Song getNextSong(Long currentSongId, Playlist playlist){
+        List<Song> songs = new ArrayList<>(playlist.getSongs().stream().filter(s -> s.getId() != null).toList());
+        if(songs.isEmpty()){
+            throw new NoSuchElementException("No song found in playlist with id: " + playlist.getId());
+        }
+        if(currentSongId == null){
+            return songs.stream().min(Comparator.comparing(Song::getId)).get();
+        }
+        List<Song> possibleNextSongs = new ArrayList<>();
+        songs.forEach(song -> {
+            if(song.getId() > currentSongId){
+                possibleNextSongs.add(song);
+            }
+        });
+        if(possibleNextSongs.isEmpty()){
+            return songs.stream().min(Comparator.comparing(Song::getId)).get();
+        }
+        return possibleNextSongs.stream().min(Comparator.comparing(Song::getId)).get();
+    }
+
+    public void adjustClusterTowardsPlayback(Long clusterId, PlaybackAction action) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+        switch (action) {
+            case SKIP -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentSongId(getNextSong(cluster.getCurrentSongId(), commonService.loadPlaylist(cluster.getCurrentPlaylistId())).getId());
+            }
+            case STOP -> cluster.setIsPlaying(Boolean.FALSE);
+            case START_DEFAULT -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentPlaylistId(cluster.getPlaylist1().getId());
+                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist1().getId())).getId());
+            }
+            case START_ALTERNATIVE -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentPlaylistId(cluster.getPlaylist2().getId());
+                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist2().getId())).getId());
+            }
+        }
+        clusterRepository.save(cluster);
     }
 }

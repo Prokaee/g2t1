@@ -29,6 +29,9 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
                 entity.getId(),
                 entity.getPlaylist1() != null ? entity.getPlaylist1().getId() : null,
                 entity.getPlaylist2() != null ? entity.getPlaylist2().getId() : null,
+                entity.getIsPlaying(),
+                entity.getCurrentSongId(),
+                entity.getCurrentPlaylistId(),
                 entity.getNetwork() != null ? entity.getNetwork().getId() : null,
                 entity.getRaspberryPis().stream()
                         .map(RaspberryPi::getId)
@@ -70,7 +73,9 @@ public class ClusterMapper implements DTOMapper<Cluster, ClusterDTO> {
 
         Function<Long, Network> networkLoader = commonService::loadNetwork;
         entity.setNetwork((Network) commonService.loadSafe(networkLoader, dto.network(), LoadType.STRICT, Network.class));
-
+        entity.setIsPlaying(dto.isPlaying());
+        entity.setCurrentSongId(dto.currentSongId());
+        entity.setCurrentPlaylistId(dto.currentPlaylistId());
         Function<Long, Playlist> playlistLoader = commonService::loadPlaylist;
         entity.setPlaylist1((Playlist) commonService.loadSafe(playlistLoader, dto.playlist1()));
         entity.setPlaylist2((Playlist) commonService.loadSafe(playlistLoader, dto.playlist2()));
