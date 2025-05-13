@@ -1,5 +1,7 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.PlaybackAction;
 import at.qe.skeleton.services.PlaybackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,9 +20,12 @@ import java.util.Map;
 public class PlaybackController {
     private final PlaybackService playbackService;
 
+    private final ClusterService clusterService;
+
     @Autowired
-    public PlaybackController(PlaybackService playbackService) {
+    public PlaybackController(PlaybackService playbackService, ClusterService clusterService) {
         this.playbackService = playbackService;
+        this.clusterService = clusterService;
     }
 
     @Operation(summary = "Start Playback of Default Playlist", description = "Start Playback of Default Playlist in Cluster by id.")
@@ -29,6 +34,7 @@ public class PlaybackController {
     @PostMapping("/start-default/{id}")
     public ResponseEntity<Map<Long, String>> startPlaybackDefault(@Parameter(description = "The id of the Cluster to start Playback in.") @PathVariable Long id) {
         Map<Long, String> response = playbackService.startPlaybackDefault(id);
+        updateCluster(response, id, PlaybackAction.START_DEFAULT);
         return buildResponse(response);
     }
 
@@ -38,6 +44,7 @@ public class PlaybackController {
     @PostMapping("/start-alternative/{id}")
     public ResponseEntity<Map<Long, String>> startPlaybackAlternative(@Parameter(description = "The id of the Cluster to start Playback in.") @PathVariable Long id) {
         Map<Long, String> response = playbackService.startPlaybackAlternative(id);
+        updateCluster(response, id, PlaybackAction.START_ALTERNATIVE);
         return buildResponse(response);
     }
 
@@ -47,6 +54,7 @@ public class PlaybackController {
     @PostMapping("/stop/{id}")
     public ResponseEntity<Map<Long, String>> stopPlayback(@Parameter(description = "The id of the Cluster to stop Playback in.") @PathVariable Long id) {
         Map<Long, String> response = playbackService.stopPlayback(id);
+        updateCluster(response, id, PlaybackAction.STOP);
         return buildResponse(response);
     }
 
@@ -57,6 +65,7 @@ public class PlaybackController {
     @PostMapping("/skip/{id}")
     public ResponseEntity<Map<Long, String>> skipPlayback(@Parameter(description = "The id of the Cluster to skip Playback in.") @PathVariable Long id) {
         Map<Long, String> response = playbackService.skipPlayback(id);
+        updateCluster(response, id, PlaybackAction.SKIP);
         return buildResponse(response);
     }
 
@@ -71,5 +80,13 @@ public class PlaybackController {
             }
         }
         return ResponseEntity.ok(response);
+    }
+
+    private void updateCluster(Map<Long, String> response, Long clusterId, PlaybackAction action) {
+        for(Map.Entry<Long, String> entry : response.entrySet()) {
+            if(entry.getValue().startsWith("2")) { //at least one raspberry got updated successfully
+                clusterService.adjustClusterTowardsPlayback(clusterId, action);
+            }
+        }
     }
 }

@@ -60,6 +60,7 @@ public class PlaybackService {
                             entry -> entry.getKey().getId(),  // Get the RaspberryPi ID as the key (Long)
                             Map.Entry::getValue              // Keep the String as the value
                     ));
+
             return conflicts;
         } catch (ExecutionException | InterruptedException e) {
             Throwable cause = e.getCause();
