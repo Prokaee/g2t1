@@ -43,7 +43,7 @@ const RoomTable = () => {
 
                 const roomData = await roomController.getVisibleRooms({withCredentials: true}).then((response) => response.data);
 
-                const buildingData = await buildingController.getAllBuildings({withCredentials: true}).then((response) => response.data);
+                const buildingData = await buildingController.getVisibleSensorStations3({withCredentials: true}).then((response) => response.data);
 
                 const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
 
