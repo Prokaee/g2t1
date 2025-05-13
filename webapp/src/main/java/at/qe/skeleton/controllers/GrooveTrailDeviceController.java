@@ -61,9 +61,13 @@ public class GrooveTrailDeviceController {
         String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
 
         if (songData == null) {
-            return ResponseEntity
-                    .noContent()
-                    .build();
+            //TODO: For Testing as we have no song data :/
+            byte[] fakeSongData = "Hello World!".getBytes();
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .contentLength(fakeSongData.length)
+                    .body(new InputStreamResource(new ByteArrayInputStream(fakeSongData)));
         }
 
         return ResponseEntity.ok()
