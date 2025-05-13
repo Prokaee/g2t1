@@ -1,3 +1,4 @@
+from .Playlist import PlaylistVisibility
 from .Base import Base
 from .Song import Song
 from .Playlist import Playlist

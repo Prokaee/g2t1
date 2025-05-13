@@ -1,20 +1,26 @@
-# tests/tests_services/test_song_service.py
-"""Tests for the song service logic, particularly fetch_or_create_song."""
-
 import pytest
 from unittest.mock import AsyncMock, MagicMock, call
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from main.core_logic.song_service import fetch_or_create_song
-from main.database.song_crud import SongManager
 from main.models import Song
 
 pytestmark = pytest.mark.asyncio
 
 
 async def test_fetch_or_create_song_exists_locally(db_session: AsyncSession, mocker):
-    """Test fetch_or_create_song when the song already exists locally."""
+    """
+    Test `fetch_or_create_song` when the requested song already exists in the local database.
+
+    Scenario:
+    - `SongManager.get_by_id` is mocked to return an existing Song object.
+
+    Expected behavior:
+    - The existing Song object should be returned.
+    - No download, file saving, metadata parsing, or new song creation operations
+      should be attempted.
+    """
     song_id_to_fetch = 123
     existing_song_in_db = Song(
         song_id=song_id_to_fetch,
@@ -44,14 +50,28 @@ async def test_fetch_or_create_song_exists_locally(db_session: AsyncSession, moc
 
 
 async def test_fetch_or_create_song_needs_download_and_creation(db_session: AsyncSession, mocker):
-    """Test fetch_or_create_song when song must be downloaded and created."""
+    """
+    Test `fetch_or_create_song` when the song is not in the local database.
+
+    Scenario:
+    - `SongManager.get_by_id` returns None (song not found).
+    - External HTTP call to download song bytes is mocked to succeed.
+    - Local file saving and metadata parsing are mocked to succeed.
+    - `SongManager.create` is mocked to return a new Song object.
+
+    Expected behavior:
+    - `build_base_url` and `download_song_bytes` should be called to fetch the song.
+    - `save_to_local_async` and `parse_metadata_from_filename` should be called.
+    - `SongManager.create` should be called with the correct data.
+    - The newly created (mocked) Song object should be returned.
+    """
     song_id_to_fetch = 456
     downloaded_song_bytes = b"mp3_audio_data_simulated"
     downloaded_filename = "New Hit - Super Artist - 180.mp3"
     expected_parsed_title = "New Hit"
     expected_parsed_artist = "Super Artist"
     expected_parsed_seconds = 180
-    expected_save_path = "/tmp/pytest-of-user/pytest-current/test_needs_download0/songs_test_data/New Hit - Super Artist - 180.mp3" # Example path
+    expected_save_path = f"/tmp/songs_test_data/{downloaded_filename}" # Path based on temp_song_dir
 
     mocker.patch(
         "main.database.song_crud.SongManager.get_by_id",
@@ -100,7 +120,18 @@ async def test_fetch_or_create_song_needs_download_and_creation(db_session: Asyn
 
 
 async def test_fetch_or_create_song_download_fails(db_session: AsyncSession, mocker):
-    """Test fetch_or_create_song when the song download fails."""
+    """
+    Test `fetch_or_create_song` when the external song download fails.
+
+    Scenario:
+    - `SongManager.get_by_id` returns None (song not found).
+    - The (mocked) HTTP call to download song bytes returns (None, None), simulating a failure.
+
+    Expected behavior:
+    - `build_base_url` and `download_song_bytes` should be called.
+    - File saving, metadata parsing, and song creation should NOT be attempted.
+    - The function should return None.
+    """
     song_id_to_fetch = 789
 
     mocker.patch("main.database.song_crud.SongManager.get_by_id", return_value=None)

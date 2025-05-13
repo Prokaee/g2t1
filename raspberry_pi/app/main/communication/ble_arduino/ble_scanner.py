@@ -22,7 +22,7 @@ async def scan_for_devices():
             logger.info("Scanning for Bluetooth devices...")
             async with bleak.BleakScanner() as scanner:
                 # TDOD: Set scan timout to 10 seconds
-                await asyncio.sleep(3)
+                await asyncio.sleep(10)
                 await scanner.stop()
             
             devices = scanner.discovered_devices
