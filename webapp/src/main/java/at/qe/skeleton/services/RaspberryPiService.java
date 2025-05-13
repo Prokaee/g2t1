@@ -2,11 +2,16 @@ package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -106,11 +111,18 @@ public class RaspberryPiService {
 //        return raspberryPiRepository.save(raspberryPi);
 //    }
 
+    private void grantArtificialPermissions(Long generatedId) {
+        Set<UserxRole> authorities = Set.of(UserxRole.SYSTEM_ADMIN);
+        Authentication authentication = new UsernamePasswordAuthenticationToken(generatedId.toString(), null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
     public RaspberryPi registerRaspberryPi(Long generatedId, String ip) {
         if (generatedId == null) {
             throw new IllegalArgumentException("Generated Id cannot be null");
         }
         RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(generatedId);
+        grantArtificialPermissions(generatedId);
         raspberryPi.setIpAddress(ip);
         raspberryPiToIpMap.put(generatedId, ip);
         return saveRaspberryPi(raspberryPi);

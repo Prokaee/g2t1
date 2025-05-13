@@ -29,10 +29,10 @@ values
     (3, 'Gr-HS', 2, 3, FALSE, FALSE),
     (4, 'RR-14', 3, 2, FALSE, FALSE);
 
-insert into raspberry_pi(id, cluster_id)
-VALUES (1, 1),
-       (2, 2),
-       (3,3);
+insert into raspberry_pi(id, cluster_id, generate_id)
+VALUES (1, 1, 15),
+       (2, 2, 16),
+       (3,3, 17);
 
 insert into sensor_station(id, room_id, raspberry_pi_id)
 values (1, 1, 1),
