@@ -169,4 +169,17 @@ public class UserxService implements UserDetailsService {
     return filteredUsers;
   }
 
+
+  @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
+  public Userx changePassword(Long id, String newPassword) {
+    if (id == null) {
+      throw new IllegalArgumentException("Userx id cannot be null");
+    }
+    if (newPassword == null || newPassword.isEmpty()) {
+      throw new IllegalArgumentException("Password cannot be null or empty");
+    }
+    Userx user = commonService.loadUser(id);
+    user.setPassword(passwordEncoder.encode(newPassword));
+    return userRepository.save(user);
+  }
 }

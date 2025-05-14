@@ -33,6 +33,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Some very basic tests for {@link AdminController}.
@@ -150,7 +151,7 @@ public class AdminControllerTest {
         String lastName = "last";
         String email = "new@example.com";
         boolean isEnabled = true;
-        
+
         UserxCreateDTO newUser = new UserxCreateDTO(username, password, firstName, lastName, email, "", true, null);
         Userx user = new Userx();
         user.setId(id);
@@ -171,7 +172,31 @@ public class AdminControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1L))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.username").value(username));
     }
-    
+
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    void changeUserPassword() throws Exception {
+        Long id = 1L;
+        String username = "newUser";
+        Userx user = new Userx();
+        user.setId(id);
+        user.setUsername(username);
+        user.setPassword("newPassword");
+        user.setEnabled(true);
+        user.setFirstName("first");
+        user.setLastName("last");
+
+        Mockito.when(userService.changePassword(1L, "\"NEW PASSWORD123\"")).thenReturn(user);
+        Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, "first", "last", "e@e", null, true, Set.of()));
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/admin/1/password")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString("NEW PASSWORD123")))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(1L))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.username").value(username));
+    }
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     void deleteUserUserExists() throws Exception {
