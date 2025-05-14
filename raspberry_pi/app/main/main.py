@@ -60,11 +60,10 @@ async def shutdown():
     logger.info("Shutdown initiated. Cancelling tasks...")
     if app_server:
         app_server.should_exit = True
-    for task in background_tasks:
-        task.cancel()
-    await asyncio.gather(*background_tasks, return_exceptions=True)
-    logger.info("All background tasks completed")
 
+    for task in background_tasks:
+        task.cancel()  
+    results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
 # -------------------------------------------

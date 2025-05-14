@@ -12,3 +12,4 @@ pytest-asyncio==0.23.5
 pytest-httpx==0.24.0
 pytest-mock==3.14.0
 isodate==0.7.2
+just_playback==0.1.8
