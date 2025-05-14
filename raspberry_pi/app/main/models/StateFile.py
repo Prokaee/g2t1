@@ -11,13 +11,13 @@ class StateFile(Base):
     web_server_address = Column(String)
     web_server_port = Column(Integer)
 
-    cluster_play = Column(Boolean)
 
     cluster_id = Column(Integer, ForeignKey("cluster.id"))
     cluster = relationship("Cluster", backref="statefiles")
 
     sensor_stations = relationship("SensorStation", back_populates="raspberry_pi", cascade="all, delete-orphan")
 
+    cluster_play = Column(Boolean)
     currently_running_playlist_id = Column(Integer, ForeignKey("playlist.id"), nullable=True)
     currently_running_song_id = Column(Integer, ForeignKey("song.song_id"), nullable=True)
 

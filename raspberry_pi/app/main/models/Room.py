@@ -11,10 +11,12 @@ class Room(Base):
     startTime = Column(Time)
     endTime = Column(Time)
 
-    ecoModeEnabled = Column(Boolean)
-    ecoModeCooldown = Column(Interval)
-    timedPlaybackEnabled = Column(Boolean)
-    timedPlaybackStart = Column(Time)
+    isPlaying = Column(Boolean, default=False)
+
+    ecoModeEnabled = Column(Boolean, default=False)
+    ecoModeCooldown = Column(Integer, default=None)
+    timedPlaybackEnabled = Column(Boolean, default=False)
+    timedPlaybackStart = Column(Time, default=None)
 
     cluster_id = Column(Integer, ForeignKey("cluster.id"))
     cluster = relationship("Cluster", back_populates="rooms")

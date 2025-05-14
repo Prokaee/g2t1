@@ -19,18 +19,16 @@ class ClusterDTO(BaseModel):
         allow_population_by_field_name = True
         orm_mode = True
 
-class SongItemDTO(BaseModel):
-    song_id: int = Field(..., alias="song_id")
-
-    class Config:
-        allow_population_by_field_name = True
-        orm_mode = True
-
+class PlaybackResponseDTO(BaseModel):
+    cluster_id: int = Field(..., alias="clusterId")
+    is_playing: bool = Field(..., alias="isPlaying")
+    current_song_id: Optional[int] = Field(None, alias="currentSong")
+    current_playlist_id: Optional[int] = Field(None, alias="currentPlaylist")
 
 class PlaylistDTO(BaseModel):
     id:         int
     title:      str
-    visibility: PlaylistVisibility    = Field(..., alias="visibility")
+    visibility: PlaylistVisibility    = Field(..., alias="playlistVisibility")
     songs:      List[int]         = Field(default_factory=list, alias="Songs")
 
     class Config:
@@ -44,7 +42,7 @@ class RoomDTO(BaseModel):
     startTime: time           = Field(..., alias="startTime")
     endTime: time             = Field(..., alias="endTime")
     ecoModeEnabled: bool      = Field(..., alias="ecoModeEnabled")
-    ecoModeCooldown: Optional[timedelta] = Field(None, alias="ecoModeCooldown")
+    ecoModeCooldown: Optional[int] = Field(None, alias="ecoModeCooldown")
     timedPlaybackEnabled: bool = Field(..., alias="timedPlaybackEnabled")
     timedPlaybackStart: Optional[time]  = Field(None, alias="timedPlaybackStart")
     cluster: int               = Field(..., alias="cluster_id")
@@ -55,14 +53,15 @@ class RoomDTO(BaseModel):
     def parse_eco_mode_cooldown(cls, v):
         if v is None:
             return None
+        if isinstance(v, (int, float)):
+            return int(v)
         if isinstance(v, str):
             try:
-                return parse_duration(v)
+                td = parse_duration(v)
             except Exception:
                 raise ValueError(f"Invalid ISO 8601 duration string: {v}")
-        if isinstance(v, (int, float)): # Falls Backend Duration als Sekunden sendet
-            return timedelta(seconds=v)
-        return v # Sollte timedelta sein, wenn es schon geparst wurde (unwahrscheinlich für pre=True)
+            return int(td.total_seconds())
+        raise ValueError("ecoModeCooldown must be int, float or ISO-8601 string")
 
 
     class Config:
@@ -92,9 +91,9 @@ class SensorStationDTO(BaseModel):
 
 class RaspberryPiDTO(BaseModel):
     id: int
-    generateId: int = Field(..., alias="generateId")
+    generateId: int = Field(..., alias="generatedId")
     clusterId: Optional[int] = Field(None, alias="clusterId")
-    sensorStations: List[SensorStationDTO] = Field(default_factory=list, alias="sensorStations")
+    sensorStations: List[int] = Field(default_factory=list, alias="sensorStations")
 
     class Config:
         allow_population_by_field_name = True
