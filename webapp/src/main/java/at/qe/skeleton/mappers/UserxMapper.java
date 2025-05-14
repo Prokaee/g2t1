@@ -2,24 +2,26 @@ package at.qe.skeleton.mappers;
 
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.services.UserxService;
+import at.qe.skeleton.services.CommonService;
+import at.qe.skeleton.services.LoadType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.function.Function;
+
 /**
  * Mapping between Userx and UserxDTOs.
- *
  * This class is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
 @Service
 public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
     
-    private final UserxService userxService;
-    
+    private final CommonService commonService;
+
     @Autowired
-    public UserxMapper(UserxService userxService) {
-        this.userxService = userxService;
+    public UserxMapper(CommonService commonService) {
+        this.commonService = commonService;
     }
     
    @Override
@@ -27,11 +29,15 @@ public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
         if (user == null) {
             return null;
         }
-        UserxDTO dto = new UserxDTO(
+        return new UserxDTO(
                 user.getId(), 
-                user.getCreateUser().getId(), 
+                user.getCreateUser() != null
+                        ? user.getCreateUser().getId()
+                        : null,
                 user.getCreateDate(), 
-                user.getUpdateUser() != null ? user.getUpdateUser().getId() : null, 
+                user.getUpdateUser() != null
+                        ? user.getUpdateUser().getId()
+                        : null,
                 user.getUpdateDate(),
                 user.getUsername(), 
                 user.getFirstName(), 
@@ -41,21 +47,20 @@ public class UserxMapper implements DTOMapper<Userx, UserxDTO>{
                 user.isEnabled(), 
                 user.getRoles()
         );
-        
-        return dto;
     }
 
     @Override
     public Userx mapFrom(UserxDTO userxDto) {
         if (null == userxDto) {
-            return null;
+            throw new IllegalArgumentException("UserxDTO cannot be null");
         }
-        Userx user;
-        if (null != userxDto.id()) {
-            user = userxService.loadUser(userxDto.id()).orElse(new Userx());
-        } else {
-            user = new Userx();
+        if (userxDto.id() == null) {
+            throw new IllegalArgumentException("UserxDTO.id cannot be null");
         }
+
+        Function<Long, Userx> userLoader = commonService::loadUser;
+        Userx user = (Userx) commonService.loadSafe(userLoader, userxDto.id(), LoadType.STRICT, Userx.class);
+
         user.setFirstName(userxDto.firstName());
         user.setLastName(userxDto.lastName());
         user.setEmail(userxDto.email());

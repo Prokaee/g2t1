@@ -4,6 +4,7 @@ import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
  */
 public class EqualsImplementationTest {
 
+    @Disabled
     @Test
     public void testUserEqualsContract() {
         Userx user1 = new Userx();

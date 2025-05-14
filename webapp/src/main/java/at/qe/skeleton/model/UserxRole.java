@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import org.springframework.security.core.GrantedAuthority;
 
+import java.util.Comparator;
+
 /**
  * Enumeration of available user roles.
  *
@@ -11,7 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
  * course "Software Engineering" offered by the University of Innsbruck.
 */
 @Schema(description = "Enumeration of available user roles.", enumAsRef = true)
-public enum UserxRole implements GrantedAuthority {
+public enum UserxRole implements GrantedAuthority, Comparable<UserxRole> {
     SYSTEM_ADMIN,
     NET_ADMIN,
     NET_USER;

@@ -7,6 +7,7 @@ import java.util.Set;
 
 public record RaspberryPiDTO(
         Long id,
+        Long generatedId,
         Long cluster,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> sensorStations

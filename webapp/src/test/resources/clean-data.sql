@@ -1,0 +1,9 @@
+delete from speaker;
+delete from sensor_station;
+delete from room;
+Delete from building;
+delete from raspberry_pi;
+delete from cluster;
+delete from network_user;
+delete from network;
+delete from playlist;

@@ -34,7 +34,7 @@ interface UserContextType {
 // Create a new context object
 export const UserContext = createContext<UserContextType | null>(null);
 
-type CustomJwtPayload = JwtPayload & { roles: string[], name: string, username: string }
+type CustomJwtPayload = JwtPayload & { roles: string[], name: string, username: string , id: number}
 
 /**
  * The UserProvider component is a wrapper component that provides the current user state
@@ -75,6 +75,7 @@ export function UserProvider({children}: Readonly<{ children: React.ReactNode }>
         const decoded = jwtDecode<CustomJwtPayload>(storedBearerToken);
 
         return {
+            id: decoded.id,
             username: decoded.username,
             firstName: decoded.name.split(' ')[0],
             lastName: decoded.name.split(' ')[1],

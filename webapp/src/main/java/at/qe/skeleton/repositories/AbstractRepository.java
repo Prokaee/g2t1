@@ -1,5 +1,8 @@
 package at.qe.skeleton.repositories;
 
+import jakarta.transaction.Transactional;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.repository.Repository;
 
@@ -48,7 +51,7 @@ public interface AbstractRepository<T, ID extends Serializable> extends Reposito
 
     /**
      * Saves a given entity. Use the returned instance for further operations as
-     * the save operation might have changed the entity instance completely.
+     * the saveRoom operation might have changed the entity instance completely.
      *
      * @param <S> The actual domain type if the entity.
      * @param entity The entity to be saved or updated.
