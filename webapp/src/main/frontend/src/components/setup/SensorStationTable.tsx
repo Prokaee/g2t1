@@ -158,10 +158,10 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
 
             <DataTable
                 header={[
-                    {node: "Sensor Station Id", hideWhenSmall: null},
-                    {node: "Room", hideWhenSmall: null},
-                    {node: "Managing Raspberry Pi (Id)", hideWhenSmall: null},
-                    {node: 'Actions', hideWhenSmall: null},
+                    {node: "Sensor Station Id", hideWhenSmall: null, sortable: true},
+                    {node: "Room", hideWhenSmall: null, sortable: true},
+                    {node: "Managing Raspberry Pi (Id)", hideWhenSmall: null, sortable: true},
+                    {node: 'Actions', hideWhenSmall: null, disableFilter: true},
                 ]}
                 data={sensorStations.map((ss) => [
                     ss.id,

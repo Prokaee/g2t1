@@ -139,10 +139,10 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
             />
             <DataTable
                 header={[
-                    {node: "Raspberry Pi Id", hideWhenSmall: null},
-                    {node: "Cluster", hideWhenSmall: null},
-                    {node: "Amount Sensor-stations", hideWhenSmall: null},
-                    {node: 'Actions', hideWhenSmall: null},
+                    {node: "Raspberry Pi Id", hideWhenSmall: null, sortable: true},
+                    {node: "Cluster", hideWhenSmall: null, sortable: true},
+                    {node: "Amount Sensor-stations", hideWhenSmall: null, sortable: true, grow: 0.45},
+                    {node: 'Actions', hideWhenSmall: null, grow: 0.45, disableFilter: true},
                 ]}
                 data={pis.map((pi) => [
                     pi.generatedId,
