@@ -17,7 +17,6 @@ type ColumnHeader = {
     grow?: number;
     sortable?: boolean;
     getSortValue?: (row: ReactNode[], columnIndex: number) => string | number | boolean | Date | null | undefined;
-
     disableFilter?: boolean;
 };
 
@@ -25,7 +24,6 @@ interface DataTableProps {
     topLeft?: ReactNode;
     header?: ColumnHeader[];
     data?: ReactNode[][];
-
     filterable?: boolean;
 }
 
@@ -36,6 +34,7 @@ const DataTable: React.FC<DataTableProps> = ({
                                                  filterable = false,
                                              }) => {
     const [wrapperHeight, setWrapperHeight] = useState<number>(0);
+    const [wrapperWidth, setWrapperWidth] = useState<number>(0);
     const [controlHeight, setControlHeight] = useState<number>(0);
     const [headerHeight, setHeaderHeight] = useState<number>(0);
     const [filterRowHeight, setFilterRowHeight] = useState<number>(0);
@@ -65,7 +64,6 @@ const DataTable: React.FC<DataTableProps> = ({
     useEffect(() => {
         setFilters(prevFilters => {
             const newFilters = Array(header.length).fill('');
-
             for (let i = 0; i < Math.min(prevFilters.length, newFilters.length); i++) {
                 newFilters[i] = prevFilters[i];
             }
@@ -73,12 +71,18 @@ const DataTable: React.FC<DataTableProps> = ({
         });
     }, [header.length]);
 
-    const measureHeights = useCallback(() => {
+    const measureDimensions = useCallback(() => {
         let changed = false;
         if (selfRef.current && selfRef.current.parentElement) {
             const newWrapperHeight = selfRef.current.parentElement.clientHeight;
             if (newWrapperHeight !== wrapperHeight) {
                 setWrapperHeight(newWrapperHeight);
+                changed = true;
+            }
+
+            const newWrapperWidth = selfRef.current.parentElement.clientWidth;
+            if (newWrapperWidth !== wrapperWidth) {
+                setWrapperWidth(newWrapperWidth);
                 changed = true;
             }
         }
@@ -104,21 +108,20 @@ const DataTable: React.FC<DataTableProps> = ({
                 changed = true;
             }
         } else if (!filterable && filterRowHeight !== 0) {
-
             setFilterRowHeight(0);
             changed = true;
         }
         return changed;
-    }, [wrapperHeight, controlHeight, headerHeight, filterRowHeight, filterable]);
+    }, [wrapperHeight, wrapperWidth, controlHeight, headerHeight, filterRowHeight, filterable]);
 
     useEffect(() => {
-        measureHeights();
+        measureDimensions();
 
         const parentElement = selfRef.current?.parentElement;
         if (!parentElement) return;
 
         const resizeObserver = new ResizeObserver(() => {
-            measureHeights();
+            measureDimensions();
         });
         resizeObserver.observe(parentElement);
         if (controlRef.current) resizeObserver.observe(controlRef.current);
@@ -131,7 +134,7 @@ const DataTable: React.FC<DataTableProps> = ({
             if (headerRef.current) resizeObserver.unobserve(headerRef.current);
             if (filterable && filterRowRef.current) resizeObserver.unobserve(filterRowRef.current);
         };
-    }, [measureHeights, filterable]);
+    }, [measureDimensions, filterable]);
 
     const filteredAndSortedData = useMemo(() => {
         let processedData = [...data];
@@ -143,7 +146,6 @@ const DataTable: React.FC<DataTableProps> = ({
                         return true;
                     }
                     const cellValue = row[colIndex];
-
                     const cellText = String(cellValue ?? '').toLowerCase();
                     return cellText.includes(filters[colIndex].toLowerCase());
                 });
@@ -202,7 +204,6 @@ const DataTable: React.FC<DataTableProps> = ({
         }
 
         const {currentIndex, currentPageStartIndex, rowsOnCurrentCalcPage} = calculationProgress;
-
         const availableHeight = wrapperHeight - controlHeight - headerHeight - (filterable ? filterRowHeight : 0);
 
         if (currentIndex >= filteredAndSortedData.length) {
@@ -220,7 +221,6 @@ const DataTable: React.FC<DataTableProps> = ({
         }
 
         if (availableHeight <= 0) {
-
             setPageDefinitions(filteredAndSortedData.length > 0 ? filteredAndSortedData.map((_, idx) => ({
                 startIndex: idx,
                 count: 1
@@ -297,7 +297,6 @@ const DataTable: React.FC<DataTableProps> = ({
         const newFilters = [...filters];
         newFilters[columnIndex] = event.target.value;
         setFilters(newFilters);
-
     };
 
     const getShowingText = () => {
@@ -335,7 +334,8 @@ const DataTable: React.FC<DataTableProps> = ({
         if (columnConfig?.grow !== undefined) {
             style.flexGrow = columnConfig.grow;
         }
-        if (columnConfig?.hideWhenSmall && wrapperHeight < columnConfig.hideWhenSmall) {
+
+        if (columnConfig?.hideWhenSmall && wrapperWidth > 0 && wrapperWidth < columnConfig.hideWhenSmall) {
             style.display = 'none';
         }
         return style;
@@ -380,7 +380,6 @@ const DataTable: React.FC<DataTableProps> = ({
                             </th>
                         ))}
                     </tr>
-                    {}
                     {filterable && header.length > 0 && (
                         <tr ref={filterRowRef} className="datatable-filter-row">
                             {header.map((column, index) => (

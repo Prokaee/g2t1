@@ -193,7 +193,7 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
                     {node: 'Actor', hideWhenSmall: null, grow: 0.3, sortable: true},
                     {node: "Subject", hideWhenSmall: null, grow: 0.5, sortable: true},
                     {node: 'Content', hideWhenSmall: null, sortable: true},
-                    {node: 'Timestamp', hideWhenSmall: null, grow: 0.4, sortable: true},
+                    {node: 'Timestamp', hideWhenSmall: 800, grow: 0.4, sortable: true},
                 ]}
                 data={notifications.map((notification) => [
                     notification.id,
