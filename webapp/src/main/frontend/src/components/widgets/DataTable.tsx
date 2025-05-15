@@ -7,6 +7,7 @@ import React, {
     useMemo,
     useLayoutEffect,
     CSSProperties,
+    ChangeEvent,
 } from 'react';
 import '../../styles/DataTable.css';
 
@@ -14,12 +15,17 @@ type ColumnHeader = {
     node: ReactNode;
     hideWhenSmall?: number | null;
     grow?: number;
+    sortable?: boolean;
+    getSortValue?: (row: ReactNode[], columnIndex: number) => string | number | boolean | Date | null | undefined;
+
+    disableFilter?: boolean;
 };
 
 interface DataTableProps {
     topLeft?: ReactNode;
     header?: ColumnHeader[];
     data?: ReactNode[][];
+
     filterable?: boolean;
 }
 
@@ -27,14 +33,17 @@ const DataTable: React.FC<DataTableProps> = ({
                                                  topLeft = '',
                                                  header = [],
                                                  data = [],
+                                                 filterable = false,
                                              }) => {
     const [wrapperHeight, setWrapperHeight] = useState<number>(0);
     const [controlHeight, setControlHeight] = useState<number>(0);
     const [headerHeight, setHeaderHeight] = useState<number>(0);
+    const [filterRowHeight, setFilterRowHeight] = useState<number>(0);
 
     const selfRef = useRef<HTMLDivElement>(null);
     const controlRef = useRef<HTMLDivElement>(null);
     const headerRef = useRef<HTMLTableRowElement>(null);
+    const filterRowRef = useRef<HTMLTableRowElement>(null);
     const tableBodyRef = useRef<HTMLTableSectionElement>(null);
 
     const [currentPage, setCurrentPage] = useState<number>(1);
@@ -45,6 +54,24 @@ const DataTable: React.FC<DataTableProps> = ({
         currentPageStartIndex: number;
         rowsOnCurrentCalcPage: number;
     } | null>(null);
+
+    const [sortConfig, setSortConfig] = useState<{
+        columnIndex: number;
+        direction: 'asc' | 'desc';
+    } | null>(null);
+
+    const [filters, setFilters] = useState<string[]>(() => Array(header.length).fill(''));
+
+    useEffect(() => {
+        setFilters(prevFilters => {
+            const newFilters = Array(header.length).fill('');
+
+            for (let i = 0; i < Math.min(prevFilters.length, newFilters.length); i++) {
+                newFilters[i] = prevFilters[i];
+            }
+            return newFilters;
+        });
+    }, [header.length]);
 
     const measureHeights = useCallback(() => {
         let changed = false;
@@ -69,8 +96,20 @@ const DataTable: React.FC<DataTableProps> = ({
                 changed = true;
             }
         }
+
+        if (filterable && filterRowRef.current) {
+            const newFilterRowHeight = filterRowRef.current.clientHeight;
+            if (newFilterRowHeight !== filterRowHeight) {
+                setFilterRowHeight(newFilterRowHeight);
+                changed = true;
+            }
+        } else if (!filterable && filterRowHeight !== 0) {
+
+            setFilterRowHeight(0);
+            changed = true;
+        }
         return changed;
-    }, [wrapperHeight, controlHeight, headerHeight]);
+    }, [wrapperHeight, controlHeight, headerHeight, filterRowHeight, filterable]);
 
     useEffect(() => {
         measureHeights();
@@ -84,16 +123,58 @@ const DataTable: React.FC<DataTableProps> = ({
         resizeObserver.observe(parentElement);
         if (controlRef.current) resizeObserver.observe(controlRef.current);
         if (headerRef.current) resizeObserver.observe(headerRef.current);
+        if (filterable && filterRowRef.current) resizeObserver.observe(filterRowRef.current);
 
         return () => {
             resizeObserver.unobserve(parentElement);
             if (controlRef.current) resizeObserver.unobserve(controlRef.current);
             if (headerRef.current) resizeObserver.unobserve(headerRef.current);
+            if (filterable && filterRowRef.current) resizeObserver.unobserve(filterRowRef.current);
         };
-    }, [measureHeights]);
+    }, [measureHeights, filterable]);
+
+    const filteredAndSortedData = useMemo(() => {
+        let processedData = [...data];
+
+        if (filterable) {
+            processedData = processedData.filter(row => {
+                return header.every((colConfig, colIndex) => {
+                    if (colConfig.disableFilter || !filters[colIndex] || filters[colIndex].trim() === '') {
+                        return true;
+                    }
+                    const cellValue = row[colIndex];
+
+                    const cellText = String(cellValue ?? '').toLowerCase();
+                    return cellText.includes(filters[colIndex].toLowerCase());
+                });
+            });
+        }
+
+        if (sortConfig && sortConfig.columnIndex !== null && header[sortConfig.columnIndex]?.sortable) {
+            const { columnIndex, direction } = sortConfig;
+            const columnToSort = header[columnIndex];
+
+            processedData.sort((a, b) => {
+                const valA = columnToSort.getSortValue ? columnToSort.getSortValue(a, columnIndex) : a[columnIndex];
+                const valB = columnToSort.getSortValue ? columnToSort.getSortValue(b, columnIndex) : b[columnIndex];
+
+                if (valA === null || valA === undefined) return direction === 'asc' ? -1 : 1;
+                if (valB === null || valB === undefined) return direction === 'asc' ? 1 : -1;
+
+                if (typeof valA === 'string' && typeof valB === 'string') {
+                    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+        return processedData;
+    }, [data, filters, sortConfig, header, filterable]);
 
     useEffect(() => {
-        if (data.length === 0 || wrapperHeight === 0 ) {
+        if (filteredAndSortedData.length === 0 || wrapperHeight === 0 ) {
             setPageDefinitions([]);
             setIsCalculatingPages(false);
             setCalculationProgress(null);
@@ -108,11 +189,11 @@ const DataTable: React.FC<DataTableProps> = ({
             currentPageStartIndex: 0,
             rowsOnCurrentCalcPage: 0,
         });
-    }, [data, wrapperHeight, controlHeight, headerHeight]);
+    }, [filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight]);
 
     useLayoutEffect(() => {
-        if (!isCalculatingPages || !calculationProgress || !tableBodyRef.current || data.length === 0) {
-            if (isCalculatingPages && data.length === 0) {
+        if (!isCalculatingPages || !calculationProgress || !tableBodyRef.current || filteredAndSortedData.length === 0) {
+            if (isCalculatingPages && filteredAndSortedData.length === 0) {
                 setIsCalculatingPages(false);
                 setCalculationProgress(null);
                 setPageDefinitions([]);
@@ -121,9 +202,10 @@ const DataTable: React.FC<DataTableProps> = ({
         }
 
         const { currentIndex, currentPageStartIndex, rowsOnCurrentCalcPage } = calculationProgress;
-        const availableHeight = wrapperHeight - controlHeight - headerHeight;
 
-        if (currentIndex >= data.length) {
+        const availableHeight = wrapperHeight - controlHeight - headerHeight - (filterable ? filterRowHeight : 0);
+
+        if (currentIndex >= filteredAndSortedData.length) {
             const finalPageDefs = [...pageDefinitions];
             if (rowsOnCurrentCalcPage > 0) {
                 finalPageDefs.push({
@@ -138,7 +220,8 @@ const DataTable: React.FC<DataTableProps> = ({
         }
 
         if (availableHeight <= 0) {
-            setPageDefinitions(data.length > 0 ? data.map((_, idx) => ({ startIndex: idx, count: 1 })) : []);
+
+            setPageDefinitions(filteredAndSortedData.length > 0 ? filteredAndSortedData.map((_, idx) => ({ startIndex: idx, count: 1 })) : []);
             setIsCalculatingPages(false);
             setCalculationProgress(null);
             return;
@@ -175,38 +258,62 @@ const DataTable: React.FC<DataTableProps> = ({
                 });
             }
         }
-    }, [isCalculatingPages, calculationProgress, data, wrapperHeight, controlHeight, headerHeight, pageDefinitions]);
+    }, [isCalculatingPages, calculationProgress, filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight, pageDefinitions, filterable]);
 
     const rowsToRender = useMemo(() => {
         if (isCalculatingPages && calculationProgress) {
             const { currentPageStartIndex, currentIndex } = calculationProgress;
-            if (currentIndex < data.length) {
-                return data.slice(currentPageStartIndex, currentIndex + 1);
+            if (currentIndex < filteredAndSortedData.length) {
+                return filteredAndSortedData.slice(currentPageStartIndex, currentIndex + 1);
             } else {
-                return data.slice(currentPageStartIndex, data.length);
+                return filteredAndSortedData.slice(currentPageStartIndex, filteredAndSortedData.length);
             }
         } else if (pageDefinitions.length > 0 && currentPage >= 1 && currentPage <= pageDefinitions.length) {
             const pageDef = pageDefinitions[currentPage - 1];
-            return data.slice(pageDef.startIndex, pageDef.startIndex + pageDef.count);
+            return filteredAndSortedData.slice(pageDef.startIndex, pageDef.startIndex + pageDef.count);
         }
         return [];
-    }, [isCalculatingPages, calculationProgress, data, pageDefinitions, currentPage]);
+    }, [isCalculatingPages, calculationProgress, filteredAndSortedData, pageDefinitions, currentPage]);
 
     const totalPages = pageDefinitions.length;
 
     const handlePrevPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
     const handleNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
 
+    const handleHeaderClick = (columnIndex: number) => {
+        const column = header[columnIndex];
+        if (!column || !column.sortable) return;
+        let direction: 'asc' | 'desc' = 'asc';
+        if (sortConfig && sortConfig.columnIndex === columnIndex && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ columnIndex, direction });
+    };
+
+    const handleFilterChange = (columnIndex: number, event: ChangeEvent<HTMLInputElement>) => {
+        const newFilters = [...filters];
+        newFilters[columnIndex] = event.target.value;
+        setFilters(newFilters);
+
+    };
+
     const getShowingText = () => {
         if (isCalculatingPages) return "Calculating pages...";
-        if (data.length === 0) return "Showing 0 of 0";
-        if (totalPages === 0 && data.length > 0) return "No items fit";
-        if (totalPages === 0) return "Showing 0 of 0";
+        if (filteredAndSortedData.length === 0) {
+            if (data.length > 0 && filters.some(f => f.trim() !== '')) return `Showing 0 of ${data.length} (filtered from ${data.length})`;
+            return "Showing 0 of 0";
+        }
+        if (totalPages === 0 && filteredAndSortedData.length > 0) return "No items fit";
         const pageDef = pageDefinitions[currentPage - 1];
         if (!pageDef) return "Loading...";
         const startItem = pageDef.startIndex + 1;
         const endItem = pageDef.startIndex + pageDef.count;
-        return `Showing ${startItem} - ${endItem} of ${data.length}`;
+        const totalItems = filteredAndSortedData.length;
+        let suffix = "";
+        if (filterable && data.length !== totalItems) {
+            suffix = ` (filtered from ${data.length})`;
+        }
+        return `Showing ${startItem} - ${endItem} of ${totalItems}${suffix}`;
     };
 
     const getRowKey = (rowIndexInSlice: number): string | number => {
@@ -221,9 +328,7 @@ const DataTable: React.FC<DataTableProps> = ({
     };
 
     const getCellStyle = (columnConfig: ColumnHeader | undefined): CSSProperties => {
-        const style: CSSProperties = {
-
-        };
+        const style: CSSProperties = {};
         if (columnConfig?.grow !== undefined) {
             style.flexGrow = columnConfig.grow;
         }
@@ -235,7 +340,8 @@ const DataTable: React.FC<DataTableProps> = ({
 
     const statusMessageCellStyle: CSSProperties = {
         flexGrow: 1,
-
+        textAlign: 'center',
+        padding: '16px 8px',
     };
 
     return (
@@ -254,11 +360,40 @@ const DataTable: React.FC<DataTableProps> = ({
                     <thead>
                     <tr ref={headerRef}>
                         {header.map((column, index) => (
-                            <th key={index} style={getCellStyle(column)}>
+                            <th
+                                key={`header-${index}`}
+                                style={getCellStyle(column)}
+                                onClick={() => handleHeaderClick(index)}
+                                className={column.sortable ? 'sortable-header' : ''}
+                            >
                                 {column.node}
+                                {sortConfig && sortConfig.columnIndex === index && (
+                                    <span className="sort-indicator">
+                                            {sortConfig.direction === 'asc' ? ' ▲' : ' ▼'}
+                                        </span>
+                                )}
                             </th>
                         ))}
                     </tr>
+                    {}
+                    {filterable && header.length > 0 && (
+                        <tr ref={filterRowRef} className="datatable-filter-row">
+                            {header.map((column, index) => (
+                                <td key={`filter-${index}`} style={getCellStyle(column)} className="datatable-filter-cell">
+                                    {!column.disableFilter && (
+                                        <input
+                                            type="text"
+                                            className="datatable-filter-input"
+                                            placeholder={`Filter ${typeof column.node === 'string' ? column.node : `Col ${index + 1}`}...`}
+                                            value={filters[index]}
+                                            onChange={(e) => handleFilterChange(index, e)}
+                                            onClick={(e) => e.stopPropagation()}
+                                        />
+                                    )}
+                                </td>
+                            ))}
+                        </tr>
+                    )}
                     </thead>
                     <tbody ref={tableBodyRef}>
                     {rowsToRender.map((rowContent, rowIndex) => (
@@ -268,18 +403,18 @@ const DataTable: React.FC<DataTableProps> = ({
                                     {cell}
                                 </td>
                             ))}
-                            {}
                         </tr>
                     ))}
-                    {}
-                    {isCalculatingPages && rowsToRender.length === 0 && calculationProgress && calculationProgress.currentIndex < data.length && (
-                        <tr><td style={statusMessageCellStyle}>Calculating...</td></tr>
+                    {isCalculatingPages && rowsToRender.length === 0 && calculationProgress && calculationProgress.currentIndex < filteredAndSortedData.length && (
+                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>Calculating...</td></tr>
                     )}
-                    {!isCalculatingPages && data.length > 0 && rowsToRender.length === 0 && totalPages === 0 && (
-                        <tr><td style={statusMessageCellStyle}>No rows fit on the page. Consider increasing height or reducing content per row.</td></tr>
+                    {!isCalculatingPages && filteredAndSortedData.length > 0 && rowsToRender.length === 0 && totalPages === 0 && (
+                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>No rows fit on the page.</td></tr>
                     )}
-                    {!isCalculatingPages && data.length === 0 && (
-                        <tr><td style={statusMessageCellStyle}>No data available.</td></tr>
+                    {!isCalculatingPages && filteredAndSortedData.length === 0 && (
+                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>
+                            {data.length > 0 && filters.some(f => f.trim() !== '') ? 'No data matches filters.' : 'No data available.'}
+                        </td></tr>
                     )}
                     </tbody>
                 </table>
