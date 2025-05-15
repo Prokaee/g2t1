@@ -146,10 +146,10 @@ const ClusterTable = () => {
         <div className="cluster-table-wrapper">
             <DataTable
                 header={[
-                    { node: 'Cluster Name', hideWhenSmall: null},
-                    { node: 'Playlist 1', hideWhenSmall: 800},
-                    { node: 'Playlist 2', hideWhenSmall: 800},
-                    { node: 'Actions', hideWhenSmall: null},
+                    { node: 'Cluster Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Playlist 1', hideWhenSmall: 800, sortable: true},
+                    { node: 'Playlist 2', hideWhenSmall: 800, sortable: true},
+                    { node: 'Actions', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,

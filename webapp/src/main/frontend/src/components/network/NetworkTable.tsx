@@ -63,9 +63,9 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
         <div className="network-table-wrapper">
             <DataTable
                 header={[
-                    {node: 'Network Name', hideWhenSmall: null},
-                    {node: 'Amount Users', hideWhenSmall: 600},
-                    {node: 'Action', hideWhenSmall: null},
+                    {node: 'Network Name', hideWhenSmall: null, sortable: true},
+                    {node: 'Amount Users', hideWhenSmall: 600, sortable: true},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={networks.map((network) => [
                     network.name,
