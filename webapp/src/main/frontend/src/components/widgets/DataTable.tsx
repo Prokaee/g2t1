@@ -151,7 +151,7 @@ const DataTable: React.FC<DataTableProps> = ({
         }
 
         if (sortConfig && sortConfig.columnIndex !== null && header[sortConfig.columnIndex]?.sortable) {
-            const { columnIndex, direction } = sortConfig;
+            const {columnIndex, direction} = sortConfig;
             const columnToSort = header[columnIndex];
 
             processedData.sort((a, b) => {
@@ -174,7 +174,7 @@ const DataTable: React.FC<DataTableProps> = ({
     }, [data, filters, sortConfig, header, filterable]);
 
     useEffect(() => {
-        if (filteredAndSortedData.length === 0 || wrapperHeight === 0 ) {
+        if (filteredAndSortedData.length === 0 || wrapperHeight === 0) {
             setPageDefinitions([]);
             setIsCalculatingPages(false);
             setCalculationProgress(null);
@@ -201,7 +201,7 @@ const DataTable: React.FC<DataTableProps> = ({
             return;
         }
 
-        const { currentIndex, currentPageStartIndex, rowsOnCurrentCalcPage } = calculationProgress;
+        const {currentIndex, currentPageStartIndex, rowsOnCurrentCalcPage} = calculationProgress;
 
         const availableHeight = wrapperHeight - controlHeight - headerHeight - (filterable ? filterRowHeight : 0);
 
@@ -221,7 +221,10 @@ const DataTable: React.FC<DataTableProps> = ({
 
         if (availableHeight <= 0) {
 
-            setPageDefinitions(filteredAndSortedData.length > 0 ? filteredAndSortedData.map((_, idx) => ({ startIndex: idx, count: 1 })) : []);
+            setPageDefinitions(filteredAndSortedData.length > 0 ? filteredAndSortedData.map((_, idx) => ({
+                startIndex: idx,
+                count: 1
+            })) : []);
             setIsCalculatingPages(false);
             setCalculationProgress(null);
             return;
@@ -262,7 +265,7 @@ const DataTable: React.FC<DataTableProps> = ({
 
     const rowsToRender = useMemo(() => {
         if (isCalculatingPages && calculationProgress) {
-            const { currentPageStartIndex, currentIndex } = calculationProgress;
+            const {currentPageStartIndex, currentIndex} = calculationProgress;
             if (currentIndex < filteredAndSortedData.length) {
                 return filteredAndSortedData.slice(currentPageStartIndex, currentIndex + 1);
             } else {
@@ -287,7 +290,7 @@ const DataTable: React.FC<DataTableProps> = ({
         if (sortConfig && sortConfig.columnIndex === columnIndex && sortConfig.direction === 'asc') {
             direction = 'desc';
         }
-        setSortConfig({ columnIndex, direction });
+        setSortConfig({columnIndex, direction});
     };
 
     const handleFilterChange = (columnIndex: number, event: ChangeEvent<HTMLInputElement>) => {
@@ -322,7 +325,7 @@ const DataTable: React.FC<DataTableProps> = ({
         }
         if (pageDefinitions.length > 0 && currentPage >= 1 && currentPage <= pageDefinitions.length) {
             const pageDef = pageDefinitions[currentPage - 1];
-            if(pageDef) return `page-${pageDef.startIndex + rowIndexInSlice}`;
+            if (pageDef) return `page-${pageDef.startIndex + rowIndexInSlice}`;
         }
         return `row-${rowIndexInSlice}`;
     };
@@ -351,8 +354,10 @@ const DataTable: React.FC<DataTableProps> = ({
                 <div className="datatable-control-showing">{getShowingText()}</div>
                 <div className="datatable-control-change-page">
                     <button onClick={handlePrevPage} disabled={isCalculatingPages || currentPage <= 1}>◀</button>
-                    <span>{isCalculatingPages ? '...' : currentPage} / {isCalculatingPages ? '...' : (totalPages > 0 ? totalPages : 1) }</span>
-                    <button onClick={handleNextPage} disabled={isCalculatingPages || currentPage >= totalPages || totalPages === 0}>▶</button>
+                    <span>{isCalculatingPages ? '...' : currentPage} / {isCalculatingPages ? '...' : (totalPages > 0 ? totalPages : 1)}</span>
+                    <button onClick={handleNextPage}
+                            disabled={isCalculatingPages || currentPage >= totalPages || totalPages === 0}>▶
+                    </button>
                 </div>
             </div>
             <div>
@@ -379,7 +384,8 @@ const DataTable: React.FC<DataTableProps> = ({
                     {filterable && header.length > 0 && (
                         <tr ref={filterRowRef} className="datatable-filter-row">
                             {header.map((column, index) => (
-                                <td key={`filter-${index}`} style={getCellStyle(column)} className="datatable-filter-cell">
+                                <td key={`filter-${index}`} style={getCellStyle(column)}
+                                    className="datatable-filter-cell">
                                     {!column.disableFilter && (
                                         <input
                                             type="text"
@@ -406,15 +412,22 @@ const DataTable: React.FC<DataTableProps> = ({
                         </tr>
                     ))}
                     {isCalculatingPages && rowsToRender.length === 0 && calculationProgress && calculationProgress.currentIndex < filteredAndSortedData.length && (
-                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>Calculating...</td></tr>
+                        <tr>
+                            <td style={statusMessageCellStyle} colSpan={header.length || 1}>Calculating...</td>
+                        </tr>
                     )}
                     {!isCalculatingPages && filteredAndSortedData.length > 0 && rowsToRender.length === 0 && totalPages === 0 && (
-                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>No rows fit on the page.</td></tr>
+                        <tr>
+                            <td style={statusMessageCellStyle} colSpan={header.length || 1}>No rows fit on the page.
+                            </td>
+                        </tr>
                     )}
                     {!isCalculatingPages && filteredAndSortedData.length === 0 && (
-                        <tr><td style={statusMessageCellStyle} colSpan={header.length || 1}>
-                            {data.length > 0 && filters.some(f => f.trim() !== '') ? 'No data matches filters.' : 'No data available.'}
-                        </td></tr>
+                        <tr>
+                            <td style={statusMessageCellStyle} colSpan={header.length || 1}>
+                                {data.length > 0 && filters.some(f => f.trim() !== '') ? 'No data matches filters.' : 'No data available.'}
+                            </td>
+                        </tr>
                     )}
                     </tbody>
                 </table>
