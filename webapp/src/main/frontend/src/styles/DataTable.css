@@ -1,9 +1,10 @@
 .datatable-wrapper {
-    height: 100%;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     color: white;
+    background: #4A447C;
 }
 
 .datatable-control {
@@ -12,25 +13,38 @@
     align-items: center;
     padding: 10px;
     background: #5C5696;
+    flex-shrink: 0;
 }
 
 .datatable-control-change-page button {
     background: none;
     border: none;
     color: white;
+
+    padding: 4px 8px;
+    font-size: 1em;
 }
 
-.datatable-control-change-page button:hover {
-    cursor: pointer;
-    color: #7875B5;
+.datatable-control-change-page button:hover:not(:disabled) {
+    color: #B3B1E6;
+}
+.datatable-control-change-page button:disabled {
+    color: #888;
+    cursor: not-allowed;
 }
 
 .datatable-filter-input {
     width: 100%;
     height: 100%;
+    padding: 6px;
     background: #FAF9F6;
-    border: none;
+    color: #333;
+    border: 1px solid #ccc;
     box-sizing: border-box;
+    border-radius: 3px;
+}
+.datatable-filter-input::placeholder {
+    color: #999;
 }
 
 .datatable {
@@ -38,7 +52,6 @@
     background: #6C63AC;
     border: none;
     border-collapse: collapse;
-
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -50,7 +63,7 @@
     flex-shrink: 0;
     display: table;
     width: 100%;
-    table-layout: fixed;
+
     background: #7875B5;
 }
 
@@ -61,10 +74,10 @@
     min-height: 0;
 }
 
+.datatable thead tr,
 .datatable tbody tr {
-    display: table;
+    display: flex;
     width: 100%;
-    table-layout: fixed;
 
 }
 
@@ -73,8 +86,18 @@
     padding: 8px;
     border: 1px solid #5a558a;
     text-align: left;
+    font-size: 1rem;
     box-sizing: border-box;
     overflow: hidden;
+
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0%;
+    min-width: 0;
+}
+
+.datatable th {
+    text-align: center;
 }
 
 .datatable tbody tr:nth-child(even) {
