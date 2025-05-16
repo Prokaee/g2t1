@@ -21,5 +21,5 @@ class Room(Base):
     cluster_id = Column(Integer, ForeignKey("cluster.id"))
     cluster = relationship("Cluster", back_populates="rooms")
 
-    speakers = relationship("Speaker", back_populates="room")
-    sensorStations = relationship("SensorStation", back_populates="room")
+    speakers = relationship("Speaker", back_populates="room", cascade="all, delete-orphan")
+    sensorStations = relationship("SensorStation", back_populates="room", cascade="all, delete-orphan")

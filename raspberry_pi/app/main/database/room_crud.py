@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Set
 
 from main.models import Room
 
@@ -20,6 +20,7 @@ class RoomManager:
             for key, value in room_data.items():
                 if hasattr(room, key):
                     setattr(room, key, value)
+            session.add(room)
         else:
             room = Room(**room_data)
             session.add(room)
@@ -38,9 +39,9 @@ class RoomManager:
         return merged
 
     @staticmethod
-    async def delete_not_in(session: AsyncSession, cluster_id: int, room_ids_from_backend: set[int]) -> None:
-        await session.execute(
+    async def delete_not_in(session: AsyncSession, cluster_id: int, keep_ids: Set[int]) -> None:
+        stmt = (
             delete(Room)
             .where(Room.cluster_id == cluster_id)
-            .where(~Room.id.in_(room_ids_from_backend))
+            .where(Room.id.notin_(keep_ids))
         )

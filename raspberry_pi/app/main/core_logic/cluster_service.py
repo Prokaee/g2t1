@@ -4,7 +4,7 @@ from typing import Optional
 
 from main.database.cluster_crud import ClusterManager
 from main.models import Cluster
-from main.communication.schemas import ClusterDTO
+from main.communication.backend.schemas import ClusterDTO
 from main.logger import setup_logger
 
 logger = setup_logger(__name__)

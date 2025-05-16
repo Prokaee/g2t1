@@ -1,6 +1,6 @@
 import uvicorn
 from fastapi import FastAPI
-from main.communication.backend_routes import router
+from main.communication.backend.routes import router
 
 class Server(uvicorn.Server):
     """Custom Uvicorn Server that overrides signal handler installation."""
