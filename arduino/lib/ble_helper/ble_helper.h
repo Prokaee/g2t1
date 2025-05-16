@@ -11,13 +11,13 @@ void initialize_char_values();
 // Initial values
 extern String PLAYER_NAME;
 extern String INIT_TRACK_TITLE;
-extern int32_t INIT_TRACK_DURATION;
-extern int32_t INIT_TRACK_POSITION;
+extern uint16_t INIT_TRACK_DURATION;
+extern String INIT_TRACK_POSITION;
 extern uint8_t INIT_MEDIA_STATE;
 extern String INIT_NEXT_TRACK_TITLE;
 extern String INIT_PLAYLIST_NAME;
 extern uint8_t INIT_CONTENT_CONTROL_ID;
-extern int INIT_NIGHT_TIME;
+extern String INIT_NIGHT_TIME;
 extern uint8_t SUPPORTED_OPCODES[];
 
 // Runtime variables
@@ -44,17 +44,17 @@ extern const char* IS_PLAYLIST_ACTIVE_UUID;
 // MCS Characteristics
 extern BLEService mscService;
 extern BLEStringCharacteristic playerNameChar;
-extern BLECharacteristic trackChangedChar;
+extern BLEBoolCharacteristic trackChangedChar;
 extern BLEStringCharacteristic trackTitleChar;
-extern BLECharacteristic trackDurationChar;
-extern BLECharacteristic trackPositionChar;
-extern BLECharacteristic mediaStateChar;
+extern BLEUnsignedIntCharacteristic trackDurationChar;
+extern BLEStringCharacteristic trackPositionChar;
+extern BLEIntCharacteristic mediaStateChar;
 extern BLECharacteristic contentControlIdChar;
-extern BLECharacteristic mediaControlPointChar;
+extern BLEIntCharacteristic mediaControlPointChar;
 extern BLECharacteristic mediaControlPointOpcodesSupportedChar;
 extern BLEStringCharacteristic nextTrackTitleChar;
 extern BLEStringCharacteristic playlistNameChar;
-extern BLECharacteristic isPlaylistActiveChar;
+extern BLEBoolCharacteristic isPlaylistActiveChar;
 
 // MCS Descriptors
 extern BLEDescriptor isPlaylistActiveDescriptor;
@@ -74,14 +74,14 @@ extern const char* NEXT_TIMED_PLAYBACK_UUID;
 
 // Mode Service Characteristics
 extern BLEService modeService;
-extern BLECharacteristic nightModeStatusChar;
-extern BLECharacteristic nightModeIsNighttimeChar;
-extern BLEUnsignedIntCharacteristic nightModeStartChar;
-extern BLEUnsignedIntCharacteristic nightModeEndChar;
-extern BLECharacteristic ecoModeStatusChar;
+extern BLEBoolCharacteristic nightModeStatusChar;
+extern BLEBoolCharacteristic nightModeIsNighttimeChar;
+extern BLEStringCharacteristic nightModeStartChar;
+extern BLEStringCharacteristic nightModeEndChar;
+extern BLEBoolCharacteristic ecoModeStatusChar;
 extern BLEUnsignedIntCharacteristic ecoModeSensorTimeoutChar;
-extern BLECharacteristic ecoModeSensorValueChar;
-extern BLEUnsignedCharCharacteristic nextTimedPlaybackChar;
+extern BLEBoolCharacteristic ecoModeSensorValueChar;
+extern BLEStringCharacteristic nextTimedPlaybackChar;
 
 // Mode Service Descriptors
 extern BLEDescriptor nightModeStatusDescriptor;

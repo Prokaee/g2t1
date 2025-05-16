@@ -5,8 +5,8 @@
 // initial values of characteristics before the raspberry pi overwrites them
 String PLAYER_NAME = "GrooveTrail Sensorstation"; // Player name
 String INIT_TRACK_TITLE = "Waiting...  "; // Default track title
-int32_t INIT_TRACK_DURATION = 180000; // 3 minutes in 0.01s steps
-int32_t INIT_TRACK_POSITION = 0; // Track position in playlist
+uint16_t INIT_TRACK_DURATION = 10800; // 3 minutes in 0.01s steps
+String INIT_TRACK_POSITION = "0:0"; // Track position in playlist
 String INIT_NEXT_TRACK_TITLE = "None selected...  "; // Default next track title
 
 uint8_t INIT_MEDIA_STATE = 0x00; // 0 = Inactive
@@ -18,7 +18,7 @@ String INIT_PLAYLIST_NAME = "No playlist selected...  "; // Default playlist nam
 
 bool INNIT_IS_NIGHT_TIME = false; // Default night time status
 bool INNIT_IS_NIGHT_MODE = false; // Default night mode status
-int INIT_NIGHT_TIME = 0; // Default night time in minutes
+String INIT_NIGHT_TIME = "0:00"; // Default night time in minutes
 
 bool INNIT_IS_ECO_MODE = false; // Default eco mode status
 int INIT_ECO_MODE_SENSOR_TIMEOUT = 10000; // Default eco mode sensor timeout in ms
@@ -28,7 +28,7 @@ uint8_t mediaState = 0x00; // 0 = Inactive
 
 
 // BLE constants regarding all the UUIDs 
-const char *ADVERTISING_ID = "GrooveTrail"; // Arduino ID for the device
+const char *ADVERTISING_ID = "5001"; // Arduino ID for the device
 
 // BLE Services/Characteristcs for the Medial Control Service
 const char* MCS_SERVICE_UUID = "00001848-0000-1000-8000-00805F9B34FB"; // Media Control Service UUID
@@ -47,19 +47,19 @@ const char* IS_PLAYLIST_ACTIVE_UUID = "c8e40012-198d-4a0a-9556-e8f732005bd6"; //
 
 BLEService mscService(MCS_SERVICE_UUID); // Create the Media Control Service
 BLEStringCharacteristic playerNameChar(PLAYER_NAME_UUID, BLERead, 20); // Media Player Name Characteristic - Type: String
-BLECharacteristic trackChangedChar(TRACK_CHANGED_UUID, BLENotify, 1); // Track Changed Characteristic - Type: Boolean
+BLEBoolCharacteristic trackChangedChar(TRACK_CHANGED_UUID, BLENotify); // Track Changed Characteristic - Type: Boolean
 BLEStringCharacteristic trackTitleChar(TRACK_TITLE_UUID, BLERead | BLEWrite, 20); // Track Title Characteristic - Type: String
-BLECharacteristic trackDurationChar(TRACK_DURATION_UUID, BLERead | BLEWrite, 4); // Track Duration Characteristic - Type: signed Integer 
-BLECharacteristic trackPositionChar(TRACK_POSITION_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 4); // Track Position in Playlist Characteristic - Type: signed Integer
-BLECharacteristic mediaStateChar(MEDIA_STATE_UUID, BLERead | BLEWrite | BLENotify, 1); // Media State Characteristic - Type: 8-bit unsigned integer
+BLEUnsignedIntCharacteristic trackDurationChar(TRACK_DURATION_UUID, BLERead | BLEWrite); // Track Duration Characteristic - Type: signed Integer 
+BLEStringCharacteristic trackPositionChar(TRACK_POSITION_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 4); // Track Position in Playlist Characteristic - Type: signed Integer
+BLEIntCharacteristic mediaStateChar(MEDIA_STATE_UUID, BLERead | BLEWrite | BLENotify); // Media State Characteristic - Type: 8-bit unsigned integer
 BLECharacteristic contentControlIdChar(CONTENT_CONTROL_ID_UUID, BLERead | BLENotify, 1); // Content Control ID Characteristic - 
 // Media Control Point Characteristic - Type: 8-bit unsigned integer
-BLECharacteristic mediaControlPointChar(MEDIA_CONTROL_POINT_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse, 1); 
+BLEIntCharacteristic mediaControlPointChar(MEDIA_CONTROL_POINT_UUID, BLERead | BLEWrite | BLEWriteWithoutResponse); 
 // Media Control Point Opcodes Supported Characteristic - 32 bits where the nth bit indicates if the opcode is supported
 BLECharacteristic mediaControlPointOpcodesSupportedChar(MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_UUID, BLERead, 4); 
 BLEStringCharacteristic nextTrackTitleChar(NEXT_TRACK_TITLE_UUID, BLERead | BLEWrite, 20); // Next Track Title Characteristic - Type: String
 BLEStringCharacteristic playlistNameChar(PLAYLIST_NAME_UUID, BLERead | BLEWrite, 20); // Playlist Name Characteristic - Type: String
-BLECharacteristic isPlaylistActiveChar(IS_PLAYLIST_ACTIVE_UUID, BLERead | BLEWrite, 1); // Playlist Active Characteristic - Type: Boolean
+BLEBoolCharacteristic isPlaylistActiveChar(IS_PLAYLIST_ACTIVE_UUID, BLERead | BLEWrite); // Playlist Active Characteristic - Type: Boolean
 BLEDescriptor isPlaylistActiveDescriptor("2901", "Playlist Active"); // Playlist Active Descriptor - Type: String
 BLEDescriptor nextTrackTitleDescriptor("2901", "Next Track Title"); // Next Track Title Descriptor - Type: String
 BLEDescriptor playlistNameDescriptor("2901", "Playlist Name"); // Playlist Name Descriptor - Type: String
@@ -81,14 +81,14 @@ const char* NEXT_TIMED_PLAYBACK_UUID = "8630d5ae-5cae-4a9f-8123-1489066f8c78"; /
 
 
 BLEService modeService(MODE_SERVICE_UUID); // Create the Mode Service
-BLECharacteristic nightModeStatusChar(NIGHT_MODE_STATUS_UUID, BLERead | BLEWrite | BLENotify, 1); // Night Mode Status Characteristic - Type: Boolean
-BLECharacteristic nightModeIsNighttimeChar(NIGHT_MODE_IS_NIGHTTIME_UUID, BLERead | BLEWrite, 1); // Night Mode Is Nighttime Characteristic - Type: Boolean
-BLEUnsignedIntCharacteristic nightModeStartChar(NIGHT_MODE_START_UUID, BLERead | BLEWrite); // Night Mode Start Time Characteristic - Type: signed Integer - Displaytime in minutes
-BLEUnsignedIntCharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite); // Night Mode End Time Characteristic - Type: signed Integer - Displaytime in minutes
-BLECharacteristic ecoModeStatusChar(ECO_MODE_STATUS_UUID, BLERead | BLEWrite, 1); // Eco Mode Status Characteristic - Type: Boolean
+BLEBoolCharacteristic nightModeStatusChar(NIGHT_MODE_STATUS_UUID, BLERead | BLEWrite | BLENotify); // Night Mode Status Characteristic - Type: Boolean
+BLEBoolCharacteristic nightModeIsNighttimeChar(NIGHT_MODE_IS_NIGHTTIME_UUID, BLERead | BLEWrite); // Night Mode Is Nighttime Characteristic - Type: Boolean
+BLEStringCharacteristic nightModeStartChar(NIGHT_MODE_START_UUID, BLERead | BLEWrite, 20); // Night Mode Start Time Characteristic - Type: signed Integer - Displaytime in minutes
+BLEStringCharacteristic nightModeEndChar(NIGHT_MODE_END_UUID, BLERead | BLEWrite, 20); // Night Mode End Time Characteristic - Type: signed Integer - Displaytime in minutes
+BLEBoolCharacteristic ecoModeStatusChar(ECO_MODE_STATUS_UUID, BLERead | BLEWrite); // Eco Mode Status Characteristic - Type: Boolean
 BLEUnsignedIntCharacteristic ecoModeSensorTimeoutChar(ECO_MODE_SENSOR_TIMEOUT_UUID, BLERead | BLEWrite); // Eco Mode Sensor Timeout Characteristic - Type: signed Integer - Displaytime in ms
-BLECharacteristic ecoModeSensorValueChar(ECO_MODE_SENSOR_VALUE_UUID, BLERead | BLENotify, 1); // Eco Mode Sensor Value Characteristic - Type: signed Integer - Displaytime in ms
-BLEUnsignedCharCharacteristic nextTimedPlaybackChar(NEXT_TIMED_PLAYBACK_UUID, BLERead | BLEWrite); // Next Timed Playback Characteristic - Type: signed Integer - Displaytime in ms
+BLEBoolCharacteristic ecoModeSensorValueChar(ECO_MODE_SENSOR_VALUE_UUID, BLERead | BLENotify); // Eco Mode Sensor Value Characteristic - Type: signed Integer - Displaytime in ms
+BLEStringCharacteristic nextTimedPlaybackChar(NEXT_TIMED_PLAYBACK_UUID, BLERead | BLEWrite, 20); // Next Timed Playback Characteristic - Type: signed Integer - Displaytime in ms
 BLEDescriptor nightModeStatusDescriptor("2901", "Night Mode Status"); // Night Mode Status Descriptor - Type: String
 BLEDescriptor nightModeIsNighttimeDescriptor("2901", "Night Mode Is Nighttime"); // Night Mode Is Nighttime Descriptor - Type: String
 BLEDescriptor nightModeStartDescriptor("2901", "Night Mode Start Time"); // Night Mode Start Time Descriptor - Type: String
@@ -153,26 +153,26 @@ void initialize_char_values() {
       //initial values for characteristics
   playerNameChar.writeValue(PLAYER_NAME); // Set the initial player name
   trackTitleChar.writeValue(INIT_TRACK_TITLE); // Set the initial track title
-  trackDurationChar.setValue((uint8_t*)&INIT_TRACK_DURATION, sizeof(INIT_TRACK_DURATION));
-  trackPositionChar.setValue((uint8_t*)&INIT_TRACK_POSITION, sizeof(INIT_TRACK_POSITION));
+  trackDurationChar.setValue(INIT_TRACK_DURATION);
+  trackPositionChar.setValue(INIT_TRACK_POSITION);
   nextTrackTitleChar.writeValue(INIT_NEXT_TRACK_TITLE); // Set the initial next track title
 
 
-  mediaStateChar.setValue(&INIT_MEDIA_STATE, sizeof(INIT_MEDIA_STATE));
+  mediaStateChar.setValue(INIT_MEDIA_STATE);
   contentControlIdChar.setValue(&INIT_CONTENT_CONTROL_ID, sizeof(INIT_CONTENT_CONTROL_ID));
   mediaControlPointOpcodesSupportedChar.setValue(SUPPORTED_OPCODES, sizeof(SUPPORTED_OPCODES));
 
 
-  isPlaylistActiveChar.writeValue(&INNIT_IS_PLAYLIST_ACTIVE, sizeof(INNIT_IS_PLAYLIST_ACTIVE)); // Set the initial playlist active status to false
+  isPlaylistActiveChar.writeValue(INNIT_IS_PLAYLIST_ACTIVE); // Set the initial playlist active status to false
   playlistNameChar.writeValue(INIT_PLAYLIST_NAME); // Set the initial playlist name
 
 
-  nightModeStatusChar.writeValue(&INNIT_IS_NIGHT_MODE, sizeof(INNIT_IS_NIGHT_MODE)); // Set the initial night mode status to false
-  nightModeIsNighttimeChar.writeValue(&INNIT_IS_NIGHT_TIME, sizeof(INNIT_IS_NIGHT_TIME)); // Set the initial night time status to false
+  nightModeStatusChar.writeValue(INNIT_IS_NIGHT_MODE); // Set the initial night mode status to false
+  nightModeIsNighttimeChar.writeValue(INNIT_IS_NIGHT_TIME); // Set the initial night time status to false
   nightModeStartChar.writeValue(INIT_NIGHT_TIME); // Set the initial night mode start time
   nightModeEndChar.writeValue(INIT_NIGHT_TIME); // Set the initial night mode end time
 
 
-  ecoModeStatusChar.writeValue(&INNIT_IS_ECO_MODE, sizeof(INNIT_IS_ECO_MODE)); // Set the initial eco mode status to false
+  ecoModeStatusChar.writeValue(INNIT_IS_ECO_MODE); // Set the initial eco mode status to false
   ecoModeSensorTimeoutChar.writeValue(INIT_ECO_MODE_SENSOR_TIMEOUT); // Set the initial eco mode sensor timeout
 }
