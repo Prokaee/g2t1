@@ -118,12 +118,17 @@ public class RoomService{
 
     private void deleteRoom(Long id){
         Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
-        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Cluster cluster = null;
+        if(room.getCluster() != null){
+            cluster = commonService.loadCluster(room.getCluster().getId());
+            cluster.getRooms().remove(room);
+        }
         Building building = commonService.loadBuilding(room.getBuilding().getId());
         building.getRooms().remove(room);
-        cluster.getRooms().remove(room);
         roomRepository.delete(room);
-        clusterRepository.save(room.getCluster());
+        if(cluster != null){
+            clusterRepository.save(cluster);
+        }
         buildingRepository.save(building);
     }
 
