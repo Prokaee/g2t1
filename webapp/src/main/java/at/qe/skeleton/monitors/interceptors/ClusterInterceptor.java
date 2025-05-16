@@ -244,7 +244,6 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster>, Raspb
         Long id = (Long) joinPoint.getArgs()[0];
         Cluster cluster = (Cluster) commonService.loadFresh(commonService::loadCluster, id);
         Object res = joinPoint.proceed();
-        notifyRaspberryPi(Set.of(cluster));
         try {
             raspberryPiUpdater.handleNotificationRequest(Set.of(cluster), "rooms");
         } catch (Exception ignored) {}
