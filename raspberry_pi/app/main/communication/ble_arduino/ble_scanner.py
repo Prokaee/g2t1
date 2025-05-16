@@ -2,10 +2,10 @@ import bleak
 import asyncio
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_connection_manager import initiate_ble_connection
-from main.database.database_ble_helpers import *
+from main.database.database_ble_helpers import getSensorStationIds
 from main.database.database import get_session
 
-logger = setup_logger(__name__, level="DEBUG")
+logger = setup_logger()
 
 
 async def scan_for_devices():

@@ -13,7 +13,7 @@ class Room(Base):
     endTime = Column(Time)
 
     ecoModeEnabled = Column(Boolean)
-    ecoModeCooldown = Column(Interval)
+    ecoModeCooldown = Column(Integer) # in miliseconds
     timedPlaybackEnabled = Column(Boolean)
     timedPlaybackStart = Column(Time)
 

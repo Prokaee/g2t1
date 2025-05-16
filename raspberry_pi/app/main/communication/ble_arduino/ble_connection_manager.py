@@ -1,4 +1,5 @@
-import bleak
+from bleak import BleakClient
+from bleak.backends.device import BLEDevice
 import asyncio
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_uuids import *
@@ -8,7 +9,7 @@ from main.database.database_helpers import get_statefile
 from main.database.database import get_session
 
 
-logger = setup_logger(__name__, level="DEBUG")
+logger = setup_logger(__name__)
 clients = []
 
 
@@ -28,7 +29,7 @@ async def initiate_ble_connection(device: bleak.BLEDevice):
 
     # safe convertion from str to in
     try:
-        name = int(name)
+        name = int(name) if name is not None else None
     except ValueError:
         logger.error(f"BLE: Devide ID is not a int: {name}")
 
@@ -115,7 +116,7 @@ async def update_device_data (client, device_id):
 
     async with get_session() as session:
         try:
-            data_debug = await get_device_state(session)
+            data_debug = await get_device_state(session, device_id)
             logger.debug(f"Data from Database: {data_debug}")
 
             if data_debug is None:
