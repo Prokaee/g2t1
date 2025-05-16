@@ -85,6 +85,10 @@ public class RaspberryPiUpdater {
             notification.setEntityId(entry.getKey().getId());
             String body = "During a %s-Operation RaspberryPi with id %s within cluster %s, an error has occurred. Code: %s\nPlease synchronise RaspberryPi!";
             notification.setBody(body.formatted(action, entry.getKey().getId(), entry.getKey().getCluster().getName(), entry.getValue()));
+            Long networkId = entry.getKey().getCluster().getNetwork().getId();
+            if(networkId != null) {
+                notification.setInboxKeys(Set.of(entry.getKey().getCluster().getNetwork().getId()));
+            }
             entityNotificationService.save(notification);
         }
     }
