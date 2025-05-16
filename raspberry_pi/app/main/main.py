@@ -2,11 +2,11 @@ import asyncio
 import signal
 import socket
 import httpx
-import main.communication.backend_register as backend_register
+import main.communication.backend.register as register
 from main.database.database import get_session
 from main.logger import setup_logger
 from fastapi import FastAPI
-from main.communication.backend_start_server import create_uvicorn_server
+from main.communication.backend.start_server import create_uvicorn_server
 from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.core_logic.sync_service import SyncService
 from main.communication.ble_arduino.ble_connection_manager import handle_clients
@@ -45,8 +45,8 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        #await run_with_session(backend_register.register)
-        
+        await run_with_session(register.register)
+
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
         shutdown_event.set()
@@ -70,12 +70,10 @@ async def shutdown():
     logger.info("Shutdown initiated. Cancelling tasks...")
     if app_server:
         app_server.should_exit = True
-    for task in background_tasks:
-        print(type(task), task)
-        task.cancel()
-    await asyncio.gather(*background_tasks, return_exceptions=True)
-    logger.info("All background tasks completed")
 
+    for task in background_tasks:
+        task.cancel()  
+    results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
 # -------------------------------------------
@@ -90,9 +88,6 @@ async def main_loop():
         shutdown_event.set()
         await shutdown()
 
-# -------------------------------------------
-# Shutdown helper
-# -------------------------------------------
 
 
 # -------------------------------------------

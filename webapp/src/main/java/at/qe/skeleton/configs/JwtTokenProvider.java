@@ -67,6 +67,7 @@ public class JwtTokenProvider {
                     .add(jwtConfig.getTokenAudience())
                 .and()
                 .subject(user.getUsername())
+                .claim("id", user.getId())
                 .claim("roles", roles)
                 .claim("name", user.getFirstName() + " " + user.getLastName())
                 .claim("username", user.getUsername())

@@ -1,10 +1,12 @@
 package at.qe.skeleton.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.domain.Persistable;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -25,23 +28,30 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails {
+public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>, UserDetails, Loggable {
 
   private static final long serialVersionUID = 1L;
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  
+
   @ManyToOne(optional = false)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private Userx createUser;
+
   @Column(nullable = false)
   @CreationTimestamp
   private LocalDateTime createDate;
+
   @ManyToOne(optional = true)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private Userx updateUser;
   @UpdateTimestamp
   private LocalDateTime updateDate;
-  
+
+  @OneToMany(mappedBy = "createdBy", fetch = FetchType.LAZY)
+  private Set<Playlist> createdPlaylists = new HashSet<>();
+
   @Column(unique = true, nullable = false, length = 100)
   private String username;
   private String password;
@@ -54,9 +64,24 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   @ElementCollection(targetClass = UserxRole.class, fetch = FetchType.EAGER)
   @CollectionTable(name = "Userx_UserxRole")
   @Enumerated(EnumType.STRING)
-  private Set<UserxRole> roles;
+  private Set<UserxRole> roles = new HashSet<>();
 
-  boolean enabled;
+  @ManyToMany(mappedBy = "users", fetch = FetchType.LAZY)
+  private Set<Network> networks = new HashSet<>();
+
+  @ManyToMany(mappedBy = "favorizedByUsers", fetch = FetchType.LAZY)
+  private Set<Playlist> favorizedPlaylists = new HashSet<>();
+
+  @ManyToMany(fetch = FetchType.LAZY)
+  @JoinTable(
+          name = "userx_saved_playlists",
+          joinColumns = @JoinColumn(name = "userx_id"),
+          inverseJoinColumns = @JoinColumn(name = "playlist_id")
+  )
+  private Set<Playlist> savedPlaylists = new HashSet<>();
+
+  private LocalDateTime lastCheckedNotifications;
+  private boolean enabled;
   
   @Override
   public boolean isAccountNonExpired() {
@@ -104,7 +129,10 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
 
   @Override
   public String toString() {
-    return "at.qe.skeleton.model.User[ id=" + username + " ]";
+    return "Userx{" +
+            "id=" + id +
+            ", username='" + username + '\'' +
+            '}';
   }
 
   @Override
@@ -116,4 +144,5 @@ public class Userx implements Persistable<Long>, Serializable, Comparable<Userx>
   public int compareTo(Userx o) {
     return this.id.compareTo(o.getId());
   }
+
 }

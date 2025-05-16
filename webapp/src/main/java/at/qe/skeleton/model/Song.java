@@ -1,25 +1,28 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @Setter
 @Entity
-public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
+public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
+    @Column(name = "song_id")
     private Long id;
 
     @Column()
@@ -31,8 +34,12 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
     @Column()
     private byte[] songData;
 
-    @ManyToMany(mappedBy = "songs")
-    private List<Playlist> playlists;
+    @Column()
+    private int seconds;
+
+    @ManyToMany(mappedBy = "songs", fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Set<Playlist> playlists = new HashSet<>();
 
     @Override
     public int compareTo(Song o) {
@@ -65,5 +72,14 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>{
             return false;
         }
         return Objects.equals(this.getId(), other.getId());
+    }
+
+    @Override
+    public String toString() {
+        return "Song{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", artist='" + artist + '\'' +
+                '}';
     }
 }

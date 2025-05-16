@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession 
 from unittest.mock import AsyncMock 
-from main.communication.backend_http_client import build_base_url
+from main.communication.backend.http_client import build_base_url
 
 pytestmark = pytest.mark.asyncio
 
