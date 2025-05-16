@@ -119,7 +119,7 @@ public class RaspberryPiController {
     @ApiResponse(responseCode = "200", description = "Synchronization was started successfully.")
     @ApiResponse(responseCode = "403", description = "The user is not authenticated to access this RaspberryPi.")
     @ApiResponse(responseCode = "404", description = "For the given Id no RaspberryPI was found.")
-    @PatchMapping("/{id]/synchronize")
+    @PatchMapping("/{id}/synchronize")
     public ResponseEntity<Void> synchronizeRaspberryPi(@Parameter(description = "Id of the RaspberryPi") @PathVariable Long id){
         raspberryPiService.synchronizeRaspberryPi(id);
         return ResponseEntity.ok().build();
