@@ -64,7 +64,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
 
         Room room = (Room) joinPoint.getArgs()[0];
-        Cluster cluster = room != null ? room.getCluster() : null;
+        Cluster cluster = room != null ? commonService.loadCluster(room.getId()) : null;
         if (cluster != null) {
             notifyRaspberryPi(Set.of(cluster));
         }
