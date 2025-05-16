@@ -1,0 +1,43 @@
+### First Setup
+
+In this setup guide, we will guide you through the necessary steps to set-up groovetrail for your environment.
+
+First you will need to have docker and docker-compose installed on your system.
+
+## 1. Linux (systemd distros)
+
+If you use Linux (systemd distros like Fedora, Ubuntu, Arch, RedHat, CentOS or OpenSUSE) follow this guide.
+
+
+# 1.1 Make sure docker and docker-compose are installed
+
+Install docker and docker-compose using your packet manager or any other way you prefer.
+You will need to execute ``sudo systemctl enable docker && sudo systemctl start docker``. This starts the docker service in your system.
+
+
+# 1.2 Make sure postgresql-17 and pgadmin4 (optional) are installed
+
+You will need to have postgresql-17 installed. Check the documentation of your distribution to see how it is installed.
+
+```
+pgadmin4 is optional and only a DatabaseUserInterface, but if you want to visualize the groovetrail database check out section 3.
+```
+
+# 1.3 Build the project
+Before building the project, make sure you have done all the steps in ip-config.md!
+
+Building the project requires you to enter the root folder in your terminal. You recognize the root folder if there is a docker-compose.yml file.
+In that directory use the command ``sudo docker-compose up --build`` to build and start groovetrail.
+
+During the build process a database will be created for you with the name *groovetraildb*, with an owner user *groovetrailuser*. The password for that user is *passwd*.
+
+
+## 2. Windows
+
+//TODO
+
+
+
+## 3. visualize your database using pgadmin4
+
+Make sure to create a new server with an *arbitrary name*, running on *localhost*, listening on port *5433*(!) with **Maintenance Database** set to *groovetraildb*, **username** set to *groovetrailuser* and *password* set to *passwd*
