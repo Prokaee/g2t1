@@ -86,6 +86,7 @@ public class PlaybackController {
         for(Map.Entry<Long, String> entry : response.entrySet()) {
             if(entry.getValue().startsWith("2")) { //at least one raspberry got updated successfully
                 clusterService.adjustClusterTowardsPlayback(clusterId, action);
+                return;
             }
         }
     }
