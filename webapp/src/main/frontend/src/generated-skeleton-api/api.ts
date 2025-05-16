@@ -130,6 +130,24 @@ export interface ClusterDTO {
     'playlist2'?: number;
     /**
      * 
+     * @type {boolean}
+     * @memberof ClusterDTO
+     */
+    'isPlaying'?: boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof ClusterDTO
+     */
+    'currentSongId'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ClusterDTO
+     */
+    'currentPlaylistId'?: number;
+    /**
+     * 
      * @type {number}
      * @memberof ClusterDTO
      */
@@ -3455,6 +3473,39 @@ export const GrooveTrailDeviceControllerApiAxiosParamCreator = function (configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
+        confirmSynchronization: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('confirmSynchronization', 'id', id)
+            const localVarPath = `/device/raspberry-pi/{id}/synchronized`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
         download: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('download', 'id', id)
@@ -3696,6 +3747,18 @@ export const GrooveTrailDeviceControllerApiFp = function(configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
+        async confirmSynchronization(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.confirmSynchronization(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.confirmSynchronization']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
         async download(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.download(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3786,6 +3849,15 @@ export const GrooveTrailDeviceControllerApiFactory = function (configuration?: C
     return {
         /**
          * 
+         * @param {GrooveTrailDeviceControllerApiConfirmSynchronizationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        confirmSynchronization(requestParameters: GrooveTrailDeviceControllerApiConfirmSynchronizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.confirmSynchronization(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -3849,6 +3921,20 @@ export const GrooveTrailDeviceControllerApiFactory = function (configuration?: C
         },
     };
 };
+
+/**
+ * Request parameters for confirmSynchronization operation in GrooveTrailDeviceControllerApi.
+ * @export
+ * @interface GrooveTrailDeviceControllerApiConfirmSynchronizationRequest
+ */
+export interface GrooveTrailDeviceControllerApiConfirmSynchronizationRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof GrooveTrailDeviceControllerApiConfirmSynchronization
+     */
+    readonly id: number
+}
 
 /**
  * Request parameters for download operation in GrooveTrailDeviceControllerApi.
@@ -3955,6 +4041,17 @@ export interface GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest {
  * @extends {BaseAPI}
  */
 export class GrooveTrailDeviceControllerApi extends BaseAPI {
+    /**
+     * 
+     * @param {GrooveTrailDeviceControllerApiConfirmSynchronizationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GrooveTrailDeviceControllerApi
+     */
+    public confirmSynchronization(requestParameters: GrooveTrailDeviceControllerApiConfirmSynchronizationRequest, options?: RawAxiosRequestConfig) {
+        return GrooveTrailDeviceControllerApiFp(this.configuration).confirmSynchronization(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
@@ -7399,6 +7496,40 @@ export const RaspberryPiControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
+         * Attempt to Synchronize RaspberryPi by Id.
+         * @summary Synchronize a raspberryPi.
+         * @param {number} id Id of the RaspberryPi
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        synchronizeRaspberryPi: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('synchronizeRaspberryPi', 'id', id)
+            const localVarPath = `/api/raspberryPi/{id}/synchronize`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -7525,6 +7656,19 @@ export const RaspberryPiControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Attempt to Synchronize RaspberryPi by Id.
+         * @summary Synchronize a raspberryPi.
+         * @param {number} id Id of the RaspberryPi
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async synchronizeRaspberryPi(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.synchronizeRaspberryPi(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RaspberryPiControllerApi.synchronizeRaspberryPi']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {number} id Id of the RaspberryPi
@@ -7607,6 +7751,16 @@ export const RaspberryPiControllerApiFactory = function (configuration?: Configu
             return localVarFp.getVisibleSensorStations2(options).then((request) => request(axios, basePath));
         },
         /**
+         * Attempt to Synchronize RaspberryPi by Id.
+         * @summary Synchronize a raspberryPi.
+         * @param {RaspberryPiControllerApiSynchronizeRaspberryPiRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        synchronizeRaspberryPi(requestParameters: RaspberryPiControllerApiSynchronizeRaspberryPiRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.synchronizeRaspberryPi(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Update a specific RaspberryPi with a given RaspberryPiDTO
          * @summary Update a RaspberryPi
          * @param {RaspberryPiControllerApiUpdateRaspberryPiRequest} requestParameters Request parameters.
@@ -7671,6 +7825,20 @@ export interface RaspberryPiControllerApiGetRaspberryPiRequest {
      * id of the raspberryPi
      * @type {number}
      * @memberof RaspberryPiControllerApiGetRaspberryPi
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for synchronizeRaspberryPi operation in RaspberryPiControllerApi.
+ * @export
+ * @interface RaspberryPiControllerApiSynchronizeRaspberryPiRequest
+ */
+export interface RaspberryPiControllerApiSynchronizeRaspberryPiRequest {
+    /**
+     * Id of the RaspberryPi
+     * @type {number}
+     * @memberof RaspberryPiControllerApiSynchronizeRaspberryPi
      */
     readonly id: number
 }
@@ -7771,6 +7939,18 @@ export class RaspberryPiControllerApi extends BaseAPI {
      */
     public getVisibleSensorStations2(options?: RawAxiosRequestConfig) {
         return RaspberryPiControllerApiFp(this.configuration).getVisibleSensorStations2(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Attempt to Synchronize RaspberryPi by Id.
+     * @summary Synchronize a raspberryPi.
+     * @param {RaspberryPiControllerApiSynchronizeRaspberryPiRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RaspberryPiControllerApi
+     */
+    public synchronizeRaspberryPi(requestParameters: RaspberryPiControllerApiSynchronizeRaspberryPiRequest, options?: RawAxiosRequestConfig) {
+        return RaspberryPiControllerApiFp(this.configuration).synchronizeRaspberryPi(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
