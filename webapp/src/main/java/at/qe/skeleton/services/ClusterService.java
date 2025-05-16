@@ -243,7 +243,7 @@ public class ClusterService {
 
     public void configureEcoMode(Long id, Duration duration) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms()
+            cluster.getRooms()
                 .forEach(room -> {
                     room.setEcoModeCooldown(duration);
                     roomRepository.save(room);
