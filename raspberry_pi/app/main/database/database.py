@@ -23,3 +23,14 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
     """Provide an asynchronous database session context manager."""
     async with AsyncSessionLocal() as session:
         yield session
+
+
+@asynccontextmanager
+async def get_provided_session() -> AsyncGenerator[AsyncSession, None]:
+    """
+    Provide an AsyncSession wrapped in a transaction context.
+    Commit or rollback happens automatically at exit.
+    """
+    async with AsyncSessionLocal() as session:
+        async with session.begin():
+            yield session

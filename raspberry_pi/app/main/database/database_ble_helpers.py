@@ -3,21 +3,24 @@ This module contains helper functions for database operations related to BLE (Bl
 It includes functions to get the current state of a device and to update the device data in the database.
 """
 
+from typing import Optional, Dict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any, Optional, Tuple
-from main.models import StateFile, Song, Cluster, Room
-from main.database.database_helpers import *
+from main.models import SensorStation, StateFile, Song, Room
+from main.database.database_helpers import get_statefile, get_next_song_in_playlist
 
-async def get_device_state(session: AsyncSession, arduino_id) -> Any:
+
+async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
     """
-    Get the current state of the device from the database.
+    Get the current state of the device from the database using the Arduino ID.
 
     Args:
         session (AsyncSession): The database session to use.
+        arduino_id (str): The Arduino ID of the device.
 
     Returns:
-        Any: The current state of the device.
+        Dict[str, Any]: A dictionary representing the current state of the device.
     """
     data = {
         "track_title": None,
@@ -41,9 +44,7 @@ async def get_device_state(session: AsyncSession, arduino_id) -> Any:
     }
 
     
-    state_file_result = await session.execute(
-        select(StateFile)
-    )
+    state_file_result = await session.execute(select(StateFile))
     state_file: Optional[StateFile] = state_file_result.scalar_one_or_none()
 
     if state_file:
@@ -59,12 +60,14 @@ async def get_device_state(session: AsyncSession, arduino_id) -> Any:
 
             # Query for the next song in the playlist
             if state_file.currently_running_song_id and state_file.currently_running_playlist_id:
-                next_song: Optional[Song] = get_next_song_in_playlist(session)
-                data["next_track_title"] = next_song.song_name
+                next_song: Optional[Song] = await get_next_song_in_playlist(session)
+                data["next_track_title"] = next_song.song_name  if next_song else None
 
         if state_file.device_room_id:
             room_result = await session.execute(
-                select(Room).where(Room.sensorStations == arduino_id)
+                select(Room)
+                .join(Room.sensorStations)
+                .where(SensorStation.generateId == arduino_generated_id)
             )
             room: Optional[Room] = room_result.scalar_one_or_none()
             if room:
@@ -77,3 +80,30 @@ async def get_device_state(session: AsyncSession, arduino_id) -> Any:
                 data["next_timed_playback"] = room.timedPlaybackStart.strftime("%H:%M:%S") if room.timedPlaybackStart else None
 
     return data
+
+
+async def getSensorStationIds(session: AsyncSession) -> Any:
+    """
+    Get the sensor station (cluster) associated with the given Arduino ID.
+
+    Args:
+        session (AsyncSession): The database session to use.
+        arduino_id (str): The Arduino ID to search for.
+
+    Returns:
+        Optional[Cluster]: The cluster associated with the Arduino ID, or None if not found.
+    """
+     
+    async with session.begin():
+        result = await session.execute(select(SensorStation.generateId))
+        return result.scalars().all()
+    
+
+
+
+
+    
+
+
+
+    
