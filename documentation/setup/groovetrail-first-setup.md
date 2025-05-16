@@ -1,0 +1,50 @@
+### First Setup
+
+This guide will walk you through the necessary steps to set up **GrooveTrail** in your environment.
+
+Ensure that **Docker** and **Docker Compose** are installed on your system.
+
+## 1. Linux (Systemd Distros)
+
+For Linux users (Fedora, Ubuntu, Arch, RedHat, CentOS, OpenSUSE), follow these steps:
+
+### 1.1 Install Docker and Docker Compose
+
+Install Docker and Docker Compose using your package manager or your preferred method. After installation, enable and start the Docker service with the following command:
+
+```bash
+sudo systemctl enable docker && sudo systemctl start docker
+```
+
+This command starts the Docker service on your system.
+
+### 1.2 Install PostgreSQL 17 and pgAdmin4 (Optional)
+
+Ensure PostgreSQL 17 is installed. Check your distribution’s documentation for installation instructions.
+
+> **Note**: pgAdmin4 is optional and serves as a database user interface. If you wish to visualize the **GrooveTrail** database, refer to **Section 3**.
+
+### 1.3 Build the Project
+
+Before proceeding with the build, make sure you have completed all steps in the `ip-config.md` file.
+
+To build the project, navigate to the root directory of the project. The root directory contains the `docker-compose.yml` file. Once in the root directory, use the following command to build and start GrooveTrail:
+
+```bash
+sudo docker-compose up --build
+```
+
+During the build process, a database named **groovetraildb** will be created. The database will be owned by the user **groovetrailuser**, and the password for the user will be **passwd**.
+
+## 2. Windows
+
+> **TODO**: Provide Windows setup instructions here.
+
+## 3. Visualize your Database Using pgAdmin4
+
+To visualize the database, follow these steps in pgAdmin4:
+
+1. Create a new server with an **arbitrary name**.
+2. Set the **host** to **localhost** and **port** to **5433**.
+3. Under **Maintenance Database**, set it to **groovetraildb**.
+4. Set the **username** to **groovetrailuser** and the **password** to **passwd**.
