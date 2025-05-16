@@ -7,7 +7,7 @@ from typing import Optional, List, Type, TypeVar, Tuple
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from main.communication.schemas import (
+from main.communication.backend.schemas import (
     RaspberryPiDTO, ClusterDTO, PlaylistDTO, RoomDTO
 )
 from main.database.database_helpers import get_webapp_port_generated_id
@@ -63,7 +63,9 @@ async def _fetch_list(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optio
         return None
     url = f"{base}/{gen_id}{path}"
     logger.debug(f"GET {url} -> List[{dto_cls.__name__}]")
+    
     raw_list = await fetch_json(url)
+    logger.info(f"Raw list: {raw_list}")
     if not isinstance(raw_list, list):
         logger.warning(f"Expected list for {url}, got {type(raw_list)}")
         return None

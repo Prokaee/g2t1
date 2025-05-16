@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.logger import setup_logger
 from pydantic import ValidationError 
-from main.communication.schemas import RaspberryPiDTO, ClusterDTO, PlaylistDTO, RoomDTO 
-from main.communication.backend_http_client import (
+from main.communication.backend.schemas import RaspberryPiDTO, ClusterDTO, PlaylistDTO, RoomDTO 
+from main.communication.backend.http_client import (
     fetch_raspberry_pi_details,
     fetch_cluster,
     fetch_playlist1,
@@ -50,7 +50,6 @@ class SyncService:
 
             logger.info(f"SyncService: Using cluster_id {current_cluster_id} for further operations.")
 
-            # Step 1: Fetch and process Cluster data
             logger.debug(f"SyncService: Fetching Cluster data...")
             cluster_dto = await fetch_cluster(session) 
             if cluster_dto:
@@ -59,7 +58,6 @@ class SyncService:
             else:
                 logger.warning("SyncService: No cluster data fetched from backend.")
 
-            # Step 2: Fetch and process Playlist 1 (Default)
             logger.debug("SyncService: Fetching Playlist 1 (Default) data...")
             playlist1_dto = await fetch_playlist1(session)
             if playlist1_dto:
@@ -68,7 +66,6 @@ class SyncService:
             else:
                 logger.warning("SyncService: No data fetched for Playlist 1.")
 
-            # Step 3: Fetch and process Playlist 2 (Alternative)
             logger.debug("SyncService: Fetching Playlist 2 (Alternative) data...")
             playlist2_dto = await fetch_playlist2(session)
             if playlist2_dto:
@@ -77,7 +74,6 @@ class SyncService:
             else:
                 logger.warning("SyncService: No data fetched for Playlist 2.")
 
-            # Step 4: Fetch and process Room data
             logger.debug(f"SyncService: Fetching Room data for cluster_id {current_cluster_id}...")
             rooms_dto = await fetch_rooms(session)
             if rooms_dto is not None: 

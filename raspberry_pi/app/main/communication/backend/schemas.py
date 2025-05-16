@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field, validator
 from typing import List, Optional
 from datetime import time, timedelta
 from isodate import parse_duration
-from main.models import PlaylistVisibility
 from typing import Set
 
 #import set 
@@ -28,24 +27,25 @@ class PlaybackResponseDTO(BaseModel):
 class PlaylistDTO(BaseModel):
     id:         int
     title:      str
-    visibility: PlaylistVisibility    = Field(..., alias="playlistVisibility")
     songs:      List[int]         = Field(default_factory=list, alias="Songs")
 
     class Config:
         allow_population_by_field_name = True
         orm_mode = True
 
+
+
 class RoomDTO(BaseModel):
     id: int
     name: str
-    nightModeEnabled: bool    = Field(..., alias="nightModeEnabled")
-    startTime: time           = Field(..., alias="startTime")
-    endTime: time             = Field(..., alias="endTime")
-    ecoModeEnabled: bool      = Field(..., alias="ecoModeEnabled")
+    nightModeEnabled: Optional[bool]    = Field(..., alias="nightModeEnabled")
+    startTime: Optional[time]           = Field(..., alias="startTime")
+    endTime: Optional[time]             = Field(..., alias="endTime")
+    ecoModeEnabled: Optional[bool]      = Field(..., alias="ecoModeEnabled")
     ecoModeCooldown: Optional[int] = Field(None, alias="ecoModeCooldown")
-    timedPlaybackEnabled: bool = Field(..., alias="timedPlaybackEnabled")
+    timedPlaybackEnabled: Optional[bool] = Field(..., alias="timedPlaybackEnabled")
     timedPlaybackStart: Optional[time]  = Field(None, alias="timedPlaybackStart")
-    cluster: int               = Field(..., alias="cluster_id")
+    cluster: int               = Field(..., alias="clusterid")
     speakers: Set[int]         = Field(default_factory=set, alias="speakers")
     sensorStations: Set[int]   = Field(default_factory=set, alias="sensorStations")
 

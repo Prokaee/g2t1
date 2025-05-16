@@ -3,7 +3,7 @@ import pytest_asyncio
 from unittest.mock import AsyncMock, patch
 
 from main.core_logic.playlist_service import PlaylistService
-from main.communication.schemas import PlaylistDTO, SongItemDTO
+from main.communication.backend.schemas import PlaylistDTO, SongItemDTO
 from main.models import Playlist, Song
 
 @pytest_asyncio.fixture

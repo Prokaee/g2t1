@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, Tuple
 
 # Importe aus deinem Projekt
-from main.communication.backend_http_client import download_song_bytes, build_base_url
+from main.communication.backend.http_client import download_song_bytes, build_base_url
 from main.database.song_crud import SongManager
 from main.models import Song
 from main.logger import setup_logger
@@ -82,7 +82,7 @@ async def fetch_or_create_song(
         return None
     
     song_bytes, filename = download_result
-    if not filename: # Redundante Prüfung, aber sicher
+    if not filename: 
         logger.error(f"Download for song {song_id} with bytes: [{song_bytes}]  and filename [{filename}] returned invalid data/filename.")
         return None
 

@@ -8,7 +8,7 @@ from main.database.playlist_crud import PlaylistManager
 from main.core_logic.song_service import fetch_or_create_song
 from main.models import Playlist, Song
 from main.models.Playlist import playlist_songs
-from main.communication.schemas import PlaylistDTO
+from main.communication.backend.schemas import PlaylistDTO
 from main.logger import setup_logger
 
 
@@ -120,7 +120,6 @@ class PlaylistService:
             playlist_id=playlist_dto.id,
             defaults={
                 "title": playlist_dto.title,
-                "visibility": playlist_dto.visibility.value,
             },
         )
         if not playlist_obj:

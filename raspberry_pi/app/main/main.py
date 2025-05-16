@@ -2,11 +2,11 @@ import asyncio
 import signal
 import socket
 import httpx
-import main.communication.backend_register as backend_register
+import main.communication.backend.register as register
 from main.database.database import get_session
 from main.logger import setup_logger
 from fastapi import FastAPI
-from main.communication.backend_start_server import create_uvicorn_server
+from main.communication.backend.start_server import create_uvicorn_server
 from main.core_logic.sync_service import SyncService
 
 
@@ -35,7 +35,7 @@ async def setup():
         rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
         background_tasks.append(rest_task)
 
-        await run_with_session(backend_register.register)
+        await run_with_session(register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -79,9 +79,6 @@ async def main_loop():
         shutdown_event.set()
         shutdown()
 
-# -------------------------------------------
-# Shutdown helper
-# -------------------------------------------
 
 # -------------------------------------------
 # Signal handling
