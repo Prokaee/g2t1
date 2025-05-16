@@ -1,6 +1,11 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.dtos.PlaybackStateDTO;
+import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.*;
+import at.qe.skeleton.monitors.logger.ExceptionLogger;
+import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
+import at.qe.skeleton.monitors.updaters.WebappUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.RoomRepository;
@@ -12,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,13 +28,18 @@ public class ClusterService {
     private final CommonService commonService;
     private final RoomRepository roomRepository;
     private final RaspberryPiRepository raspberryPiRepository;
+    private final WebappUpdater webappUpdater;
+    private final ExceptionLogger exceptionLogger;
+
 
     @Autowired
-    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository) {
+    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository, WebappUpdater webappUpdater, ExceptionLogger exceptionLogger) {
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
         this.roomRepository = roomRepository;
         this.raspberryPiRepository = raspberryPiRepository;
+        this.webappUpdater = webappUpdater;
+        this.exceptionLogger = exceptionLogger;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -291,5 +302,17 @@ public class ClusterService {
             }
         }
         clusterRepository.save(cluster);
+    }
+
+    public PlaybackStateDTO getPlaybackState(Long clusterId) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+        try{
+            return webappUpdater.handlePlaybackStateRequest(cluster).get();
+        }
+        catch (ExecutionException | InterruptedException e) {
+            Throwable cause = e.getCause();
+            exceptionLogger.logException("playbackRequest", String.format("%s, %s", clusterId, "getPlaybackState"), cause);
+            throw new CouldNotConnectToRaspberryPiException("Could not connect to raspberryPies of cluster " + cluster.getName());
+        }
     }
 }
