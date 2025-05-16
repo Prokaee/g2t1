@@ -52,15 +52,12 @@ public class PlaybackService {
 
         CompletableFuture<Map<RaspberryPi, String>> futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase());
 
-        Map<Long, String> conflicts;
+        Map<Long, String> conflicts = new HashMap<>();
         try {
             Map<RaspberryPi, String> conflictMap = futureConflictMap.get();
-            conflicts = conflictMap.entrySet().stream()
-                    .collect(Collectors.toMap(
-                            entry -> entry.getKey().getId(),  // Get the RaspberryPi ID as the key (Long)
-                            Map.Entry::getValue              // Keep the String as the value
-                    ));
-
+            for (Map.Entry<RaspberryPi, String> entry : conflictMap.entrySet()) {
+                conflicts.put(entry.getKey().getId(), entry.getValue());
+            }
             return conflicts;
         } catch (ExecutionException | InterruptedException e) {
             Throwable cause = e.getCause();

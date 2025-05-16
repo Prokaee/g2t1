@@ -76,7 +76,7 @@ public class RaspberryPiUpdater {
     private void generateErrorNotifications(Map<RaspberryPi, String> responses, String action) {
         Map<RaspberryPi, String> errors = new HashMap<>();
         for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
-            if(!entry.getValue().startsWith("2")){
+            if(entry.getValue() == null || !entry.getValue().startsWith("2")){
                 errors.put(entry.getKey(), entry.getValue());
             }
         }
