@@ -4,6 +4,10 @@ import at.qe.skeleton.exceptions.BadReturnFromRaspberryPiException;
 import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.monitors.notifications.EntityNotification;
+import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.monitors.notifications.Notification;
+import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -19,10 +23,12 @@ import java.util.concurrent.CompletableFuture;
 public class RaspberryPiUpdater {
     private final static String PORT = "8001";
     private RestTemplate restTemplate;
+    private final EntityNotificationService entityNotificationService;
 
     @Autowired
-    public RaspberryPiUpdater(RestTemplate restTemplate) {
+    public RaspberryPiUpdater(RestTemplate restTemplate, EntityNotificationService entityNotificationService) {
         this.restTemplate = restTemplate;
+        this.entityNotificationService = entityNotificationService;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(3000);
@@ -36,7 +42,13 @@ public class RaspberryPiUpdater {
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/notify/" + subject));
         });
+        generateErrorNotifications(responses, "notify-" + subject);
         handleReturnValues(responses);
+    }
+    @Async
+    public void handleSingleNotificationRequest(RaspberryPi raspberryPi, String subject) {
+        Map<RaspberryPi, String> responses = new HashMap<>(send(raspberryPi, subject));
+        generateErrorNotifications(responses, "http://%s:%s/notify/" + subject);
     }
 
     @Async
@@ -46,6 +58,7 @@ public class RaspberryPiUpdater {
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/playback/" + action));
         });
+        generateErrorNotifications(responses, "playback-" + action);
         return CompletableFuture.completedFuture(responses);
     }
 
@@ -57,6 +70,22 @@ public class RaspberryPiUpdater {
                 }
                 throw new BadReturnFromRaspberryPiException("Bad return value from RaspberryPi: " + entry.getValue());
             }
+        }
+    }
+
+    private void generateErrorNotifications(Map<RaspberryPi, String> responses, String action) {
+        Map<RaspberryPi, String> errors = new HashMap<>();
+        for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
+            if(!entry.getValue().startsWith("2")){
+                errors.put(entry.getKey(), entry.getValue());
+            }
+        }
+        for(Map.Entry<RaspberryPi, String> entry : errors.entrySet()) {
+            EntityNotification notification = new EntityNotification("RaspberryPi Error", "RaspberryPi", Inbox.NETWORK_ADMINISTRATION);
+            notification.setEntityId(entry.getKey().getId());
+            String body = "During a %s-Operation RaspberryPi with id %s within cluster %s, an error has occurred. Code: %s\nPlease synchronise RaspberryPi!";
+            notification.setBody(body.formatted(action, entry.getKey().getId(), entry.getKey().getCluster().getName(), entry.getValue()));
+            entityNotificationService.save(notification);
         }
     }
 
@@ -74,6 +103,19 @@ public class RaspberryPiUpdater {
                     responses.put(raspberryPi, response);
                 }
         );
+        return responses;
+    }
+
+    private Map<RaspberryPi, String> send(RaspberryPi raspberryPi, String url) {
+        Map<RaspberryPi, String> responses = new HashMap<>();
+        String ip = raspberryPi.getIpAddress();
+        String response;
+        try {
+            response = restTemplate.postForObject(url.formatted(ip, PORT), null, String.class);
+        } catch (Exception e) {
+            response = null;
+        }
+        responses.put(raspberryPi, response);
         return responses;
     }
 }

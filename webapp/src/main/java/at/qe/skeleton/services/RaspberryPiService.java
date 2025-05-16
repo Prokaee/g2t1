@@ -4,8 +4,12 @@ import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
+import at.qe.skeleton.monitors.notifications.EntityNotification;
+import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
+import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,11 +29,17 @@ public class RaspberryPiService {
 
     private final CommonService commonService;
 
+    private final RaspberryPiUpdater raspberryPiUpdater;
+
+    private final EntityNotificationService entityNotificationService;
+
     @Autowired
-    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository, ClusterRepository clusterRepository, CommonService commonService) {
+    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository, ClusterRepository clusterRepository, CommonService commonService, RaspberryPiUpdater raspberryPiUpdater, EntityNotificationService entityNotificationService) {
         this.raspberryPiRepository = raspberryPiRepository;
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
+        this.raspberryPiUpdater = raspberryPiUpdater;
+        this.entityNotificationService = entityNotificationService;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -128,5 +138,21 @@ public class RaspberryPiService {
         return saveRaspberryPi(raspberryPi);
     }
 
+    public void loginRaspberryPi(Long generatedId) {
+        RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(generatedId);
+        grantArtificialPermissions(generatedId);
+    }
 
+    public void synchronizeRaspberryPi(Long id){
+         RaspberryPi raspberryPi = commonService.loadRaspberryPi(id, AccessControlOperation.UPDATE);
+         raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
+    }
+
+    public void confirmSynchronization(Long id){
+        RaspberryPi raspberryPi = commonService.loadRaspberryPi(id);
+        EntityNotification notification = new EntityNotification("RaspberryPi synchronized", "RaspberryPi", Inbox.NETWORK_ADMINISTRATION);
+        String body = "Raspberry Pi with id %s of cluster %s has been successfully synchronized";
+        notification.setBody(body.formatted(raspberryPi.getId(), raspberryPi.getCluster().getName()));
+        entityNotificationService.save(notification);
+    }
 }

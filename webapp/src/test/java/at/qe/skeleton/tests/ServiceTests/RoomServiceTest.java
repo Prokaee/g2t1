@@ -120,7 +120,7 @@ public class RoomServiceTest {
         assertDoesNotThrow(() -> roomService.saveRoom(hsa));
         Room updatedHSA = roomRepository.findByName("HSA_Updated").get();
 
-        viktorFranzHessCluster = commonService.loadCluster(viktorFranzHessCluster.getId());
+        viktorFranzHessCluster = clusterRepository.findById(viktorFranzHessCluster.getId()).get();
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
 
         viktorFranzHessHaus = commonService.loadBuilding(viktorFranzHessHaus.getId());

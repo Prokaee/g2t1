@@ -50,11 +50,13 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/{id}")
     public ResponseEntity<RaspberryPiDTO> getRaspberryPiDetails(@PathVariable Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         return ResponseEntity.ok(raspberryPiMapper.mapTo(raspberryPiService.findRaspberryPiByGeneratedId(id)));
     }
 
     @GetMapping("/download/song/{id}")
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         Song song = commonService.loadSong(id, AccessControlOperation.LOAD_VIA_RASPBERRY);
 
         byte[] songData = song.getSongData();
@@ -79,12 +81,14 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("{id}/cluster")
     public ResponseEntity<ClusterDTO> getClusterDetails(@PathVariable Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
         return ResponseEntity.ok(clusterMapper.mapTo(commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY)));
     }
 
     @GetMapping("/{id}/playlist1")
     public ResponseEntity<PlaylistDTO> getPlaylist1(@PathVariable Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
         Cluster cluster = commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY);
         return ResponseEntity.ok(playlistMapper.mapTo(cluster.getPlaylist1()));
@@ -92,6 +96,7 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/{id}/playlist2")
     public ResponseEntity<PlaylistDTO> getPlaylist2(@PathVariable Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         Long clusterId = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster().getId();
         Cluster cluster = commonService.loadCluster(clusterId, AccessControlOperation.LOAD_VIA_RASPBERRY);
         return ResponseEntity.ok(playlistMapper.mapTo(cluster.getPlaylist2()));
@@ -99,6 +104,7 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/{id}/rooms")
     public ResponseEntity<Set<RoomDTO>> getRooms(@PathVariable Long id) {
+        raspberryPiService.loginRaspberryPi(id);
         Cluster cluster = raspberryPiService.findRaspberryPiByGeneratedId(id).getCluster();
         if (cluster == null) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).body(Set.of());
@@ -113,5 +119,11 @@ public class GrooveTrailDeviceController {
     ) {
         return ResponseEntity
                 .ok(raspberryPiMapper.mapTo(raspberryPiService.registerRaspberryPi(id, request.getRemoteAddr())));
+    }
+
+    @PatchMapping("/{id}/synchronized")
+    public ResponseEntity<Void> confirmSynchronization(@PathVariable Long id) {
+        raspberryPiService.confirmSynchronization(id);
+        return ResponseEntity.noContent().build();
     }
 }
