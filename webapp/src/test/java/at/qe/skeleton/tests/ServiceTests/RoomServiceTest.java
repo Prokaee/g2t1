@@ -123,7 +123,7 @@ public class RoomServiceTest {
         viktorFranzHessCluster = clusterRepository.findById(viktorFranzHessCluster.getId()).get();
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
 
-        viktorFranzHessHaus = commonService.loadBuilding(viktorFranzHessHaus.getId());
+        viktorFranzHessHaus = buildingRepository.findById(viktorFranzHessHaus.getId()).get();
         assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
 
         architekturGebaude = commonService.loadBuilding(architekturGebaude.getId());
