@@ -1,7 +1,7 @@
 import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 from main.logger import setup_logger
-from main.database.database_helpers import (
+from main.database.statefile_crud import (
     get_statefile_field,
     set_statefile_field,
     get_next_song_in_playlist

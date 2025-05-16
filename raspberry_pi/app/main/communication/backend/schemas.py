@@ -92,7 +92,7 @@ class SensorStationDTO(BaseModel):
 class RaspberryPiDTO(BaseModel):
     id: int
     generateId: int = Field(..., alias="generatedId")
-    clusterId: Optional[int] = Field(None, alias="clusterId")
+    cluster: Optional[int] = Field(None, alias="cluster")
     sensorStations: List[int] = Field(default_factory=list, alias="sensorStations")
 
     class Config:

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from main.database.playlist_crud import PlaylistManager
-from main.core_logic.song_service import fetch_or_create_song
+from main.services.song_service import fetch_or_create_song
 from main.models import Playlist, Song
 from main.models.Playlist import playlist_songs
 from main.communication.backend.schemas import PlaylistDTO
@@ -64,7 +64,7 @@ class PlaylistService:
         Returns number of files deleted.
         """
         from pathlib import Path
-        from main.core_logic.song_service import SONG_DIRECTORY
+        from main.services.song_service import SONG_DIRECTORY
 
         logger.info("Starting orphaned file cleanup in SONG_DIRECTORY...")
         # Gather all file paths in the directory

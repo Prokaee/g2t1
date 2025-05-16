@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, call
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from main.core_logic.song_service import fetch_or_create_song
+from main.services.song_service import fetch_or_create_song
 from main.models import Song
 
 pytestmark = pytest.mark.asyncio

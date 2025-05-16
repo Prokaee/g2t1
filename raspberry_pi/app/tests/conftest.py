@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from main.models.Base import Base
 from main.models import StateFile
-import main.core_logic.song_service as song_svc
+import main.services.song_service as song_svc
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 

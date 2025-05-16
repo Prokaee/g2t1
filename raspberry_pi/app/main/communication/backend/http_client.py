@@ -10,13 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from main.communication.backend.schemas import (
     RaspberryPiDTO, ClusterDTO, PlaylistDTO, RoomDTO
 )
-from main.database.database_helpers import get_webapp_port_generated_id
+from main.database.statefile_crud import get_webapp_port_generated_id
 from main.logger import setup_logger
 
 logger = setup_logger(__name__)
 
 T = TypeVar('T', bound=BaseModel)
-
 
 async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional[str]]:
     address, port, gen_id = await get_webapp_port_generated_id(session)
@@ -48,6 +47,7 @@ async def _fetch_dto(session: AsyncSession,path: str,dto_cls: Type[T]) -> Option
     url = f"{base}/{gen_id}{path}"
     logger.debug(f"GET {url} -> {dto_cls.__name__}")
     raw = await fetch_json(url)
+    logger.info(f"Raw: {raw}")
     if raw is None:
         return None
     try:
@@ -116,7 +116,7 @@ async def download_song_bytes(
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.get(url)
-            resp.raise_for_status()
+            # resp.raise_for_status() #TODO UNCOMMENT FOR IF WE HAVE ACTUAL SONG DATA
             cd = resp.headers.get("Content-Disposition", "")
             filename = (cd.split("filename=")[1].strip('"') 
                         if "filename=" in cd else 

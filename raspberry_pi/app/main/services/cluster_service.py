@@ -20,7 +20,6 @@ class ClusterService:
         """
         logger.info(f"ClusterService: Upserting Cluster ID {cluster_dto.id}")
 
-        # Wir mappen NUR die Columns, die unser Modell auch hat:
         data = {
             "id":             cluster_dto.id,
             "name":           cluster_dto.name or f"Cluster {cluster_dto.id}",
