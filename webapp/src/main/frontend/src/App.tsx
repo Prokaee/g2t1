@@ -13,7 +13,7 @@ import {
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    NetworkRoute, NotificationRoute, PlaylistRoute, RoomRoute, SetupRoute
+    NetworkRoute, NotificationRoute, PlaybackRoute, PlaylistRoute, RoomRoute, SetupRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
@@ -31,6 +31,7 @@ const App: React.FC = () => {
                         {/* Protected Routes (authentication required) */}
                         <Route element={<PrivateRouteWithNotifications/>}>
                             <Route path={HomePageRoute.url} Component={HomePageRoute.component}/>
+                            <Route path={PlaybackRoute.url} Component={PlaybackRoute.component}/>
                             <Route path={ManageUsersRoute.url} Component={ManageUsersRoute.component}/>
                             <Route path={BuildingRoute.url} Component={BuildingRoute.component} />
                             <Route path={ClusterRoute.url} Component={ClusterRoute.component}/>
