@@ -2,6 +2,7 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.ClusterCreateDTO;
 import at.qe.skeleton.dtos.ClusterDTO;
+import at.qe.skeleton.dtos.PlaybackStateDTO;
 import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.services.ClusterService;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Tag(name = "Cluster Controller")
@@ -211,5 +213,10 @@ public class ClusterController {
             @PathVariable Long id) {
         clusterService.deactivateNightMode(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/playback-information")
+    public ResponseEntity<PlaybackStateDTO> getPlaybackInformation(@Parameter (description = "Id of the cluster.") @PathVariable Long id) throws ExecutionException, InterruptedException {
+        return ResponseEntity.ok(clusterService.getPlaybackState(id));
     }
 }

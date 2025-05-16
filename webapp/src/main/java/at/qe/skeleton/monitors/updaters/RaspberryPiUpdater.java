@@ -1,5 +1,6 @@
 package at.qe.skeleton.monitors.updaters;
 
+import at.qe.skeleton.dtos.PlaybackStateDTO;
 import at.qe.skeleton.exceptions.BadReturnFromRaspberryPiException;
 import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.Cluster;
@@ -9,6 +10,8 @@ import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.monitors.notifications.Notification;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -82,14 +85,15 @@ public class RaspberryPiUpdater {
         }
         for(Map.Entry<RaspberryPi, String> entry : errors.entrySet()) {
             EntityNotification notification = new EntityNotification("RaspberryPi Error", entry.getKey().getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
-            String body = "During a %s-Operation RaspberryPi with id %s within cluster %s, an error has occurred. Code: %s\nPlease synchronise RaspberryPi!";
+            String body = "RaspberryPi with id %s within cluster %s: an error has occurred during a %s-operation. Code: %s\nPlease synchronise RaspberryPi!";
             try{
                 notification.setEntityId(entry.getKey().getId());
                 Long networkId = entry.getKey().getCluster().getNetwork().getId();
                 if(networkId != null) {
                     notification.setInboxKeys(Set.of(entry.getKey().getCluster().getNetwork().getId()));
                 }
-                notification.setBody(body.formatted(action, entry.getKey().getId(), entry.getKey().getCluster().getName(), entry.getValue()));
+                String code = entry.getValue() != null ? entry.getValue() : "no response from RaspberryPi";
+                notification.setBody(body.formatted(entry.getKey().getId(), entry.getKey().getCluster().getName(), action, code));
             }
             catch (NullPointerException e){
                 return;
