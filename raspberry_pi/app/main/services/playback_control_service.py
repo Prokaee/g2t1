@@ -6,13 +6,14 @@ from main.database.statefile_crud import (
     set_statefile_field,
     get_next_song_in_playlist
 )
-from main.models import Song, Cluster # Importiere Cluster hier
+from main.models import Song, Cluster
 from typing import Optional
-from main.database.cluster_crud import ClusterManager # Behalte diesen Import
+from main.database.cluster_crud import ClusterManager 
+from main.communication.backend.schemas import PlaybackResponseDTO
+from sqlalchemy import select
 
 logger = setup_logger(__name__)
 
-# --- Arduino Hook Placeholders
 async def _inform_arduino_play(song_id: Optional[int]):
     if song_id is not None:
         logger.info(f"ARDUINO_HOOK: Play command for song ID {song_id} would be sent.")
@@ -133,7 +134,6 @@ class PlaybackControlService:
         try:
             alternative_playlist_id = await PlaybackControlService._get_cluster_and_playlist_id(session, 2)
             if alternative_playlist_id is None:
-                # _get_cluster_and_playlist_id loggt bereits, setze hier nur den Fehlerzustand
                 await set_statefile_field(session, "cluster_play", False)
                 await _inform_arduino_stop()
                 return False
@@ -148,7 +148,7 @@ class PlaybackControlService:
             await _inform_arduino_stop()
             return False
 
-    @staticmethod # Hinzugefügt, da es eine statische Methode ist
+    @staticmethod 
     async def stop_playback(session: AsyncSession) -> bool:
         """Updates StateFile to stop playback and calls Arduino hook."""
         logger.info("PlaybackControlService: Initiating stop_playback.")
@@ -162,7 +162,7 @@ class PlaybackControlService:
             await _inform_arduino_stop() # Sicherstellen, dass Stop versucht wird
             return False
 
-    @staticmethod # Hinzugefügt
+    @staticmethod
     async def skip_song(session: AsyncSession) -> bool:
         """Updates StateFile for skipping song and calls Arduino hook."""
         logger.info("PlaybackControlService: Initiating skip_song.")
@@ -178,8 +178,6 @@ class PlaybackControlService:
             next_song_obj: Optional[Song] = await get_next_song_in_playlist(session)
 
             if next_song_obj:
-                # Wenn cluster_play False war, sollte skip es auf True setzen?
-                # Das aktuelle Verhalten deiner alten start_default_playback Logik war, es auf True zu setzen.
                 await set_statefile_field(session, "cluster_play", True)
                 logger.info(f"PlaybackControlService: StateFile updated for SKIP. Next song ID: {next_song_obj.song_id}. Playback state TRUE.")
                 await _inform_arduino_skip(next_song_obj.song_id)
@@ -198,3 +196,24 @@ class PlaybackControlService:
                 logger.error(f"PlaybackControlService: Critical - Failed to set cluster_play to False on error: {e_state}")
             await _inform_arduino_stop()
             return False
+
+    @staticmethod
+    async def get_playback_info(session: AsyncSession) -> Optional[PlaybackResponseDTO]:
+
+        cluster_id = await get_statefile_field(session, "cluster_id")
+        if not cluster_id:
+            return None
+
+        result = await session.execute(
+            select(Cluster).where(Cluster.id == cluster_id)
+        )
+        cluster = result.scalar_one_or_none()
+        if not cluster:
+            return None
+
+        return PlaybackResponseDTO(
+            cluster_id=cluster.id,
+            is_playing=bool(cluster.is_playing),
+            current_song_id=cluster.current_song_id,
+            current_playlist_id=cluster.current_playlist_id,
+        )

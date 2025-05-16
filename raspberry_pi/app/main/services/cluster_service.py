@@ -1,4 +1,3 @@
-# main/core_logic/cluster_service.py
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
@@ -20,14 +19,13 @@ class ClusterService:
         """
         logger.info(f"ClusterService: Upserting Cluster ID {cluster_dto.id}")
 
-        data = {
-            "id":             cluster_dto.id,
-            "name":           cluster_dto.name or f"Cluster {cluster_dto.id}",
-            "playlist1_id":   cluster_dto.playlist1Id,
-            "playlist2_id":   cluster_dto.playlist2Id,
-        }
+        data = cluster_dto.dict(by_alias=False)
+
+        if not data.get("name"):
+            data["name"] = f"Cluster {cluster_dto.id}"
 
         cluster = await ClusterManager.upsert(session, data)
+
         if cluster:
             logger.debug(f"ClusterService: Cluster {cluster.id} staged for commit.")
         else:
