@@ -81,13 +81,18 @@ public class RaspberryPiUpdater {
             }
         }
         for(Map.Entry<RaspberryPi, String> entry : errors.entrySet()) {
-            EntityNotification notification = new EntityNotification("RaspberryPi Error", "RaspberryPi", Inbox.NETWORK_ADMINISTRATION);
-            notification.setEntityId(entry.getKey().getId());
+            EntityNotification notification = new EntityNotification("RaspberryPi Error", entry.getKey().getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
             String body = "During a %s-Operation RaspberryPi with id %s within cluster %s, an error has occurred. Code: %s\nPlease synchronise RaspberryPi!";
-            notification.setBody(body.formatted(action, entry.getKey().getId(), entry.getKey().getCluster().getName(), entry.getValue()));
-            Long networkId = entry.getKey().getCluster().getNetwork().getId();
-            if(networkId != null) {
-                notification.setInboxKeys(Set.of(entry.getKey().getCluster().getNetwork().getId()));
+            try{
+                notification.setEntityId(entry.getKey().getId());
+                Long networkId = entry.getKey().getCluster().getNetwork().getId();
+                if(networkId != null) {
+                    notification.setInboxKeys(Set.of(entry.getKey().getCluster().getNetwork().getId()));
+                }
+                notification.setBody(body.formatted(action, entry.getKey().getId(), entry.getKey().getCluster().getName(), entry.getValue()));
+            }
+            catch (NullPointerException e){
+                return;
             }
             entityNotificationService.save(notification);
         }
