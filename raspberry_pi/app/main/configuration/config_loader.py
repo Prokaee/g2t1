@@ -9,8 +9,7 @@ REQUIRED_FIELDS = [
     "device_room_id",
     "cluster_id",
     "web_server_address",
-    "web_server_port",
-    "echomode_timeout",
+    "web_server_port"
 ]
 
 def load_config(path: str = "config.yaml" ) -> dict:

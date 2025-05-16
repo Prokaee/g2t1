@@ -4,6 +4,7 @@ import socket
 import httpx
 import main.communication.backend.register as register
 from main.database.database import get_session
+from main.database.database_helpers import set_statefile_field
 from main.logger import setup_logger
 from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
@@ -20,6 +21,23 @@ app = FastAPI(title="RaspberryPiBackendListener")
 app_server = None
 
 
+
+async def statefile_dummy_setup():
+    """ 
+    this function is only used for debugging. It initializes the statefile with dummy values.
+    """
+    async with get_session() as session:
+        async with session.begin():
+            try:
+                logger.info("seting up statefile")
+                await set_statefile_field(session, "cluster_play", True)
+                await set_statefile_field(session, "currently_running_playlist_id", 1)
+                await set_statefile_field(session, "currently_running_song_id", 1)
+                await session.commit()
+
+            except Exception as e:
+                logger.error(f"Exception durring Statefile Dummy setup: {e}")
+
 # -------------------------------------------
 # Helfer für DB
 # -------------------------------------------
@@ -33,6 +51,8 @@ async def run_with_session(task_func):
 async def setup():
     global app_server
     #app_server = create_uvicorn_server(app)
+
+    #await statefile_dummy_setup()
 
     try:
         #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
@@ -128,3 +148,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+

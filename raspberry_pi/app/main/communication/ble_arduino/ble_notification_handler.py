@@ -1,9 +1,9 @@
 import asyncio
 import bleak 
-from main.communication.ble_arduino.ble_uuids import *
+from main.communication.ble_arduino.ble_uuids import * # type: ignore
 from main.logger import setup_logger
 
-logger = setup_logger(__name__, level="DEBUG")
+logger = setup_logger(__name__)
 action_queue = asyncio.Queue()
 
 

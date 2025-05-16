@@ -1,4 +1,4 @@
-import bleak
+from bleak import BleakScanner
 import asyncio
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_connection_manager import initiate_ble_connection
@@ -22,12 +22,7 @@ async def scan_for_devices():
     while True:
         try:
             logger.info("Scanning for Bluetooth devices...")
-            async with bleak.BleakScanner() as scanner:
-                # TDOD: Set scan timout to 10 seconds
-                await asyncio.sleep(5)
-                await scanner.stop()
-            
-            devices = scanner.discovered_devices
+            devices = await BleakScanner.discover(timeout=5.0)
             
             logger.debug(f"Found {len(devices)} devices:")
 
@@ -43,11 +38,11 @@ async def scan_for_devices():
             for device in devices:
                 #logger.debug(f"BLE Device found: {device.address}, Name: {device.name}")
                 if device.name in [str(id) for id in allowed_devices]:
-                    logger.debug(f"Found allowed device: {device.name} ({device.address})")
+                    logger.info(f"Found allowed device: {device.name} ({device.address})")
                     # Initiate connection to the device
                     await initiate_ble_connection(device)
                 else:
-                    logger.info(f"Found Device {device.name} ({device.address}) is not in the allowed list.")
+                    logger.debug(f"Found Device {device.name} ({device.address}) is not in the allowed list.")
                 
                 
         except Exception as e:

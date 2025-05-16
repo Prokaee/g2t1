@@ -2,8 +2,8 @@ from bleak import BleakClient
 from bleak.backends.device import BLEDevice
 import asyncio
 from main.logger import setup_logger
-from main.communication.ble_arduino.ble_uuids import *
-from main.communication.ble_arduino.ble_notification_handler import *
+from main.communication.ble_arduino.ble_uuids import * # type: ignore
+from main.communication.ble_arduino.ble_notification_handler import * # type: ignore
 from main.database.database_ble_helpers import get_device_state
 from main.database.database_helpers import get_statefile
 from main.database.database import get_session
@@ -13,7 +13,7 @@ logger = setup_logger(__name__)
 clients = []
 
 
-async def initiate_ble_connection(device: bleak.BLEDevice):
+async def initiate_ble_connection(device: bleak.BLEDevice): # type: ignore
     """
     Initiate a Bluetooth connection to a device with the given address.
     This function also initialiozes the Characteristic values for the device.
@@ -117,7 +117,7 @@ async def update_device_data (client, device_id):
     async with get_session() as session:
         try:
             data_debug = await get_device_state(session, device_id)
-            logger.debug(f"Data from Database: {data_debug}")
+            logger.info(f"Data from Database: {data_debug}")
 
             if data_debug is None:
                 logger.error("No allowed devices found in the database.")

@@ -4,8 +4,7 @@
 
 -- Clusters
 INSERT INTO cluster (id, name, playlist1_id, playlist2_id) VALUES
-(1, 'Cluster Alpha', 1, 2),
-(2, 'Cluster Beta', 3, 4);
+(1, 'Cluster Alpha', 1, 2);
 
 -- Playlists
 INSERT INTO playlist (id, title, visibility) VALUES
@@ -29,17 +28,21 @@ INSERT INTO playlist_songs (playlist_id, song_id) VALUES
 (4, 4);
 
 -- Rooms
-INSERT INTO room (id, name, nightModeEnabled, startTime, endTime, ecoModeEnabled, ecoModeCooldown, timedPlaybackEnabled, timedPlaybackStart, cluster_id) VALUES
-(1, 'Living Room', TRUE, '22:00:00', '06:00:00', TRUE, 5000, TRUE, '09:00:00', 1),
-(2, 'Bedroom', FALSE, '00:00:00', '00:00:00', TRUE, 5000, FALSE, '00:00:00', 2);
+INSERT INTO room (id, name, nightModeEnabled, nightModeisNighttime,startTime, endTime, ecoModeEnabled, ecoModeCooldown, timedPlaybackEnabled, timedPlaybackStart, cluster_id) VALUES
+(1, 'Living Room', FALSE, FALSE,'22:00:00', '06:00:00', FALSE, 5000, TRUE, '09:00:00', 1),
+(2, 'Bedroom', FALSE, FALSE,'00:00:00', '00:00:00', FALSE, 5000, FALSE, '00:00:00', 1);
 
 
 -- Sensor Stations
-INSERT INTO sensor_station (id, generateId, room_id, raspberry_pi_id) VALUES
-(1, 5001, 1, 1),
-(2, 5002, 2, 2);
+INSERT INTO sensor_station (id, generateId, room_id) VALUES
+(1, 5001, 1),
+(2, 5002, 2);
 
 -- Speakers
 INSERT INTO speaker (id, room_id, sensorStation_id) VALUES
 (1, 1, 1),
 (2, 2, 2);
+
+
+
+

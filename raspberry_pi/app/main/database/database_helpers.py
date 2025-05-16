@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any, Optional, Tuple
 
 from main.models import StateFile, Song, Cluster
+from main.models.Playlist import playlist_songs
 
 async def get_statefile(session: AsyncSession) -> Optional[StateFile]:
     return await session.get(StateFile, 1)
@@ -48,7 +49,8 @@ async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
     # find next song after current
     result = await session.execute(
         select(Song)
-        .where(Song.playlist_id == current_playlist_id, Song.song_id > current_song_id)
+        .join(playlist_songs, playlist_songs.c.song_id == Song.song_id)
+        .where(playlist_songs.c.playlist_id == current_playlist_id, Song.song_id > current_song_id)
         .order_by(Song.song_id)
         .limit(1)
     )
@@ -58,7 +60,8 @@ async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
     if not next_song:
         result = await session.execute(
             select(Song)
-            .where(Song.playlist_id == current_playlist_id)
+            .join(playlist_songs, playlist_songs.c.song_id == Song.song_id)
+            .where(playlist_songs.c.playlist_id == current_playlist_id)
             .order_by(Song.song_id)
             .limit(1)
         )
