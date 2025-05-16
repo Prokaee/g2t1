@@ -7,7 +7,10 @@ from main.database.database import get_session
 from main.logger import setup_logger
 from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
+from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.core_logic.sync_service import SyncService
+from main.communication.ble_arduino.ble_connection_manager import handle_clients
+
 
 
 shutdown_event = asyncio.Event()
@@ -29,11 +32,18 @@ async def run_with_session(task_func):
 # -------------------------------------------
 async def setup():
     global app_server
-    app_server = create_uvicorn_server(app)
+    #app_server = create_uvicorn_server(app)
 
     try:
-        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        background_tasks.append(rest_task)
+        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        #background_tasks.append(rest_task)
+
+        ble_scanner_task = asyncio.create_task(scan_for_devices())
+        background_tasks.append(ble_scanner_task)
+
+        ble_manager_task = asyncio.create_task(handle_clients())
+        background_tasks.append(ble_manager_task)
+
 
         await run_with_session(register.register)
 
@@ -51,7 +61,7 @@ async def setup():
         shutdown_event.set()
     
     try:
-        await run_with_session(SyncService.perform_initial_synchronization)
+        #await run_with_session(SyncService.perform_initial_synchronization)
         logger.info("Initial synchronization completed successfully.")
     except Exception as e:
         logger.error(f"Initial synchronization failed: {e}", exc_info=True)
@@ -73,11 +83,11 @@ async def main_loop():
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
-            logger.info("Main loop heartbeat...")
             await asyncio.sleep(1)
     except asyncio.CancelledError:
         shutdown_event.set()
-        shutdown()
+        await shutdown()
+
 
 
 # -------------------------------------------

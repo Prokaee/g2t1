@@ -8,15 +8,14 @@ class Room(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True)
     nightModeEnabled = Column(Boolean)
+    nightModeisNighttime = Column(Boolean)
     startTime = Column(Time)
     endTime = Column(Time)
 
-    isPlaying = Column(Boolean, default=False)
-
-    ecoModeEnabled = Column(Boolean, default=False)
-    ecoModeCooldown = Column(Integer, default=None)
-    timedPlaybackEnabled = Column(Boolean, default=False)
-    timedPlaybackStart = Column(Time, default=None)
+    ecoModeEnabled = Column(Boolean)
+    ecoModeCooldown = Column(Integer) # in miliseconds
+    timedPlaybackEnabled = Column(Boolean)
+    timedPlaybackStart = Column(Time)
 
     cluster_id = Column(Integer, ForeignKey("cluster.id"))
     cluster = relationship("Cluster", back_populates="rooms")

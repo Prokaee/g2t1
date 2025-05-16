@@ -23,6 +23,7 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
     async with AsyncSessionLocal() as session:
         yield session
 
+
 @asynccontextmanager
 async def get_provided_session() -> AsyncGenerator[AsyncSession, None]:
     """
