@@ -66,10 +66,15 @@ const NotificationProvider: React.FC<NotificationProviderProps> = ({ pollingInte
                     pollingActive.current = false; // Stop further polling
                     if (intervalId) clearInterval(intervalId);
 
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toast.current?.show({
                         severity: 'error',
                         summary: 'Error',
-                        detail: 'No permission to access notifications. Please check with your administrator.',
+                        detail: getDetailedErrorMessage(
+                            "No permission to access notifications.",
+                            "No permission to access notifications. Please check with your administrator."
+                        ),
                         life: 10000,
                         sticky: true,
                     });

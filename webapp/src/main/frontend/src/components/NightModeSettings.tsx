@@ -78,10 +78,13 @@ const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, 
             });
         } catch (error : any) {
             console.error("Error saving night mode settings " + error);
+            // Use getDetailedErrorMessage for error toast
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { getDetailedErrorMessage } = require("../utilities/errorHelpers");
             toastRef.current?.show({
                 severity: 'error',
                 summary: 'Night Mode Settings Failed',
-                detail: 'There was an error while saving the night mode settings.',
+                detail: getDetailedErrorMessage(error, "Night Mode Settings Failed"),
                 life: 3000
             });
         }
