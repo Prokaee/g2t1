@@ -198,7 +198,7 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster>, Raspb
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
+            raspberryPiUpdater.handleNotificationRequest(clusters, "cluster");
         } catch (Exception ignored) {}
     }
 }

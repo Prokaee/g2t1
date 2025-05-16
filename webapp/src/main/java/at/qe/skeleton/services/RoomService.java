@@ -73,6 +73,10 @@ public class RoomService{
             original.setNightModeEnabled(room.getNightModeEnabled());
             original.setStartTime(room.getStartTime());
             original.setEndTime(room.getEndTime());
+            original.setEcoModeEnabled(room.isEcoModeEnabled());
+            original.setEcoModeCooldown(room.getEcoModeCooldown());
+            original.setTimedPlaybackEnabled(room.isTimedPlaybackEnabled());
+            original.setTimedPlaybackStart(room.getTimedPlaybackStart());
 
             original.setBuilding(room.getBuilding());
 

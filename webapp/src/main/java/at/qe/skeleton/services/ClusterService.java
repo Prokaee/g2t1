@@ -98,7 +98,6 @@ public class ClusterService {
                         .peek(raspberryPi -> raspberryPi.setCluster(cluster))
                         .collect(Collectors.toSet())
         );
-
         return clusterRepository.save(cluster);
     }
 
