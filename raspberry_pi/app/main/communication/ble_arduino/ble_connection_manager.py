@@ -4,6 +4,8 @@ from main.logger import setup_logger
 from main.communication.ble_arduino.ble_uuids import *
 from main.communication.ble_arduino.ble_notification_handler import *
 from main.database.database_ble_helpers import get_device_state
+from main.database.database_helpers import get_statefile
+from main.database.database import get_session
 
 
 logger = setup_logger(__name__, level="DEBUG")
@@ -24,14 +26,20 @@ async def initiate_ble_connection(device: bleak.BLEDevice):
     address = device.address
     name = device.name
 
+    # safe convertion from str to in
+    try:
+        name = int(name)
+    except ValueError:
+        logger.error(f"BLE: Devide ID is not a int: {name}")
+
     logger.info(f"Attempting to connect to {address}, {name}")
     try:
         client = bleak.BleakClient(address)
-        clients.append(client)
+        clients.append({name, client})
 
         await client.connect()
         await client.get_services()
-        await update_device_data(client)
+        await update_device_data(client, name)
         await subscribe_to_notifications(client)        
 
 
@@ -55,7 +63,7 @@ async def handle_clients():
         try:
             await action()
         except Exception as e:
-            logger.debug(f"[Error] Exception in handler: {e}")
+            logger.error(f"Exception in BLE Manager: {e}")
         await asyncio.sleep(1)  
 
 
@@ -73,7 +81,7 @@ async def disconnect_all_clients():
 
 
 
-async def update_device_data (client):
+async def update_device_data (client, device_id):
     """
     Initialize the device data with current database values.
     This function writes the values to the device's characteristics.
@@ -105,6 +113,16 @@ async def update_device_data (client):
         "next_timed_playback": 60
     }
 
+    async with get_session() as session:
+        try:
+            data_debug = await get_device_state(session)
+            logger.debug(f"Data from Database: {data_debug}")
+
+            if data_debug is None:
+                logger.error("No allowed devices found in the database.")
+                return
+        except Exception as e:
+            logger.error(f"Exception in BLE Manager: {e}")
     
 
     # Initialize characteristic values of the device
