@@ -9,7 +9,7 @@ import "../../styles/Button.css"
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import NightModeSettings from "../NightModeSettings";
 import EcoModeSettings from "../EcoModeSettings";
-import TimedPlaybackSettings from "../../TimedPlaybackSettings";
+import TimedPlaybackSettings from "../TimedPlaybackSettings";
 
 interface NetworkTableProps {
 }

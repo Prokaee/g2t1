@@ -90,11 +90,17 @@ const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, se
                 const updatedEcoMode : EcoModeSettingsDTO = {
                     timeout: durationString as LocalTime,
                 }
-                await clusterController.activateEcoMode1({id: cluster.id!}, {withCredentials: true});
                 await settingsController.configureEcoMode1({id: cluster.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
+                await clusterController.activateEcoMode1({id: cluster.id!}, {withCredentials: true});
             } else {  // deactivate eco mode
                 await clusterController.deactivateEcoMode1({id: cluster.id!}, {withCredentials: true});
             }
+            toastRef.current?.show({
+                severity: 'success',
+                summary: 'Eco Mode Settings Broadcasted',
+                detail: 'Broadcasted eco mode settings to all associated rooms.',
+                life: 3000
+            });
         } catch (error : any) {
             console.error("Error saving eco mode settings " + error);
             toastRef.current?.show({

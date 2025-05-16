@@ -64,11 +64,18 @@ const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, 
                     startTime: startTime as LocalTime,
                     endTime: endTime as LocalTime,
                 }
-                await clusterController.activateNightMode1({id: cluster.id!}, {withCredentials: true});
                 await settingsController.configureNightMode1({id: cluster.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
+                await clusterController.activateNightMode1({id: cluster.id!}, {withCredentials: true});
             } else {  // deactivate night mode
                 await clusterController.deactivateNightMode1({id: cluster.id!}, {withCredentials: true});
             }
+
+            toastRef.current?.show({
+                severity: 'success',
+                summary: 'Night Mode Settings Broadcasted',
+                detail: 'Broadcasted night mode settings to all associated rooms.',
+                life: 3000
+            });
         } catch (error : any) {
             console.error("Error saving night mode settings " + error);
             toastRef.current?.show({

@@ -16,7 +16,7 @@ import ClusterSplittingDialog from "./ClusterSplittingDialog";
 import "../../styles/Button.css"
 import NightModeSettings from "../NightModeSettings";
 import EcoModeSettings from "../EcoModeSettings";
-import TimedPlaybackSettings from "../../TimedPlaybackSettings";
+import TimedPlaybackSettings from "../TimedPlaybackSettings";
 
 const ClusterTable = () => {
 
