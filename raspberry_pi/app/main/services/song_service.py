@@ -45,7 +45,7 @@ def parse_metadata_from_filename(filename: str) -> Tuple[str, str, Optional[int]
             artist = parts[-2].strip()
             title = " - ".join(parts[:-2]).strip()
         except ValueError:
-            if len(parts) >= 2: # Fallback
+            if len(parts) >= 2: 
                 artist = parts[-1].strip()
                 title = " - ".join(parts[:-1]).strip()
     elif len(parts) == 2:

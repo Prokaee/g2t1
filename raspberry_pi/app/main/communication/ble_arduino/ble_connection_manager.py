@@ -5,7 +5,7 @@ from main.logger import setup_logger
 from main.communication.ble_arduino.ble_uuids import *
 from main.communication.ble_arduino.ble_notification_handler import *
 from main.database.database_ble_helpers import get_device_state
-from main.database.database_helpers import get_statefile
+from main.database.statefile_crud import get_statefile
 from main.database.database import get_session
 
 

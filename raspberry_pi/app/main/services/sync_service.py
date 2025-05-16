@@ -10,21 +10,16 @@ from main.communication.backend.http_client import (
     fetch_rooms
 )
 
-from main.core_logic.playlist_service import PlaylistService
-from main.core_logic.cluster_service import ClusterService
-from main.core_logic.room_service import RoomService # Sicherstellen, dass RoomService existiert und importiert wird
-from main.database.database_helpers import set_statefile_field, get_statefile_field
+from main.services.playlist_service import PlaylistService
+from main.services.cluster_service import ClusterService
+from main.services.room_service import RoomService # Sicherstellen, dass RoomService existiert und importiert wird
+from main.database.statefile_crud import set_statefile_field, get_statefile_field
 
 logger = setup_logger(__name__)
 
 class SyncService:
     """Handles the initial synchronization of local data with the backend."""
 
-    @staticmethod
-    async def _update_statefile_from_pi_dto(session: AsyncSession, pi_dto: RaspberryPiDTO):
-        if hasattr(pi_dto, 'clusterId') and pi_dto.clusterId is not None:
-            await set_statefile_field(session, "cluster_id", pi_dto.clusterId)
-            logger.debug(f"SyncService: StateFile.cluster_id staged for update to {pi_dto.clusterId}")
 
     @staticmethod
     async def perform_initial_synchronization(session: AsyncSession):
@@ -35,23 +30,14 @@ class SyncService:
         logger.info("SyncService: Starting initial data synchronization process.")
         async with session.begin():
             pi_dto = await fetch_raspberry_pi_details(session)
-            if pi_dto:
-                await SyncService._update_statefile_from_pi_dto(session, pi_dto)
-                logger.info("SyncService: Local StateFile potentially updated from Pi details.")
-            else:
-                logger.error("SyncService: CRITICAL - Failed to fetch Pi details. Subsequent sync steps might use stale local config or fail.")
-
-            current_cluster_id = await get_statefile_field(session, "cluster_id")
-
-            if current_cluster_id is None:
-                logger.error("SyncService: No cluster_id in StateFile after Pi details sync. Cannot sync cluster-specific data (playlists, rooms).")
-                logger.info("SyncService: Initial data synchronization process finished due to missing cluster_id.")
-                return 
-
-            logger.info(f"SyncService: Using cluster_id {current_cluster_id} for further operations.")
+            await set_statefile_field(session, "cluster_id", pi_dto.cluster)
+            newClusterId = await get_statefile_field(session, "cluster_id")
+            logger.info(f"SyncService: Cluster ID set to {newClusterId} in statefile.")
+            logger.info(f"SyncService: Raspberry Pi ID set to {pi_dto.cluster} in statefile.")
 
             logger.debug(f"SyncService: Fetching Cluster data...")
             cluster_dto = await fetch_cluster(session) 
+            clusterId = cluster_dto.id
             if cluster_dto:
                 await ClusterService.process_cluster_update(session, cluster_dto)
                 logger.info("SyncService: Cluster data processed.")
@@ -74,10 +60,10 @@ class SyncService:
             else:
                 logger.warning("SyncService: No data fetched for Playlist 2.")
 
-            logger.debug(f"SyncService: Fetching Room data for cluster_id {current_cluster_id}...")
+            logger.debug(f"SyncService: Fetching Room data for cluster_id {clusterId}...")
             rooms_dto = await fetch_rooms(session)
             if rooms_dto is not None: 
-                await RoomService.process_rooms_update_for_cluster(session, current_cluster_id, rooms_dto)
+                await RoomService.process_rooms_update_for_cluster(session, clusterId, rooms_dto)
                 logger.info("SyncService: Room data processed.")
             else:
                 logger.warning("SyncService: Failed to fetch room data (received None).")

@@ -56,12 +56,10 @@ class ClusterManager:
 
         instance = await session.get(Cluster, cluster_id)
         if instance:
-            # update existing
             for key, value in cluster_data.items():
                 if hasattr(instance, key):
                     setattr(instance, key, value)
         else:
-            # create new
             instance = Cluster(**cluster_data)
             session.add(instance)
 

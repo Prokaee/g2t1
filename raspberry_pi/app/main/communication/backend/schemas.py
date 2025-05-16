@@ -11,8 +11,11 @@ from typing import Set
 class ClusterDTO(BaseModel):
     id: int
     name: str
-    playlist1Id: Optional[int] = Field(None, alias="playlist1")
-    playlist2Id: Optional[int] = Field(None, alias="playlist2")
+    playlist1_id: Optional[int] = Field(None, alias="playlist1")
+    playlist2_id: Optional[int] = Field(None, alias="playlist2")
+    is_playing: Optional[bool] = Field(..., alias="isPlaying")
+    current_song_id: Optional[int] = Field(None, alias="currentSongId")
+    current_playlist_id: Optional[int] = Field(None, alias="currentPlaylistId")
 
     class Config:
         allow_population_by_field_name = True
@@ -92,7 +95,7 @@ class SensorStationDTO(BaseModel):
 class RaspberryPiDTO(BaseModel):
     id: int
     generateId: int = Field(..., alias="generatedId")
-    clusterId: Optional[int] = Field(None, alias="clusterId")
+    cluster: Optional[int] = Field(None, alias="cluster")
     sensorStations: List[int] = Field(default_factory=list, alias="sensorStations")
 
     class Config:

@@ -1,12 +1,8 @@
 from fastapi import APIRouter, HTTPException, Response # Depends hinzugefügt, falls get_session es braucht
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, Any, List, Callable, Coroutine # Für Typ-Annotationen
-
-# Dein Session Provider
-from main.database.database import get_provided_session
+from main.database.database import get_provided_session, get_session
 from main.logger import setup_logger
-
-# Deine DTOs und HTTP-Client-Funktionen
 from main.communication.backend.schemas import ClusterDTO, RoomDTO, PlaylistDTO
 from main.communication.backend.http_client import (
     fetch_cluster,
@@ -14,29 +10,24 @@ from main.communication.backend.http_client import (
     fetch_playlist1,
     fetch_playlist2
 )
-
-# Deine Service-Klassen
-from main.core_logic.cluster_service import ClusterService
-from main.core_logic.room_service import RoomService
-from main.core_logic.playlist_service import PlaylistService
-from main.core_logic.playback_control_service import PlaybackControlService
-from main.core_logic.sync_service import SyncService # Für den initialen Sync
-
-# Deine DB-Helfer
-from main.database.database_helpers import get_statefile_field
+from main.services.cluster_service import ClusterService
+from main.services.room_service import RoomService
+from main.services.playlist_service import PlaylistService
+from main.services.playback_control_service import PlaybackControlService
+from main.services.sync_service import SyncService 
+from main.database.statefile_crud import get_statefile_field
 
 logger = setup_logger(__name__)
 router = APIRouter()
 
 
-# --- /notify Routen ---
 
 @router.post("/notify/raspberry-pi") 
 async def notify_raspberry_pi_route():
     log_name = "NotifyRaspberryPi (FullSync)"
     logger.info(f"API {log_name}: START - Performing full initial synchronization.")
     try:
-        async with get_provided_session() as session:
+        async with get_session() as session:
             await SyncService.perform_initial_synchronization(session)
         logger.info(f"API {log_name}: Full synchronization completed successfully.")
         return {"status": "Raspberry Pi full synchronization successful"}
@@ -128,8 +119,6 @@ async def _handle_playlist_notification():
             
             if not processed_playlists:
                 raise HTTPException(status_code=500, detail=f"Playlist processing failed to return any playlist objects.")
-            
-            playlist_ids = ", ".join(str(p.id) for p in processed_playlists)
             return Response(status_code=200)
     except HTTPException:
         raise
@@ -142,8 +131,6 @@ async def notify_playlist_route():
     await _handle_playlist_notification()
 
 
-# --- Playback Control Routes ---
-# Helper für Playback-Befehle
 async def _handle_playback_command(
     action_func: Callable[[AsyncSession], Coroutine[Any, Any, bool]], # Typ für action_func
     action_name: str
@@ -180,3 +167,21 @@ async def playback_stop_route():
 @router.post("/playback/skip")
 async def playback_skip_route():
     return await _handle_playback_command(PlaybackControlService.skip_song, "skip_song")
+
+@router.get("/playback-info")
+async def playback_info_route():
+    log_name = "PlaybackInfo"
+    logger.info(f"API {log_name}: START")
+    try:
+        async with get_provided_session() as session:
+            playback_info = await PlaybackControlService.get_playback_info(session)
+            if not playback_info:
+                raise HTTPException(status_code=404, detail="Playback info not found.")
+            
+            logger.info(f"API {log_name}: Playback info retrieved successfully.")
+            return playback_info
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"API {log_name}: Unhandled exception: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Unexpected error during {log_name}")

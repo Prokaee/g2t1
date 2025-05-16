@@ -1,8 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete
+from sqlalchemy import delete, and_
 from typing import Dict, Any, Optional, Set
 
 from main.models import Room
+from main.communication.backend.schemas import RoomDTO
+from main.logger import setup_logger
+
+
+logger = setup_logger(__name__)
+
 
 class RoomManager:
     @staticmethod
@@ -35,13 +41,39 @@ class RoomManager:
         """
         room = Room(**room_data)
         merged = session.merge(room)
-        # merged ist jetzt entweder das neue oder das aktualisierte Objekt
         return merged
 
     @staticmethod
-    async def delete_not_in(session: AsyncSession, cluster_id: int, keep_ids: Set[int]) -> None:
-        stmt = (
-            delete(Room)
-            .where(Room.cluster_id == cluster_id)
-            .where(Room.id.notin_(keep_ids))
+    async def upsert_room(session: AsyncSession, dto: RoomDTO, cluster_id: int):
+        room_data = {
+            "name": dto.name,
+            "nightModeEnabled": dto.nightModeEnabled,
+            "startTime": dto.startTime,
+            "endTime": dto.endTime,
+            "ecoModeEnabled": dto.ecoModeEnabled,
+            "ecoModeCooldown": dto.ecoModeCooldown,
+            "timedPlaybackEnabled": dto.timedPlaybackEnabled,
+            "timedPlaybackStart": dto.timedPlaybackStart,
+            "cluster_id": cluster_id,
+        }
+
+        room = await session.get(Room, dto.id)
+        if room:
+            logger.debug(f"Updating room {dto.id} in cluster {cluster_id}")
+            for key, value in room_data.items():
+                setattr(room, key, value)
+        else:
+            logger.debug(f"Creating room {dto.id} in cluster {cluster_id}")
+            session.add(Room(id=dto.id, **room_data))
+
+        await session.flush()
+
+    @staticmethod
+    async def delete_stale_rooms(session: AsyncSession, cluster_id: int, keep_ids: Set[int]):
+        where_cluster = Room.cluster_id == cluster_id
+        stmt = delete(Room).where(
+            and_(where_cluster, Room.id.notin_(keep_ids)) if keep_ids else where_cluster
         )
+        result = await session.execute(stmt)
+        logger.info(f"Deleted {result.rowcount} stale rooms for cluster {cluster_id}")
+
