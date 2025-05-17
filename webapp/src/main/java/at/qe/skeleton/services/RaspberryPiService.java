@@ -144,7 +144,8 @@ public class RaspberryPiService {
     }
 
     public void synchronizeRaspberryPi(Long id){
-         RaspberryPi raspberryPi = commonService.loadRaspberryPi(id, AccessControlOperation.UPDATE);
+        RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(id);
+         commonService.loadRaspberryPi(raspberryPi.getId());
          raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
     }
 
