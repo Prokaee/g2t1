@@ -109,7 +109,8 @@ public class RaspberryPiUpdater {
                     String ip = raspberryPi.getIpAddress();
                     String response;
                     try {
-                        response = restTemplate.postForObject(url.formatted(ip, PORT), null, String.class);
+                        ResponseEntity<Void> responseEntity = restTemplate.postForEntity(url.formatted(ip, PORT), null, Void.class);
+                        response = responseEntity.getStatusCode().toString();
                     } catch (Exception e) {
                         response = null;
                     }
@@ -124,7 +125,8 @@ public class RaspberryPiUpdater {
         String ip = raspberryPi.getIpAddress();
         String response;
         try {
-            response = restTemplate.postForObject(url.formatted(ip, PORT), null, String.class);
+            ResponseEntity<Void> responseEntity = restTemplate.postForEntity(url.formatted(ip, PORT), null, Void.class);
+            response = responseEntity.getStatusCode().toString();
         } catch (Exception e) {
             response = null;
         }
