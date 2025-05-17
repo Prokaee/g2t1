@@ -14,6 +14,7 @@ from main.communication.ble_arduino.ble_connection_manager import handle_clients
 
 
 
+
 shutdown_event = asyncio.Event()
 background_tasks = []
 logger = setup_logger()
@@ -34,13 +35,12 @@ async def run_with_session(task_func):
 # -------------------------------------------
 async def setup():
     global app_server
-    app_server = create_uvicorn_server(app)
+    #app_server = create_uvicorn_server(app)
 
-    
 
     try:
-        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        background_tasks.append(rest_task)
+        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        #background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -49,7 +49,7 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        await run_with_session(register.register)
+        #await run_with_session(register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -87,7 +87,7 @@ async def main_loop():
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
-            await asyncio.sleep(1)
+            await asyncio.sleep(5)
     except asyncio.CancelledError:
         shutdown_event.set()
         await shutdown()

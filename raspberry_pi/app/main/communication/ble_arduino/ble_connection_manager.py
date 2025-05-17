@@ -5,7 +5,6 @@ from main.logger import setup_logger
 from main.communication.ble_arduino.ble_uuids import * # type: ignore
 from main.communication.ble_arduino.ble_notification_handler import * # type: ignore
 from main.database.database_ble_helpers import get_device_state
-from main.database.statefile_crud import get_statefile
 from main.database.database import get_session
 
 
@@ -35,12 +34,12 @@ async def initiate_ble_connection(device: bleak.BLEDevice): # type: ignore
 
     logger.info(f"Attempting to connect to {address}, {name}")
     try:
-        client = bleak.BleakClient(address)
-        clients.append({name, client})
+        client = bleak.BleakClient(device)
+        clients.append((client, device))
 
         await client.connect()
         await client.get_services()
-        await update_device_data(client, name)
+        await update_device_data(client, device)
         await subscribe_to_notifications(client)        
 
 
@@ -65,9 +64,11 @@ async def handle_clients():
             await action()
         except Exception as e:
             logger.error(f"Exception in BLE Manager: {e}")
-        await asyncio.sleep(1)  
+        finally:
+            action_queue.task_done()
 
-
+       
+        
 
 async def disconnect_all_clients():
     """
@@ -82,7 +83,7 @@ async def disconnect_all_clients():
 
 
 
-async def update_device_data (client, device_id):
+async def update_device_data (client: BleakClient, device: BLEDevice):
     """
     Initialize the device data with current database values.
     This function writes the values to the device's characteristics.
@@ -134,7 +135,7 @@ async def update_device_data (client, device_id):
 
     async with get_session() as session:
         try:
-            data = await get_device_state(session, device_id, data)
+            data = await get_device_state(session, device.name, data)
             logger.debug(f"Data from Database: {data}")
 
             if data is None:
@@ -198,3 +199,34 @@ async def update_device_data (client, device_id):
     
 
 
+
+async def ble_start_playback():
+    """
+    Start playback on all connected devices.
+    This function sends a command to the device to start playback.
+
+    Returns:
+        None
+    """
+    for client, device in clients:
+        if client.is_connected:
+            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x01')
+            logger.info(f"Started playback on {client}")
+        else:
+            logger.error(f"Client {client} is not connected.")
+
+
+async def ble_stop_playback():
+    """
+    Stop playback on all connected devices.
+    This function sends a command to the device to stop playback.
+
+    Returns:
+        None
+    """
+    for client, device in clients:
+        if client.is_connected:
+            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x02')
+            logger.info(f"Stopped playback on {client}")
+        else:
+            logger.error(f"Client {client} is not connected.")
