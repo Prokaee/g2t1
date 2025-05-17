@@ -1,7 +1,9 @@
 package at.qe.skeleton.dtos;
 
 public record PlaybackStateDTO(
+        Long clusterId,
+        Boolean isPlaying,
         Long currentSong,
-        Long playlist
+        Long currentPlaylist
 ) {
 }
