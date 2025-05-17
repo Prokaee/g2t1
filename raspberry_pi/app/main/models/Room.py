@@ -17,6 +17,8 @@ class Room(Base):
     timedPlaybackEnabled = Column(Boolean)
     timedPlaybackStart = Column(Time)
 
+    isMuted = Column(Boolean)
+
     cluster_id = Column(Integer, ForeignKey("cluster.id"))
     cluster = relationship("Cluster", back_populates="rooms")
 

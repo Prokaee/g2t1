@@ -26,12 +26,20 @@ async def handle_night_mode(sender, data):
     """
     logger.debug(f"[Notification] Night mode status changed: {data[0]}")
 
+async def handle_motion_sensor(sender, data):
+    """
+    Handle the motion sensor notification.
+    This function is called when the motion sensor status changes on the Arduino device.
+    """
+    logger.debug(f"[Notification] Motion sensor status changed: {data[0]}")
+
 
 # === Dispatcher Map ===
 notification_handlers = {
     MEDIA_STATE_UUID: handle_media_state,
     TRACK_CHANGED_UUID: handle_skip_button,
-    NIGHT_MODE_STATUS_UUID: handle_night_mode
+    NIGHT_MODE_STATUS_UUID: handle_night_mode,
+    ECO_MODE_SENSOR_VALUE_UUID: handle_motion_sensor
 }
 
 
@@ -44,6 +52,7 @@ async def subscribe_to_notifications(client):
         await client.start_notify(MEDIA_STATE_UUID, notification_handler)
         await client.start_notify(TRACK_CHANGED_UUID, notification_handler)
         await client.start_notify(NIGHT_MODE_STATUS_UUID, notification_handler)
+        await client.start_notify(ECO_MODE_SENSOR_VALUE_UUID, notification_handler)
     except Exception as e:
         logger.error(f"[Error] Failed to subscribe: {e}")
 

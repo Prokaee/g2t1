@@ -22,22 +22,6 @@ app_server = None
 
 
 
-async def statefile_dummy_setup():
-    """ 
-    this function is only used for debugging. It initializes the statefile with dummy values.
-    """
-    async with get_session() as session:
-        async with session.begin():
-            try:
-                logger.info("seting up statefile")
-                await set_statefile_field(session, "cluster_play", False)
-                await set_statefile_field(session, "currently_running_playlist_id", 1)
-                await set_statefile_field(session, "currently_running_song_id", 1)
-                await session.commit()
-
-            except Exception as e:
-                logger.error(f"Exception durring Statefile Dummy setup: {e}")
-
 # -------------------------------------------
 # Helfer für DB
 # -------------------------------------------
@@ -52,7 +36,7 @@ async def setup():
     global app_server
     app_server = create_uvicorn_server(app)
 
-    #await statefile_dummy_setup()
+    
 
     try:
         rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
