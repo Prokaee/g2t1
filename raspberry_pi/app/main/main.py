@@ -30,7 +30,7 @@ async def statefile_dummy_setup():
         async with session.begin():
             try:
                 logger.info("seting up statefile")
-                await set_statefile_field(session, "cluster_play", True)
+                await set_statefile_field(session, "cluster_play", False)
                 await set_statefile_field(session, "currently_running_playlist_id", 1)
                 await set_statefile_field(session, "currently_running_song_id", 1)
                 await session.commit()

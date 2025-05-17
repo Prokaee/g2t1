@@ -92,23 +92,21 @@ async def update_device_data (client, device_id):
         None
     """
     # dummy data for testing, replaced with actual data from the database
-    data = {
-        "track_title": b"Dancing Queen - ABBA",
-        "next_track_title": b"Mamma Mia - ABBA  ",
-        "playlist_name": b"ABBAs Greatest Hits",
-        "track_duration": b"3:45",
-        "track_position": b"0:00",
+    data_dummy = {
+        "track_title": "Dancing Queen - ABBA",
+        "next_track_title": "Mamma Mia - ABBA  ",
+        "playlist_name": "ABBAs Greatest Hits",
+        "track_duration": "3:45",
 
         "media_state": 0,
-        "media_control_point": 0,
-        "is_playlist_active": 1,
+        "is_playlist_active": True,
         
-        "night_mode_is_active": 0,
-        "night_mode_is_nighttime": 0,
+        "night_mode_is_active": False,
+        "night_mode_is_nighttime": False,
         "night_mode_start": 600,
         "night_mode_end": 1200,
         
-        "eco_mode_status": 0,
+        "eco_mode_status": False,
         "eco_mode_sensor_timeout": 5000,
 
         "next_timed_playback": 60
@@ -116,10 +114,10 @@ async def update_device_data (client, device_id):
 
     async with get_session() as session:
         try:
-            data_debug = await get_device_state(session, device_id)
-            logger.info(f"Data from Database: {data_debug}")
+            data = await get_device_state(session, device_id)
+            logger.info(f"Data from Database: {data}")
 
-            if data_debug is None:
+            if data is None:
                 logger.error("No allowed devices found in the database.")
                 return
         except Exception as e:
@@ -127,21 +125,25 @@ async def update_device_data (client, device_id):
     
 
     # Initialize characteristic values of the device
+    
+    await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8')) 
+    await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
+    await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
+    await client.write_gatt_char(TRACK_DURATION_UUID, data["track_duration"].encode('utf-8'))
 
-    await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"]) 
-    await client.write_gatt_char(TRACK_DURATION_UUID, data["track_duration"])
-    await client.write_gatt_char(TRACK_POSITION_UUID, data["track_position"])
     #await client.write_gatt_char(MEDIA_STATE_UUID, data["media_state"].to_bytes(1, byteorder='little'))
-    await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, data["media_control_point"].to_bytes(1, byteorder='little'))
-    await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"])
-    await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"])
-    await client.write_gatt_char(IS_PLAYLIST_ACTIVE_UUID, data["is_playlist_active"].to_bytes(1, byteorder='little'))
-    await client.write_gatt_char(NIGHT_MODE_START_UUID, data["night_mode_start"].to_bytes(2, byteorder='little'))
-    await client.write_gatt_char(NIGHT_MODE_END_UUID, data["night_mode_end"].to_bytes(2, byteorder='little'))
-    await client.write_gatt_char(NIGHT_MODE_IS_NIGHTTIME_UUID, data["night_mode_is_nighttime"].to_bytes(1, byteorder='little'))
-    await client.write_gatt_char(NIGHT_MODE_STATUS_UUID, data["night_mode_is_active"].to_bytes(1, byteorder='little'))
-    await client.write_gatt_char(ECO_MODE_STATUS_UUID, data["eco_mode_status"].to_bytes(1, byteorder='little'))
+    await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, data["media_state"].to_bytes(1, byteorder='little'))
+    await client.write_gatt_char(IS_PLAYLIST_ACTIVE_UUID, b'\x01' if data["is_playlist_active"]  else b'\x00')
+
+    await client.write_gatt_char(NIGHT_MODE_START_UUID, data["night_mode_start"].to_bytes(1, byteorder='little'))
+    await client.write_gatt_char(NIGHT_MODE_END_UUID, data["night_mode_end"].to_bytes(1, byteorder='little'))
+    await client.write_gatt_char(NIGHT_MODE_IS_NIGHTTIME_UUID, b'\x01' if data["night_mode_is_nighttime"]  else b'\x00')
+    await client.write_gatt_char(NIGHT_MODE_STATUS_UUID, b'\x01' if data["night_mode_is_active"]  else b'\x00')
+
+    await client.write_gatt_char(ECO_MODE_STATUS_UUID,  b'\x01' if data["eco_mode_status"]  else b'\x00')
     await client.write_gatt_char(ECO_MODE_SENSOR_TIMEOUT_UUID, data["eco_mode_sensor_timeout"].to_bytes(8, byteorder='little'))
+
     await client.write_gatt_char(NEXT_TIMED_PLAYBACK_UUID, data["next_timed_playback"].to_bytes(2, byteorder='little'))
+    
 
 

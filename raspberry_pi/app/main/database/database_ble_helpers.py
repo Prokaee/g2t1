@@ -29,7 +29,7 @@ async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
         "track_duration": None,
 
         "media_state": None,
-        "is_playlist_active": None,
+        "is_playlist_active": True,
         
         "night_mode_is_active": None,
         "night_mode_is_nighttime": None,
@@ -47,8 +47,8 @@ async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
         state_file: Optional[StateFile] = state_file_result.scalar_one_or_none()
     
         if state_file:
-            data["is_playlist_active"] = state_file.cluster_play if state_file.cluster_play is not None else None
             data["track_title"] = state_file.currently_running_song_id
+            data["media_state"] = state_file.cluster_play if state_file.cluster_play is not None else None
         
             if state_file.currently_running_song_id is not None:
                 current_song_result = await session.execute(select(Song).where(Song.song_id == state_file.currently_running_song_id))
@@ -58,6 +58,8 @@ async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
                     data["track_duration"] = current_song.seconds
           
             if state_file.currently_running_playlist_id is not None:
+                data["is_playlist_active"] = 1
+
                 current_playlist_result = await session.execute(select(Playlist).where(Playlist.id == state_file.currently_running_playlist_id))
                 current_playlist: Optional[Playlist] = current_playlist_result.scalar_one_or_none()
                 
@@ -68,6 +70,8 @@ async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
                 if state_file.currently_running_song_id is not None and state_file.currently_running_playlist_id is not None:
                     next_song: Optional[Song] = await get_next_song_in_playlist(session)
                     data["next_track_title"] = next_song.song_name  if next_song is not None else None
+            else:
+                data["is_playlist_active"] = 0
         
             if state_file.device_room_id is not None:
                 room_result = await session.execute(
