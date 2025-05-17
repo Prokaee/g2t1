@@ -8,7 +8,7 @@ from typing import Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Passe den Import an, falls der Service jetzt anders heißt oder woanders liegt
-from main.core_logic.playback_control_service import PlaybackControlService
+from main.services.playback_control_service import PlaybackControlService
 from main.models import Song, Cluster # Cluster importieren
 
 pytestmark = pytest.mark.asyncio

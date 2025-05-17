@@ -41,7 +41,6 @@ async def configure_statefile():
                 cluster_id=config["cluster_id"],
                 web_server_address=config["web_server_address"],
                 web_server_port=config["web_server_port"],
-                cluster_play=False 
             )
             session.add(statefile)
             await session.commit() 
