@@ -4,7 +4,7 @@ import socket
 import httpx
 import main.communication.backend.register as register
 from main.database.database import get_session
-from main.database.database_helpers import set_statefile_field
+from main.database.statefile_crud import set_statefile_field
 from main.logger import setup_logger
 from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
@@ -58,11 +58,11 @@ async def setup():
         rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
         background_tasks.append(rest_task)
 
-        #ble_scanner_task = asyncio.create_task(scan_for_devices())
-        #background_tasks.append(ble_scanner_task)
+        ble_scanner_task = asyncio.create_task(scan_for_devices())
+        background_tasks.append(ble_scanner_task)
 
-        #ble_manager_task = asyncio.create_task(handle_clients())
-        #background_tasks.append(ble_manager_task)
+        ble_manager_task = asyncio.create_task(handle_clients())
+        background_tasks.append(ble_manager_task)
 
 
         await run_with_session(register.register)

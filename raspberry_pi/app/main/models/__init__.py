@@ -5,5 +5,5 @@ from .Playlist import Playlist
 from .Cluster import Cluster
 from .Room import Room
 from .Speaker import Speaker
-from .SensoryStation import SensorStation
+from .SensorStation import SensorStation
 from .StateFile import StateFile

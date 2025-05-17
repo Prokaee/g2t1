@@ -2,9 +2,6 @@
 -- DDL: Create tables based on models
 -- DML: Insert dummy data
 
--- Clusters
-INSERT INTO cluster (id, name, playlist1_id, playlist2_id) VALUES
-(1, 'Cluster Alpha', 1, 2);
 
 -- Playlists
 INSERT INTO playlist (id, title, visibility) VALUES
@@ -44,5 +41,7 @@ INSERT INTO speaker (id, room_id, sensorStation_id) VALUES
 (2, 2, 2);
 
 
-
+-- Clusters
+INSERT INTO cluster (id, name, playlist1_id, playlist2_id, is_playing, current_song_id, current_playlist_id) VALUES
+(1, 'Cluster Alpha', 1, 2, FALSE, 1, 1);
 

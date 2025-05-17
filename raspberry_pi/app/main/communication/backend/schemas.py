@@ -63,7 +63,7 @@ class RoomDTO(BaseModel):
                 td = parse_duration(v)
             except Exception:
                 raise ValueError(f"Invalid ISO 8601 duration string: {v}")
-            return int(td.total_seconds())
+            return int(td.total_seconds)  # Convert to milliseconds
         raise ValueError("ecoModeCooldown must be int, float or ISO-8601 string")
 
 
