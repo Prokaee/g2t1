@@ -48,3 +48,12 @@ class PlaylistManager:
             return playlist
         new_data = {**(defaults or {}), 'id': playlist_id}
         return await PlaylistManager.create(session, new_data)
+
+    @staticmethod
+    async def get_first_song_in_playlist(session: AsyncSession, playlist_id: int) -> Optional[int]:
+        result = await session.execute(
+            select(playlist_songs.c.song_id)
+            .where(playlist_songs.c.playlist_id == playlist_id)
+            .order_by(playlist_songs.c.song_id)
+        )
+        return result.scalars().first()

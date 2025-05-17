@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any, Optional, Tuple
 from main.models import SensorStation, StateFile, Song, Room
-from main.database.statefile_crud import get_statefile, get_next_song_in_playlist
+from main.database.statefile_crud import get_statefile
+from main.database.playlist_crud import PlaylistManager #TODO aaron
 
 
 async def get_device_state(session: AsyncSession, arduino_generated_id) -> Any:
