@@ -102,26 +102,7 @@ public class RaspberryPiUpdater {
         }
     }
 
-    private Map<RaspberryPi, String> send(Cluster cluster, String url) {
-        Map<RaspberryPi, String> responses = new HashMap<>();
-        cluster.getRaspberryPis().forEach(
-                raspberryPi -> {
-                    String ip = raspberryPi.getIpAddress();
-                    String response;
-                    try {
-                        ResponseEntity<Void> responseEntity = restTemplate.postForEntity(url.formatted(ip, PORT), null, Void.class);
-                        response = responseEntity.getStatusCode().toString();
-                    } catch (Exception e) {
-                        response = null;
-                    }
-                    responses.put(raspberryPi, response);
-                }
-        );
-        return responses;
-    }
-
-    private Map<RaspberryPi, String> send(RaspberryPi raspberryPi, String url) {
-        Map<RaspberryPi, String> responses = new HashMap<>();
+    private void sendTowardsRaspberryPi(RaspberryPi raspberryPi, String url, Map<RaspberryPi, String> responses) {
         String ip = raspberryPi.getIpAddress();
         String response;
         try {
@@ -131,6 +112,21 @@ public class RaspberryPiUpdater {
             response = null;
         }
         responses.put(raspberryPi, response);
+    }
+
+    private Map<RaspberryPi, String> send(Cluster cluster, String url) {
+        Map<RaspberryPi, String> responses = new HashMap<>();
+        cluster.getRaspberryPis().forEach(
+                raspberryPi -> {
+                    sendTowardsRaspberryPi(raspberryPi, url, responses);
+                }
+        );
+        return responses;
+    }
+
+    private Map<RaspberryPi, String> send(RaspberryPi raspberryPi, String url) {
+        Map<RaspberryPi, String> responses = new HashMap<>();
+        sendTowardsRaspberryPi(raspberryPi, url, responses);
         return responses;
     }
 }
