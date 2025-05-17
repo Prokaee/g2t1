@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any, Optional, Tuple
 
 from main.models import StateFile, Song, Cluster
+from main.models.Playlist import playlist_songs
 
 async def get_statefile(session: AsyncSession) -> Optional[StateFile]:
     return await session.get(StateFile, 1)
@@ -38,33 +39,3 @@ async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> 
         return False
     setattr(state, field, value)
     return True
-
-async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
-    current_song_id = await get_statefile_field(session, 'currently_running_song_id')
-    current_playlist_id = await get_statefile_field(session, 'currently_running_playlist_id')
-    if not current_song_id or not current_playlist_id:
-        return None
-
-    # find next song after current
-    result = await session.execute(
-        select(Song)
-        .where(Song.playlist_id == current_playlist_id, Song.song_id > current_song_id)
-        .order_by(Song.song_id)
-        .limit(1)
-    )
-    next_song = result.scalar_one_or_none()
-
-    # wrap to start if at end
-    if not next_song:
-        result = await session.execute(
-            select(Song)
-            .where(Song.playlist_id == current_playlist_id)
-            .order_by(Song.song_id)
-            .limit(1)
-        )
-        next_song = result.scalar_one_or_none()
-
-    if next_song:
-        await set_statefile_field(session, 'currently_running_song_id', next_song.song_id)
-
-    return next_song
