@@ -76,4 +76,3 @@ class RoomManager:
         )
         result = await session.execute(stmt)
         logger.info(f"Deleted {result.rowcount} stale rooms for cluster {cluster_id}")
-

@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  rpi_app: 
+    build:
+      context: . 
+      dockerfile: Dockerfile 
+    container_name: groovetrail_rpi_app
+    ports:
+      - "8001:8001" 
+    volumes:
+      - ./config.yaml:/usr/src/app/config.yaml 
+      - ./songs_on_pi:/usr/src/app/songs 
+    restart: unless-stopped
