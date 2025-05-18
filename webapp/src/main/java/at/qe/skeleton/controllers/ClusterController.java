@@ -218,6 +218,15 @@ public class ClusterController {
 
     @GetMapping("/{id}/playback-information")
     public ResponseEntity<PlaybackStateFrontendDTO> getPlaybackInformation(@Parameter (description = "Id of the cluster.") @PathVariable Long id) throws ExecutionException, InterruptedException {
-        return ResponseEntity.ok(clusterService.getPlaybackState(id));
+        return buildResponse(clusterService.getPlaybackState(id));
+    }
+
+    private ResponseEntity<PlaybackStateFrontendDTO> buildResponse(PlaybackStateFrontendDTO playbackStateFrontendDTO) {
+        if(playbackStateFrontendDTO.failedRaspberryPies().isEmpty()) {
+            return ResponseEntity.ok(playbackStateFrontendDTO);
+        } else if (playbackStateFrontendDTO.clusterId() == null) {
+            return ResponseEntity.internalServerError().body(playbackStateFrontendDTO);
+        }
+        return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(playbackStateFrontendDTO);
     }
 }

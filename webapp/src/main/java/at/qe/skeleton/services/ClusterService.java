@@ -306,16 +306,9 @@ public class ClusterService {
 
     public PlaybackStateFrontendDTO getPlaybackState(Long clusterId) {
         Cluster cluster = commonService.loadCluster(clusterId);
+
         try{
-            PlaybackStateRaspberryPiDTO raspberryPiDTO = webappUpdater.handlePlaybackStateRequest(cluster).get();
-            return new PlaybackStateFrontendDTO(
-                    raspberryPiDTO.clusterId(),
-                    raspberryPiDTO.isPlaying(),
-                    raspberryPiDTO.currentSong(),
-                    raspberryPiDTO.currentPlaylist(),
-                    commonService.loadSong(raspberryPiDTO.currentSong()).getTitle(),
-                    commonService.loadPlaylist(raspberryPiDTO.currentPlaylist()).getTitle()
-                    );
+            return webappUpdater.handlePlaybackStateRequest(cluster).get();
         }
         catch (ExecutionException | InterruptedException e) {
             Throwable cause = e.getCause();

@@ -1,11 +1,13 @@
 package at.qe.skeleton.monitors.updaters;
 
+import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
 import at.qe.skeleton.dtos.PlaybackStateRaspberryPiDTO;
 import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,15 +23,17 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
+    private final CommonService commonService;
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
-    public WebappUpdater(EntityNotificationService entityNotificationService) {
+    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService) {
         this.entityNotificationService = entityNotificationService;
+        this.commonService = commonService;
     }
 
     @Async
-    public CompletableFuture<PlaybackStateRaspberryPiDTO> handlePlaybackStateRequest(Cluster cluster) {
+    public CompletableFuture<PlaybackStateFrontendDTO> handlePlaybackStateRequest(Cluster cluster) {
         Map<RaspberryPi, ResponseEntity<PlaybackStateRaspberryPiDTO>> responses = new HashMap<>();
         cluster.getRaspberryPis().parallelStream().forEach(raspberryPi -> {
             responses.put(raspberryPi, get(raspberryPi, "http://%s:%s/playback-info"));
@@ -57,10 +61,32 @@ public class WebappUpdater {
             catch (NullPointerException ignored){}
             entityNotificationService.save(notification);
         }
+        Map<Long, String> errorResponsesForDTO = new HashMap<>();
+        errors.forEach((key, value) -> {
+            errorResponsesForDTO.put(key.getGenerateId(), value.toString());
+        });
         if(validState == null) {
-            throw new CouldNotConnectToRaspberryPiException("Could not receive a valid response from a single raspberryPi within cluster: " + cluster.getName());
+            return CompletableFuture.completedFuture(new PlaybackStateFrontendDTO(
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    errorResponsesForDTO
+            ));
         }
-        return CompletableFuture.completedFuture(validState);
+        else {
+            return CompletableFuture.completedFuture(new PlaybackStateFrontendDTO(
+                    validState.clusterId(),
+                    validState.isPlaying(),
+                    validState.currentSong(),
+                    validState.currentPlaylist(),
+                    commonService.loadSong(validState.currentSong()).getTitle(),
+                    commonService.loadPlaylist(validState.currentPlaylist()).getTitle(),
+                    errorResponsesForDTO
+            ));
+        }
     }
 
 
