@@ -1,16 +1,13 @@
 package at.qe.skeleton.monitors.updaters;
 
-import at.qe.skeleton.dtos.PlaybackStateDTO;
 import at.qe.skeleton.exceptions.BadReturnFromRaspberryPiException;
 import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
-import at.qe.skeleton.monitors.notifications.Notification;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -61,10 +58,10 @@ public class RaspberryPiUpdater {
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/playback/" + action));
         });
-        //WARING: error code to trigger synco:
-        for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
+        //WARING: error code to trigger sync:
+        /*for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
             responses.put(entry.getKey(), null);
-        }
+        }*/
         generateErrorNotifications(responses, "playback-" + action);
         return CompletableFuture.completedFuture(responses);
     }

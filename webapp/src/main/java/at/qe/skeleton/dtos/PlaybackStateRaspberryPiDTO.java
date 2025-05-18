@@ -1,6 +1,6 @@
 package at.qe.skeleton.dtos;
 
-public record PlaybackStateDTO(
+public record PlaybackStateRaspberryPiDTO(
         Long clusterId,
         Boolean isPlaying,
         Long currentSong,
