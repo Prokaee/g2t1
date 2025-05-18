@@ -6,9 +6,13 @@ from datetime import time, timedelta
 from isodate import parse_duration
 from typing import Set
 
-#import set 
 
 class ClusterDTO(BaseModel):
+    """
+    Data Transfer Object representing a Cluster.
+    It typically holds information about the cluster's identity, associated playlists,
+    and its current playback state.
+    """
     id: int
     name: str
     playlist1_id: Optional[int] = Field(None, alias="playlist1")
@@ -22,12 +26,20 @@ class ClusterDTO(BaseModel):
         orm_mode = True
 
 class PlaybackResponseDTO(BaseModel):
+    """
+    Data Transfer Object used for responding with the current playback status
+    of a cluster.
+    """
     cluster_id: int = Field(..., alias="clusterId")
     is_playing: bool = Field(..., alias="isPlaying")
     current_song_id: Optional[int] = Field(None, alias="currentSong")
     current_playlist_id: Optional[int] = Field(None, alias="currentPlaylist")
 
 class PlaylistDTO(BaseModel):
+    """
+    Data Transfer Object representing a Playlist.
+    It includes the playlist's identity, title, and a list of song IDs it contains.
+    """
     id:         int
     title:      str
     songs:      List[int]         = Field(default_factory=list, alias="Songs")
@@ -36,9 +48,12 @@ class PlaylistDTO(BaseModel):
         allow_population_by_field_name = True
         orm_mode = True
 
-
-
 class RoomDTO(BaseModel):
+    """
+    Data Transfer Object representing a Room.
+    Contains details about the room's settings, such as night mode, eco mode,
+    timed playback, and its association with a cluster and devices.
+    """
     id: int
     name: str
     nightModeEnabled: Optional[bool]    = Field(..., alias="nightModeEnabled")
@@ -54,6 +69,11 @@ class RoomDTO(BaseModel):
 
     @validator("ecoModeCooldown", pre=True, always=True)
     def parse_eco_mode_cooldown(cls, v):
+        """
+        Validates and parses the ecoModeCooldown field.
+        It can accept an integer (milliseconds), a float (milliseconds),
+        or an ISO 8601 duration string, converting it to an integer representing milliseconds.
+        """
         if v is None:
             return None
         if isinstance(v, (int, float)):
@@ -66,12 +86,16 @@ class RoomDTO(BaseModel):
             return int(td.total_seconds() * 1000)
         raise ValueError("ecoModeCooldown must be int, float or ISO-8601 string")
 
-
     class Config:
         allow_population_by_field_name = True
         orm_mode = True
 
 class SongDTO(BaseModel):
+    """
+    Data Transfer Object representing a Song.
+    Contains metadata about a song, including its ID, name, artist, duration,
+    file path, and an associated playlist ID.
+    """
     song_id: int = Field(..., alias="song_id")
     song_name: str = Field(..., alias="song_name")
     artist: str
@@ -84,6 +108,10 @@ class SongDTO(BaseModel):
         orm_mode = True
 
 class SensorStationDTO(BaseModel):
+    """
+    Data Transfer Object representing a Sensor Station.
+    Includes its unique identifier, generated ID, and associated room ID.
+    """
     id: int
     generateId: int = Field(..., alias="generateId")
     room_id: int = Field(..., alias="room_id")
@@ -93,6 +121,10 @@ class SensorStationDTO(BaseModel):
         orm_mode = True
 
 class RaspberryPiDTO(BaseModel):
+    """
+    Data Transfer Object representing a Raspberry Pi device.
+    Contains its identifiers, associated cluster ID, and a list of sensor station IDs.
+    """
     id: int
     generateId: int = Field(..., alias="generatedId")
     cluster: Optional[int] = Field(None, alias="cluster")

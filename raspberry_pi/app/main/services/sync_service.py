@@ -12,20 +12,39 @@ from main.communication.backend.http_client import (
 
 from main.services.playlist_service import PlaylistService
 from main.services.cluster_service import ClusterService
-from main.services.room_service import RoomService # Sicherstellen, dass RoomService existiert und importiert wird
+from main.services.room_service import RoomService
 from main.database.statefile_crud import set_statefile_field, get_statefile_field
 
 logger = setup_logger(__name__)
 
 class SyncService:
-    """Handles the initial synchronization of local data with the backend."""
-
+    """
+    Handles the initial synchronization of local data with the backend.
+    This service orchestrates fetching various pieces of data (Raspberry Pi details,
+    cluster information, playlists, and rooms) from a remote backend and
+    processing them to update the local application state and database.
+    """
 
     @staticmethod
     async def perform_initial_synchronization(session: AsyncSession):
         """
-        Orchestrates fetching and processing data from the backend to initialize local state.
-        Each major data processing step is wrapped in its own transaction.
+        Orchestrates the fetching and processing of data from the backend to
+        initialize or update the local state.
+
+        The process includes:
+        1. Fetching Raspberry Pi details to obtain the cluster ID and updating the local StateFile.
+        2. Fetching and processing data for the identified cluster.
+        3. Fetching and processing data for Playlist 1 (Default).
+        4. Fetching and processing data for Playlist 2 (Alternative).
+        5. Fetching and processing room data for the current cluster.
+
+        All these operations are performed within a single database transaction
+        started by the caller of this method (as indicated by the `async with session.begin():`
+        block that wraps the calls to the individual processing steps).
+
+        Args:
+            session: The SQLAlchemy async session, expected to be part of an
+                     active transaction managed by the caller.
         """
         logger.info("SyncService: Starting initial data synchronization process.")
         async with session.begin():

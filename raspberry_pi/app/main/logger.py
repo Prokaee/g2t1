@@ -7,8 +7,26 @@ _logger_initialized = False
 
 def setup_logger(name: str = None, level=logging.INFO) -> logging.Logger:
     """
-    Gibt immer denselben globalen Logger zurück.
-    Erstellt bei erstmaligem Aufruf den RotatingFileHandler.
+    Sets up and returns a global logger instance named 'groovetrail'.
+
+    On its first call, this function initializes the logger with a console handler
+    and a rotating file handler. Subsequent calls will return the already
+    configured logger instance. The file logger writes to 'logs/groovetrail.log'
+    with rotation.
+
+    If 'name' is not provided, it attempts to infer a module name for more
+    specific (though currently unused for logger naming) context, defaulting to "default".
+    However, the actual logger returned is always the 'groovetrail' logger.
+
+    Args:
+        name: An optional name, primarily used for context if no specific logger
+              name was intended. The function currently always uses 'groovetrail'
+              as the logger name.
+        level: The logging level to set for the logger (e.g., logging.INFO,
+               logging.DEBUG). Defaults to logging.INFO.
+
+    Returns:
+        The configured 'groovetrail' logging.Logger instance.
     """
     global _logger_initialized
 
