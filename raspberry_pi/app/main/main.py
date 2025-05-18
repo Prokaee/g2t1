@@ -60,12 +60,12 @@ async def setup():
     necessarily trigger an immediate shutdown at this stage.
     """
     global app_server
-    #app_server = create_uvicorn_server(app)
+    app_server = create_uvicorn_server(app)
 
 
     try:
-        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        #background_tasks.append(rest_task)
+        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -74,7 +74,7 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        #await run_with_session(register.register)
+        await run_with_session(register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)

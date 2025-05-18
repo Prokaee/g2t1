@@ -17,6 +17,12 @@ Automates the entire Raspberry Pi setup from zero to a running GrooveTrail conta
    chmod 777 full_deploy.sh
    chmod 600 config.yaml
 
+# how to just let it run in docker
+
+1. docker compose up --build -d rpi_app to build the docker
+2. docker compose logs -f rpi_app to get live logs
+
+
 # install.sh – Brief Description
 
 This install Script installs the `.venv` environment and the necessary dependencies for Python. 

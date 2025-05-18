@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from main.database.playlist_crud import PlaylistManager
+from main.database.cluster_crud import ClusterManager
 from main.services.song_service import fetch_or_create_song # Assuming this is the correct import path
 from main.models import Playlist, Song
 from main.models.Playlist import playlist_songs # Assuming this is the association table object
@@ -24,6 +25,39 @@ class PlaylistService:
     Provides services for managing Playlists, including synchronization with
     backend data and cleanup of orphaned songs and files.
     """
+
+    @staticmethod
+    async def delete_orphaned_playlists(
+        session: AsyncSession,
+    ) -> int:
+        """
+        Deletes playlists that are no longer referenced in the cluster's
+        playlist1_id or playlist2_id.
+
+        :param session: The SQLAlchemy async session.
+        :return: Number of playlists deleted.
+        """
+        cluster = await ClusterManager.get_cluster_from_statefile(session)
+        active_ids = {cluster.playlist1_id, cluster.playlist2_id}
+
+        result = await session.execute(select(Playlist.id))
+        all_ids = {row[0] for row in result.all()}
+
+        orphan_ids = all_ids - active_ids
+
+        deleted = 0
+        for pid in orphan_ids:
+            try:
+                playlist = await PlaylistManager.get_by_id(session, pid)
+                if playlist:
+                    await session.delete(playlist)
+                    logger.info(f"Deleted orphan playlist ID {pid}.")
+                    deleted += 1
+            except Exception as e:
+                logger.error(f"Error deleting playlist ID {pid}: {e}", exc_info=True)
+
+        return deleted
+
 
     @staticmethod
     async def delete_orphaned_songs(session: AsyncSession) -> int:
@@ -189,6 +223,9 @@ class PlaylistService:
         )
         logger.info(f"Associated {len(song_ids_to_associate)} songs with playlist {playlist_obj.id}.")
 
+
+        removed_db_playlists = await PlaylistService.delete_orphaned_playlists(session)
+        logger.info(f"Cleanup removed {removed_db_playlists} orphaned DB entries after playlist update.")
         
         removed_db_orphans = await PlaylistService.delete_orphaned_songs(session)
         logger.info(f"Cleanup removed {removed_db_orphans} orphaned DB entries after playlist update.")

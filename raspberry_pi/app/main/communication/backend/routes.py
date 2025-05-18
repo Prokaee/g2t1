@@ -34,7 +34,7 @@ async def notify_raspberry_pi_route():
     log_name = "NotifyRaspberryPi (FullSync)"
     logger.info(f"API {log_name}: START - Performing full initial synchronization.")
     try:
-        async with get_provided_session() as session:
+        async with get_session() as session:
             await SyncService.perform_initial_synchronization(session)
         logger.info(f"API {log_name}: Full synchronization completed successfully.")
         return {"status": "Raspberry Pi full synchronization successful"}
