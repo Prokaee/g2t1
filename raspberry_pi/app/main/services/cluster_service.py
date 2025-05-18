@@ -34,5 +34,4 @@ class ClusterService:
         else:
             logger.error(f"ClusterService: Upsert failed for Cluster {cluster_dto.id}")
         return cluster
-    
-    
+

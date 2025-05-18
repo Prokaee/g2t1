@@ -5,10 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from main.database.playlist_crud import PlaylistManager
-from main.services.song_service import fetch_or_create_song
+from main.services.song_service import fetch_or_create_song # Assuming this is the correct import path
 from main.models import Playlist, Song
-from main.models.Playlist import playlist_songs
-from main.communication.backend.schemas import PlaylistDTO
+from main.models.Playlist import playlist_songs # Assuming this is the association table object
+from main.communication.backend.schemas import PlaylistDTO # Assuming this is the correct import path
 from main.logger import setup_logger
 
 
@@ -20,14 +20,25 @@ logger = setup_logger(__name__)
 
 
 class PlaylistService:
-    """Handles business logic related to Playlists."""
+    """
+    Provides services for managing Playlists, including synchronization with
+    backend data and cleanup of orphaned songs and files.
+    """
 
     @staticmethod
     async def delete_orphaned_songs(session: AsyncSession) -> int:
         """
-        Finds songs not in any playlist and deletes them (file & DB record).
-        Must be called inside a transaction started by the caller.
-        Returns number of songs deleted.
+        Identifies and deletes songs from the database and filesystem
+        that are no longer associated with any playlist.
+
+        This method should be called within an existing database transaction
+        managed by the caller.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            The number of song records (and their corresponding files) deleted.
         """
         logger.info("Starting orphaned song cleanup in DB...")
 
@@ -35,67 +46,85 @@ class PlaylistService:
         stmt = select(Song).where(Song.song_id.notin_(select(subq)))
 
         result = await session.execute(stmt)
-        orphaned = result.scalars().all()
+        orphaned_songs = result.scalars().all()
 
-        if not orphaned:
+        if not orphaned_songs:
             logger.info("No orphaned DB entries found.")
             return 0
 
-        deleted = 0
-        for song in orphaned:
+        deleted_count = 0
+        for song in orphaned_songs:
             logger.info(f"Orphaned song ID {song.song_id}, Path {song.song_path}")
             try:
                 if song.song_path and await aiofiles.os.path.exists(song.song_path):
                     await aiofiles.os.remove(song.song_path)
                     logger.info(f"Deleted file: {song.song_path}")
                 await session.delete(song)
-                deleted += 1
+                deleted_count += 1
             except Exception as e:
                 logger.error(f"Error deleting orphan {song.song_id}: {e}", exc_info=True)
 
-        logger.info(f"Deleted {deleted} orphaned songs from DB and FS.")
-        return deleted
+        logger.info(f"Deleted {deleted_count} orphaned songs from DB and FS.")
+        return deleted_count
 
     @staticmethod
     async def delete_orphaned_files_only(session: AsyncSession) -> int:
         """
-        Scans the SONG_DIRECTORY for files that have no corresponding DB record and deletes them.
-        Does NOT delete DB records. Useful to clean stray files on disk.
-        Returns number of files deleted.
+        Scans the configured song directory for audio files that do not have a
+        corresponding entry in the Song database table and deletes these orphaned files.
+
+        This method does not delete any database records. It is useful for cleaning
+        up stray audio files on the disk that are no longer tracked by the application.
+        This method should be called within an existing database transaction.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            The number of orphaned files deleted from the filesystem.
         """
         from pathlib import Path
         from main.services.song_service import SONG_DIRECTORY
 
         logger.info("Starting orphaned file cleanup in SONG_DIRECTORY...")
-        # Gather all file paths in the directory
+        
         try:
-            files = await asyncio.to_thread(lambda: [str(p) for p in Path(SONG_DIRECTORY).iterdir() if p.is_file()])
+            song_dir_path = Path(SONG_DIRECTORY)
+            if not await asyncio.to_thread(song_dir_path.is_dir):
+                logger.warning(f"SONG_DIRECTORY {SONG_DIRECTORY} does not exist or is not a directory. Skipping orphaned file cleanup.")
+                return 0
+            directory_files_str = await asyncio.to_thread(os.listdir, SONG_DIRECTORY)
+            files_in_directory = [
+                str(song_dir_path / f) for f in directory_files_str 
+                if await asyncio.to_thread(lambda p: (song_dir_path / p).is_file(), f)
+            ]
         except Exception as e:
             logger.error(f"Failed to list SONG_DIRECTORY {SONG_DIRECTORY}: {e}", exc_info=True)
             return 0
 
-        # Fetch all known song paths from DB
+        
         result = await session.execute(select(Song.song_path))
-        known_paths = {row[0] for row in result.all() if row[0]}
+        known_db_paths = {row[0] for row in result.all() if row[0]}
 
-        # Identify orphan files
-        orphan_files = [f for f in files if f not in known_paths]
-        if not orphan_files:
+        
+        orphan_files_on_disk = [f_path for f_path in files_in_directory if f_path not in known_db_paths]
+        
+        if not orphan_files_on_disk:
             logger.info("No orphaned files found in directory.")
             return 0
 
-        # Delete orphan files
-        deleted = 0
-        for filepath in orphan_files:
+        
+        deleted_file_count = 0
+        for filepath in orphan_files_on_disk:
             try:
                 await asyncio.to_thread(os.remove, filepath)
                 logger.info(f"Deleted orphan file: {filepath}")
-                deleted += 1
+                deleted_file_count += 1
             except Exception as e:
                 logger.error(f"Error deleting file {filepath}: {e}", exc_info=True)
 
-        logger.info(f"Deleted {deleted} orphaned files from SONG_DIRECTORY.")
-        return deleted
+        logger.info(f"Deleted {deleted_file_count} orphaned files from SONG_DIRECTORY.")
+        return deleted_file_count
 
     @staticmethod
     async def process_playlist_update_from_backend(
@@ -103,8 +132,21 @@ class PlaylistService:
         playlist_dto: PlaylistDTO,
     ) -> Optional[Playlist]:
         """
-        Synchronizes playlist with backend data, and removes orphaned songs.
-        The caller is responsible for transaction management (opening/committing).
+        Synchronizes a local playlist with data received from the backend.
+
+        This involves getting or creating the playlist entity, replacing its
+        associated songs based on the song IDs in the DTO, and then performing
+        cleanup operations to delete orphaned song database entries and orphaned
+        audio files from the filesystem.
+        The caller is responsible for managing the overall database transaction.
+
+        Args:
+            session: The SQLAlchemy async session.
+            playlist_dto: A PlaylistDTO object containing the playlist ID, title,
+                          and a list of song IDs.
+
+        Returns:
+            The synchronized Playlist ORM object if successful, otherwise None.
         """
         logger.info(
             f"Processing playlist update ID {playlist_dto.id}, Title '{playlist_dto.title}'"
@@ -114,7 +156,7 @@ class PlaylistService:
             logger.info("No PlaylistDTO provided.")
             return None
 
-        # Create or update the playlist entity
+        
         playlist_obj = await PlaylistManager.get_or_create(
             session,
             playlist_id=playlist_dto.id,
@@ -128,30 +170,31 @@ class PlaylistService:
             )
             return None
 
-        # Build new song list
-        songs: List[Song] = []
+        
+        processed_songs: List[Song] = []
         if playlist_dto.songs:
-            for sid in playlist_dto.songs:
-                song = await fetch_or_create_song(session, sid)
-                if song:
-                    songs.append(song)
+            for song_id_from_dto in playlist_dto.songs:
+                song_orm_object = await fetch_or_create_song(session, song_id_from_dto)
+                if song_orm_object:
+                    processed_songs.append(song_orm_object)
                 else:
-                    logger.warning(f"Could not fetch/create song {sid}.")
+                    logger.warning(f"Could not fetch/create song with ID {song_id_from_dto} for playlist {playlist_dto.id}.")
         else:
-            logger.info(f"Playlist {playlist_dto.id} contains no songs.")
+            logger.info(f"Playlist {playlist_dto.id} (DTO) contains no songs; existing songs will be cleared.")
 
-        # Replace playlist-song associations
-        song_ids = [s.song_id for s in songs]
+        
+        song_ids_to_associate = [s.song_id for s in processed_songs]
         await PlaylistManager.replace_songs(
-            session, playlist_obj.id, song_ids
+            session, playlist_obj.id, song_ids_to_associate
         )
+        logger.info(f"Associated {len(song_ids_to_associate)} songs with playlist {playlist_obj.id}.")
 
-        # Cleanup orphaned DB entries and files
-        removed_db = await PlaylistService.delete_orphaned_songs(session)
-        logger.info(f"Cleanup removed {removed_db} orphaned DB entries.")
+        
+        removed_db_orphans = await PlaylistService.delete_orphaned_songs(session)
+        logger.info(f"Cleanup removed {removed_db_orphans} orphaned DB entries after playlist update.")
 
-        # Cleanup orphan files on disk
-        removed_files = await PlaylistService.delete_orphaned_files_only(session)
-        logger.info(f"Cleanup removed {removed_files} orphaned files.")
+        
+        removed_file_orphans = await PlaylistService.delete_orphaned_files_only(session)
+        logger.info(f"Cleanup removed {removed_file_orphans} orphaned files from disk after playlist update.")
 
         return playlist_obj
