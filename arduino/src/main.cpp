@@ -159,7 +159,7 @@ void loop() {
       // Button handling with edge detection
       checkButtons();
 
-      if(ecoModeStatusChar.value()) {
+      if(ecoModeStatusChar.value() && mediaStateChar.value() == 0x01) {
         handleSensor(); // Handle the motion sensor in eco mode
       }
 
@@ -219,7 +219,7 @@ void checkButtons() {
 void handleButtonAction(int buttonIndex) {
   switch (buttonIndex) {
     case PLAY:
-    if(nightModeStartChar.value() && nightModeIsNighttimeChar.value()) {
+    if(nightModeStatusChar.value() && nightModeIsNighttimeChar.value()) {
       setDisplayState(PLAY_DURING_NIGHT_MODE); // Set display state to PLAY_DURING_NIGHT_MODE
       Serial.println("Night Mode is active, cannot play music.");
      }
@@ -244,7 +244,7 @@ void handleButtonAction(int buttonIndex) {
       break;
     }
     case NIGHT_MODE_BUTTON: {
-      bool isNightMode = nightModeStartChar.value(); 
+      bool isNightMode = nightModeStatusChar.value(); 
       nightModeStatusChar.setValue(!isNightMode); // Update the characteristic value    
       setDisplayState(NIGHT_MODE); // Set display state to NIGHT_MODE
       lcd.clear(); // Clear the LCD display
@@ -264,7 +264,9 @@ void handleMediaControl() {
 
   switch (opcode) {
     case 0x01: // Play
-      mediaState = 0x01; // Playing
+      if(mediaStateChar.value() == 0x02) {
+        mediaStateChar.setValue(0x01); // Set media state to playing
+      }
       Serial.println("BLE CMD: Play");
 
       setDisplayState(START_PLAYING); // Set display state to START_PLAYING  
@@ -272,7 +274,10 @@ void handleMediaControl() {
       break;
 
     case 0x02: // Pause (as Stop)
-      mediaState = 0x02; // Paused
+      if(mediaStateChar.value() == 0x01) {
+        mediaStateChar.setValue(0x02); // Set media state to paused
+      }
+
       Serial.println("BLE CMD: Pause");
 
       setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
@@ -295,7 +300,7 @@ void handleSensor() {
   if (currentMotionState != lastMotionState && 
       currentTime - lastMotionUpdate > MOTION_REFRESH_INTERVAL) {
     
-    mediaStateChar.setValue(0x01); // Playing 
+    ecoModeSensorValueChar.setValue(1); // Playing 
     lastMotionState = currentMotionState;
     lastMotionUpdate = currentTime;
     Serial.println("Motion detected, timout timer reset");
@@ -308,7 +313,7 @@ void handleSensor() {
   // Check if the timeout has passed
   if(!isMotionTimout && (currentTime - sensorTimeoutTimer) > ecoModeSensorTimeoutChar.value()) { 
     isMotionTimout = true; // Set the motion timeout flag
-    mediaStateChar.setValue(0x02); // Paused
+    ecoModeSensorValueChar.setValue(0);
     Serial.println("No motion detected, pausing playback.");
     Serial.println("mediaState: Paused");
   }
@@ -317,13 +322,14 @@ void handleSensor() {
 
 void updateDisplay() {
   switch (displayState) {
-    case TRACK_TITLE:
+    case TRACK_TITLE: {
       lcd.setCursor(0, 0);
       lcd.print("Current Song:   ");
       lcd.setCursor(0, 1);
-      scrollText = trackTitleChar.value(); // Get the current track title
+      String currentTrack = trackTitleChar.value(); // Get the next track title
+      scrollText = currentTrack + "   "; // Add padding for scrolling
       break;
-
+    }
     case START_PLAYING:
       lcd.setCursor(0, 0);
       lcd.print("Playback:       ");
@@ -348,7 +354,7 @@ void updateDisplay() {
     case NIGHT_MODE:
       lcd.setCursor(0, 0);
       lcd.print("Night Mode: ");
-      nightModeStartChar.value() ? lcd.print("ON  ") : lcd.print("OFF ");
+      nightModeStatusChar.value() ? lcd.print("ON  ") : lcd.print("OFF ");
       lcd.setCursor(0, 1);
       lcd.print(nightModeStartChar.value());
       lcd.print("-");
@@ -363,19 +369,21 @@ void updateDisplay() {
       lcd.print("Cannot play music");
       break;
 
-    case NEXT_TRACK_TITLE:
+    case NEXT_TRACK_TITLE: {
       lcd.setCursor(0, 0);
       lcd.print("Next Track:    ");
       lcd.setCursor(0, 1);
-      scrollText = nextTrackTitleChar.value(); // Get the next track title
+      String nextTrackTitle = nextTrackTitleChar.value(); // Get the next track title
+      scrollText = nextTrackTitle + "   "; // Add padding for scrolling
       break;
-    
-    case PLAYLIST_NAME:
+    }
+    case PLAYLIST_NAME: {
       lcd.setCursor(0, 0);
       lcd.print("Playlist:       ");
-      scrollText = playlistNameChar.value(); // Get the current playlist name
+      String playlistName = playlistNameChar.value(); // Get the playlist name
+      scrollText = playlistNameChar.value() + "   "; // Get the current playlist name
       break;
-    
+    }
     case STATUS_ECO_MODE:
       lcd.setCursor(0, 0);
       lcd.print("Eco Mode: ");
