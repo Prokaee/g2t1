@@ -4,12 +4,14 @@ import socket
 import httpx
 import main.communication.backend.register as register
 from main.database.database import get_session
+from main.database.statefile_crud import set_statefile_field
 from main.logger import setup_logger
 from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
 from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.services.sync_service import SyncService
 from main.communication.ble_arduino.ble_connection_manager import handle_clients
+
 
 
 
@@ -58,11 +60,12 @@ async def setup():
     necessarily trigger an immediate shutdown at this stage.
     """
     global app_server
-    app_server = create_uvicorn_server(app)
+    #app_server = create_uvicorn_server(app)
+
 
     try:
-        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        background_tasks.append(rest_task)
+        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        #background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -71,7 +74,7 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        await run_with_session(register.register)
+        #await run_with_session(register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -122,7 +125,7 @@ async def main_loop():
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
-            await asyncio.sleep(1)
+            await asyncio.sleep(5)
     except asyncio.CancelledError:
         shutdown_event.set()
         await shutdown()

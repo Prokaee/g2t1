@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, and_
+from sqlalchemy import delete, and_, select
 from typing import Dict, Any, Optional, Set
 
-from main.models import Room
+from main.models import Room, SensorStation
 from main.communication.backend.schemas import RoomDTO
 from main.logger import setup_logger
 
@@ -130,3 +130,13 @@ class RoomManager:
         )
         result = await session.execute(stmt)
         logger.info(f"Deleted {result.rowcount} stale rooms for cluster {cluster_id}")
+
+    @staticmethod
+    async def get_room_by_sensor_station_id(session: AsyncSession, sensor_station_id: int) -> Optional[Room]:
+        stmt = (
+        select(Room)
+        .join(Room.sensorStations)  
+        .where(SensorStation.generateId == sensor_station_id)
+        )
+        result = await session.execute(stmt)
+        return result.scalar_one_or_none()

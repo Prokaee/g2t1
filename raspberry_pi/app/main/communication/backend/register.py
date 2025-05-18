@@ -37,7 +37,7 @@ async def register(session: AsyncSession) -> httpx.Response | None:
     logger.debug(f"Registering at {url}")
 
     max_attempts = 100
-    delay_seconds = 5
+    delay_seconds = 10
 
     async with httpx.AsyncClient() as client:
         for attempt in range(1, max_attempts + 1):

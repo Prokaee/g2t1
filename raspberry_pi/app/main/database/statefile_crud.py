@@ -99,5 +99,4 @@ async def set_statefile_field(session: AsyncSession, field: str, value: Any) -> 
     if not state or not hasattr(state, field):
         return False
     setattr(state, field, value)
-    session.add(state)
     return True
