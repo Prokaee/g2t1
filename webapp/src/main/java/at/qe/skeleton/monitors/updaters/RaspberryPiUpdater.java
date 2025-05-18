@@ -51,7 +51,7 @@ public class RaspberryPiUpdater {
     @Async
     public void handleSingleNotificationRequest(RaspberryPi raspberryPi, String subject) {
         Map<RaspberryPi, String> responses = new HashMap<>(send(raspberryPi, subject));
-        generateErrorNotifications(responses, "http://%s:%s/notify/" + subject);
+        generateErrorNotifications(responses, "notify-" + subject);
     }
 
     @Async
@@ -61,6 +61,10 @@ public class RaspberryPiUpdater {
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/playback/" + action));
         });
+        //WARING: error code to trigger synco:
+        for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
+            responses.put(entry.getKey(), null);
+        }
         generateErrorNotifications(responses, "playback-" + action);
         return CompletableFuture.completedFuture(responses);
     }

@@ -145,11 +145,11 @@ public class RaspberryPiService {
 
     public void synchronizeRaspberryPi(Long id){
         RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(id);
-         commonService.loadRaspberryPi(raspberryPi.getId());
-         raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
+        commonService.loadRaspberryPi(raspberryPi.getId());
+        raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
     }
 
-    public void confirmSynchronization(Long id){
+    /*public void confirmSynchronization(Long id){
         RaspberryPi raspberryPi = commonService.loadRaspberryPi(id);
         EntityNotification notification = new EntityNotification("RaspberryPi synchronized", raspberryPi.getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
         String body = "Raspberry Pi with id %s of cluster %s has been successfully synchronized";
@@ -164,5 +164,5 @@ public class RaspberryPiService {
             return;
         }
         entityNotificationService.save(notification);
-    }
+    }*/
 }
