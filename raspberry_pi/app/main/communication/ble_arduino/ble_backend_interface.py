@@ -24,4 +24,8 @@ def ble_stop():
     asyncio.create_task(action_queue.put(lambda: ble_stop_playback()))
     return
 
-
+def ble_skip_track():
+    for client, device in clients:
+        if client.is_connected:
+            asyncio.create_task(action_queue.put(lambda: update_device_data(client, device)))
+    return

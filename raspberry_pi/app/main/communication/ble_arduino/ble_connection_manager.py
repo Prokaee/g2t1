@@ -40,7 +40,7 @@ async def initiate_ble_connection(device: bleak.BLEDevice): # type: ignore
         await client.connect()
         await client.get_services()
         await update_device_data(client, device)
-        await subscribe_to_notifications(client)        
+        await subscribe_to_notifications(client, device)        
 
 
         logger.info(f"Connected to {name} at {address}")
