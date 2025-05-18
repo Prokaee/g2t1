@@ -331,8 +331,8 @@ class PlaybackControlService:
             return None
 
         return PlaybackResponseDTO(
-            cluster_id=cluster_statefile.id,
-            is_playing=bool(cluster_statefile.is_playing),
-            current_song_id=cluster_statefile.current_song_id,
-            current_playlist_id=cluster_statefile.current_playlist_id,
+            clusterId=cluster_statefile.id,
+            isPlaying=bool(cluster_statefile.is_playing),
+            currentSong=cluster_statefile.current_song_id,
+            currentPlaylist=cluster_statefile.current_playlist_id
         )

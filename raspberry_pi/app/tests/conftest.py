@@ -24,7 +24,6 @@ async def db_session(db_engine) -> AsyncSession:
         expire_on_commit=False
     )
     async with AsyncSessionLocal() as session:
-        # Default-StateFile ID=1 anlegen, falls noch nicht da
         existing = await session.get(StateFile, 1)
         if not existing:
             sf = StateFile(
@@ -37,7 +36,6 @@ async def db_session(db_engine) -> AsyncSession:
             await session.commit()
         yield session
 
-# --- 3) Temp-Song-Verzeichnis für Song-Service ---
 @pytest_asyncio.fixture(autouse=True)
 def temp_song_dir(tmp_path, monkeypatch):
     tmp = tmp_path / "songs"
