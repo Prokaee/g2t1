@@ -23,18 +23,43 @@ app = FastAPI(title="RaspberryPiBackendListener")
 app_server = None
 
 
-
-# -------------------------------------------
-# Helfer für DB
-# -------------------------------------------
 async def run_with_session(task_func):
+    """
+    Executes a given asynchronous function, providing it with a database session.
+
+    This function acquires a database session using `get_session()` and passes
+    it as an argument to the `task_func`. It then awaits the execution of
+    `task_func`.
+
+    Args:
+        task_func: The asynchronous function to execute. This function is
+                   expected to accept an `AsyncSession` object as its first
+                   argument.
+
+    Returns:
+        The result returned by the execution of `task_func`.
+    """
     async with get_session() as session:
         return await task_func(session)
 
-# -------------------------------------------
-# Setup: Server und Registrierung
-# -------------------------------------------
 async def setup():
+    """
+    Initializes and starts the core components of the application.
+
+    This involves:
+    1. Creating the Uvicorn server instance for the FastAPI application.
+    2. Starting the Uvicorn server as an asyncio background task.
+    3. Starting background tasks for BLE device scanning and BLE client handling.
+    4. Attempting to register this device with the backend.
+    5. Performing an initial data synchronization with the backend.
+
+    If critical errors (ConnectionError, httpx.RequestError, OSError, or other
+    unexpected exceptions) occur during the server start or registration,
+    the global `shutdown_event` is set to signal the application to terminate.
+    If the setup itself is cancelled, it also sets the shutdown_event.
+    Failures during the initial synchronization are logged but do not
+    necessarily trigger an immediate shutdown at this stage.
+    """
     global app_server
     #app_server = create_uvicorn_server(app)
 
@@ -72,6 +97,13 @@ async def setup():
         logger.error(f"Initial synchronization failed: {e}", exc_info=True)
 
 async def shutdown():
+    """
+    Initiates a graceful shutdown of the application and its background tasks.
+
+    It signals the Uvicorn server to exit and then attempts to cancel all
+    tracked asyncio background tasks. It waits for these tasks to complete
+    their cancellation or processing.
+    """
     logger.info("Shutdown initiated. Cancelling tasks...")
     if app_server:
         app_server.should_exit = True
@@ -81,10 +113,16 @@ async def shutdown():
     results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
-# -------------------------------------------
-# Main loop
-# -------------------------------------------
 async def main_loop():
+    """
+    The main operational loop of the application..
+
+    This loop runs indefinitely, pausing for 1-second intervals, checking
+    the `shutdown_event`. If the event is set, the loop terminates.
+    If the `main_loop` task itself is cancelled, it ensures the
+    `shutdown_event` is set and calls the `shutdown()` coroutine to
+    clean up other application components.
+    """
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
@@ -95,11 +133,16 @@ async def main_loop():
         await shutdown()
 
 
-
-# -------------------------------------------
-# Signal handling
-# -------------------------------------------
 def setup_signal_handlers():
+    """
+    Configures OS signal handlers for SIGINT (Ctrl+C) and SIGTERM.
+
+    When either of these signals is received, a handler function is invoked
+    which sets the global `shutdown_event`. This event then triggers the
+    graceful shutdown sequence in other parts of the application, such as
+    the `main_loop`. The signal handlers are registered with the current
+    asyncio event loop.
+    """
     def signal_handler():
         logger.info("Signal received, setting shutdown_event")
         shutdown_event.set()
@@ -108,15 +151,28 @@ def setup_signal_handlers():
         loop.add_signal_handler(signal.SIGTERM, signal_handler)
 
 
-# -------------------------------------------
-# Startpoint
-# -------------------------------------------
 async def async_main():
+    """
+    The primary asynchronous function that orchestrates the application's lifecycle.
+
+    It performs the initial setup, runs the main operational loop, and then
+    executes the shutdown procedure once the main loop or setup signals termination.
+    """
     await setup()
-    await main_loop()
+    if not shutdown_event.is_set(): 
+        await main_loop()
     await shutdown()
 
 def main():
+    """
+    The main synchronous entry point for the GrooveTrail service application.
+
+    This function initializes logging, sets up OS signal handlers for graceful
+    termination, and then runs the main asynchronous logic of the application
+    using `asyncio.run()`. It includes top-level exception handling for
+    `KeyboardInterrupt` (Ctrl+C), `asyncio.CancelledError`, and any other
+    unexpected exceptions to ensure the application terminates with appropriate logging.
+    """
     logger.info("Starting GrooveTrail main service")
     setup_signal_handlers()
     try:
@@ -134,6 +190,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-

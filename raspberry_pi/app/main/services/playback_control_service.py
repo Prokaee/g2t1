@@ -15,15 +15,33 @@ from sqlalchemy import select
 logger = setup_logger(__name__)
 
 async def _inform_arduino_play(song_id: Optional[int]):
+    """
+    Placeholder function to simulate sending a 'play' command to an Arduino.
+    Logs the action, including the song ID if provided.
+
+    Args:
+        song_id: The ID of the song to be played. If None, a warning is logged.
+    """
     if song_id is not None:
         logger.info(f"ARDUINO_HOOK: Play command for song ID {song_id} would be sent.")
     else:
         logger.warning("ARDUINO_HOOK: Play command not sent, no song ID provided (likely playlist empty).")
 
 async def _inform_arduino_stop():
+    """
+    Placeholder function to simulate sending a 'stop' command to an Arduino.
+    Logs the action.
+    """
     logger.info("ARDUINO_HOOK: Stop command would be sent.")
 
 async def _inform_arduino_skip(next_song_id: Optional[int]):
+    """
+    Placeholder function to simulate sending a 'skip' command to an Arduino.
+    Logs the action, including the next song ID if provided.
+
+    Args:
+        next_song_id: The ID of the next song to skip to. If None, a warning is logged.
+    """
     if next_song_id is not None:
         logger.info(f"ARDUINO_HOOK: Skip command for next song ID {next_song_id} would be sent.")
     else:
@@ -31,10 +49,29 @@ async def _inform_arduino_skip(next_song_id: Optional[int]):
 
 
 class PlaybackControlService:
-    """Handles playback state logic and calls Arduino communication hooks."""
+    """
+    Manages playback control logic, interacting with ClusterManager and PlaylistManager
+    to update playback state associated with a cluster, and simulates signaling
+    these actions to an Arduino.
+    """
 
     @staticmethod
     async def start_arduino(session: AsyncSession) -> bool:
+        """
+        Handles a playback start request, potentially originating from an Arduino or similar source.
+
+        If playback is already active for the current cluster, it confirms success.
+        If no playlist is currently set for the cluster, it attempts to start the default playback.
+        Otherwise, it reactivates the cluster's designated default playlist (playlist1_id)
+        with its currently set song.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            True if a playback action was successfully initiated or confirmed.
+            (Note: Current implementation path always leads to True if no exception occurs).
+        """
         cluster = await ClusterManager.get_cluster_from_statefile(session)
         if cluster.is_playing is True:
             return True
@@ -53,6 +90,25 @@ class PlaybackControlService:
 
     @staticmethod
     async def start_default_playback(session: AsyncSession) -> bool:
+        """
+        Starts or resumes playback of the default playlist (playlist1) for the current cluster.
+
+        Retrieves the current cluster from the statefile. If the cluster or its
+        default playlist (playlist1_id) is not configured, playback is stopped/deactivated.
+        Otherwise, it determines if a switch to the default playlist is needed (e.g., if
+        nothing is playing, or a different playlist was active). It then activates
+        the default playlist, setting either the first song (if switching/starting new)
+        or the current song (if resuming). Finally, it signals Arduino to play if a
+        song is available.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            True if playback was successfully started or resumed for a song.
+            False if no cluster, no configured default playlist, or no song is
+            available in the default playlist, or if an error occurs.
+        """
         logger.info("PlaybackControlService: Initiating start_default_playback.")
 
         try:
@@ -104,6 +160,20 @@ class PlaybackControlService:
 
     @staticmethod
     async def start_alternative_playback(session: AsyncSession) -> bool:
+        """
+        Starts or resumes playback of the alternative playlist (playlist2) for the current cluster.
+
+        The logic is analogous to start_default_playback, but targets the cluster's
+        configured alternative playlist (playlist2_id).
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            True if playback was successfully started or resumed for a song.
+            False if no cluster, no configured alternative playlist, or no song is
+            available in the alternative playlist, or if an error occurs.
+        """
         logger.info("PlaybackControlService: Initiating start_alternative_playback.")
 
         try:
@@ -157,6 +227,21 @@ class PlaybackControlService:
 
     @staticmethod
     async def stop_playback(session: AsyncSession) -> bool:
+        """
+        Stops (pauses) current playback for the cluster.
+
+        Retrieves the current cluster and, if found and playing, calls
+        ClusterManager.pause_playback (which sets is_playing to False but
+        preserves the current song and playlist) and informs the Arduino.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            True if playback was successfully stopped (paused).
+            False if no cluster was found, if playback was already stopped,
+            or if an error occurs.
+        """
         logger.info("PlaybackControlService: Initiating stop_playback.")
 
         try:
@@ -183,6 +268,22 @@ class PlaybackControlService:
 
     @staticmethod
     async def skip_song(session: AsyncSession) -> bool:
+        """
+        Skips to the next song in the current cluster's active playlist.
+
+        If no playlist or song is currently active, it attempts to start the default playback.
+        Otherwise, it uses ClusterManager.get_next_song_in_playlist to determine
+        the next song (this method also updates the cluster's current song and
+        playing state). If a next song is found, Arduino is informed to skip.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            True if a skip to a next song was successful (or default playback started).
+            False if no cluster is found, no next song is available after skipping,
+            or an error occurs.
+        """
         logger.info("PlaybackControlService: Initiating skip_song.")
 
         try:
@@ -193,13 +294,12 @@ class PlaybackControlService:
                 return False
 
             if not cluster.current_playlist_id or not cluster.current_song_id:
-                await PlaybackControlService.start_default_playback(session)
-
+                return await PlaybackControlService.start_default_playback(session)
             else:
                 next_song = await ClusterManager.get_next_song_in_playlist(session)
 
                 if next_song:
-                    await _inform_arduino_skip(next_song.id)
+                    await _inform_arduino_skip(next_song.song_id)
                     return True
                 else:
                     await _inform_arduino_stop()
@@ -213,12 +313,26 @@ class PlaybackControlService:
 
     @staticmethod
     async def get_playback_info(session: AsyncSession) -> Optional[PlaybackResponseDTO]:
+        """
+        Retrieves the current playback status information for the active cluster.
 
+        Fetches the cluster associated with the StateFile and constructs a
+        PlaybackResponseDTO with its current playback state.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            A PlaybackResponseDTO containing the current playback state if a cluster
+            is found, otherwise None.
+        """
         cluster_statefile = await ClusterManager.get_cluster_from_statefile(session)
+        if not cluster_statefile:
+            return None
 
         return PlaybackResponseDTO(
-            cluster_id=cluster_statefile.id,
-            is_playing=bool(cluster_statefile.is_playing),
-            current_song_id=cluster_statefile.current_song_id,
-            current_playlist_id=cluster_statefile.current_playlist_id,
+            clusterId=cluster_statefile.id,
+            isPlaying=bool(cluster_statefile.is_playing),
+            currentSong=cluster_statefile.current_song_id,
+            currentPlaylist=cluster_statefile.current_playlist_id
         )

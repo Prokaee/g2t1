@@ -1,4 +1,3 @@
-# main/core_logic/room_service.py
 import asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, and_
@@ -13,12 +12,41 @@ from main.database.room_crud import RoomManager
 logger = setup_logger(__name__)
 
 class RoomService:
+    """
+    Provides services for managing and synchronizing Room data for a cluster,
+    based on updates received from the backend.
+    """
     @staticmethod
     async def process_rooms_update_for_cluster(
         session: AsyncSession,
         target_cluster_id: int,
         incoming_room_dtos: List[RoomDTO],
     ) -> bool:
+        """
+        Synchronizes all rooms for a specified cluster with a list of incoming RoomDTOs.
+
+        This method performs an "upsert" operation for each RoomDTO in the
+        incoming list, associating them with the target_cluster_id. After processing
+        all incoming rooms, it deletes any local rooms that belong to the
+        target_cluster_id but were not present in the incoming list (stale rooms).
+
+        The entire operation is expected to be part of a larger database transaction
+        managed by the caller. If any individual upsert or the deletion of stale
+        rooms fails (e.g., due to an IntegrityError or other exception),
+        the method logs the error and returns False, indicating the synchronization
+        for this cluster was not fully successful.
+
+        Args:
+            session: The SQLAlchemy async session.
+            target_cluster_id: The ID of the cluster whose rooms are being synchronized.
+            incoming_room_dtos: A list of RoomDTO objects representing the current
+                                state of rooms for the cluster from the backend.
+
+        Returns:
+            True if all rooms were successfully processed (upserted) and stale rooms
+            were successfully processed for deletion. False if any error occurred
+            during the process.
+        """
         logger.info(f"Start syncing cluster {target_cluster_id} with {len(incoming_room_dtos)} rooms.")
 
         if not isinstance(target_cluster_id, int):
@@ -52,4 +80,3 @@ class RoomService:
 
         logger.info(f"Sync completed for cluster {target_cluster_id}")
         return True
-
