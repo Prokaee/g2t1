@@ -50,7 +50,7 @@ public class RaspberryPiUpdater {
     }
     @Async
     public void handleSingleNotificationRequest(RaspberryPi raspberryPi, String subject) {
-        Map<RaspberryPi, String> responses = new HashMap<>(send(raspberryPi, subject));
+        Map<RaspberryPi, String> responses = new HashMap<>(send(raspberryPi, "http://%s:%s/notify/" + subject));
         generateErrorNotifications(responses, "notify-" + subject);
     }
 
