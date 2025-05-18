@@ -53,7 +53,48 @@ class ModeService:
 
             if getattr(room, "nightModeIsNighttime", None) != is_night:
                 room.nightModeisNighttime = is_night
+                
+                if is_night == room.isMuted:
+                    return
+                else:
+                    room.isMuted = is_night 
+
                 session.add(room)
 
-  
 
+
+    @staticmethod
+    async def handle_eco_mode_sensor(session: AsyncSession, sensor_station_id: int, is_active: bool) -> None:
+        """
+        Update the ecoModeEnabled flag for the Room associated with the given sensor station.
+        
+        :param session: AsyncSession used for database operations.
+        :param sensor_station_id: ID of the sensor station.
+        :param is_active: New state of the eco mode.
+        """
+        room = await RoomManager.get_room_by_sensor_station_id(session, sensor_station_id)
+        if room:
+            if not room.ecoModeEnabled or (room.nightModeEnabled and room.nightModeisNighttime):
+                return
+            if room.isMuted == is_active:
+                room.isMuted = not is_active      
+                session.add(room)
+
+
+    @staticmethod
+    async def handle_night_mode_button(session: AsyncSession, sensor_station_id: int, is_active: bool) -> None:
+        """
+        This is an endpoint for the ble_notification module. When the night mode button is pressed on the Arduino,
+        it will call this method to update the night mode state of the Room.
+        
+        :param session: AsyncSession used for database operations.
+        :param sensor_station_id: ID of the Sensor Station.
+        :param is_active: New state of the night mode.
+        """
+        room = await RoomManager.get_room_by_sensor_station_id(session, sensor_station_id)
+        if room:
+            if room.nightModeEnabled != is_active:
+                room.nightModeEnabled = is_active
+                session.add(room)
+            
+            
