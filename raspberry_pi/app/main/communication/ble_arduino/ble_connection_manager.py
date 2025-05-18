@@ -187,10 +187,12 @@ async def update_device_data (client: BleakClient, device: BLEDevice):
     await client.write_gatt_char(MEDIA_STATE_UUID, data["media_state"].to_bytes(1, byteorder='little'))
     await client.write_gatt_char(IS_PLAYLIST_ACTIVE_UUID, b'\x01' if data["is_playlist_active"]  else b'\x00')
 
+
+    await client.write_gatt_char(NIGHT_MODE_STATUS_UUID, b'\x01' if data["night_mode_is_active"]  else b'\x00') 
     await client.write_gatt_char(NIGHT_MODE_START_UUID, data["night_mode_start"].encode('utf-8'))
     await client.write_gatt_char(NIGHT_MODE_END_UUID, data["night_mode_end"].encode('utf-8'))
     await client.write_gatt_char(NIGHT_MODE_IS_NIGHTTIME_UUID, b'\x01' if data["night_mode_is_nighttime"]  else b'\x00')
-    await client.write_gatt_char(NIGHT_MODE_STATUS_UUID, b'\x01' if data["night_mode_is_active"]  else b'\x00')
+
 
     await client.write_gatt_char(ECO_MODE_STATUS_UUID,  b'\x01' if data["eco_mode_status"]  else b'\x00')
     await client.write_gatt_char(ECO_MODE_SENSOR_TIMEOUT_UUID, data["eco_mode_sensor_timeout"].to_bytes(8, byteorder='little'))
@@ -230,3 +232,58 @@ async def ble_stop_playback():
             logger.info(f"Stopped playback on {client}")
         else:
             logger.error(f"Client {client} is not connected.")
+
+async def ble_skip_track():
+    """
+    Skip the current track on all connected devices.
+    This function sends a command to the device to skip the current track.
+
+    Returns:
+        None
+    """
+    for client, device in clients:
+        if client.is_connected:
+            
+            async with get_session() as session:
+                try:
+                    data = create_empty_data()
+                    data = await get_device_state(session, device.name, data)
+                    logger.debug(f"Data from Database: {data}")
+
+                    if data["track_title"] is None:
+                        data["track_title"] = "No track title"
+                    if data["next_track_title"] is None:
+                        data["next_track_title"] = "No next track title"
+
+                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+                    await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
+                    await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
+                except Exception as e:
+                    logger.error(f"Exception in BLE During Skip: {e}")
+            
+        else:
+            logger.error(f"Client {client} is not connected.")
+        
+
+def create_empty_data():
+    """
+    Create an empty data dictionary with default values.
+
+    Returns:
+        Dict[str, Optional[Union[str, int, bool]]]: A dictionary with default values.
+    """
+    return {
+        "track_title": None,
+        "next_track_title": None,
+        "playlist_name": None,
+        "track_duration": None,
+        "media_state": None,
+        "is_playlist_active": None,
+        "night_mode_is_active": None,
+        "night_mode_is_nighttime": None,
+        "night_mode_start": None,
+        "night_mode_end": None,
+        "eco_mode_status": None,
+        "eco_mode_sensor_timeout": None,
+        "next_timed_playback": None
+    }

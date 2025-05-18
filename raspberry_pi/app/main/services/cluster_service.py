@@ -6,6 +6,7 @@ from main.database.statefile_crud import set_statefile_field
 from main.models import Cluster
 from main.communication.backend.schemas import ClusterDTO
 from main.logger import setup_logger
+from main.communication.ble_arduino.ble_backend_interface import BleManager
 
 logger = setup_logger(__name__)
 
@@ -33,5 +34,7 @@ class ClusterService:
             logger.debug(f"ClusterService: Cluster {cluster.id} staged for commit.")
         else:
             logger.error(f"ClusterService: Upsert failed for Cluster {cluster_dto.id}")
+
+        BleManager.ble_update_data()
         return cluster
 

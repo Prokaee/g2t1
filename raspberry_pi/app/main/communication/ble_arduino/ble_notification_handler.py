@@ -15,7 +15,7 @@ action_queue = asyncio.Queue()
 # === Async Handlers ===
 async def handle_media_state(sender, data, sensor_station_id):
     logger.info(f"[Notification] Media state changed: {data[0]}")
-    async with get_session() as session:
+    async with get_provided_session() as session:
         if data[0] == 1:
             await PlaybackControlService.start_arduino(session)
         elif data[0] == 2:
@@ -30,7 +30,7 @@ async def handle_skip_button(sender, data, sensor_station_id):
     This function is called when the skip button is pressed on the Arduino device.
     """
     logger.info(f"[Notification] Skip button pressed: {data[0]}")
-    async with get_session() as session:
+    async with get_provided_session() as session:
         await PlaybackControlService.skip_song(session)
 
     
@@ -48,7 +48,7 @@ async def handle_night_mode(sender, data, sensor_station_id):
         return
 
 
-    async with get_session() as session:
+    async with get_provided_session() as session:
         await ModeService.handle_night_mode_button(session, sensor_station_id, data[0])
 
 async def handle_motion_sensor(sender, data, sensor_station_id):

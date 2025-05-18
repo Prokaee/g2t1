@@ -21,8 +21,8 @@ INSERT INTO song (song_id, song_name, artist, seconds, song_path) VALUES
 INSERT INTO playlist_songs (playlist_id, song_id) VALUES
 (1, 1),
 (1, 3),
-(2, 2),
-(4, 4);
+(1, 2),
+(1, 4);
 
 -- Rooms
 INSERT INTO room (id, name, nightModeEnabled, nightModeisNighttime,startTime, endTime, ecoModeEnabled, ecoModeCooldown, timedPlaybackEnabled, timedPlaybackStart, isMuted, cluster_id) VALUES
