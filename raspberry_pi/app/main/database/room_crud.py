@@ -140,3 +140,9 @@ class RoomManager:
         )
         result = await session.execute(stmt)
         return result.scalar_one_or_none()
+    
+    @staticmethod
+    async def get_all_rooms(session: AsyncSession) -> list[Room]:
+        stmt = select(Room)
+        result = await session.execute(stmt)
+        return result.scalars().all()

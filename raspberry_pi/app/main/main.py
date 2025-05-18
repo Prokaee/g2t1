@@ -11,6 +11,7 @@ from main.communication.backend.start_server import create_uvicorn_server
 from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.services.sync_service import SyncService
 from main.communication.ble_arduino.ble_connection_manager import handle_clients
+from main.services.mode_service import ModeService
 
 
 
@@ -126,6 +127,7 @@ async def main_loop():
     try:
         while not shutdown_event.is_set():
             await asyncio.sleep(5)
+            await run_with_session(ModeService.check_night_time)
     except asyncio.CancelledError:
         shutdown_event.set()
         await shutdown()
