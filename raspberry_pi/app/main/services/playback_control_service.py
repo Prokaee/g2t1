@@ -12,9 +12,11 @@ from main.database.playlist_crud import PlaylistManager
 from main.communication.backend.schemas import PlaybackResponseDTO
 from sqlalchemy import select
 
+
 logger = setup_logger(__name__)
 
-async def _inform_arduino_play(song_id: Optional[int]):
+async def _inform_arduino_play():
+    from main.communication.ble_arduino.ble_backend_interface import BleManager
     """
     Placeholder function to simulate sending a 'play' command to an Arduino.
     Logs the action, including the song ID if provided.
@@ -22,19 +24,22 @@ async def _inform_arduino_play(song_id: Optional[int]):
     Args:
         song_id: The ID of the song to be played. If None, a warning is logged.
     """
-    if song_id is not None:
-        logger.info(f"ARDUINO_HOOK: Play command for song ID {song_id} would be sent.")
-    else:
-        logger.warning("ARDUINO_HOOK: Play command not sent, no song ID provided (likely playlist empty).")
+    
+    logger.info(f"ARDUINO_HOOK: Play command was sent.")
+    BleManager.ble_play()
+
 
 async def _inform_arduino_stop():
+    from main.communication.ble_arduino.ble_backend_interface import BleManager
     """
     Placeholder function to simulate sending a 'stop' command to an Arduino.
     Logs the action.
     """
     logger.info("ARDUINO_HOOK: Stop command would be sent.")
+    BleManager.ble_stop()
 
-async def _inform_arduino_skip(next_song_id: Optional[int]):
+async def _inform_arduino_skip():
+    from main.communication.ble_arduino.ble_backend_interface import BleManager
     """
     Placeholder function to simulate sending a 'skip' command to an Arduino.
     Logs the action, including the next song ID if provided.
@@ -42,10 +47,10 @@ async def _inform_arduino_skip(next_song_id: Optional[int]):
     Args:
         next_song_id: The ID of the next song to skip to. If None, a warning is logged.
     """
-    if next_song_id is not None:
-        logger.info(f"ARDUINO_HOOK: Skip command for next song ID {next_song_id} would be sent.")
-    else:
-        logger.warning("ARDUINO_HOOK: Skip command not sent, no next song (playlist likely empty).")
+
+    logger.info(f"ARDUINO_HOOK: Skip command for next song was sent.")
+    BleManager.ble_skip_track()
+    
 
 
 class PlaybackControlService:
@@ -72,21 +77,31 @@ class PlaybackControlService:
             True if a playback action was successfully initiated or confirmed.
             (Note: Current implementation path always leads to True if no exception occurs).
         """
+
         cluster = await ClusterManager.get_cluster_from_statefile(session)
+
+
         if cluster.is_playing is True:
+            logger.info("PlaybackControlService: Playback is already active.")
             return True
-        if cluster.current_playlist is None:
+
+        if cluster.current_playlist_id is None:
+            logger.info("PlaybackControlService: No playlist set, starting default playback.")
             await PlaybackControlService.start_default_playback(session)
             return True
+
+        
         else:
+            logger.info("PlaybackControlService: Reactivating default playlist.")
             await ClusterManager.activate_playlist_with_song(
                 session,
                 cluster,
-                playlist_id=cluster.playlist1_id,
+                playlist_id=cluster.current_playlist_id,
                 song_id=cluster.current_song_id
                 )
+            await _inform_arduino_play()
             return True
-
+        
 
     @staticmethod
     async def start_default_playback(session: AsyncSession) -> bool:
@@ -115,11 +130,11 @@ class PlaybackControlService:
             cluster = await ClusterManager.get_cluster_from_statefile(session)
 
             if not cluster:
-                logger.warning("No cluster found in statefile.")
+                logger.info("No cluster found in statefile.")
                 return False
 
             if not cluster.playlist1_id:
-                logger.warning("Cluster has no default playlist set.")
+                logger.info("Cluster has no default playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
                 return False
@@ -144,9 +159,9 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=cluster.current_song_id
                 )
-
+            logger.info(f"Cluster current song ID: {cluster.current_song_id}")
             if cluster.current_song_id:
-                await _inform_arduino_play(cluster.current_song_id)
+                await _inform_arduino_play()
                 return True
             else:
                 logger.info("No song available in default playlist. Sending stop signal.")
@@ -211,7 +226,7 @@ class PlaybackControlService:
                 )
 
             if cluster.current_song_id:
-                await _inform_arduino_play(cluster.current_song_id)
+                await _inform_arduino_play()
                 return True
             else:
                 logger.info("No song available in alternative playlist. Sending stop signal.")
@@ -272,7 +287,7 @@ class PlaybackControlService:
         Skips to the next song in the current cluster's active playlist.
 
         If no playlist or song is currently active, it attempts to start the default playback.
-        Otherwise, it uses ClusterManager.get_next_song_in_playlist to determine
+        Otherwise, it uses ClusterManager.set_next_song_in_playlist to determine
         the next song (this method also updates the cluster's current song and
         playing state). If a next song is found, Arduino is informed to skip.
 
@@ -296,10 +311,10 @@ class PlaybackControlService:
             if not cluster.current_playlist_id or not cluster.current_song_id:
                 return await PlaybackControlService.start_default_playback(session)
             else:
-                next_song = await ClusterManager.get_next_song_in_playlist(session)
+                next_song = await ClusterManager.set_next_song_in_playlist(session)
 
                 if next_song:
-                    await _inform_arduino_skip(next_song.song_id)
+                    await _inform_arduino_skip()
                     return True
                 else:
                     await _inform_arduino_stop()

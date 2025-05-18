@@ -213,7 +213,7 @@ class ClusterManager:
         return cluster
 
     @staticmethod
-    async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
+    async def set_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
         """
         Determines and returns the next song in the current cluster's active playlist.
 
@@ -269,3 +269,47 @@ class ClusterManager:
             session.add(cluster) 
 
         return next_song
+
+    @staticmethod
+    async def get_next_song_in_playlist(session: AsyncSession) -> Optional[Song]:
+        """
+        Sets the next song in the playlist for the current cluster.
+
+        Args:
+            session: The SQLAlchemy async session.
+
+        Returns:
+            The next Song ORM object to be played if one can be determined, otherwise None.
+        """
+        cluster =  await ClusterManager.get_cluster_from_statefile(session)
+        if not cluster:
+            return None
+
+        current_song_id = cluster.current_song_id
+        current_playlist_id = cluster.current_playlist_id
+            
+        if not current_playlist_id:
+            return None
+
+        result = await session.execute(
+            select(Song)
+            .join(playlist_songs, playlist_songs.c.song_id == Song.song_id)
+            .where(playlist_songs.c.playlist_id == current_playlist_id, Song.song_id > current_song_id if current_song_id is not None else True)
+            .order_by(Song.song_id)
+            .limit(1)
+        )
+        next_song = result.scalar_one_or_none()
+
+        if not next_song: 
+            result = await session.execute(
+                select(Song)
+                .join(playlist_songs, playlist_songs.c.song_id == Song.song_id)
+                .where(playlist_songs.c.playlist_id == current_playlist_id)
+                .order_by(Song.song_id)
+                .limit(1)
+            )
+            next_song = result.scalar_one_or_none()
+
+        if next_song:
+            return next_song
+        return None

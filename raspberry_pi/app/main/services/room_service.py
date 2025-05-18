@@ -8,6 +8,7 @@ from main.communication.backend.schemas import RoomDTO
 from main.models import Room
 from main.logger import setup_logger
 from main.database.room_crud import RoomManager
+from main.communication.ble_arduino.ble_backend_interface import BleManager
 
 logger = setup_logger(__name__)
 
@@ -79,4 +80,5 @@ class RoomService:
             return False
 
         logger.info(f"Sync completed for cluster {target_cluster_id}")
+        BleManager.ble_update_data()
         return True

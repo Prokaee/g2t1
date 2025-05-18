@@ -133,4 +133,5 @@ async def fetch_or_create_song(
         logger.info(f"New song {song_id} ('{parsed_title}') staged for DB creation.")
     else:
         logger.error(f"Failed to stage new song {song_id} ('{parsed_title}') for DB creation via SongManager.")
+
     return new_song

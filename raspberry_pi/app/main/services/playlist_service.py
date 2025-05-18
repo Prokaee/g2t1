@@ -11,6 +11,7 @@ from main.models import Playlist, Song
 from main.models.Playlist import playlist_songs # Assuming this is the association table object
 from main.communication.backend.schemas import PlaylistDTO # Assuming this is the correct import path
 from main.logger import setup_logger
+from main.communication.ble_arduino.ble_backend_interface import BleManager
 
 
 import aiofiles
@@ -234,4 +235,6 @@ class PlaylistService:
         removed_file_orphans = await PlaylistService.delete_orphaned_files_only(session)
         logger.info(f"Cleanup removed {removed_file_orphans} orphaned files from disk after playlist update.")
 
+
+        BleManager.ble_update_data()
         return playlist_obj
