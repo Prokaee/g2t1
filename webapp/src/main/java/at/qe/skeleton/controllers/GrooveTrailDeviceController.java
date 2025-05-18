@@ -56,7 +56,6 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/download/song/{id}")
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
-        raspberryPiService.loginRaspberryPi(id);
         Song song = commonService.loadSong(id, AccessControlOperation.LOAD_VIA_RASPBERRY);
 
         byte[] songData = song.getSongData();
