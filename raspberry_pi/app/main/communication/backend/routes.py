@@ -37,7 +37,7 @@ async def notify_raspberry_pi_route():
         async with get_session() as session:
             await SyncService.perform_initial_synchronization(session)
         logger.info(f"API {log_name}: Full synchronization completed successfully.")
-        return {"status": "Raspberry Pi full synchronization successful"}
+        return Response(status_code=200)
     except HTTPException:
         raise
     except Exception as e:
