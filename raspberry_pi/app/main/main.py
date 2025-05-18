@@ -114,7 +114,7 @@ async def shutdown():
 
 async def main_loop():
     """
-    The main operational loop of the application.
+    The main operational loop of the application..
 
     This loop runs indefinitely, pausing for 1-second intervals, checking
     the `shutdown_event`. If the event is set, the loop terminates.
