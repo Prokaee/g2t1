@@ -5,5 +5,5 @@ public record PlaybackStateDTO(
         Boolean isPlaying,
         Long currentSong,
         Long currentPlaylist
-) {
+) implements GrooveTrailDTO {
 }
