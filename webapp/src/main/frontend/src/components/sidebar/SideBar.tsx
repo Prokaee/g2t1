@@ -46,6 +46,12 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
 
     const sidebarOptions: SidebarOption[] = [
         {
+            text: "Playback",
+            icon: "pi-play-circle",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: "/playback"
+        },
+        {
             text: "Networks",
             icon: "pi-sitemap",
             canSee: [UserxRole.SYSTEM_ADMIN, UserxRole.NET_ADMIN],

@@ -143,7 +143,15 @@ const EditSensorStationDialog = ({
                 // @ts-ignore
                 errorMessage = err.message;
             }
-            toastRef.current?.show({severity: 'error', summary: 'Update Failed', detail: errorMessage, life: 4000});
+            // Use getDetailedErrorMessage for error toast
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
+            toastRef.current?.show({
+                severity: 'error',
+                summary: 'Update Failed',
+                detail: getDetailedErrorMessage(err, "Update Failed"),
+                life: 4000
+            });
         } finally {
             setIsLoading(false);
         }
@@ -187,7 +195,15 @@ const EditSensorStationDialog = ({
                 // @ts-ignore
                 errorMessage = err.message;
             }
-            toastRef.current?.show({severity: 'error', summary: 'Deletion Failed', detail: errorMessage, life: 4000});
+            // Use getDetailedErrorMessage for error toast
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
+            toastRef.current?.show({
+                severity: 'error',
+                summary: 'Deletion Failed',
+                detail: getDetailedErrorMessage(err, "Deletion Failed"),
+                life: 4000
+            });
         } finally {
             setIsDeleting(false);
         }

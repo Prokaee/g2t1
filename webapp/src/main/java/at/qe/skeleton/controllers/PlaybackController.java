@@ -1,6 +1,7 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.services.ClusterService;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.PlaybackAction;
 import at.qe.skeleton.services.PlaybackService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Tag(name = "Playback Controller")
@@ -21,11 +23,13 @@ public class PlaybackController {
     private final PlaybackService playbackService;
 
     private final ClusterService clusterService;
+    private final CommonService commonService;
 
     @Autowired
-    public PlaybackController(PlaybackService playbackService, ClusterService clusterService) {
+    public PlaybackController(PlaybackService playbackService, ClusterService clusterService, CommonService commonService) {
         this.playbackService = playbackService;
         this.clusterService = clusterService;
+        this.commonService = commonService;
     }
 
     @Operation(summary = "Start Playback of Default Playlist", description = "Start Playback of Default Playlist in Cluster by id.")
@@ -73,18 +77,22 @@ public class PlaybackController {
         if (response == null) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-
+        Map<Long, String> generatedIdResponse = new HashMap<>();
+        for(Map.Entry<Long, String> entry : response.entrySet()) {
+            Long generatedId = commonService.loadRaspberryPi(entry.getKey()).getGenerateId();
+            generatedIdResponse.put(generatedId, entry.getValue());
+        }
         for (Map.Entry<Long, String> entry : response.entrySet()) {
-            if (!entry.getValue().startsWith("2")) {
-                return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(response);
+            if (entry.getValue() == null || !entry.getValue().startsWith("2")) {
+                return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(generatedIdResponse);
             }
         }
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(generatedIdResponse);
     }
 
     private void updateCluster(Map<Long, String> response, Long clusterId, PlaybackAction action) {
         for(Map.Entry<Long, String> entry : response.entrySet()) {
-            if(entry.getValue().startsWith("2")) { //at least one raspberry got updated successfully
+            if(entry.getValue() != null && entry.getValue().startsWith("2")) { //at least one raspberry got updated successfully
                 clusterService.adjustClusterTowardsPlayback(clusterId, action);
                 return;
             }

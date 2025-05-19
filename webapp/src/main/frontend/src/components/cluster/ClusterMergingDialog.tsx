@@ -77,10 +77,12 @@ const ClusterMergingDialog : React.FC<ClusterMergingDialogProps> = ({clusters, s
             console.error("Error merging clusters " + error);
 
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Cluster Merge Failed',
-                    detail: 'There was an error while merging the clusters.',
+                    detail: getDetailedErrorMessage(error, "Cluster Merge Failed"),
                     life: 3000
                 });
             }
