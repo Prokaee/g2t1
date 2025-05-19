@@ -1,10 +1,10 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.dtos.PlaybackStateDTO;
+import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
+import at.qe.skeleton.dtos.PlaybackStateRaspberryPiDTO;
 import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.logger.ExceptionLogger;
-import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.monitors.updaters.WebappUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
@@ -304,8 +304,9 @@ public class ClusterService {
         clusterRepository.save(cluster);
     }
 
-    public PlaybackStateDTO getPlaybackState(Long clusterId) {
+    public PlaybackStateFrontendDTO getPlaybackState(Long clusterId) {
         Cluster cluster = commonService.loadCluster(clusterId);
+
         try{
             return webappUpdater.handlePlaybackStateRequest(cluster).get();
         }

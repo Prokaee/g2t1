@@ -1,16 +1,14 @@
 package at.qe.skeleton.monitors.updaters;
 
-<<<<<<< Updated upstream
-import at.qe.skeleton.dtos.PlaybackStateDTO;
-import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
-=======
+
 import at.qe.skeleton.dtos.*;
->>>>>>> Stashed changes
+
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.model.Room;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,36 +24,24 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
+    private final CommonService commonService;
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
-    public WebappUpdater(EntityNotificationService entityNotificationService) {
+    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService) {
         this.entityNotificationService = entityNotificationService;
+        this.commonService = commonService;
     }
 
     @Async
-    public CompletableFuture<PlaybackStateDTO> handlePlaybackStateRequest(Cluster cluster) {
-        Map<RaspberryPi, ResponseEntity<PlaybackStateDTO>> responses = new HashMap<>();
+    public CompletableFuture<PlaybackStateFrontendDTO> handlePlaybackStateRequest(Cluster cluster) {
+        Map<RaspberryPi, ResponseEntity<PlaybackStateRaspberryPiDTO>> responses = new HashMap<>();
         cluster.getRaspberryPis().parallelStream().forEach(raspberryPi -> {
             responses.put(raspberryPi, getPlaybackState(raspberryPi, "http://%s:%s/playback-info"));
         });
-<<<<<<< Updated upstream
-        Map<RaspberryPi, ResponseEntity<PlaybackStateDTO>> errors = new HashMap<>();
-        PlaybackStateDTO validState = null;
-        for (Map.Entry<RaspberryPi, ResponseEntity<PlaybackStateDTO>> entry : responses.entrySet()) {
-            if(entry.getValue() != null && entry.getValue().getStatusCode() == HttpStatus.OK) {
-                validState = entry.getValue().getBody();
-            }
-            else {
-                errors.put(entry.getKey(), entry.getValue());
-            }
-        }
-        for (Map.Entry<RaspberryPi, ResponseEntity<PlaybackStateDTO>> entry : errors.entrySet()) {
-            EntityNotification notification = new EntityNotification("RaspberryPi", entry.getKey().getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
-=======
+
         PlaybackStateRaspberryPiDTO validState = null;
         for(Map.Entry<RaspberryPi, ResponseEntity<PlaybackStateRaspberryPiDTO>> responseEntry : responses.entrySet()) {
->>>>>>> Stashed changes
             try{
                 if(responseEntry.getValue().getStatusCode().equals(HttpStatus.OK)) {
                     validState = responseEntry.getValue().getBody();
@@ -63,10 +49,7 @@ public class WebappUpdater {
             }
             catch(NullPointerException ignored){}
         }
-<<<<<<< Updated upstream
-        if(validState == null) {
-            throw new CouldNotConnectToRaspberryPiException("Could not receive a valid response from a single raspberryPi within cluster: " + cluster.getName());
-=======
+
 
 
         if(validState == null) {
@@ -119,15 +102,10 @@ public class WebappUpdater {
                     validState.isNightModeActive(),
                     generateErrorNotifications(responses)
             ));
->>>>>>> Stashed changes
         }
-        return CompletableFuture.completedFuture(validState);
     }
 
 
-<<<<<<< Updated upstream
-    private ResponseEntity<PlaybackStateDTO> get(RaspberryPi raspberryPi, String url) {
-=======
 
     private <T extends GrooveTrailDTO> Map<Long, String> generateErrorNotifications(Map<RaspberryPi, ResponseEntity<T>> responses) {
         Map<RaspberryPi, String> errors = new HashMap<>();
@@ -159,9 +137,8 @@ public class WebappUpdater {
 
 
     private ResponseEntity<PlaybackStateRaspberryPiDTO> getPlaybackState(RaspberryPi raspberryPi, String url) {
->>>>>>> Stashed changes
         String ip = raspberryPi.getIpAddress();
-        return restTemplate.getForEntity(url.formatted(ip, PORT), PlaybackStateDTO.class);
+        return restTemplate.getForEntity(url.formatted(ip, PORT), PlaybackStateRaspberryPiDTO.class);
     }
 
     private ResponseEntity<NightModeStateRaspberryPiDTO> getNightModeState(RaspberryPi raspberryPi, String url) {
