@@ -10,6 +10,7 @@ import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
@@ -28,9 +29,11 @@ public class WebappUpdater {
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
-    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService) {
+    @Autowired
+    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService, RestTemplate restTemplate) {
         this.entityNotificationService = entityNotificationService;
         this.commonService = commonService;
+        this.restTemplate = restTemplate;
     }
 
     @Async
