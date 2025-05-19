@@ -45,12 +45,18 @@ const RoomTable = () => {
 
                 const buildingData = await buildingController.getVisibleBuildings({withCredentials: true}).then((response) => response.data);
 
-                const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets al clusters
+                    const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
+                } else {
+                    const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
+                    setClusters(clusterData);
+                }
+
 
                 // set local state
                 setRooms(roomData);
                 setBuidlings(buildingData);
-                setClusters(clusterData);
             } catch (error : any) {
                 console.error("Error fetching rooms, clusters and buildings" + error);
             } finally {

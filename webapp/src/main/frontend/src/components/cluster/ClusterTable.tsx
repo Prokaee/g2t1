@@ -59,13 +59,14 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const clusterController = new ClusterControllerApi();
-                let clusterData = null;
-                if (isAdmin(user.roles!)) {
-                    clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets all clusters
+                    const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
                 } else {
-                    clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then(response => response.data);
+                    const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
                 }
-                setClusters(clusterData);
+
                 console.log("Clusters ", clusters);
             } catch (error : any) {
                 console.log("error fetching clusters " + error);
@@ -85,8 +86,14 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const networkController = new NetworkControllerApi();
-                const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
-                setAvailableNetworks(networkData);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets all networks
+                    const networkData = await networkController.getNetworks({withCredentials: true}).then(response => response.data);
+                    setAvailableNetworks(networkData)
+                } else {
+                    const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
+                    setAvailableNetworks(networkData);
+                }
+
             } catch (error : any) {
                 console.error("Error fetching networks " + error);
             } finally {
@@ -250,8 +257,6 @@ const ClusterTable = () => {
                 availableNetworks={availableNetworks}
                 setAvailableNetworks={setAvailableNetworks}
             />
-
-            {/* dialog for splitting clusters */}
 
             {/* dialog for merging clusters */}
             <ClusterMergingDialog

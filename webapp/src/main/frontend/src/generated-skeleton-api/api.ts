@@ -765,6 +765,12 @@ export interface RoomDTO {
     'sensorStations'?: Array<number>;
     /**
      * 
+     * @type {Set<number>}
+     * @memberof RoomDTO
+     */
+    'sensorStationGeneratedId'?: Set<number>;
+    /**
+     * 
      * @type {boolean}
      * @memberof RoomDTO
      */
@@ -899,6 +905,12 @@ export interface SensorStationDTO {
      * @memberof SensorStationDTO
      */
     'raspberryPi'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof SensorStationDTO
+     */
+    'generatedId'?: number;
 }
 /**
  * 

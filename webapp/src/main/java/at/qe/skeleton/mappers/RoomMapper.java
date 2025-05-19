@@ -43,6 +43,8 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
                 entity.getSensorStations() != null
                         ? entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet())
                         : Set.of(),
+                entity.getSensorStations() != null ? entity.getSensorStations().stream().map(SensorStation::getGenerateId).collect(Collectors.toSet())
+                        : Set.of(),
                 entity.isEcoModeEnabled(),
                 entity.getEcoModeCooldown(),
                 entity.isTimedPlaybackEnabled(),
