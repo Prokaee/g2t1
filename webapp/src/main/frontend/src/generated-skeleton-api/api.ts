@@ -489,6 +489,25 @@ export interface NightModeSettingsDTO {
 /**
  * 
  * @export
+ * @interface NightModeStateWebappDTO
+ */
+export interface NightModeStateWebappDTO {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof NightModeStateWebappDTO
+     */
+    'isNightModeActive'?: boolean;
+    /**
+     * 
+     * @type {{ [key: string]: string; }}
+     * @memberof NightModeStateWebappDTO
+     */
+    'errors'?: { [key: string]: string; };
+}
+/**
+ * 
+ * @export
  * @interface PlaybackStateFrontendDTO
  */
 export interface PlaybackStateFrontendDTO {
@@ -1840,7 +1859,7 @@ export const BuildingControllerApiAxiosParamCreator = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getVisibleSensorStations3: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getVisibleBuildings: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/building/visible`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1971,10 +1990,10 @@ export const BuildingControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getVisibleSensorStations3(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<BuildingDTO>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleSensorStations3(options);
+        async getVisibleBuildings(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<BuildingDTO>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getVisibleBuildings(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['BuildingControllerApi.getVisibleSensorStations3']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['BuildingControllerApi.getVisibleBuildings']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -2046,8 +2065,8 @@ export const BuildingControllerApiFactory = function (configuration?: Configurat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getVisibleSensorStations3(options?: RawAxiosRequestConfig): AxiosPromise<Array<BuildingDTO>> {
-            return localVarFp.getVisibleSensorStations3(options).then((request) => request(axios, basePath));
+        getVisibleBuildings(options?: RawAxiosRequestConfig): AxiosPromise<Array<BuildingDTO>> {
+            return localVarFp.getVisibleBuildings(options).then((request) => request(axios, basePath));
         },
         /**
          * Try to update a building with a BuildingDTO
@@ -2186,8 +2205,8 @@ export class BuildingControllerApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof BuildingControllerApi
      */
-    public getVisibleSensorStations3(options?: RawAxiosRequestConfig) {
-        return BuildingControllerApiFp(this.configuration).getVisibleSensorStations3(options).then((request) => request(this.axios, this.basePath));
+    public getVisibleBuildings(options?: RawAxiosRequestConfig) {
+        return BuildingControllerApiFp(this.configuration).getVisibleBuildings(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -8124,6 +8143,40 @@ export const RoomControllerApiAxiosParamCreator = function (configuration?: Conf
             };
         },
         /**
+         * Get current NightModeState for a room by id
+         * @summary Get current NightModeState for a room
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNightMode: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getNightMode', 'id', id)
+            const localVarPath = `/api/room/night-mode/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Fetch a specific Room by id
          * @summary Get a Room
          * @param {number} id Id of the room
@@ -8310,6 +8363,19 @@ export const RoomControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Get current NightModeState for a room by id
+         * @summary Get current NightModeState for a room
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getNightMode(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NightModeStateWebappDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getNightMode(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RoomControllerApi.getNightMode']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Fetch a specific Room by id
          * @summary Get a Room
          * @param {number} id Id of the room
@@ -8401,6 +8467,16 @@ export const RoomControllerApiFactory = function (configuration?: Configuration,
             return localVarFp.getAllRooms(options).then((request) => request(axios, basePath));
         },
         /**
+         * Get current NightModeState for a room by id
+         * @summary Get current NightModeState for a room
+         * @param {RoomControllerApiGetNightModeRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getNightMode(requestParameters: RoomControllerApiGetNightModeRequest, options?: RawAxiosRequestConfig): AxiosPromise<NightModeStateWebappDTO> {
+            return localVarFp.getNightMode(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Fetch a specific Room by id
          * @summary Get a Room
          * @param {RoomControllerApiGetRoomRequest} requestParameters Request parameters.
@@ -8466,6 +8542,20 @@ export interface RoomControllerApiDeleteRoomRequest {
      * id of the room
      * @type {number}
      * @memberof RoomControllerApiDeleteRoom
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getNightMode operation in RoomControllerApi.
+ * @export
+ * @interface RoomControllerApiGetNightModeRequest
+ */
+export interface RoomControllerApiGetNightModeRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof RoomControllerApiGetNightMode
      */
     readonly id: number
 }
@@ -8559,6 +8649,18 @@ export class RoomControllerApi extends BaseAPI {
      */
     public getAllRooms(options?: RawAxiosRequestConfig) {
         return RoomControllerApiFp(this.configuration).getAllRooms(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Get current NightModeState for a room by id
+     * @summary Get current NightModeState for a room
+     * @param {RoomControllerApiGetNightModeRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RoomControllerApi
+     */
+    public getNightMode(requestParameters: RoomControllerApiGetNightModeRequest, options?: RawAxiosRequestConfig) {
+        return RoomControllerApiFp(this.configuration).getNightMode(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
