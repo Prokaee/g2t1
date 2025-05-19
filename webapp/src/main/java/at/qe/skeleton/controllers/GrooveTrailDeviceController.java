@@ -56,7 +56,6 @@ public class GrooveTrailDeviceController {
 
     @GetMapping("/download/song/{id}")
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
-        raspberryPiService.loginRaspberryPi(id);
         Song song = commonService.loadSong(id, AccessControlOperation.LOAD_VIA_RASPBERRY);
 
         byte[] songData = song.getSongData();
@@ -121,9 +120,9 @@ public class GrooveTrailDeviceController {
                 .ok(raspberryPiMapper.mapTo(raspberryPiService.registerRaspberryPi(id, request.getRemoteAddr())));
     }
 
-    @PatchMapping("/{id}/synchronized")
+    /*@PatchMapping("/{id}/synchronized")
     public ResponseEntity<Void> confirmSynchronization(@PathVariable Long id) {
         raspberryPiService.confirmSynchronization(id);
         return ResponseEntity.noContent().build();
-    }
+    }*/
 }

@@ -489,6 +489,55 @@ export interface NightModeSettingsDTO {
 /**
  * 
  * @export
+ * @interface PlaybackStateFrontendDTO
+ */
+export interface PlaybackStateFrontendDTO {
+    /**
+     * 
+     * @type {number}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'clusterId'?: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'isPlaying'?: boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'currentSongId'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'currentPlaylistId'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'songName'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'playlistName'?: string;
+    /**
+     * 
+     * @type {{ [key: string]: string; }}
+     * @memberof PlaybackStateFrontendDTO
+     */
+    'failedRaspberryPies'?: { [key: string]: string; };
+}
+/**
+ * 
+ * @export
  * @interface PlaylistCreateDTO
  */
 export interface PlaylistCreateDTO {
@@ -2569,6 +2618,39 @@ export const ClusterControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * 
+         * @param {number} id Id of the cluster.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaybackInformation: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getPlaybackInformation', 'id', id)
+            const localVarPath = `/api/cluster/{id}/playback-information`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Merge two Clusters by id.
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
@@ -2852,6 +2934,18 @@ export const ClusterControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 
+         * @param {number} id Id of the cluster.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPlaybackInformation(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PlaybackStateFrontendDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPlaybackInformation(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ClusterControllerApi.getPlaybackInformation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Merge two Clusters by id.
          * @summary Merge two Clusters
          * @param {number} id1 First Cluster to be merged.
@@ -3021,6 +3115,15 @@ export const ClusterControllerApiFactory = function (configuration?: Configurati
          */
         getClustersByUser(requestParameters: ClusterControllerApiGetClustersByUserRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ClusterDTO>> {
             return localVarFp.getClustersByUser(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ClusterControllerApiGetPlaybackInformationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPlaybackInformation(requestParameters: ClusterControllerApiGetPlaybackInformationRequest, options?: RawAxiosRequestConfig): AxiosPromise<PlaybackStateFrontendDTO> {
+            return localVarFp.getPlaybackInformation(requestParameters.id, options).then((request) => request(axios, basePath));
         },
         /**
          * Merge two Clusters by id.
@@ -3205,6 +3308,20 @@ export interface ClusterControllerApiGetClustersByUserRequest {
      * The id of the User to get Cluster from.
      * @type {number}
      * @memberof ClusterControllerApiGetClustersByUser
+     */
+    readonly id: number
+}
+
+/**
+ * Request parameters for getPlaybackInformation operation in ClusterControllerApi.
+ * @export
+ * @interface ClusterControllerApiGetPlaybackInformationRequest
+ */
+export interface ClusterControllerApiGetPlaybackInformationRequest {
+    /**
+     * Id of the cluster.
+     * @type {number}
+     * @memberof ClusterControllerApiGetPlaybackInformation
      */
     readonly id: number
 }
@@ -3423,6 +3540,17 @@ export class ClusterControllerApi extends BaseAPI {
     }
 
     /**
+     * 
+     * @param {ClusterControllerApiGetPlaybackInformationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ClusterControllerApi
+     */
+    public getPlaybackInformation(requestParameters: ClusterControllerApiGetPlaybackInformationRequest, options?: RawAxiosRequestConfig) {
+        return ClusterControllerApiFp(this.configuration).getPlaybackInformation(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Merge two Clusters by id.
      * @summary Merge two Clusters
      * @param {ClusterControllerApiMergeClustersRequest} requestParameters Request parameters.
@@ -3467,39 +3595,6 @@ export class ClusterControllerApi extends BaseAPI {
  */
 export const GrooveTrailDeviceControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
-        /**
-         * 
-         * @param {number} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        confirmSynchronization: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('confirmSynchronization', 'id', id)
-            const localVarPath = `/device/raspberry-pi/{id}/synchronized`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
         /**
          * 
          * @param {number} id 
@@ -3747,18 +3842,6 @@ export const GrooveTrailDeviceControllerApiFp = function(configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async confirmSynchronization(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.confirmSynchronization(id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GrooveTrailDeviceControllerApi.confirmSynchronization']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {number} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
         async download(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.download(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3849,15 +3932,6 @@ export const GrooveTrailDeviceControllerApiFactory = function (configuration?: C
     return {
         /**
          * 
-         * @param {GrooveTrailDeviceControllerApiConfirmSynchronizationRequest} requestParameters Request parameters.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        confirmSynchronization(requestParameters: GrooveTrailDeviceControllerApiConfirmSynchronizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.confirmSynchronization(requestParameters.id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
          * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -3921,20 +3995,6 @@ export const GrooveTrailDeviceControllerApiFactory = function (configuration?: C
         },
     };
 };
-
-/**
- * Request parameters for confirmSynchronization operation in GrooveTrailDeviceControllerApi.
- * @export
- * @interface GrooveTrailDeviceControllerApiConfirmSynchronizationRequest
- */
-export interface GrooveTrailDeviceControllerApiConfirmSynchronizationRequest {
-    /**
-     * 
-     * @type {number}
-     * @memberof GrooveTrailDeviceControllerApiConfirmSynchronization
-     */
-    readonly id: number
-}
 
 /**
  * Request parameters for download operation in GrooveTrailDeviceControllerApi.
@@ -4041,17 +4101,6 @@ export interface GrooveTrailDeviceControllerApiRegisterRaspberryPiRequest {
  * @extends {BaseAPI}
  */
 export class GrooveTrailDeviceControllerApi extends BaseAPI {
-    /**
-     * 
-     * @param {GrooveTrailDeviceControllerApiConfirmSynchronizationRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof GrooveTrailDeviceControllerApi
-     */
-    public confirmSynchronization(requestParameters: GrooveTrailDeviceControllerApiConfirmSynchronizationRequest, options?: RawAxiosRequestConfig) {
-        return GrooveTrailDeviceControllerApiFp(this.configuration).confirmSynchronization(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
-    }
-
     /**
      * 
      * @param {GrooveTrailDeviceControllerApiDownloadRequest} requestParameters Request parameters.
@@ -7498,7 +7547,7 @@ export const RaspberryPiControllerApiAxiosParamCreator = function (configuration
         /**
          * Attempt to Synchronize RaspberryPi by Id.
          * @summary Synchronize a raspberryPi.
-         * @param {number} id Id of the RaspberryPi
+         * @param {number} id GeneratedId of the RaspberryPi
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -7658,7 +7707,7 @@ export const RaspberryPiControllerApiFp = function(configuration?: Configuration
         /**
          * Attempt to Synchronize RaspberryPi by Id.
          * @summary Synchronize a raspberryPi.
-         * @param {number} id Id of the RaspberryPi
+         * @param {number} id GeneratedId of the RaspberryPi
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -7836,7 +7885,7 @@ export interface RaspberryPiControllerApiGetRaspberryPiRequest {
  */
 export interface RaspberryPiControllerApiSynchronizeRaspberryPiRequest {
     /**
-     * Id of the RaspberryPi
+     * GeneratedId of the RaspberryPi
      * @type {number}
      * @memberof RaspberryPiControllerApiSynchronizeRaspberryPi
      */

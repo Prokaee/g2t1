@@ -2,7 +2,8 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.ClusterCreateDTO;
 import at.qe.skeleton.dtos.ClusterDTO;
-import at.qe.skeleton.dtos.PlaybackStateDTO;
+import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
+import at.qe.skeleton.dtos.PlaybackStateRaspberryPiDTO;
 import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.services.ClusterService;
@@ -216,7 +217,16 @@ public class ClusterController {
     }
 
     @GetMapping("/{id}/playback-information")
-    public ResponseEntity<PlaybackStateDTO> getPlaybackInformation(@Parameter (description = "Id of the cluster.") @PathVariable Long id) throws ExecutionException, InterruptedException {
-        return ResponseEntity.ok(clusterService.getPlaybackState(id));
+    public ResponseEntity<PlaybackStateFrontendDTO> getPlaybackInformation(@Parameter (description = "Id of the cluster.") @PathVariable Long id) throws ExecutionException, InterruptedException {
+        return buildResponse(clusterService.getPlaybackState(id));
+    }
+
+    private ResponseEntity<PlaybackStateFrontendDTO> buildResponse(PlaybackStateFrontendDTO playbackStateFrontendDTO) {
+        if(playbackStateFrontendDTO.failedRaspberryPies().isEmpty()) {
+            return ResponseEntity.ok(playbackStateFrontendDTO);
+        } else if (playbackStateFrontendDTO.clusterId() == null) {
+            return ResponseEntity.internalServerError().body(playbackStateFrontendDTO);
+        }
+        return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(playbackStateFrontendDTO);
     }
 }
