@@ -13,7 +13,7 @@ from main.services.sync_service import SyncService
 from main.communication.ble_arduino.ble_connection_manager import handle_clients
 from main.services.mode_service import ModeService
 
-
+from main.communication.bluetooth_speaker.music_player import MusicPlayer, player
 
 
 shutdown_event = asyncio.Event()
@@ -73,6 +73,15 @@ async def setup():
 
         ble_manager_task = asyncio.create_task(handle_clients())
         background_tasks.append(ble_manager_task)
+
+        # Initialize the MusicPlayer instance
+        player = MusicPlayer()
+        if player is None:
+            logger.error("Failed to initialize MusicPlayer instance.")
+            shutdown_event.set()
+            return
+        
+        await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/bluetooth_speaker/track1.mp3")  # Example usage, replace with actual file path
 
 
         await run_with_session(register.register)

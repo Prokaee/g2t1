@@ -1,8 +1,9 @@
 import asyncio
 import sys
 import os
-import shutil # Needed for shutil.which
 import signal # Needed for sending signals
+
+player = None # Global variable to hold the player instance
 
 class MusicPlayer:
     """
@@ -15,17 +16,10 @@ class MusicPlayer:
         self._is_paused = False
         self._player_command = None # To store the chosen player command
         self._current_file = None # To store the file currently being played
+        self._player_command = "mpg123"
+        self._song_loaded = False # To check if a song was loaded
+        print("Using mpg123 for playback.")
 
-        # Determine which player to use (mpg123 is preferred if available for simplicity)
-        if shutil.which("mpg123"):
-            self._player_command = "mpg123"
-            print("Using mpg123 for playback.")
-        elif shutil.which("vlc"):
-             self._player_command = "vlc"
-             print("Using vlc for playback.")
-        else:
-             print("Error: Neither mpg123 nor vlc found. Please install one.")
-             self._player_command = None
 
     async def play(self, file_path: str):
         """
@@ -202,3 +196,4 @@ class MusicPlayer:
     #         self._process = None
     #         self._current_file = None
     #         self._is_paused = False
+

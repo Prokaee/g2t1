@@ -1,6 +1,6 @@
 # You'll need a test audio file path
 # Replace this with the actual path to an MP3 or other supported audio file
-TEST_MUSIC_FILE = "track2.mp3"
+TEST_MUSIC_FILE = "track3.mp3"
 # Make sure the file exists and is accessible by the user running the script.
 
 import asyncio
