@@ -7,11 +7,9 @@ import {
     ClusterControllerApi,
     ClusterDTO,
     PlaybackControllerApi,
-    PlaylistControllerApi,
-    PlaylistDTO,
     RaspberryPiControllerApi,
-    SongControllerApi,
-    SongDTO,
+    UserxRole,
+    PlaybackStateFrontendDTO,
 } from "../../generated-skeleton-api";
 import { Button } from "primereact/button";
 import "../../styles/Button.css";
@@ -21,273 +19,235 @@ import { AxiosResponse } from "axios";
 
 interface PlaybackTableProps {}
 
+// Define types for loading states
+type ClusterActionLoading = {
+    playMain?: boolean;
+    playAlt?: boolean;
+    stop?: boolean;
+    skip?: boolean;
+    details?: boolean;
+};
+type ClusterLoadingStates = {
+    [clusterId: number]: ClusterActionLoading;
+};
+type PiLoadingStates = {
+    [piId: number]: boolean;
+};
+
 const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
     const { getCurrentUser } = useUser();
     const user = getCurrentUser();
     const toastRef = useRef<Toast>(null);
 
     const [clusters, setClusters] = useState<ClusterDTO[]>([]);
-    const [loadingClusterId, setLoadingClusterId] = useState<number | null>(null);
-    const [playlistTitles, setPlaylistTitles] = useState<Record<number, string>>({});
-    const [songTitles, setSongTitles] = useState<Record<number, string>>({});
 
-    const [showSyncDialog, setShowSyncDialog] = useState<boolean>(false);
-    const [piToSync, setPiToSync] = useState<number[]>([]);
-    const [isSyncing, setIsSyncing] = useState<boolean>(false);
-    const [syncDialogMessage, setSyncDialogMessage] = useState<string>("");
+    const [isSyncDialogVisible, setIsSyncDialogVisible] = useState(false);
+    const [currentClusterIdForSync, setCurrentClusterIdForSync] = useState<number | null>(null);
+    const [failedPisForSync, setFailedPisForSync] = useState<{ [key: string]: string; } | null>(null);
 
-    const fetchSongTitles = async () => {
-        try {
-            const songApi = new SongControllerApi();
-            const songsResp = await songApi.getAllSongs({ withCredentials: true });
-            const songs: SongDTO[] = Array.from(songsResp.data as any);
-            const songMap: Record<number, string> = {};
-            songs.forEach(song => {
-                if (song.id !== undefined && song.title) {
-                    songMap[song.id] = song.title;
-                }
-            });
-            setSongTitles(songMap);
-        } catch (error: any) {
-            console.error("Failed to fetch songs. Full error:", error);
-        }
+    const [isDetailsDialogVisible, setIsDetailsDialogVisible] = useState(false);
+    const [currentClusterDetails, setCurrentClusterDetails] = useState<PlaybackStateFrontendDTO | null>(null);
+    const [currentClusterIdForDetails, setCurrentClusterIdForDetails] = useState<number | null>(null);
+    const [failedPisInDetails, setFailedPisInDetails] = useState<{ [key: string]: string; } | null>(null);
+
+    // Loading states
+    const [clusterActionLoading, setClusterActionLoading] = useState<ClusterLoadingStates>({});
+    const [piSyncLoading, setPiSyncLoading] = useState<PiLoadingStates>({});
+
+    useEffect(() => {
+        fetchClusters().then(() => {});
+    }, []);
+
+    const setLoadingState = (clusterId: number, action: keyof ClusterActionLoading, isLoading: boolean) => {
+        setClusterActionLoading(prev => ({
+            ...prev,
+            [clusterId]: {
+                ...prev[clusterId],
+                [action]: isLoading
+            }
+        }));
     };
 
-    const fetchPlaylistTitles = async (playlistIds: number[]) => {
-        const playlistApi = new PlaylistControllerApi();
-        const newTitles: Record<number, string> = {};
-        const uniqueIdsToFetch = playlistIds.filter(id => id && !(id in playlistTitles));
-
-        if (uniqueIdsToFetch.length === 0) return;
-
-        await Promise.all(
-            uniqueIdsToFetch.map(async (id) => {
-                try {
-                    const resp = await playlistApi.getPlaylist({ id }, { withCredentials: true });
-                    const playlist: PlaylistDTO = resp.data;
-                    if (playlist && playlist.id !== undefined && playlist.title) {
-                        newTitles[playlist.id] = playlist.title;
-                    }
-                } catch (error) {
-                    newTitles[id] = `Playlist #${id}`;
-                }
-            })
-        );
-        setPlaylistTitles(prev => ({ ...prev, ...newTitles }));
+    const setPiLoadingState = (piId: number, isLoading: boolean) => {
+        setPiSyncLoading(prev => ({
+            ...prev,
+            [piId]: isLoading
+        }));
     };
 
-    const fetchData = async () => {
-        if (!user || user.id === undefined) return;
+    const fetchClusters = async () => {
+        const clusterController = new ClusterControllerApi();
         try {
-            const clusterController = new ClusterControllerApi();
-            const clusterData = await clusterController
-                .getClustersByUser({ id: user.id! }, { withCredentials: true })
-                .then((response) => response.data);
-            setClusters(clusterData);
-
-            const playlistIds = Array.from(
-                new Set(
-                    clusterData
-                        .flatMap((c: ClusterDTO) => [c.currentPlaylistId, c.playlist1, c.playlist2])
-                        .filter((id: number | undefined): id is number => !!id)
-                )
-            );
-            await fetchPlaylistTitles(playlistIds);
-        } catch (error: any) {
-            console.error("Failed to fetch clusters. Full error:", error);
-            const detailMessage = getDetailedErrorMessage(error, "Failed to fetch clusters.");
+            let response: AxiosResponse<ClusterDTO[]>;
+            if (user.roles?.includes(UserxRole.SYSTEM_ADMIN)) {
+                response = await clusterController.getAllClusters();
+            } else {
+                response = await clusterController.getClustersByUser({ id: user.id!});
+            }
+            setClusters(response.data);
+        } catch (error) {
             toastRef.current?.show({
                 severity: "error",
                 summary: "Error Fetching Clusters",
-                detail: detailMessage,
-                life: 6000,
+                detail: getDetailedErrorMessage(error, "Could not load cluster data."),
+                life: 5000,
             });
         }
     };
 
-    useEffect(() => {
-        fetchSongTitles();
-    }, []);
-
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    const getPlaylistLabel = (playlistId: number | undefined) => {
-        if (!playlistId) return "NO PLAYLIST";
-        return playlistTitles[playlistId] || `Playlist #${playlistId}`;
-    };
-
-    const getSongLabel = (songId: number | undefined) => {
-        if (!songId) return "NO SONG";
-        return songTitles[songId] || `Song #${songId}`;
-    };
-
-    const handleApiAction = async (
-        cluster: ClusterDTO,
-        action: () => Promise<AxiosResponse<{ [key: string]: any }>>,
-        successSummary: string,
-        successDetail: string,
-        errorSummary: string
+    const handlePlaybackCommand = async (
+        command: (params: { id: number }) => Promise<AxiosResponse<{ [key: string]: string; }>>,
+        cluster_id: number,
+        commandName: string,
+        actionKey: keyof ClusterActionLoading
     ) => {
-        if (cluster.id === undefined) return;
-        setLoadingClusterId(cluster.id);
+        setLoadingState(cluster_id, actionKey, true);
         try {
-            const response = await action();
-
+            const response = await command({ id: cluster_id });
             if (response.status === 207) {
-                const piData = response.data; // response.data is already the body for 207
-                const piIdsToSync = Object.keys(piData).map(Number).filter(id => piData[id] === null);
-
-                if (piIdsToSync.length > 0) {
-                    setPiToSync(piIdsToSync);
-                    setSyncDialogMessage(
-                        `Action for cluster '${cluster.name}' was processed, but the following Raspberry Pis require synchronization to reflect the changes:`
-                    );
-                    setShowSyncDialog(true);
-                    toastRef.current?.show({
-                        severity: "warn",
-                        summary: "Synchronization Recommended",
-                        detail: `Cluster '${cluster.name}' updated. Some devices need sync.`,
-                        life: 5000,
-                    });
-                } else {
-                    toastRef.current?.show({
-                        severity: "info",
-                        summary: "Action Processed (207)",
-                        detail: `Action for cluster '${cluster.name}' processed with multi-status. No specific PIs reported for sync.`,
-                        life: 3000,
-                    });
-                }
-            } else { // For other success codes like 200, 204 etc.
+                toastRef.current?.show({
+                    severity: "warn",
+                    summary: `${commandName} Partially Successful`,
+                    detail: `Command sent, but some Raspberry Pis reported issues.`,
+                    life: 5000,
+                });
+                setFailedPisForSync(response.data);
+                setCurrentClusterIdForSync(cluster_id);
+                setIsSyncDialogVisible(true);
+            } else if (response.status >= 200 && response.status < 300) {
                 toastRef.current?.show({
                     severity: "success",
-                    summary: successSummary,
-                    detail: successDetail,
+                    summary: `${commandName} Control`,
+                    detail: `${commandName} command sent successfully for cluster ${cluster_id}.`,
+                    life: 3000,
                 });
+                if (isDetailsDialogVisible && currentClusterIdForDetails === cluster_id) {
+                    handleViewDetails(cluster_id, false);
+                }
             }
-            await fetchData();
-        } catch (error: any) {
-            console.error(`${errorSummary} failed. Full error:`, error);
-            const detailMessage = getDetailedErrorMessage(error, `${errorSummary} failed for ${cluster.name}.`);
+        } catch (error) {
             toastRef.current?.show({
                 severity: "error",
-                summary: errorSummary,
-                detail: detailMessage,
-                life: 6000,
+                summary: `Error ${commandName}`,
+                detail: getDetailedErrorMessage(error, `Failed to send ${commandName.toLowerCase()} command.`),
+                life: 5000,
             });
         } finally {
-            setLoadingClusterId(null);
+            setLoadingState(cluster_id, actionKey, false);
         }
     };
 
-    const handlePlayPause = async (cluster: ClusterDTO) => {
-        const playbackApi = new PlaybackControllerApi();
-        const action = cluster.isPlaying
-            ? () => playbackApi.stopPlayback({ id: cluster.id! }, { withCredentials: true })
-            : () => playbackApi.startPlaybackDefault({ id: cluster.id! }, { withCredentials: true });
-
-        await handleApiAction(
-            cluster,
-            action,
-            cluster.isPlaying ? "Paused" : "Playing",
-            `Playback ${cluster.isPlaying ? "paused" : "started"} for ${cluster.name}`,
-            "Playback Action Error"
-        );
+    const handlePlay = (cluster_id: number, main: boolean) => {
+        const playbackController = new PlaybackControllerApi();
+        const command = main ? playbackController.startPlaybackDefault : playbackController.startPlaybackAlternative;
+        const commandName = main ? "Play Default" : "Play Alternative";
+        const actionKey = main ? 'playMain' : 'playAlt';
+        handlePlaybackCommand(command.bind(playbackController), cluster_id, commandName, actionKey);
     };
 
-    const handleSkip = async (cluster: ClusterDTO) => {
-        const playbackApi = new PlaybackControllerApi();
-        await handleApiAction(
-            cluster,
-            () => playbackApi.skipPlayback({ id: cluster.id! }, { withCredentials: true }),
-            "Skipped",
-            `Skipped song for ${cluster.name}`,
-            "Skip Song Error"
-        );
+    const handleStop = (cluster_id: number) => {
+        const playbackController = new PlaybackControllerApi();
+        handlePlaybackCommand(playbackController.stopPlayback.bind(playbackController), cluster_id, "Stop Playback", 'stop');
     };
 
-    const handleSwapPlaylist = async (cluster: ClusterDTO) => {
-        const playbackApi = new PlaybackControllerApi();
-        const isDefaultPlaylistActive = cluster.currentPlaylistId === cluster.playlist1;
-        const action = isDefaultPlaylistActive
-            ? () => playbackApi.startPlaybackAlternative({ id: cluster.id! }, { withCredentials: true })
-            : () => playbackApi.startPlaybackDefault({ id: cluster.id! }, { withCredentials: true });
-
-        await handleApiAction(
-            cluster,
-            action,
-            "Swapped",
-            `Swapped to ${isDefaultPlaylistActive ? "alternative" : "default"} playlist for ${cluster.name}`,
-            "Swap Playlist Error"
-        );
+    const handleSkip = (cluster_id: number) => {
+        const playbackController = new PlaybackControllerApi();
+        handlePlaybackCommand(playbackController.skipPlayback.bind(playbackController), cluster_id, "Skip Track", 'skip');
     };
 
-    const handleSynchronizePis = async () => {
-        setIsSyncing(true);
-        const raspberryPiApi = new RaspberryPiControllerApi();
-        const syncResults = { successful: 0, failed: 0, failedIds: [] as number[] };
-
-        for (const piId of piToSync) {
-            try {
-                await raspberryPiApi.synchronizeRaspberryPi({ id: piId }, { withCredentials: true });
-                syncResults.successful++;
-            } catch (error: any) {
-                syncResults.failed++;
-                syncResults.failedIds.push(piId);
-                console.error(`Failed to synchronize Raspberry Pi ${piId}:`, error);
-                const detailMessage = getDetailedErrorMessage(error, `Failed to synchronize Pi ${piId}.`);
-                toastRef.current?.show({
-                    severity: "error",
-                    summary: `Sync Error Pi ${piId}`,
-                    detail: detailMessage,
-                    life: 4000,
-                });
+    const handleViewDetails = async (cluster_id: number, openDialog: boolean = true) => {
+        if (openDialog) setLoadingState(cluster_id, 'details', true);
+        const clusterController = new ClusterControllerApi();
+        setCurrentClusterIdForDetails(cluster_id);
+        try {
+            const response = await clusterController.getPlaybackInformation({ id: cluster_id });
+            setCurrentClusterDetails(response.data);
+            if (response.data.failedRaspberryPies && Object.keys(response.data.failedRaspberryPies).length > 0) {
+                setFailedPisInDetails(response.data.failedRaspberryPies);
+            } else {
+                setFailedPisInDetails(null);
             }
-        }
-
-        setIsSyncing(false);
-        setShowSyncDialog(false);
-
-        if (syncResults.failed === 0 && syncResults.successful > 0) {
-            toastRef.current?.show({
-                severity: "success",
-                summary: "Synchronization Complete",
-                detail: `All ${syncResults.successful} Raspberry Pis synchronized successfully.`,
-                life: 3000,
-            });
-        } else if (syncResults.successful > 0) {
-            toastRef.current?.show({
-                severity: "warn",
-                summary: "Partial Synchronization",
-                detail: `${syncResults.successful} Pi(s) synchronized. ${syncResults.failed} Pi(s) failed (IDs: ${syncResults.failedIds.join(', ')}).`,
-                life: 5000,
-            });
-        } else if (syncResults.failed > 0) {
+            if (openDialog) {
+                setIsDetailsDialogVisible(true);
+            }
+        } catch (error) {
             toastRef.current?.show({
                 severity: "error",
-                summary: "Synchronization Failed",
-                detail: `Failed to synchronize all ${syncResults.failed} Raspberry Pi(s) (IDs: ${syncResults.failedIds.join(', ')}).`,
+                summary: "Error Fetching Details",
+                detail: getDetailedErrorMessage(error, "Could not load playback details."),
                 life: 5000,
             });
-        } else {
+            setCurrentClusterDetails(null);
+            setFailedPisInDetails(null);
+            if (openDialog) {
+                setIsDetailsDialogVisible(false);
+            }
+        } finally {
+            if (openDialog) setLoadingState(cluster_id, 'details', false);
+        }
+    };
+
+
+    const handleSyncPi = async (
+        piGeneratedId: number,
+        currentFailedPis: { [key: string]: string; } | null,
+        setFailedPisState: React.Dispatch<React.SetStateAction<{ [key: string]: string; } | null>>,
+        onAllSyncedOrClosed?: () => void,
+        reFetchDetailsForClusterId?: number | null
+    ) => {
+        setPiLoadingState(piGeneratedId, true);
+        const raspberryPiController = new RaspberryPiControllerApi();
+        try {
+            await raspberryPiController.synchronizeRaspberryPi({ id: piGeneratedId });
             toastRef.current?.show({
                 severity: "info",
-                summary: "Synchronization Processed",
-                detail: "Synchronization process finished.",
+                summary: "Sync Initiated",
+                detail: `Raspberry Pi (Generated ID: ${piGeneratedId}) sync command sent.`,
                 life: 3000,
             });
+
+            if (currentFailedPis) {
+                const updatedFailedPis = { ...currentFailedPis };
+                delete updatedFailedPis[piGeneratedId.toString()];
+
+                if (Object.keys(updatedFailedPis).length === 0) {
+                    setFailedPisState(null);
+                    if (onAllSyncedOrClosed) onAllSyncedOrClosed();
+                } else {
+                    setFailedPisState(updatedFailedPis);
+                }
+            }
+            if (reFetchDetailsForClusterId) {
+                handleViewDetails(reFetchDetailsForClusterId, false);
+            }
+        } catch (error) {
+            toastRef.current?.show({
+                severity: "error",
+                summary: "Sync Error",
+                detail: getDetailedErrorMessage(error, `Failed to sync Raspberry Pi (Generated ID: ${piGeneratedId}).`),
+                life: 5000,
+            });
+        } finally {
+            setPiLoadingState(piGeneratedId, false);
         }
-        setPiToSync([]);
-        await fetchData();
     };
 
     const syncDialogFooter = (
         <div>
-            <Button label="Cancel" icon="pi pi-times" onClick={() => { setShowSyncDialog(false); setPiToSync([]); }} className="p-button-text" disabled={isSyncing} />
-            <Button label="Synchronize" icon="pi pi-sync" onClick={handleSynchronizePis} loading={isSyncing} autoFocus />
+            <Button label="Close" icon="pi pi-times" onClick={() => {
+                setIsSyncDialogVisible(false);
+                setFailedPisForSync(null);
+                setCurrentClusterIdForSync(null);
+            }} className="p-button-text" />
         </div>
     );
+
+    const detailsDialogFooter = (
+        <div>
+            <Button label="Close" icon="pi pi-times" onClick={() => setIsDetailsDialogVisible(false)} className="p-button-text" />
+        </div>
+    );
+
 
     return (
         <div className="playback-table-wrapper">
@@ -295,75 +255,143 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
             <DataTable
                 header={[
                     { node: "Cluster", hideWhenSmall: null, sortable: true },
-                    { node: "Current Playlist", hideWhenSmall: null, sortable: true },
-                    { node: "Current Song", hideWhenSmall: null, sortable: true },
-                    { node: "State", hideWhenSmall: null, sortable: true },
-                    {
-                        node: "Action",
-                        hideWhenSmall: null,
-                        disableFilter: true,
-                        grow: 0.5,
-                    },
+                    { node: "Action", hideWhenSmall: null, disableFilter: true },
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
-                    getPlaylistLabel(cluster.currentPlaylistId),
-                    getSongLabel(cluster.currentSongId),
-                    cluster.isPlaying ? "Playing" : "Paused",
-                    <div style={{ display: "flex", gap: "0.5rem" }} key={`actions-${cluster.id}`}>
+                    <>
                         <Button
-                            key={`playpause-${cluster.id}`}
-                            icon={cluster.isPlaying ? "pi pi-pause" : "pi pi-play"}
-                            className="custom-button"
-                            tooltip={cluster.isPlaying ? "Pause" : "Play"}
-                            loading={loadingClusterId === cluster.id && !showSyncDialog}
-                            onClick={() => handlePlayPause(cluster)}
-                            disabled={(loadingClusterId !== null && loadingClusterId !== cluster.id) || showSyncDialog}
+                            key={`play-main-${cluster.id}`}
+                            icon={"pi pi-play"}
+                            tooltip={"Play Default Playlist"}
+                            onClick={() => handlePlay(cluster.id!, true)}
+                            loading={clusterActionLoading[cluster.id!]?.playMain || false}
+                            className={"playback-button"}
+                        />
+                        <Button
+                            key={`play-alternative-${cluster.id}`}
+                            icon={"pi pi-play"}
+                            tooltip={"Play Alternative Playlist"}
+                            onClick={() => handlePlay(cluster.id!, false)}
+                            loading={clusterActionLoading[cluster.id!]?.playAlt || false}
+                            className={"playback-button"}
+                        />
+                        <Button
+                            key={`pause-${cluster.id}`}
+                            icon={"pi pi-pause"}
+                            tooltip={"Stop"}
+                            onClick={() => handleStop(cluster.id!)}
+                            loading={clusterActionLoading[cluster.id!]?.stop || false}
+                            className={"playback-button"}
                         />
                         <Button
                             key={`skip-${cluster.id}`}
-                            icon="pi pi-forward"
-                            className="custom-button"
-                            tooltip="Skip Song"
-                            loading={loadingClusterId === cluster.id && !showSyncDialog}
-                            onClick={() => handleSkip(cluster)}
-                            disabled={(loadingClusterId !== null && loadingClusterId !== cluster.id) || showSyncDialog || !cluster.isPlaying}
+                            icon={"pi pi-step-forward"}
+                            tooltip={"Skip Track"}
+                            onClick={() => handleSkip(cluster.id!)}
+                            loading={clusterActionLoading[cluster.id!]?.skip || false}
+                            className={"playback-button"}
                         />
                         <Button
-                            key={`swap-${cluster.id}`}
-                            icon="pi pi-refresh"
-                            className="custom-button"
-                            tooltip="Swap Playlist"
-                            loading={loadingClusterId === cluster.id && !showSyncDialog}
-                            onClick={() => handleSwapPlaylist(cluster)}
-                            disabled={(loadingClusterId !== null && loadingClusterId !== cluster.id) || showSyncDialog || !cluster.playlist2}
+                            key={`view-details-${cluster.id}`}
+                            icon={"pi pi-eye"}
+                            tooltip={"View details"}
+                            onClick={() => handleViewDetails(cluster.id!)}
+                            loading={clusterActionLoading[cluster.id!]?.details || false}
+                            className={"playback-button"}
                         />
-                    </div>,
+                    </>
                 ])}
             />
-            <Dialog
-                header="Synchronization Required"
-                visible={showSyncDialog}
-                style={{ width: '50vw', minWidth: '350px' }}
-                modal
-                footer={syncDialogFooter}
-                onHide={() => {
-                    if (!isSyncing) {
-                        setShowSyncDialog(false);
-                        setPiToSync([]);
-                    }
-                }}
-            >
-                <p>{syncDialogMessage}</p>
-                {piToSync.length > 0 && (
-                    <>
-                        <p>Raspberry Pi IDs to synchronize:</p>
-                        <ul>
-                            {piToSync.map(piId => <li key={piId}>{piId}</li>)}
-                        </ul>
-                    </>
-                )}
-            </Dialog>
+
+            {isSyncDialogVisible && currentClusterIdForSync && failedPisForSync && (
+                <Dialog
+                    header={`Sync Issues for Cluster ${clusters.find(c => c.id === currentClusterIdForSync)?.name || currentClusterIdForSync}`}
+                    visible={isSyncDialogVisible}
+                    style={{ width: "50vw", minWidth: "350px" }}
+                    footer={syncDialogFooter}
+                    onHide={() => {
+                        setIsSyncDialogVisible(false);
+                        setFailedPisForSync(null);
+                        setCurrentClusterIdForSync(null);
+                    }}
+                >
+                    <p>The following Raspberry Pis reported issues during the last command. You can attempt to sync them individually.</p>
+                    {Object.entries(failedPisForSync).length > 0 ? (
+                        Object.entries(failedPisForSync).map(([piId, errorMessage]) => (
+                            <div key={`sync-${piId}`} className="p-d-flex p-jc-between p-ai-center p-mb-2" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                                <span style={{ flexGrow: 1, marginRight: '1rem' }}>
+                                    Raspberry Pi (Generated ID): {piId} <br />
+                                    Error: <em>{errorMessage}</em>
+                                </span>
+                                <Button
+                                    label="Sync"
+                                    icon="pi pi-sync"
+                                    onClick={() => handleSyncPi(
+                                        Number(piId),
+                                        failedPisForSync,
+                                        setFailedPisForSync,
+                                        () => setIsSyncDialogVisible(false)
+                                    )}
+                                    className="p-button-sm p-button-warning"
+                                    loading={piSyncLoading[Number(piId)] || false}
+                                />
+                            </div>
+                        ))
+                    ) : (
+                        <p>No specific Pi failures identified for this command.</p>
+                    )}
+                </Dialog>
+            )}
+
+            {isDetailsDialogVisible && currentClusterDetails && currentClusterIdForDetails && (
+                <Dialog
+                    header={`Playback Details for Cluster ${clusters.find(c => c.id === currentClusterIdForDetails)?.name || currentClusterIdForDetails}`}
+                    visible={isDetailsDialogVisible}
+                    style={{ width: "60vw", minWidth: "400px" }}
+                    footer={detailsDialogFooter}
+                    onHide={() => {
+                        setIsDetailsDialogVisible(false);
+                        setCurrentClusterDetails(null);
+                        setCurrentClusterIdForDetails(null);
+                        setFailedPisInDetails(null);
+                    }}
+                >
+                    <div>
+                        <p><strong>Status:</strong> {currentClusterDetails.isPlaying ? "Playing" : "Stopped/Paused"}</p>
+                        <p><strong>Current Song:</strong> {currentClusterDetails.songName || "N/A"} (ID: {currentClusterDetails.currentSongId || "N/A"})</p>
+                        <p><strong>Current Playlist:</strong> {currentClusterDetails.playlistName || "N/A"} (ID: {currentClusterDetails.currentPlaylistId || "N/A"})</p>
+                    </div>
+                    {failedPisInDetails && Object.keys(failedPisInDetails).length > 0 && (
+                        <>
+                            <hr style={{margin: "1rem 0"}}/>
+                            <h4>Raspberry Pi Issues:</h4>
+                            <p>The following Raspberry Pis reported issues or could not be reached:</p>
+                            {Object.entries(failedPisInDetails).map(([piId, errorMessage]) => (
+                                <div key={`details-sync-${piId}`} className="p-d-flex p-jc-between p-ai-center p-mb-2" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                                    <span style={{ flexGrow: 1, marginRight: '1rem' }}>
+                                        Raspberry Pi (Generated ID): {piId} <br />
+                                        Error: <em>{errorMessage}</em>
+                                    </span>
+                                    <Button
+                                        label="Sync"
+                                        icon="pi pi-sync"
+                                        onClick={() => handleSyncPi(
+                                            Number(piId),
+                                            failedPisInDetails,
+                                            setFailedPisInDetails,
+                                            undefined,
+                                            currentClusterIdForDetails
+                                        )}
+                                        className="p-button-sm p-button-warning"
+                                        loading={piSyncLoading[Number(piId)] || false}
+                                    />
+                                </div>
+                            ))}
+                        </>
+                    )}
+                </Dialog>
+            )}
         </div>
     );
 };
