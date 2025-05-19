@@ -65,7 +65,7 @@ public class BuildingController {
     @Operation(summary = "Get all visible Buildings", description = "Get all visible Buildings for a User")
     @ApiResponse(responseCode = "200", description = "Fetched all Buildings of the User successfully")
     @GetMapping("/visible")
-    public ResponseEntity<Collection<BuildingDTO>> getVisibleSensorStations(){
+    public ResponseEntity<Collection<BuildingDTO>> getVisibleBuildings(){
         return ResponseEntity.ok(buildingService.getAllVisibleBuildings().stream().map(buildingMapper::mapTo).toList());
     }
 

@@ -8,6 +8,7 @@ import at.qe.skeleton.monitors.diff.ElementDiff;
 import at.qe.skeleton.monitors.logger.EntityLogger;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -17,6 +18,8 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 @Aspect
 @Component
 public class SensorStationInterceptor implements Interceptor, Notifier<SensorStation> {
@@ -24,11 +27,12 @@ public class SensorStationInterceptor implements Interceptor, Notifier<SensorSta
     private final EntityInterceptor<SensorStation> entityInterceptor;
     private final CommonService commonService;
     private final EntityManager entityManager;
+    private final RaspberryPiUpdater raspberryPiUpdater;
 
     @Autowired
     public SensorStationInterceptor(EntityNotificationService entityNotificationService,
-                           CommonService commonService, EntityLogger<SensorStation> logger,
-                           EntityManager entityManager) {
+                                    CommonService commonService, EntityLogger<SensorStation> logger,
+                                    EntityManager entityManager, RaspberryPiUpdater raspberryPiUpdater) {
         this.entityManager = entityManager;
         entityInterceptor = new EntityInterceptor<>(
                 entityNotificationService,
@@ -39,17 +43,24 @@ public class SensorStationInterceptor implements Interceptor, Notifier<SensorSta
                 logger
         );
         this.commonService = commonService;
+        this.raspberryPiUpdater = raspberryPiUpdater;
     }
 
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.SensorStationService.saveSensorStation(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
-        return entityInterceptor.interceptAroundSave(joinPoint);
+        Object ret =  entityInterceptor.interceptAroundSave(joinPoint);
+        SensorStation sensorStation = (SensorStation) joinPoint.getArgs()[0];
+        notifyRaspberryPi(sensorStation);
+        return ret;
     }
 
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.SensorStationService.deleteSensorStation(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
+        SensorStation sensorStation = (SensorStation) joinPoint.getArgs()[0];
+        notifyRaspberryPi(sensorStation);
+
         return entityInterceptor.interceptAroundDelete(joinPoint);
     }
 
@@ -103,5 +114,19 @@ public class SensorStationInterceptor implements Interceptor, Notifier<SensorSta
         speakerDiff.appendDiff();
 
         return sb.toString();
+    }
+
+
+    public void notifyRaspberryPi(SensorStation sensorStation) {
+        try {
+            Cluster cluster = null;
+            if(sensorStation != null && sensorStation.getRoom() != null) {
+                entityManager.detach(sensorStation.getRoom().getCluster());
+                cluster =(Cluster) commonService.loadFresh(commonService::loadCluster, sensorStation.getRoom().getCluster().getId());
+            }
+            if(cluster != null) {
+                raspberryPiUpdater.handleNotificationRequest(Set.of(cluster), "rooms");
+            }
+        } catch (Exception ignored) {}
     }
 }

@@ -70,7 +70,8 @@ public class PlaybackController {
     public ResponseEntity<Map<Long, String>> skipPlayback(@Parameter(description = "The id of the Cluster to skip Playback in.") @PathVariable Long id) {
         Map<Long, String> response = playbackService.skipPlayback(id);
         updateCluster(response, id, PlaybackAction.SKIP);
-        return buildResponse(response);
+        ResponseEntity<Map<Long, String>> responseEntity = buildResponse(response);
+        return responseEntity;
     }
 
     public ResponseEntity<Map<Long, String>> buildResponse(Map<Long, String> response) {

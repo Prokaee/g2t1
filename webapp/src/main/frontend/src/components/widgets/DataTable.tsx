@@ -25,6 +25,7 @@ interface DataTableProps {
     header?: ColumnHeader[];
     data?: ReactNode[][];
     filterable?: boolean;
+    supportManyRows?: boolean;
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -32,6 +33,7 @@ const DataTable: React.FC<DataTableProps> = ({
                                                  header = [],
                                                  data = [],
                                                  filterable = false,
+                                                 supportManyRows = false,
                                              }) => {
     const [wrapperHeight, setWrapperHeight] = useState<number>(0);
     const [wrapperWidth, setWrapperWidth] = useState<number>(0);
@@ -193,7 +195,7 @@ const DataTable: React.FC<DataTableProps> = ({
         });
     }, [filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight]);
 
-    useLayoutEffect(() => {
+    const calcRoutine = () => {
         if (!isCalculatingPages || !calculationProgress || !tableBodyRef.current || filteredAndSortedData.length === 0) {
             if (isCalculatingPages && filteredAndSortedData.length === 0) {
                 setIsCalculatingPages(false);
@@ -260,6 +262,17 @@ const DataTable: React.FC<DataTableProps> = ({
                     rowsOnCurrentCalcPage: 0,
                 });
             }
+        }
+    }
+
+    useEffect(() => {
+        if (supportManyRows) {
+            calcRoutine()
+        }
+    }, [isCalculatingPages, calculationProgress, filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight, pageDefinitions, filterable]);
+    useLayoutEffect(() => {
+        if (!supportManyRows) {
+            calcRoutine()
         }
     }, [isCalculatingPages, calculationProgress, filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight, pageDefinitions, filterable]);
 

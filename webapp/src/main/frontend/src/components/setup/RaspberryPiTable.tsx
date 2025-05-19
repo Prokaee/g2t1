@@ -1,16 +1,27 @@
 import React, {useEffect, useRef, useState} from 'react';
 import '../../styles/Setup.css';
 import DataTable from "../widgets/DataTable";
-import {ClusterControllerApi, ClusterDTO, RaspberryPiControllerApi, RaspberryPiDTO} from "../../generated-skeleton-api";
+import {
+    ClusterControllerApi,
+    ClusterDTO,
+    RaspberryPiControllerApi,
+    RaspberryPiDTO
+} from "../../generated-skeleton-api";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {Menu} from "primereact/menu";
 import {Button} from "primereact/button";
 import NewRaspberryPiDialog from "./NewRaspberryPiDialog";
 import EditRaspberryPiDialog from "./EditRaspberryPiDialog";
+import { Toast } from "primereact/toast";
+import { getDetailedErrorMessage } from "../../utilities/errorHelpers";
 
 interface RaspberryPiTableProps {
     swapTable: () => void;
 }
+
+type PiSyncLoadingStates = {
+    [piGeneratedId: number]: boolean;
+};
 
 const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
     const {getCurrentUser} = useUser();
@@ -18,6 +29,8 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
     const currentUserId = user?.id;
 
     const menuRef = useRef<Menu>(null);
+    const toastRef = useRef<Toast>(null);
+
     const [newRaspberryPiDialogVisibility, setNewRaspberryPiDialogVisibility] = useState<boolean>(false);
 
     const [pis, setPis] = useState<RaspberryPiDTO[]>([]);
@@ -28,6 +41,8 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
 
     const [editPiDialogVisibility, setEditPiDialogVisibility] = useState<boolean>(false);
     const [currentPiToEdit, setCurrentPiToEdit] = useState<RaspberryPiDTO | null>(null);
+
+    const [piSyncLoading, setPiSyncLoading] = useState<PiSyncLoadingStates>({});
 
     const openEditPiDialog = (raspberryPi: RaspberryPiDTO) => {
         setCurrentPiToEdit(raspberryPi);
@@ -85,18 +100,35 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
         fetchAllData();
     }, [currentUserId]);
 
-    /**
-     * Helper function to find the name of a cluster based on its ID.
-     *
-     * @param clusterId - The ID of the cluster to look up.
-     * @returns The name of the cluster if found, or an empty string otherwise.
-     */
     const findClusterName = (clusterId?: number): string => {
         if (clusterId === undefined || clusterId === null) {
             return '';
         }
         const cluster = clusters.find(c => c.id === clusterId);
         return cluster?.name ?? '';
+    };
+
+    const handleSyncPi = async (piGeneratedId: number) => {
+        setPiSyncLoading(prev => ({ ...prev, [piGeneratedId]: true }));
+        try {
+            await piApi.synchronizeRaspberryPi({ id: piGeneratedId });
+            toastRef.current?.show({
+                severity: "info",
+                summary: "Sync Initiated",
+                detail: `Raspberry Pi (Generated ID: ${piGeneratedId}) sync command sent.`,
+                life: 3000,
+            });
+
+        } catch (error) {
+            toastRef.current?.show({
+                severity: "error",
+                summary: "Sync Error",
+                detail: getDetailedErrorMessage(error, `Failed to sync Raspberry Pi (Generated ID: ${piGeneratedId}).`),
+                life: 5000,
+            });
+        } finally {
+            setPiSyncLoading(prev => ({ ...prev, [piGeneratedId]: false }));
+        }
     };
 
     const menu_items = [
@@ -118,11 +150,11 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
 
     return (
         <div className="raspberry-pi-table-wrapper">
+            <Toast ref={toastRef} /> {}
             <NewRaspberryPiDialog
                 dialogVisibility={newRaspberryPiDialogVisibility}
                 onHide={() => {
-                    fetchAllData().then(r => {
-                    });
+                    fetchAllData().then(r => {});
                     setNewRaspberryPiDialogVisibility(false);
                 }}
                 availableClusters={clusters}
@@ -142,21 +174,35 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
                     {node: "Raspberry Pi Id", hideWhenSmall: null, sortable: true},
                     {node: "Cluster", hideWhenSmall: null, sortable: true},
                     {node: "Amount Sensor-stations", hideWhenSmall: null, sortable: true, grow: 0.45},
-                    {node: 'Actions', hideWhenSmall: null, grow: 0.45, disableFilter: true},
+                    {node: 'Actions', hideWhenSmall: null, grow: 0.55, disableFilter: true},
                 ]}
                 data={pis.map((pi) => [
                     pi.generatedId,
                     findClusterName(pi.cluster),
                     pi.sensorStations?.length || 0,
-                    <Button
-                        key={`edit${pi.id}`}
-                        icon="pi pi-pencil"
-                        onClick={() => {
-                            openEditPiDialog(pi);
-                        }}
-                        className="custom-button"
-                        tooltip="Edit Raspberry Pi"
-                    />
+                    <>
+                        <Button
+                            key={`edit-${pi.id}`}
+                            icon="pi pi-pencil"
+                            onClick={() => {
+                                openEditPiDialog(pi);
+                            }}
+                            className="custom-button"
+                            tooltip="Edit Raspberry Pi"
+                            style={{ marginRight: '0.5rem' }}
+                        />
+                        {}
+                        {pi.generatedId !== undefined && (
+                            <Button
+                                key={`sync-${pi.generatedId}`}
+                                icon="pi pi-sync"
+                                tooltip="Sync Raspberry Pi"
+                                onClick={() => handleSyncPi(pi.generatedId!)}
+                                loading={piSyncLoading[pi.generatedId!] || false}
+                                className="custom-button p-button-info"
+                            />
+                        )}
+                    </>
                 ])}
                 filterable={true}
                 topLeft={<>

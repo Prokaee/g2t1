@@ -4,7 +4,7 @@ import {
     ClusterDTO,
     NetworkControllerApi, NetworkDTO,
     PlaylistControllerApi,
-    PlaylistDTO
+    PlaylistDTO, UserxRole
 } from "../../generated-skeleton-api";
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
@@ -17,6 +17,17 @@ import "../../styles/Button.css"
 import NightModeSettings from "../NightModeSettings";
 import EcoModeSettings from "../EcoModeSettings";
 import TimedPlaybackSettings from "../TimedPlaybackSettings";
+
+const isAdmin = (roles: UserxRole[]): boolean => {
+    return roles.some(role => {
+        switch (role) {
+            case UserxRole.SYSTEM_ADMIN:
+                return true;
+            default:
+                return false;
+        }
+    });
+};
 
 const ClusterTable = () => {
 

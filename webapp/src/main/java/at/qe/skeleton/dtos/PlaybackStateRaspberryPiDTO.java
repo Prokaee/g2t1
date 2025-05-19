@@ -5,5 +5,5 @@ public record PlaybackStateRaspberryPiDTO(
         Boolean isPlaying,
         Long currentSong,
         Long currentPlaylist
-) {
+) implements GrooveTrailDTO {
 }

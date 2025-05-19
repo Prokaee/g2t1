@@ -22,7 +22,7 @@ import Playback from "./views/Playback";
 
 export const HomePageRoute = {
     url: '/',
-    component: HomePage
+    component: Playback
 }
 
 export const ManageUsersRoute = {
@@ -64,8 +64,4 @@ export const NotificationRoute = {
 export const SetupRoute = {
     url: '/setup',
     component: Setup
-}
-export const PlaybackRoute = {
-    url: '/playback',
-    component: Playback
 }
