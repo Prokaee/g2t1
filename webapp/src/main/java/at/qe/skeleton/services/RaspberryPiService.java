@@ -2,11 +2,20 @@ package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Userx;
+import at.qe.skeleton.model.UserxRole;
+import at.qe.skeleton.monitors.notifications.EntityNotification;
+import at.qe.skeleton.monitors.notifications.Inbox;
+import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
+import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -20,11 +29,17 @@ public class RaspberryPiService {
 
     private final CommonService commonService;
 
+    private final RaspberryPiUpdater raspberryPiUpdater;
+
+    private final EntityNotificationService entityNotificationService;
+
     @Autowired
-    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository, ClusterRepository clusterRepository, CommonService commonService) {
+    public RaspberryPiService(RaspberryPiRepository raspberryPiRepository, ClusterRepository clusterRepository, CommonService commonService, RaspberryPiUpdater raspberryPiUpdater, EntityNotificationService entityNotificationService) {
         this.raspberryPiRepository = raspberryPiRepository;
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
+        this.raspberryPiUpdater = raspberryPiUpdater;
+        this.entityNotificationService = entityNotificationService;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -106,15 +121,48 @@ public class RaspberryPiService {
 //        return raspberryPiRepository.save(raspberryPi);
 //    }
 
+    private void grantArtificialPermissions(Long generatedId) {
+        Set<UserxRole> authorities = Set.of(UserxRole.SYSTEM_ADMIN);
+        Authentication authentication = new UsernamePasswordAuthenticationToken(generatedId.toString(), null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
     public RaspberryPi registerRaspberryPi(Long generatedId, String ip) {
         if (generatedId == null) {
             throw new IllegalArgumentException("Generated Id cannot be null");
         }
         RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(generatedId);
+        grantArtificialPermissions(generatedId);
         raspberryPi.setIpAddress(ip);
         raspberryPiToIpMap.put(generatedId, ip);
         return saveRaspberryPi(raspberryPi);
     }
 
+    public void loginRaspberryPi(Long generatedId) {
+        RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(generatedId);
+        grantArtificialPermissions(generatedId);
+    }
 
+    public void synchronizeRaspberryPi(Long id){
+        RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(id);
+        commonService.loadRaspberryPi(raspberryPi.getId());
+        raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
+    }
+
+    /*public void confirmSynchronization(Long id){
+        RaspberryPi raspberryPi = commonService.loadRaspberryPi(id);
+        EntityNotification notification = new EntityNotification("RaspberryPi synchronized", raspberryPi.getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
+        String body = "Raspberry Pi with id %s of cluster %s has been successfully synchronized";
+        try{
+            Long networkId = raspberryPi.getCluster().getNetwork().getId();
+            if(networkId != null){
+                notification.setInboxKeys(Set.of(networkId));
+                notification.setBody(body.formatted(raspberryPi.getId(), raspberryPi.getCluster().getName()));
+            }
+        }
+        catch (NullPointerException e){
+            return;
+        }
+        entityNotificationService.save(notification);
+    }*/
 }

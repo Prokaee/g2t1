@@ -61,10 +61,15 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
 
     @Around("execution(* at.qe.skeleton.services.RoomService.deleteRoom(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
+
         Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
 
         Room room = (Room) joinPoint.getArgs()[0];
-        Cluster cluster = room != null ? room.getCluster() : null;
+        Cluster cluster = null;
+        if(room != null && room.getCluster() != null) {
+            entityManager.detach(room.getCluster());
+            cluster = (Cluster) commonService.loadFresh(commonService::loadCluster, room.getCluster().getId());
+        }
         if (cluster != null) {
             notifyRaspberryPi(Set.of(cluster));
         }

@@ -1,6 +1,10 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.dtos.NightModeStateWebappDTO;
+import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.*;
+import at.qe.skeleton.monitors.logger.ExceptionLogger;
+import at.qe.skeleton.monitors.updaters.WebappUpdater;
 import at.qe.skeleton.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 
 @Service
 public class RoomService{
@@ -21,13 +26,17 @@ public class RoomService{
     private final ClusterRepository clusterRepository;
 
     private final CommonService commonService;
+    private final WebappUpdater webappUpdater;
+    private final ExceptionLogger exceptionLogger;
 
     @Autowired
-    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository, ClusterRepository clusterRepository, CommonService commonService) {
+    public RoomService(RoomRepository roomRepository, BuildingRepository buildingRepository, ClusterRepository clusterRepository, CommonService commonService, WebappUpdater webappUpdater, ExceptionLogger exceptionLogger) {
         this.roomRepository = roomRepository;
         this.buildingRepository = buildingRepository;
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
+        this.webappUpdater = webappUpdater;
+        this.exceptionLogger = exceptionLogger;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -56,23 +65,25 @@ public class RoomService{
 
     public Room saveRoom(Room room) {
         Room original;
-        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Cluster cluster = null;
+        if(room.getCluster() != null){
+            cluster = commonService.loadCluster(room.getCluster().getId());
+        }
         Building building = commonService.loadBuilding(room.getBuilding().getId());
         if(!room.isNew()) {
             original = commonService.loadRoom(room.getId(),AccessControlOperation.UPDATE);
 
             Cluster originalCluster = original.getCluster();
-            originalCluster.getRooms().remove(original);
-            clusterRepository.save(originalCluster);
+            if(originalCluster != null){
+                originalCluster.getRooms().remove(original);
+                clusterRepository.save(originalCluster);
+            }
 
             Building originalBuilding = original.getBuilding();
             originalBuilding.getRooms().remove(original);
             buildingRepository.save(originalBuilding);
 
             original.setName(room.getName());
-            original.setNightModeEnabled(room.getNightModeEnabled());
-            original.setStartTime(room.getStartTime());
-            original.setEndTime(room.getEndTime());
 
             original.setBuilding(room.getBuilding());
 
@@ -92,7 +103,10 @@ public class RoomService{
             original = room;
             commonService.authorizeCreateOperation(original);
         }
-        cluster.getRooms().add(original);
+        if(cluster != null){
+            cluster.getRooms().add(original);
+        }
+
         building.getRooms().add(original);
         Collection<Speaker> speakers = new ArrayList<>(original.getSpeakers());
         Collection<SensorStation> sensorStations = new ArrayList<>(original.getSensorStations());
@@ -103,7 +117,9 @@ public class RoomService{
             sensorStation.setRoom(original);
         });
         roomRepository.save(original);
-        clusterRepository.save(cluster);
+        if(cluster != null){
+            clusterRepository.save(cluster);
+        }
         buildingRepository.save(building);
 
         return original;
@@ -111,17 +127,34 @@ public class RoomService{
 
     private void deleteRoom(Long id){
         Room room = commonService.loadRoom(id, AccessControlOperation.DELETE);
-        Cluster cluster = commonService.loadCluster(room.getCluster().getId());
+        Cluster cluster = null;
+        if(room.getCluster() != null){
+            cluster = commonService.loadCluster(room.getCluster().getId());
+            cluster.getRooms().remove(room);
+        }
         Building building = commonService.loadBuilding(room.getBuilding().getId());
         building.getRooms().remove(room);
-        cluster.getRooms().remove(room);
         roomRepository.delete(room);
-        clusterRepository.save(room.getCluster());
+        if(cluster != null){
+            clusterRepository.save(cluster);
+        }
         buildingRepository.save(building);
     }
 
     public void deleteRoom(Room room){
         deleteRoom(room.getId());
+    }
+
+    public NightModeStateWebappDTO getNightModeState(Long id){
+        Room room = commonService.loadRoom(id);
+        try{
+            return webappUpdater.handleNightModeRequest(room).get();
+        }
+        catch (ExecutionException | InterruptedException e) {
+            Throwable cause = e.getCause();
+            exceptionLogger.logException("NightModeRequest", String.format("%s, %s", id, "get Night Mode"), cause);
+            throw new CouldNotConnectToRaspberryPiException("Could not connect to raspberryPies of room " + room.getName());
+        }
     }
 }
 

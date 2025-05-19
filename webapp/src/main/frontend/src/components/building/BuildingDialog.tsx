@@ -102,10 +102,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         } catch (error: any) {
             console.error("Error deleting building: " + error);
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Building Deletion Failed',
-                    detail: 'There was an error while deleting the building.',
+                    detail: getDetailedErrorMessage(error, "Building Deletion Failed"),
                     life: 3000
                 });
             }
@@ -150,10 +152,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             } catch (error : any) {
                 console.error("Error creating building " + error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Building Creation Failed',
-                        detail: 'There was an error while creating the building.',
+                        detail: getDetailedErrorMessage(error, "Building Creation Failed"),
                         life: 3000
                     });
                 }
@@ -187,10 +191,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             } catch (error : any) {
                 console.error("Error updating building " + error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Playlist Update Failed',
-                        detail: 'There was an error while updating the building.',
+                        detail: getDetailedErrorMessage(error, "Playlist Update Failed"),
                         life: 3000
                     });
                 }

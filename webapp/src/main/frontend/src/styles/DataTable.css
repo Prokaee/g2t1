@@ -1,9 +1,10 @@
 .datatable-wrapper {
-    height: 100%;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     color: white;
+    background: #4A447C;
 }
 
 .datatable-control {
@@ -12,25 +13,24 @@
     align-items: center;
     padding: 10px;
     background: #5C5696;
+    flex-shrink: 0;
 }
 
 .datatable-control-change-page button {
     background: none;
     border: none;
     color: white;
+    padding: 4px 8px;
+    font-size: 1em;
 }
 
-.datatable-control-change-page button:hover {
+.datatable-control-change-page button:hover:not(:disabled) {
+    color: #B3B1E6;
     cursor: pointer;
-    color: #7875B5;
 }
 
-.datatable-filter-input {
-    width: 100%;
-    height: 100%;
-    background: #FAF9F6;
-    border: none;
-    box-sizing: border-box;
+.datatable-control-change-page button:disabled {
+    color: #888;
 }
 
 .datatable {
@@ -38,7 +38,6 @@
     background: #6C63AC;
     border: none;
     border-collapse: collapse;
-
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -50,7 +49,6 @@
     flex-shrink: 0;
     display: table;
     width: 100%;
-    table-layout: fixed;
     background: #7875B5;
 }
 
@@ -61,11 +59,10 @@
     min-height: 0;
 }
 
+.datatable thead tr,
 .datatable tbody tr {
-    display: table;
+    display: flex;
     width: 100%;
-    table-layout: fixed;
-
 }
 
 .datatable th,
@@ -73,10 +70,62 @@
     padding: 8px;
     border: 1px solid #5a558a;
     text-align: left;
+    font-size: 1rem;
     box-sizing: border-box;
     overflow: hidden;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0%;
+    min-width: 0;
+}
+
+.datatable th {
+    text-align: center;
 }
 
 .datatable tbody tr:nth-child(even) {
     background: #7E7BB9;
+}
+
+.datatable th.sortable-header {
+    cursor: pointer;
+    user-select: none;
+}
+
+.datatable th.sortable-header:hover {
+    background-color: #8a87c8;
+}
+
+.datatable th .sort-indicator {
+    margin-left: 4px;
+}
+
+.datatable tbody tr td[colSpan] {
+    flex-basis: 100% !important;
+}
+
+.datatable thead tr.datatable-filter-row {
+    background-color: #706bA8;
+}
+
+.datatable thead tr.datatable-filter-row td.datatable-filter-cell {
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+}
+
+.datatable-filter-input {
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    background: #FAF9F6;
+    color: #333;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.datatable-filter-input::placeholder {
+    color: #999;
 }

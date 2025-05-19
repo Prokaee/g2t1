@@ -43,7 +43,7 @@ const RoomTable = () => {
 
                 const roomData = await roomController.getVisibleRooms({withCredentials: true}).then((response) => response.data);
 
-                const buildingData = await buildingController.getVisibleSensorStations3({withCredentials: true}).then((response) => response.data);
+                const buildingData = await buildingController.getVisibleBuildings({withCredentials: true}).then((response) => response.data);
 
                 const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
 
@@ -90,10 +90,10 @@ const RoomTable = () => {
         <div className="room-table-wrapper">
             <DataTable
                 header={[
-                    { node: 'Room Name', hideWhenSmall: null},
-                    { node: 'Cluster', hideWhenSmall: 800},
-                    { node: 'Building', hideWhenSmall: 800},
-                    { node: 'Action', hideWhenSmall: null},
+                    { node: 'Room Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Cluster', hideWhenSmall: 800,  sortable: true},
+                    { node: 'Building', hideWhenSmall: 800,  sortable: true},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={rooms.map((room) => [
                     room.name,
@@ -132,6 +132,7 @@ const RoomTable = () => {
                 rooms={rooms}
                 setRooms={setRooms}
                 selectedRoom={selectedRoom}
+                setSelectedRoom={setSelectedRoom}
                 isNewRoom={isNewRoom}
                 clusters={clusters}
                 buildings={buildings}

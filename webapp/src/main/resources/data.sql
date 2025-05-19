@@ -209,25 +209,25 @@ INSERT INTO room (
           'Break Room'
       ),
       (
-          25,
+          20,
           TRUE,
-          '20:00:00',
+          '23:59:59',
           TRUE,
-          '11:00:00',
-          FALSE,
-          NULL,
+          '08:00:00',
+          TRUE,
+          '08:00:00',
           1,
           2,
           'Training Room'
       ),
       (
-          30,
+          15,
           FALSE,
           NULL,
           FALSE,
           NULL,
-          TRUE,
-          '12:00:00',
+          FALSE,
+          NULL,
           2,
           3,
           'Innovation Hub'

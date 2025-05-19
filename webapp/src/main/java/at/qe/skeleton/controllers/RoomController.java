@@ -1,5 +1,7 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.NightModeStateWebappDTO;
+import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
 import at.qe.skeleton.dtos.RoomCreateDTO;
 import at.qe.skeleton.dtos.RoomDTO;
 import at.qe.skeleton.mappers.RoomCreateMapper;
@@ -11,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -105,5 +108,25 @@ public class RoomController {
             @Parameter(description = "id of the room") @PathVariable Long id){
         roomService.deleteRoom(commonService.loadRoom(id));
         return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Get current NightModeState for a room", description = "Get current NightModeState for a room by id")
+    @ApiResponse(responseCode = "200", description = "Fetched Night-Mode successfully")
+    @ApiResponse(responseCode = "404", description = "For the given id no room was found")
+    @ApiResponse(responseCode = "403", description = "The user is not authenticated to delete the given room")
+    @ApiResponse(responseCode = "500", description = "No RaspberryPi could be reached")
+    @ApiResponse(responseCode = "407", description = "Some RaspberryPis could be reached")
+    @GetMapping("/night-mode/{id}")
+    public ResponseEntity<NightModeStateWebappDTO> getNightMode(@PathVariable Long id){
+        return buildResponse(roomService.getNightModeState(id));
+    }
+
+    private ResponseEntity<NightModeStateWebappDTO> buildResponse(NightModeStateWebappDTO nightModeStateWebappDTO) {
+        if(nightModeStateWebappDTO.errors().isEmpty()) {
+            return ResponseEntity.ok(nightModeStateWebappDTO);
+        } else if (nightModeStateWebappDTO.isNightModeActive() == null) {
+            return ResponseEntity.internalServerError().body(nightModeStateWebappDTO);
+        }
+        return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(nightModeStateWebappDTO);
     }
 }

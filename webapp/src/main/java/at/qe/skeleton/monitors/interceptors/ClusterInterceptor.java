@@ -145,6 +145,51 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster>, Raspb
         return result;
     }
 
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.activateEcoMode(..))")
+    public Object interceptAroundActivateEcoMode(ProceedingJoinPoint joinPoint) throws Throwable {
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.activateNightMode(..))")
+    public Object interceptAroundActivateNightMode(ProceedingJoinPoint joinPoint) throws Throwable{
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.activateTimedPlayback(..))")
+    public Object interceptAroundActivateTimedPlayback(ProceedingJoinPoint joinPoint) throws Throwable{
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.deactivateEcoMode(..))")
+    public Object interceptAroundDeactivateEcoMode(ProceedingJoinPoint joinPoint) throws Throwable {
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.deactivateNightMode(..))")
+    public Object interceptAroundDeactivateNightMode(ProceedingJoinPoint joinPoint) throws Throwable{
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.deactivateTimedPlayback(..))")
+    public Object interceptAroundDeactivateTimedPlayback(ProceedingJoinPoint joinPoint) throws Throwable{
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.configureEcoMode(..))")
+    public Object interceptAroundConfigureEcoMode(ProceedingJoinPoint joinPoint) throws Throwable {
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.configureNightMode(..))")
+    public Object interceptAroundConfigureNightMode(ProceedingJoinPoint joinPoint) throws Throwable {
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
+    @Around(value = "execution(* at.qe.skeleton.services.ClusterService.configureTimedPlayback(..))")
+    public Object interceptAroundConfigureTimedPlayback(ProceedingJoinPoint joinPoint) throws Throwable {
+        return loadClustersByIdAndNotify(joinPoint);
+    }
+
     @Override
     public EntityNotification initializeNotification(Cluster cluster) {
         return new EntityNotification(
@@ -195,10 +240,20 @@ public class ClusterInterceptor implements Interceptor, Notifier<Cluster>, Raspb
         return sb.toString();
     }
 
+    private Object loadClustersByIdAndNotify(ProceedingJoinPoint joinPoint) throws Throwable {
+        Long id = (Long) joinPoint.getArgs()[0];
+        Cluster cluster = (Cluster) commonService.loadFresh(commonService::loadCluster, id);
+        Object res = joinPoint.proceed();
+        try {
+            raspberryPiUpdater.handleNotificationRequest(Set.of(cluster), "rooms");
+        } catch (Exception ignored) {}
+        return res;
+    }
+
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
+            raspberryPiUpdater.handleNotificationRequest(clusters, "raspberry-pi");
         } catch (Exception ignored) {}
     }
 }

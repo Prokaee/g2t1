@@ -1,6 +1,11 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
+import at.qe.skeleton.dtos.PlaybackStateRaspberryPiDTO;
+import at.qe.skeleton.exceptions.CouldNotConnectToRaspberryPiException;
 import at.qe.skeleton.model.*;
+import at.qe.skeleton.monitors.logger.ExceptionLogger;
+import at.qe.skeleton.monitors.updaters.WebappUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.repositories.RoomRepository;
@@ -11,9 +16,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,13 +28,18 @@ public class ClusterService {
     private final CommonService commonService;
     private final RoomRepository roomRepository;
     private final RaspberryPiRepository raspberryPiRepository;
+    private final WebappUpdater webappUpdater;
+    private final ExceptionLogger exceptionLogger;
+
 
     @Autowired
-    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository) {
+    public ClusterService(ClusterRepository clusterRepository, CommonService commonService, RoomRepository roomRepository, RaspberryPiRepository raspberryPiRepository, WebappUpdater webappUpdater, ExceptionLogger exceptionLogger) {
         this.clusterRepository = clusterRepository;
         this.commonService = commonService;
         this.roomRepository = roomRepository;
         this.raspberryPiRepository = raspberryPiRepository;
+        this.webappUpdater = webappUpdater;
+        this.exceptionLogger = exceptionLogger;
     }
 
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
@@ -100,7 +109,6 @@ public class ClusterService {
                         .peek(raspberryPi -> raspberryPi.setCluster(cluster))
                         .collect(Collectors.toSet())
         );
-
         return clusterRepository.save(cluster);
     }
 
@@ -246,11 +254,66 @@ public class ClusterService {
 
     public void configureEcoMode(Long id, Duration duration) {
         Cluster cluster = commonService.loadCluster(id, AccessControlOperation.UPDATE);
-        cluster.getRooms()
+            cluster.getRooms()
                 .forEach(room -> {
                     room.setEcoModeCooldown(duration);
                     roomRepository.save(room);
                 });
         saveCluster(cluster);
+    }
+
+    private Song getNextSong(Long currentSongId, Playlist playlist){
+        List<Song> songs = new ArrayList<>(playlist.getSongs().stream().filter(s -> s.getId() != null).toList());
+        if(songs.isEmpty()){
+            throw new NoSuchElementException("No song found in playlist with id: " + playlist.getId());
+        }
+        if(currentSongId == null){
+            return songs.stream().min(Comparator.comparing(Song::getId)).get();
+        }
+        List<Song> possibleNextSongs = new ArrayList<>();
+        songs.forEach(song -> {
+            if(song.getId() > currentSongId){
+                possibleNextSongs.add(song);
+            }
+        });
+        if(possibleNextSongs.isEmpty()){
+            return songs.stream().min(Comparator.comparing(Song::getId)).get();
+        }
+        return possibleNextSongs.stream().min(Comparator.comparing(Song::getId)).get();
+    }
+
+    public void adjustClusterTowardsPlayback(Long clusterId, PlaybackAction action) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+        switch (action) {
+            case SKIP -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentSongId(getNextSong(cluster.getCurrentSongId(), commonService.loadPlaylist(cluster.getCurrentPlaylistId())).getId());
+            }
+            case STOP -> cluster.setIsPlaying(Boolean.FALSE);
+            case START_DEFAULT -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentPlaylistId(cluster.getPlaylist1().getId());
+                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist1().getId())).getId());
+            }
+            case START_ALTERNATIVE -> {
+                cluster.setIsPlaying(Boolean.TRUE);
+                cluster.setCurrentPlaylistId(cluster.getPlaylist2().getId());
+                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist2().getId())).getId());
+            }
+        }
+        clusterRepository.save(cluster);
+    }
+
+    public PlaybackStateFrontendDTO getPlaybackState(Long clusterId) {
+        Cluster cluster = commonService.loadCluster(clusterId);
+
+        try{
+            return webappUpdater.handlePlaybackStateRequest(cluster).get();
+        }
+        catch (ExecutionException | InterruptedException e) {
+            Throwable cause = e.getCause();
+            exceptionLogger.logException("playbackRequest", String.format("%s, %s", clusterId, "getPlaybackState"), cause);
+            throw new CouldNotConnectToRaspberryPiException("Could not connect to raspberryPies of cluster " + cluster.getName());
+        }
     }
 }

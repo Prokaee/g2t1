@@ -1,27 +1,20 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.exceptions.ErrorException;
 import at.qe.skeleton.exceptions.UnknownException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
 import jakarta.persistence.EntityNotFoundException;
-import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Persistable;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashSet;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class CommonService {
@@ -66,7 +59,19 @@ public class CommonService {
      */
     public Userx getAuthenticatedUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return userRepository.findFirstByUsername(auth.getName()).orElse(null);
+        Optional<Userx> authenticatedUser = userRepository.findFirstByUsername(auth.getName());
+        if(authenticatedUser.isEmpty()){
+            Long generatedId = Long.parseLong(auth.getName());
+            Optional<RaspberryPi> raspberryPi = raspberryPiRepository.findByGenerateId(generatedId);
+            if(raspberryPi.isPresent()){
+                Userx artificialUser = new Userx();
+                artificialUser.setUsername("Raspberry pi with generated id " + generatedId);
+                artificialUser.setRoles(Set.of(UserxRole.SYSTEM_ADMIN));
+                return artificialUser;
+            }
+            return null;
+        }
+        return authenticatedUser.get();
     }
 
 
@@ -87,6 +92,8 @@ public class CommonService {
                         break;
                     case DELETE:
                         accessControlEntity.authorizeDeleteOperation(getAuthenticatedUser());
+                        break;
+                    case LOAD_VIA_RASPBERRY:
                         break;
                 }
             }
