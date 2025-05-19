@@ -13,6 +13,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 
+/**
+ * Mapping between SpeakerCreateDTO and Speaker.
+ */
 @Service
 public class SpeakerCreateMapper implements DTOMapper<Speaker, SpeakerCreateDTO> {
     private final CommonService commonService;

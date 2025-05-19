@@ -11,6 +11,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between RoomDTO and Room.
+ */
 @Service
 public class RoomMapper implements DTOMapper<Room, RoomDTO> {
     private final CommonService commonService;
