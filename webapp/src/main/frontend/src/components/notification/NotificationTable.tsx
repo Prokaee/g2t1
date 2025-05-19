@@ -203,6 +203,7 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
                 ])}
                 topLeft={filterMenu}
                 filterable={true}
+                supportManyRows={true}
             />
         </div>
     );
