@@ -348,7 +348,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                         <div className="p-field" style={{ marginTop: "10px" }}>
                             <h4>Sensor Stations in Room</h4>
                             <DataTable value={sensorStations} tableStyle={{ minWidth: '100%' }} size="small" loading={loading} emptyMessage="No sensor stations in Room">
-                                <Column field="id" header="ID" />
+                                <Column field="generatedId" header="ID" />
                             </DataTable>
                         </div>
 

@@ -163,8 +163,8 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
                     {node: "Managing Raspberry Pi (Id)", hideWhenSmall: null, sortable: true},
                     {node: 'Actions', hideWhenSmall: null, disableFilter: true},
                 ]}
-                data={sensorStations.map((ss) => [
-                    ss.id,
+                data={sensorStations.map((ss : SensorStationDTO) => [
+                    ss.generatedId,
                     '' + ss.room + ' - ' + findRoomName(ss.room),
                     findRaspberryPiGeneratedId(ss.raspberryPi),
                     <Button
