@@ -19,6 +19,7 @@ public record RoomDTO(
         Set<Long> speakers,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> sensorStations,
+        Set<Long> sensorStationGeneratedId,
         boolean ecoModeEnabled,
         Duration ecoModeCooldown,
         boolean timedPlaybackEnabled,

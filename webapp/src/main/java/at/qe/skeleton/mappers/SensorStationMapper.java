@@ -32,7 +32,8 @@ public class SensorStationMapper implements DTOMapper<SensorStation, SensorStati
                         : null,
                 entity.getRaspberryPi() != null
                         ? entity.getRaspberryPi().getId()
-                        : null
+                        : null,
+                entity.getGenerateId()
         );
     }
 

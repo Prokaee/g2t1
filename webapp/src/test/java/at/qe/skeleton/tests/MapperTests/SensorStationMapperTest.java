@@ -53,7 +53,7 @@ public class SensorStationMapperTest {
         SensorStationDTO sensorStationDTO = new SensorStationDTO(
                 existingId,
                 1L,
-                1L
+                1L,1L
         );
 
         SensorStation sensorStation = sensorStationMapper.mapFrom(sensorStationDTO);
@@ -70,7 +70,7 @@ public class SensorStationMapperTest {
         SensorStationDTO sensorStationDTO = new SensorStationDTO(
                 null,
                 1L,
-                1L
+                1L,1L
         );
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> sensorStationMapper.mapFrom(sensorStationDTO));
@@ -127,7 +127,7 @@ public class SensorStationMapperTest {
         SensorStationDTO sensorStationDTO = new SensorStationDTO(
                 nonExistingId,
                 1L,
-                1L
+                1L,1L
         );
 
 
