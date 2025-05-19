@@ -136,10 +136,12 @@ const ClusterSplittingDialog : React.FC<ClusterSplittingDialog> = ({
             console.error("Error splitting cluster " + error);
 
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Cluster Split Failed',
-                    detail: 'There was an error while splitting the clusters.',
+                    detail: getDetailedErrorMessage(error, "Cluster Split Failed"),
                     life: 3000
                 });
             }

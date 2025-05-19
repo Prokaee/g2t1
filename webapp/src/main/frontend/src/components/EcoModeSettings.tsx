@@ -103,10 +103,13 @@ const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, se
             });
         } catch (error : any) {
             console.error("Error saving eco mode settings " + error);
+            // Use getDetailedErrorMessage for error toast
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { getDetailedErrorMessage } = require("../utilities/errorHelpers");
             toastRef.current?.show({
                 severity: 'error',
                 summary: 'Eco Mode Settings Failed',
-                detail: 'There was an error while saving the eco mode settings.',
+                detail: getDetailedErrorMessage(error, "Eco Mode Settings Failed"),
                 life: 3000
             });
         }
