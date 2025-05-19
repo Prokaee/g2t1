@@ -217,8 +217,6 @@ const ClusterSplittingDialog : React.FC<ClusterSplittingDialog> = ({
                             />
                         </div>
 
-                        {/* CRITICAL: assumption, splitted cluster is in the same network as before */}
-
                         {/* Dropdown to select playlist 1 */}
                         <div className="p-field" style={{ marginTop: "10px" }}>
                             <h3>Select default Playlist 1</h3>

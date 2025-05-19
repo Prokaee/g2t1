@@ -302,8 +302,6 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                     />
                 </div>
 
-
-
                 {/* Dropdown to select building */}
                 <div className="p-field" style={{ marginTop: "10px" }}>
                     <h3>Selected Building</h3>
@@ -355,7 +353,6 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                         <hr />
                         <h3>Active Settings</h3>
                         <p>Note: The settings can be changed in the cluster or network menu</p>
-                        {/* TODO: figure out how to handle speakers, sensorStations, ecoModeCooldown, timedPlaybackEnabled, timePlaybackStart and restyle */}
 
                         <ModeSettings
                             nightMode={nightMode}

@@ -247,8 +247,6 @@ const ClusterTable = () => {
                 setAvailableNetworks={setAvailableNetworks}
             />
 
-            {/* dialog for splitting clusters */}
-
             {/* dialog for merging clusters */}
             <ClusterMergingDialog
                 clusters={clusters}

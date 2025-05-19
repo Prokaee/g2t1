@@ -54,7 +54,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             setLoading(true);
             try {
                 const roomController = new RoomControllerApi();
-                // CRITICAL: change method once implemented in backend
+
                 const roomData = await roomController.getAllRooms({withCredentials: true}).then(response => response.data);
 
                 setRooms(roomData);
