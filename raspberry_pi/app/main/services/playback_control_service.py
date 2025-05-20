@@ -26,8 +26,8 @@ async def _inform_arduino_play():
         song_id: The ID of the song to be played. If None, a warning is logged.
     """
     
-    logger.info(f"ARDUINO_HOOK: Play command was sent.")
     BleManager.ble_play()
+    logger.info(f"ARDUINO_HOOK: Play command was sent.")
 
 
 async def _inform_arduino_stop():
@@ -36,8 +36,9 @@ async def _inform_arduino_stop():
     Placeholder function to simulate sending a 'stop' command to an Arduino.
     Logs the action.
     """
-    logger.info("ARDUINO_HOOK: Stop command would be sent.")
+
     BleManager.ble_stop()
+    logger.info("ARDUINO_HOOK: Stop command was be sent.")
 
 async def _inform_arduino_skip():
     from main.communication.ble_arduino.ble_backend_interface import BleManager
@@ -49,8 +50,8 @@ async def _inform_arduino_skip():
         next_song_id: The ID of the next song to skip to. If None, a warning is logged.
     """
 
-    logger.info(f"ARDUINO_HOOK: Skip command for next song was sent.")
     BleManager.ble_skip_track()
+    logger.info(f"ARDUINO_HOOK: Skip command for next song was sent.")
     
 
 
@@ -100,6 +101,12 @@ class PlaybackControlService:
                 playlist_id=cluster.current_playlist_id,
                 song_id=cluster.current_song_id
                 )
+            logger.info("PING")
+            if cluster.current_song_id is not None:
+                if player._song_loaded is False:
+                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+                else:
+                    await player.resume()
             await _inform_arduino_play()
             return True
         
@@ -153,6 +160,11 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=first_song_id
                 )
+
+                if player._song_loaded is False:
+                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+                else:
+                    await player.resume()
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -160,6 +172,10 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=cluster.current_song_id
                 )
+                if player._song_loaded is False:
+                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+                else:
+                    await player.resume()
             logger.info(f"Cluster current song ID: {cluster.current_song_id}")
             if cluster.current_song_id:
                 await _inform_arduino_play()
@@ -218,6 +234,10 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist2_id,
                     song_id=first_song_id
                 )
+                if player._song_loaded is False:
+                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+                else:
+                    await player.resume()
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -225,6 +245,11 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist2_id,
                     song_id=cluster.current_song_id
                 )
+
+                if player._song_loaded is False:
+                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+                else:
+                    await player.resume()
 
             if cluster.current_song_id:
                 await _inform_arduino_play()
@@ -273,6 +298,7 @@ class PlaybackControlService:
 
             await ClusterManager.pause_playback(session, cluster)
             await _inform_arduino_stop()
+            await player.pause()  # Example usage, replace with actual file path 
             return True
 
         except Exception as e:

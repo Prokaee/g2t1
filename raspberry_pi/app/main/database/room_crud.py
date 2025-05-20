@@ -137,7 +137,6 @@ class RoomManager:
         rooms = await RoomManager.get_all_rooms(session)
         for room in rooms:
             if int(sensor_station_id) in room.sensorStationGeneratedId:
-                print(room.ecoModeEnabled)
                 return room
         
         return None

@@ -212,7 +212,7 @@ async def ble_start_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(MEDIA_STATE_UUID, b'\x01')
+            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x01')
             logger.info(f"Started playback on {client}")
         else:
             logger.error(f"Client {client} is not connected.")
@@ -230,7 +230,7 @@ async def ble_start_playback():
                     if data["playlist_name"] is None:
                         data["playlist_name"] = "No playlist name"
 
-                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
                     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
@@ -248,7 +248,7 @@ async def ble_stop_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(MEDIA_STATE_UUID, b'\x02')
+            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x02')
             logger.info(f"Stopped playback on {client}")
         else:
             logger.error(f"Client {client} is not connected.")
@@ -266,7 +266,7 @@ async def ble_stop_playback():
                     if data["playlist_name"] is None:
                         data["playlist_name"] = "No playlist name"
 
-                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
                     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
@@ -297,7 +297,7 @@ async def ble_skip_track():
                     if data["playlist_name"] is None:
                         data["playlist_name"] = "No playlist name"
 
-                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+                    logger.info(f"Skipping track: {data['track_title']} to {data['next_track_title']}")
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
                     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))

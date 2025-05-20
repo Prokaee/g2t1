@@ -3,7 +3,7 @@ import sys
 import os
 import signal # Needed for sending signals
 
-player = None # Global variable to hold the MusicPlayer instance
+
 
 class MusicPlayer:
     """
@@ -64,6 +64,7 @@ class MusicPlayer:
                 # stderr=asyncio.subprocess.PIPE
             )
             print(f"Playback process started (PID: {self._process.pid}).")
+            self._song_loaded = True # Set to true when a song is loaded
 
             # Optional: Create a task to monitor when the playback finishes naturally
             # asyncio.create_task(self._monitor_playback())
@@ -161,6 +162,7 @@ class MusicPlayer:
                 self._process = None # Clear the process reference
                 self._current_file = None
                 self._is_paused = False # Ensure state is clean
+                self._song_loaded = False # Reset song loaded state
         elif self._process is not None and self._process.returncode is not None:
              print("Playback already finished.")
              # Ensure state is clean if it finished on its own
@@ -196,4 +198,7 @@ class MusicPlayer:
             self._process = None
             self._current_file = None
             self._is_paused = False
+            self._song_loaded = False # Reset song loaded state
 
+
+player = MusicPlayer()
