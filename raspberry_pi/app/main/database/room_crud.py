@@ -94,6 +94,7 @@ class RoomManager:
             "endTime": dto.endTime,
             "ecoModeEnabled": dto.ecoModeEnabled,
             "ecoModeCooldown": dto.ecoModeCooldown,
+            "sensorStationGeneratedId": dto.sensorStationGeneratedId,
             "timedPlaybackEnabled": dto.timedPlaybackEnabled,
             "timedPlaybackStart": dto.timedPlaybackStart,
             "cluster_id": cluster_id,
@@ -133,13 +134,14 @@ class RoomManager:
 
     @staticmethod
     async def get_room_by_sensor_station_id(session: AsyncSession, sensor_station_id: int) -> Optional[Room]:
-        stmt = (
-        select(Room)
-        .join(Room.sensorStations)  
-        .where(SensorStation.generateId == sensor_station_id)
-        )
-        result = await session.execute(stmt)
-        return result.scalar_one_or_none()
+        rooms = await RoomManager.get_all_rooms(session)
+        for room in rooms:
+            if int(sensor_station_id) in room.sensorStationGeneratedId:
+                print(room.ecoModeEnabled)
+                return room
+        
+        return None
+
     
     @staticmethod
     async def get_all_rooms(session: AsyncSession) -> list[Room]:

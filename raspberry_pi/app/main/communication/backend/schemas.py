@@ -65,6 +65,7 @@ class RoomDTO(BaseModel):
     timedPlaybackStart: Optional[time]  = Field(None, alias="timedPlaybackStart")
     cluster: int               = Field(..., alias="clusterid")
     speakers: Set[int]         = Field(default_factory=set, alias="speakers")
+    sensorStationGeneratedId : List[int] = Field(default_factory=list, alias="sensorStationGeneratedId")
     sensorStations: Set[int]   = Field(default_factory=set, alias="sensorStations")
 
     @validator("ecoModeCooldown", pre=True, always=True)
@@ -89,6 +90,9 @@ class RoomDTO(BaseModel):
     class Config:
         allow_population_by_field_name = True
         orm_mode = True
+
+class NightmodeInformationDTO(BaseModel):
+    isNightModeActive: Optional[bool] = Field(None, alias="isNightModeActive")
 
 class SongDTO(BaseModel):
     """

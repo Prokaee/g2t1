@@ -9,6 +9,8 @@ from main.models import Room
 from main.logger import setup_logger
 from main.database.room_crud import RoomManager
 from main.communication.ble_arduino.ble_backend_interface import BleManager
+from main.communication.backend.schemas import NightmodeInformationDTO
+
 
 logger = setup_logger(__name__)
 
@@ -82,3 +84,31 @@ class RoomService:
         logger.info(f"Sync completed for cluster {target_cluster_id}")
         BleManager.ble_update_data()
         return True
+    
+    
+    @staticmethod
+    async def get_mode_state(
+        session: AsyncSession,
+        room_id: int,
+    ) -> NightmodeInformationDTO:
+        """
+        Retrieves the night mode state for a given room.
+
+        Args:
+            session: The SQLAlchemy async session.
+            room_id: The ID of the room whose night mode state is being retrieved.
+
+        Returns:
+            A NightmodeInformationDTO indicating the night mode state.
+        """
+        try:
+            result = await session.execute(
+                select(Room.nightModeEnabled)
+                .where(Room.id == room_id)
+            )
+            is_active = result.scalar_one_or_none()
+            logger.debug(f"Night mode state for room {room_id}: {is_active}")
+            return NightmodeInformationDTO(isNightModeActive=bool(is_active))
+        except Exception as e:
+            logger.error(f"Error retrieving night mode state for room {room_id}: {e}", exc_info=True)
+            return None

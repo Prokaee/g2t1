@@ -29,7 +29,7 @@ async def scan_for_devices():
 
             async with get_session() as session:
                 allowed_devices = await getSensorStationIds(session)
-                logger.debug(f"Allowed devices: {allowed_devices}")
+                logger.info(f"Allowed devices: {allowed_devices}")
 
                 if allowed_devices is None:
                     logger.error("No allowed devices found in the database.")

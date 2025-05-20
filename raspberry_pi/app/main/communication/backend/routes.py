@@ -211,3 +211,24 @@ async def playback_info_route():
     except Exception as e:
         logger.error(f"API {log_name}: Unhandled exception: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Unexpected error during {log_name}")
+
+@router.get("/nightmode-info/{room_id}")
+async def nightmode_info_route(room_id: int):
+    """
+    Retrieves the current night mode information/status.
+    """
+    log_name = "NightmodeInfo"
+    logger.info(f"API {log_name}: START")
+    try:
+        async with get_provided_session() as session:
+            nightmode_info = await RoomService.get_mode_state(session, room_id)
+            if nightmode_info is None:
+                raise HTTPException(status_code=404, detail="Night mode info not found.")
+            
+            logger.info(f"API {log_name}: Night mode info retrieved successfully.")
+            return nightmode_info
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"API {log_name}: Unhandled exception: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Unexpected error during {log_name}")
