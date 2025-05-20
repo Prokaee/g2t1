@@ -65,8 +65,8 @@ async def setup():
 
 
     try:
-        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        #background_tasks.append(rest_task)
+        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -75,9 +75,9 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        #await player.play("app/main/communication/speaker/track1.mp3")  # Example usage, replace with actual file path
+        await player.play("app/main/communication/speaker/track1.mp3")  # Example usage, replace with actual file path
 
-        #await run_with_session(register.register)
+        await run_with_session(register.register)
 
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
@@ -94,7 +94,7 @@ async def setup():
         shutdown_event.set()
 
     try:
-        #await run_with_session(SyncService.perform_initial_synchronization)
+        await run_with_session(SyncService.perform_initial_synchronization)
         logger.info("Initial synchronization completed successfully.")
     except Exception as e:
         logger.error(f"Initial synchronization failed: {e}", exc_info=True)
