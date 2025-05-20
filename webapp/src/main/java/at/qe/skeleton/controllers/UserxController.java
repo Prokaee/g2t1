@@ -40,6 +40,11 @@ public class UserxController {
         this.userService = userService;
     }
 
+    /**
+     * Get the currently authenticated user.
+     *
+     * @return ResponseEntity containing the UserxDTO of the authenticated user.
+     */
     @Operation(summary = "Get current user",
             description = "Get the currently authenticated user.")
     @ApiResponse(responseCode = "200", description = "The currently authenticated user.")
@@ -51,6 +56,12 @@ public class UserxController {
         return ResponseEntity.ok(userMapper.mapTo(authenticatedUser));
     }
 
+    /**
+     * Check if the user is authenticated.
+     *
+     * @param userDetails UserDetails object injected by Spring Security representing the authenticated user.
+     * @return ResponseEntity with authentication status message.
+     */
     @Operation(summary = "Check if user is authenticated",
             description = "Check if the user is authenticated.")
     @GetMapping("/authenticated")
@@ -61,6 +72,12 @@ public class UserxController {
         return ResponseEntity.ok("User is authenticated: " + userDetails.getUsername());
     }
 
+    /**
+     * Get all users associated with a given network ID.
+     *
+     * @param id the ID of the network to fetch users from.
+     * @return ResponseEntity containing a set of UserxDTOs for users in the specified network.
+     */
     @Operation(summary = "Get Users by Network", description = "Get all Users by a Networks id.")
     @ApiResponse(responseCode = "200", description = "Users returned.")
     @ApiResponse(responseCode = "401", description = "User not authenticated.")

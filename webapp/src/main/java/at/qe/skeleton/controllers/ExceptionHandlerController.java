@@ -7,8 +7,19 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Global exception handler for the application.
+ * Catches common exceptions and returns meaningful HTTP responses.
+ */
 @ControllerAdvice
 public class ExceptionHandlerController {
+
+    /**
+     * Handles EntityNotFoundException and returns HTTP 404.
+     *
+     * @param ex the exception thrown when an entity is not found
+     * @return ResponseEntity with status 404 and error message
+     */
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<String> handleEntityNotFoundException(EntityNotFoundException ex) {
         return ResponseEntity
@@ -16,6 +27,12 @@ public class ExceptionHandlerController {
                 .body("Error: " + ex.getMessage());
     }
 
+    /**
+     * Handles ResponseStatusException and returns the corresponding HTTP status.
+     *
+     * @param ex the ResponseStatusException thrown with a specific status
+     * @return ResponseEntity with the status code and error message from the exception
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<String> handleResponseStatusException(ResponseStatusException ex) {
         return ResponseEntity
@@ -23,6 +40,12 @@ public class ExceptionHandlerController {
                 .body("Error: " + ex.getMessage());
     }
 
+    /**
+     * Handles IllegalArgumentException and returns HTTP 400.
+     *
+     * @param ex the exception thrown for invalid arguments
+     * @return ResponseEntity with status 400 and error message
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException ex) {
         return ResponseEntity
@@ -30,6 +53,12 @@ public class ExceptionHandlerController {
                 .body("Error: " + ex.getMessage());
     }
 
+    /**
+     * Handles all other exceptions and returns HTTP 500.
+     *
+     * @param ex the exception thrown
+     * @return ResponseEntity with status 500 and error message
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleException(Exception ex) {
         return ResponseEntity

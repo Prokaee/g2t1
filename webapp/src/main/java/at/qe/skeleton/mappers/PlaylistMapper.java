@@ -12,6 +12,10 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+
+/**
+ * Mapping between PlaylistDTO and Playlist.
+ */
 @Service
 public class PlaylistMapper implements DTOMapper<Playlist, PlaylistDTO> {
     private final CommonService commonService;
