@@ -3,9 +3,7 @@ package at.qe.skeleton.monitors.updaters;
 
 import at.qe.skeleton.dtos.*;
 
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.Room;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
@@ -67,13 +65,17 @@ public class WebappUpdater {
             ));
         }
         else {
+
+            Song song = validState.currentSong() != null ? commonService.loadSong(validState.currentSong()) : null;
+            Playlist playlist = validState.currentPlaylist() != null ? commonService.loadPlaylist(validState.currentPlaylist()) : null;
+
             return CompletableFuture.completedFuture(new PlaybackStateFrontendDTO(
                     validState.clusterId(),
                     validState.isPlaying(),
                     validState.currentSong(),
                     validState.currentPlaylist(),
-                    commonService.loadSong(validState.currentSong()).getTitle(),
-                    commonService.loadPlaylist(validState.currentPlaylist()).getTitle(),
+                    song != null ? song.getTitle() : null,
+                    playlist != null ? playlist.getTitle() : null,
                     generateErrorNotifications(responses)
             ));
         }
