@@ -23,14 +23,12 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
-    private final CommonService commonService;
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
     @Autowired
-    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService, RestTemplate restTemplate) {
+    public WebappUpdater(EntityNotificationService entityNotificationService, RestTemplate restTemplate) {
         this.entityNotificationService = entityNotificationService;
-        this.commonService = commonService;
         this.restTemplate = restTemplate;
     }
 
@@ -65,17 +63,13 @@ public class WebappUpdater {
             ));
         }
         else {
-
-            Song song = validState.currentSong() != null ? commonService.loadSong(validState.currentSong()) : null;
-            Playlist playlist = validState.currentPlaylist() != null ? commonService.loadPlaylist(validState.currentPlaylist()) : null;
-
             return CompletableFuture.completedFuture(new PlaybackStateFrontendDTO(
                     validState.clusterId(),
                     validState.isPlaying(),
                     validState.currentSong(),
                     validState.currentPlaylist(),
-                    song != null ? song.getTitle() : null,
-                    playlist != null ? playlist.getTitle() : null,
+                    null,
+                    null,
                     generateErrorNotifications(responses)
             ));
         }
