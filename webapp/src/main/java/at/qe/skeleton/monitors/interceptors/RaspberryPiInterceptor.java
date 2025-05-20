@@ -18,6 +18,15 @@ import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
+/**
+ * Interceptor for RaspberryPi entity operations.
+ * <p>
+ * This Aspect intercepts save and delete operations on RaspberryPi entities
+ * to perform logging, notification, and difference calculation.
+ * </p>
+ * Implements {@link Interceptor} for interception logic
+ * and {@link Notifier} to create and manage notifications related to RaspberryPi.
+ */
 @Aspect
 @Component
 public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi> {
@@ -41,18 +50,40 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
         this.commonService = commonService;
     }
 
+    /**
+     * Intercepts the save operation of a RaspberryPi entity.
+     * Delegates the interception to the underlying {@link EntityInterceptor}.
+     *
+     * @param joinPoint the join point representing the save operation
+     * @return the result of the save operation
+     * @throws Throwable if the intercepted method throws any
+     */
     @Override
     @Around("execution(* at.qe.skeleton.services.RaspberryPiService.saveRaspberryPi(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
         return entityInterceptor.interceptAroundSave(joinPoint);
     }
 
+    /**
+     * Intercepts the delete operation of a RaspberryPi entity.
+     * Delegates the interception to the underlying {@link EntityInterceptor}.
+     *
+     * @param joinPoint the join point representing the delete operation
+     * @return the result of the delete operation
+     * @throws Throwable if the intercepted method throws any
+     */
     @Override
     @Around("execution(* at.qe.skeleton.services.RaspberryPiService.deleteRaspberryPi(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
         return entityInterceptor.interceptAroundDelete(joinPoint);
     }
 
+    /**
+     * Initializes a new notification for the given RaspberryPi entity.
+     *
+     * @param entity the RaspberryPi entity for which to create the notification
+     * @return a new {@link EntityNotification} with appropriate title and inbox
+     */
     @Override
     public EntityNotification initializeNotification(RaspberryPi entity) {
         return new EntityNotification(
@@ -62,6 +93,14 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
         );
     }
 
+    /**
+     * Adds relevant inbox keys to the notification based on the RaspberryPi entity's network context.
+     * If reload is true, reloads the entity fresh from the database to avoid stale data.
+     *
+     * @param notification the notification to add inbox keys to
+     * @param entity       the RaspberryPi entity associated with the notification
+     * @param reload       whether to reload the entity before processing
+     */
     @Override
     public void addInboxKeys(EntityNotification notification, RaspberryPi entity, boolean reload) {
         if (entity == null) {
@@ -80,6 +119,13 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
         }
     }
 
+    /**
+     * Computes a detailed string representing the differences between the old and new
+     * versions of the RaspberryPi entity.
+     *
+     * @param newRaspberryPi the updated RaspberryPi entity
+     * @return a string describing the changes between old and new entity states
+     */
     @Override
     public String getDiff(RaspberryPi newRaspberryPi) {
         entityManager.detach(newRaspberryPi);
@@ -87,13 +133,13 @@ public class RaspberryPiInterceptor implements Interceptor, Notifier<RaspberryPi
         RaspberryPi oldRaspberryPi = (RaspberryPi) commonService.loadFresh(commonService::loadRaspberryPi, newRaspberryPi.getId());
         StringBuilder sb = new StringBuilder();
 
-        Differ<String> ipDiff = new ElementDiff<>("IP Address", oldRaspberryPi.getIpAddress(), newRaspberryPi.getIpAddress(), sb);
+        Differ ipDiff = new ElementDiff<>("IP Address", oldRaspberryPi.getIpAddress(), newRaspberryPi.getIpAddress(), sb);
         ipDiff.appendDiff();
 
-        Differ<Cluster> clusterDiff = new ElementDiff<>("Cluster", oldRaspberryPi.getCluster(), newRaspberryPi.getCluster(), sb);
+        Differ clusterDiff = new ElementDiff<>("Cluster", oldRaspberryPi.getCluster(), newRaspberryPi.getCluster(), sb);
         clusterDiff.appendDiff();
 
-        Differ<SensorStation> sensorStationDiff = new CollectionDiff<>("SensorStations", oldRaspberryPi.getSensorStations(), newRaspberryPi.getSensorStations(), sb);
+        Differ sensorStationDiff = new CollectionDiff<>("SensorStations", oldRaspberryPi.getSensorStations(), newRaspberryPi.getSensorStations(), sb);
         sensorStationDiff.appendDiff();
 
         return sb.toString();

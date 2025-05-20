@@ -22,6 +22,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Service responsible for updating the web application with
+ * playback and night mode states from RaspberryPi devices in clusters.
+ */
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
@@ -36,6 +40,14 @@ public class WebappUpdater {
         this.restTemplate = restTemplate;
     }
 
+    /**
+     * Asynchronously fetches playback states from all RaspberryPis in the given cluster.
+     * Returns a CompletableFuture wrapping a PlaybackStateFrontendDTO containing either
+     * the first successful playback state or error notifications if none are successful.
+     *
+     * @param cluster The cluster from which to fetch playback state.
+     * @return CompletableFuture with PlaybackStateFrontendDTO containing playback info or errors.
+     */
     @Async
     public CompletableFuture<PlaybackStateFrontendDTO> handlePlaybackStateRequest(Cluster cluster) {
         Map<RaspberryPi, ResponseEntity<PlaybackStateRaspberryPiDTO>> responses = new HashMap<>();
@@ -79,6 +91,14 @@ public class WebappUpdater {
         }
     }
 
+    /**
+     * Asynchronously fetches night mode states for all RaspberryPis associated with the room's cluster.
+     * Returns a CompletableFuture wrapping a NightModeStateWebappDTO containing either
+     * the first successful night mode state or error notifications if none are successful.
+     *
+     * @param room The room whose cluster's RaspberryPis are queried.
+     * @return CompletableFuture with NightModeStateWebappDTO containing night mode info or errors.
+     */
     @Async
     public CompletableFuture<NightModeStateWebappDTO> handleNightModeRequest(Room room) {
         Map<RaspberryPi, ResponseEntity<NightModeStateRaspberryPiDTO>> responses = new HashMap<>();
@@ -108,8 +128,15 @@ public class WebappUpdater {
         }
     }
 
-
-
+    /**
+     * Generates error notifications for RaspberryPis that returned null or non-OK HTTP responses.
+     * Notifications are saved via EntityNotificationService. Also returns a map of RaspberryPi IDs
+     * to error messages for use in DTOs.
+     *
+     * @param responses Map of RaspberryPi to their HTTP response entities.
+     * @param <T> The type of DTO contained in the ResponseEntity.
+     * @return Map from RaspberryPi generated ID to error message.
+     */
     private <T extends GrooveTrailDTO> Map<Long, String> generateErrorNotifications(Map<RaspberryPi, ResponseEntity<T>> responses) {
         Map<RaspberryPi, String> errors = new HashMap<>();
         PlaybackStateRaspberryPiDTO validState = null;
@@ -138,12 +165,25 @@ public class WebappUpdater {
         return errorResponsesForDTO;
     }
 
-
+    /**
+     * Retrieves the playback state from a given RaspberryPi by sending an HTTP GET request.
+     *
+     * @param raspberryPi The RaspberryPi to query.
+     * @param url The URL template with placeholders for IP and port.
+     * @return ResponseEntity containing PlaybackStateRaspberryPiDTO.
+     */
     private ResponseEntity<PlaybackStateRaspberryPiDTO> getPlaybackState(RaspberryPi raspberryPi, String url) {
         String ip = raspberryPi.getIpAddress();
         return restTemplate.getForEntity(url.formatted(ip, PORT), PlaybackStateRaspberryPiDTO.class);
     }
 
+    /**
+     * Retrieves the night mode state from a given RaspberryPi by sending an HTTP GET request.
+     *
+     * @param raspberryPi The RaspberryPi to query.
+     * @param url The URL template with placeholders for IP and port.
+     * @return ResponseEntity containing NightModeStateRaspberryPiDTO.
+     */
     private ResponseEntity<NightModeStateRaspberryPiDTO> getNightModeState(RaspberryPi raspberryPi, String url) {
         String ip = raspberryPi.getIpAddress();
         return restTemplate.getForEntity(url.formatted(ip, PORT), NightModeStateRaspberryPiDTO.class);

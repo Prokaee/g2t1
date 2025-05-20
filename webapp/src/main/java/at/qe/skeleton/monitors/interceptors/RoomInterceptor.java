@@ -19,6 +19,19 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
+/**
+ * Interceptor aspect for {@link Room} entity operations.
+ * <p>
+ * This class intercepts save and delete operations on Room entities,
+ * providing change notification, difference detection, and triggering
+ * RaspberryPi updates related to the Room's Cluster.
+ * </p>
+ * <p>
+ * Implements {@link Interceptor} for generic interception behavior,
+ * {@link Notifier} to notify changes related to Room,
+ * and {@link RaspberryPiNotifier} to notify related RaspberryPi clusters.
+ * </p>
+ */
 @Aspect
 @Component
 public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPiNotifier {
@@ -45,6 +58,13 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         this.raspberryPiUpdater = raspberryPiUpdater;
     }
 
+    /**
+     * Intercepts Room save operations to add notification and RaspberryPi update behavior.
+     *
+     * @param joinPoint the join point of the intercepted save method call
+     * @return the result of the save method execution
+     * @throws Throwable if the intercepted method throws any exception
+     */
     @Override
     @Around("execution(* at.qe.skeleton.services.RoomService.saveRoom(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -58,7 +78,13 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         return ret;
     }
 
-
+    /**
+     * Intercepts Room delete operations to add notification and RaspberryPi update behavior.
+     *
+     * @param joinPoint the join point of the intercepted delete method call
+     * @return the result of the delete method execution
+     * @throws Throwable if the intercepted method throws any exception
+     */
     @Around("execution(* at.qe.skeleton.services.RoomService.deleteRoom(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
 
@@ -76,6 +102,12 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         return ret;
     }
 
+    /**
+     * Initializes an {@link EntityNotification} for the given Room entity.
+     *
+     * @param entity the Room entity for which to create a notification
+     * @return a new EntityNotification with basic info for the Room
+     */
     @Override
     public EntityNotification initializeNotification(Room entity) {
         return new EntityNotification(
@@ -85,6 +117,13 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         );
     }
 
+    /**
+     * Adds inbox keys to the given notification based on the Room's cluster network.
+     *
+     * @param notification the notification to enrich with inbox keys
+     * @param entity       the Room entity related to the notification
+     * @param reload       whether to reload the entity fresh before reading keys
+     */
     @Override
     public void addInboxKeys(EntityNotification notification, Room entity, boolean reload) {
         if (entity == null) {
@@ -103,6 +142,12 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
         }
     }
 
+    /**
+     * Computes the textual difference between the previous and new states of a Room entity.
+     *
+     * @param newRoom the updated Room entity
+     * @return a string describing the differences between the old and new entity states
+     */
     @Override
     public String getDiff(Room newRoom) {
         StringBuilder sb = new StringBuilder();
@@ -110,28 +155,33 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
 
         Room oldRoom = (Room) commonService.loadFresh(commonService::loadRoom, newRoom.getId());
 
-        Differ<String> nameDiff = new ElementDiff<>("Name", oldRoom.getName(), newRoom.getName(), sb);
+        Differ nameDiff = new ElementDiff<>("Name", oldRoom.getName(), newRoom.getName(), sb);
         nameDiff.appendDiff();
 
-        Differ<Building> buildingDiff = new ElementDiff<>("Building", oldRoom.getBuilding(), newRoom.getBuilding(), sb);
+        Differ buildingDiff = new ElementDiff<>("Building", oldRoom.getBuilding(), newRoom.getBuilding(), sb);
         buildingDiff.appendDiff();
 
-        Differ<Cluster> clusterDiffer = new ElementDiff<>("Cluster", oldRoom.getCluster(), newRoom.getCluster(), sb);
+        Differ clusterDiffer = new ElementDiff<>("Cluster", oldRoom.getCluster(), newRoom.getCluster(), sb);
         clusterDiffer.appendDiff();
 
-        Differ<Speaker> speakerDiffer = new CollectionDiff<>("Speakers", oldRoom.getSpeakers(), newRoom.getSpeakers(), sb);
+        Differ speakerDiffer = new CollectionDiff<>("Speakers", oldRoom.getSpeakers(), newRoom.getSpeakers(), sb);
         speakerDiffer.appendDiff();
 
-        Differ<SensorStation> sensorStationDiffer = new CollectionDiff<>("SensorStations", oldRoom.getSensorStations(), newRoom.getSensorStations(), sb);
+        Differ sensorStationDiffer = new CollectionDiff<>("SensorStations", oldRoom.getSensorStations(), newRoom.getSensorStations(), sb);
         sensorStationDiffer.appendDiff();
 
         return sb.toString();
     }
 
+    /**
+     * Notifies RaspberryPi systems about changes in the given set of Clusters.
+     *
+     * @param clusters the set of Cluster entities to notify RaspberryPi about
+     */
     @Override
-    public void notifyRaspberryPi(Set<Cluster> cluster) {
+    public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(cluster, "rooms");
+            raspberryPiUpdater.handleNotificationRequest(clusters, "rooms");
         } catch (Exception ignored) {}
     }
 }
