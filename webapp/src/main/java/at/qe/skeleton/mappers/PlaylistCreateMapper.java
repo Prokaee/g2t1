@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+
+/**
+ * Mapping between PlaylistCreateDTO and Playlist.
+ */
 @Service
 public class PlaylistCreateMapper implements DTOMapper<Playlist, PlaylistCreateDTO> {
     private final CommonService commonService;

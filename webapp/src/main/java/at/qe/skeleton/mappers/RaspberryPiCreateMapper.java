@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 
+/**
+ * Mapping between RaspberryPiCreateDTO and RaspberryPi.
+ */
 @Service
 public class RaspberryPiCreateMapper implements DTOMapper<RaspberryPi, RaspberryPiCreateDTO> {
     private final CommonService commonService;
