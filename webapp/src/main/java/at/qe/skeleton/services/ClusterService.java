@@ -442,7 +442,24 @@ public class ClusterService {
         Cluster cluster = commonService.loadCluster(clusterId);
 
         try{
-            return webappUpdater.handlePlaybackStateRequest(cluster).get();
+            PlaybackStateFrontendDTO state =  webappUpdater.handlePlaybackStateRequest(cluster).get();
+            String songName = null;
+            String playlistName = null;
+            if(state.currentSongId() != null){
+                songName = commonService.loadSong(state.currentSongId()).getTitle();
+            }
+            if(state.currentPlaylistId() != null){
+                playlistName = commonService.loadPlaylist(state.currentPlaylistId()).getTitle();
+            }
+            return new PlaybackStateFrontendDTO(
+                state.clusterId(),
+                state.isPlaying(),
+                state.currentSongId(),
+                state.currentPlaylistId(),
+                songName,
+                playlistName,
+                state.failedRaspberryPies()
+            );
         }
         catch (ExecutionException | InterruptedException e) {
             Throwable cause = e.getCause();
