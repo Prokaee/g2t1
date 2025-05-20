@@ -268,7 +268,7 @@ class PlaybackControlService:
 
             if not cluster.is_playing:
                 logger.info("Cluster is already not playing. No action taken.")
-                return False
+                return True
 
             await ClusterManager.pause_playback(session, cluster)
             await _inform_arduino_stop()

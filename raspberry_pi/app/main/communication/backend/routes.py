@@ -205,6 +205,7 @@ async def playback_info_route():
                 raise HTTPException(status_code=404, detail="Playback info not found or no active playback.")
             
             logger.info(f"API {log_name}: Playback info retrieved successfully.")
+            logger.info("Playback info: %s", playback_info)
             return playback_info 
     except HTTPException:
         raise
