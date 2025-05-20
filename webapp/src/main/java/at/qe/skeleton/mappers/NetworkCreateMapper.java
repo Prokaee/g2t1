@@ -11,6 +11,9 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between NetworkCreateDTO and Network.
+ */
 @Service
 public class NetworkCreateMapper implements DTOMapper<Network, NetworkCreateDTO> {
 

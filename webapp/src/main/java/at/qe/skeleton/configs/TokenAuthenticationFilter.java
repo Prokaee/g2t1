@@ -26,6 +26,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Optional;
 
+/**
+ * Filter for handling JWT-based authentication in incoming HTTP requests.
+ * <p>
+ * This class extracts the JWT token from the request header, validates it using the {@link JwtTokenProvider},
+ * retrieves the associated user from the {@link UserxService}, and sets up Spring Security's authentication context.
+ * <p>
+ * Part of the skeleton project provided for students of the course "Software Engineering" at Innsbruck University.
+ */
 @Component
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 

@@ -4,6 +4,7 @@ package at.qe.skeleton.tests.ServiceTests;
 import at.qe.skeleton.model.Cluster;
 
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.repositories.ClusterRepository;
 import at.qe.skeleton.repositories.RaspberryPiRepository;
 import at.qe.skeleton.services.CommonService;
@@ -81,18 +82,18 @@ public class RaspberryPiServiceTest {
 
     @Test
     @Transactional
-    @Disabled("Disabled Test because it works fine on postgres database." +
-            "Repeated the same test-process using Postman and checked for all cases" +
-            "In the 'Real' Test everything works as expected, but this test fails.")
     @WithMockUser(username = "admin", authorities = "SYSTEM_ADMIN")
     public void updateRaspberryPiSuccess(){
         RaspberryPi raspberryPiViktor = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis().stream().findFirst().get();
-        Hibernate.initialize(raspberryPiViktor.getSensorStations());
-        //entityManager.detach(raspberryPiViktor);
-        raspberryPiViktor.setCluster(architekturGebaudeCluster);
-        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(raspberryPiViktor));
-        assertFalse(commonService.loadCluster(viktorFranzHessCluster.getId()).getRaspberryPis().contains(raspberryPiViktor));
-        assertEquals(architekturGebaudeCluster, raspberryPiViktor.getCluster());
+        RaspberryPi updatedRaspberryPi = new RaspberryPi();
+        updatedRaspberryPi.setId(raspberryPiViktor.getId());
+        updatedRaspberryPi.setGenerateId(raspberryPiViktor.getGenerateId());
+        updatedRaspberryPi.setIpAddress(raspberryPiViktor.getIpAddress());
+        updatedRaspberryPi.setSensorStations(raspberryPiViktor.getSensorStations());
+        updatedRaspberryPi.setCluster(architekturGebaudeCluster);
+        assertDoesNotThrow(() -> raspberryPiService.saveRaspberryPi(updatedRaspberryPi));
+        assertFalse(commonService.loadCluster(viktorFranzHessCluster.getId()).getRaspberryPis().contains(updatedRaspberryPi));
+        assertEquals(architekturGebaudeCluster, raspberryPiRepository.findById(updatedRaspberryPi.getId()).get().getCluster());
         assertTrue(architekturGebaudeCluster.getRaspberryPis().contains(raspberryPiViktor));
     }
 
@@ -114,5 +115,13 @@ public class RaspberryPiServiceTest {
         Set<RaspberryPi> raspberryPis = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get().getRaspberryPis();
         raspberryPis.addAll(clusterRepository.findByName("Bauingenieur-Cluster").get().getRaspberryPis());
         assertEquals(raspberryPis, raspberryPiService.getAllVisibleRaspberryPis());
+    }
+
+    @Test
+    @Transactional
+    public void testArtificialPermissions(){
+        RaspberryPi raspberryPi = raspberryPiRepository.findAll().stream().findFirst().get();
+        raspberryPiService.registerRaspberryPi(raspberryPi.getGenerateId(), "0.0.0.0");
+        assertEquals(Set.of(UserxRole.SYSTEM_ADMIN), commonService.getAuthenticatedUser().getRoles());
     }
 }

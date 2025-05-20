@@ -131,10 +131,12 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             } catch (error) {
                 console.error("Error creating playlist:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Playlist Creation Failed',
-                        detail: 'There was an error while creating the playlist.',
+                        detail: getDetailedErrorMessage(error, "Playlist Creation Failed"),
                         life: 3000
                     });
                 }

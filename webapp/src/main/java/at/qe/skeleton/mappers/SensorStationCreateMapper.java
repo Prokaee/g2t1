@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 
+/**
+ * Mapping between SensorStationCreateDTO and SensorStation.
+ */
 @Service
 public class SensorStationCreateMapper implements DTOMapper<SensorStation, SensorStationCreateDTO> {
     private final CommonService commonService;

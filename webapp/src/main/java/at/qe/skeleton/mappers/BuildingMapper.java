@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between BuildingDTO and Building.
+ */
 @Service
 public class BuildingMapper implements DTOMapper<Building, BuildingDTO> {
     private final CommonService commonService;

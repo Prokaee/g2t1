@@ -182,10 +182,12 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             } catch (error) {
                 console.error("Error creating network:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Network Creation Failed',
-                        detail: 'There was an error while creating the network.',
+                        detail: getDetailedErrorMessage(error, "Network Creation Failed"),
                         life: 3000
                     });
                 }
@@ -220,10 +222,12 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             } catch (error) {
                 console.error("Error updating network:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Network Update Failed',
-                        detail: 'There was an error while updating the network.',
+                        detail: getDetailedErrorMessage(error, "Network Update Failed"),
                         life: 3000
                     });
                 }
@@ -259,10 +263,12 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         } catch (error) {
             console.error("Error deleting playlist:", error);
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Network Deletion Failed',
-                    detail: 'There was an error while deleting the network.',
+                    detail: getDetailedErrorMessage(error, "Network Deletion Failed"),
                     life: 3000
                 });
             }

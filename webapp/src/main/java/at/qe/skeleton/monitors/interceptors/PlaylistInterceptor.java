@@ -23,6 +23,15 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Interceptor for {@link Playlist} entity operations that handles logging,
+ * notification creation, and Raspberry Pi updates upon save or delete actions.
+ * <p>
+ * Implements {@link Interceptor} to intercept save and delete operations,
+ * {@link Notifier} to create notifications about entity changes,
+ * and {@link RaspberryPiNotifier} to notify external devices of updates.
+ * </p>
+ */
 @Aspect
 @Component
 public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, RaspberryPiNotifier {
@@ -51,6 +60,14 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         this.clusterRepository = clusterRepository;
     }
 
+    /**
+     * Intercepts the save operation of a playlist to handle logging, notifications,
+     * and triggers Raspberry Pi updates for associated clusters.
+     *
+     * @param joinPoint the join point representing the intercepted save method call
+     * @return the result of the original save operation
+     * @throws Throwable if any error occurs during interception or the save operation
+     */
     @Override
     @Around("execution(* at.qe.skeleton.services.PlaylistService.savePlaylist(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -61,6 +78,14 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         return ret;
     }
 
+    /**
+     * Intercepts the delete operation of a playlist to handle logging, notifications,
+     * and triggers Raspberry Pi updates for associated clusters.
+     *
+     * @param joinPoint the join point representing the intercepted delete method call
+     * @return the result of the original delete operation
+     * @throws Throwable if any error occurs during interception or the delete operation
+     */
     @Override
     @Around("execution(* at.qe.skeleton.services.PlaylistService.deletePlaylist(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -71,6 +96,14 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         return ret;
     }
 
+    /**
+     * Initializes a notification for the given playlist entity.
+     * The notification title includes the playlist's title, and the notification
+     * is associated with the NETWORK inbox.
+     *
+     * @param entity the playlist entity
+     * @return an initialized {@link EntityNotification}
+     */
     @Override
     public EntityNotification initializeNotification(Playlist entity) {
         return new EntityNotification(
@@ -80,6 +113,18 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         );
     }
 
+    /**
+     * Adds inbox keys to the notification based on the playlist's visibility.
+     * <ul>
+     *     <li>If the playlist is PUBLIC, adds a wildcard key to notify all.</li>
+     *     <li>If the playlist is INTERN, adds the IDs of the creator's networks.</li>
+     *     <li>Optionally reloads the playlist entity if {@code reload} is true.</li>
+     * </ul>
+     *
+     * @param notification the notification to update
+     * @param entity       the playlist entity
+     * @param reload       whether to reload the playlist before adding keys
+     */
     @Override
     public void addInboxKeys(EntityNotification notification, Playlist entity, boolean reload) {
         if (entity == null || entity.getVisibility() == null) {
@@ -117,6 +162,14 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         }
     }
 
+    /**
+     * Computes and returns a textual diff describing changes between
+     * the old and new versions of the playlist, including title, visibility,
+     * and songs.
+     *
+     * @param newPlaylist the updated playlist entity
+     * @return a string describing the differences found
+     */
     @Override
     public String getDiff(Playlist newPlaylist) {
         StringBuilder sb = new StringBuilder();
@@ -125,19 +178,25 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
 
         Playlist oldPlaylist = (Playlist) commonService.loadFresh(commonService::loadPlaylist, newPlaylist.getId());
 
-        Differ<String> titleDiff = new ElementDiff<>("Title", oldPlaylist.getTitle(), newPlaylist.getTitle(), sb);
+        Differ titleDiff = new ElementDiff<>("Title", oldPlaylist.getTitle(), newPlaylist.getTitle(), sb);
         titleDiff.appendDiff();
 
-        Differ<PlaylistVisibility> visibilityDiff = new ElementDiff<>("Visibility", oldPlaylist.getVisibility(), newPlaylist.getVisibility(), sb);
+        Differ visibilityDiff = new ElementDiff<>("Visibility", oldPlaylist.getVisibility(), newPlaylist.getVisibility(), sb);
         visibilityDiff.appendDiff();
 
-        Differ<Song> songDiff = new CollectionDiff<>("Song", oldPlaylist.getSongs(), newPlaylist.getSongs(), sb);
+        Differ songDiff = new CollectionDiff<>("Song", oldPlaylist.getSongs(), newPlaylist.getSongs(), sb);
         songDiff.appendDiff();
 
 
         return sb.toString();
     }
 
+    /**
+     * Notifies Raspberry Pi devices associated with the given clusters
+     * about playlist changes by delegating to {@link RaspberryPiUpdater}.
+     *
+     * @param clusters the set of clusters to notify
+     */
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
@@ -145,6 +204,13 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         } catch (Exception ignored) {}
     }
 
+    /**
+     * Finds all clusters that reference the given playlist as either
+     * playlist1 or playlist2.
+     *
+     * @param playlist the playlist to search for
+     * @return a set of clusters associated with the playlist
+     */
     private Set<Cluster> findClusters(Playlist playlist) {
         Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
         clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));

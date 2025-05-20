@@ -125,6 +125,12 @@ public class UserxService implements UserDetailsService {
     });
   }
 
+  /**
+   * Retrieves a user by username.
+   *
+   * @param username the username to search for
+   * @return the {@link Userx} if found, otherwise null
+   */
   public Userx getUserByUsername(String username) {
     return userRepository.findFirstByUsername(username).orElse(null);
   }
@@ -151,6 +157,12 @@ public class UserxService implements UserDetailsService {
     return commonService.getAuthenticatedUser();
   }
 
+  /**
+   * Retrieves all users associated with a specific network.
+   *
+   * @param id the network ID
+   * @return a set of users in the specified network, or empty if ID is null
+   */
   @PreAuthorize("hasAnyAuthority({'SYSTEM_ADMIN', 'NET_ADMIN'})")
   public Set<Userx> getAllUsersByNetwork(Long id) {
     if (id == null) {
