@@ -44,7 +44,7 @@ async def scan_for_devices():
                 else:
                     logger.debug(f"Found Device {device.name} ({device.address}) is not in the allowed list.")
                 
-            await asyncio.sleep(30)  # Sleep for a while before scanning again  
+            await asyncio.sleep(15)  # Sleep for a while before scanning again  
         except Exception as e:
             logger.error(f"Error during Bluetooth scanning: {e}", exc_info=True)
             await asyncio.sleep(5)

@@ -13,7 +13,7 @@ from main.services.sync_service import SyncService
 from main.communication.ble_arduino.ble_connection_manager import handle_clients
 from main.services.mode_service import ModeService
 
-from main.communication.bluetooth_speaker.music_player import MusicPlayer, player
+from main.communication.speaker.music_player import MusicPlayer, player
 
 
 shutdown_event = asyncio.Event()
@@ -75,6 +75,7 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
         # Initialize the MusicPlayer instance
+        global player
         player = MusicPlayer()
         if player is None:
             logger.error("Failed to initialize MusicPlayer instance.")
@@ -83,8 +84,8 @@ async def setup():
         
         await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/bluetooth_speaker/track1.mp3")  # Example usage, replace with actual file path
 
+        #await run_with_session(register.register)
 
-        await run_with_session(register.register)
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -98,12 +99,14 @@ async def setup():
     except Exception as e:
         logger.critical(f"Unexpected setup error: {e}", exc_info=True)
         shutdown_event.set()
-    
+
     try:
         await run_with_session(SyncService.perform_initial_synchronization)
         logger.info("Initial synchronization completed successfully.")
     except Exception as e:
         logger.error(f"Initial synchronization failed: {e}", exc_info=True)
+
+
 
 async def shutdown():
     """
@@ -119,6 +122,12 @@ async def shutdown():
 
     for task in background_tasks:
         task.cancel()  
+
+    if player is not None:
+        await player.stop()
+        logger.info("Player stopped successfully.")      
+
+
     results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
@@ -135,9 +144,28 @@ async def main_loop():
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
+            #logger.info("Main loop iteration")
+
+            #logger.info(f"is player none {player is None}")
             await asyncio.sleep(5)
             await run_with_session(ModeService.check_night_time)
+            await asyncio.sleep(5)
+            """
+            if player is not None:
+                logger.info(f"Is player paused? {player._is_paused}")
+            
+            if player is not None and not player._is_paused:
+                await player.pause()
+                await asyncio.sleep(5)
+                await player.resume()
+            """
+
     except asyncio.CancelledError:
+        shutdown_event.set()
+        await shutdown()
+
+    except Exception as e:
+        logger.error(f"Unexpected error in main loop: {e}", exc_info=True)
         shutdown_event.set()
         await shutdown()
 
@@ -169,6 +197,7 @@ async def async_main():
     """
     await setup()
     if not shutdown_event.is_set(): 
+        logger.info("Setup completed successfully, starting main loop")
         await main_loop()
     await shutdown()
 

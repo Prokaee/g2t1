@@ -3,7 +3,7 @@ import sys
 import os
 import signal # Needed for sending signals
 
-player = None # Global variable to hold the player instance
+player = None # Global variable to hold the MusicPlayer instance
 
 class MusicPlayer:
     """
@@ -188,12 +188,12 @@ class MusicPlayer:
 
     # Optional: Monitor task to clean up state when playback finishes naturally
     # This helps keep is_playing/is_paused state accurate.
-    # async def _monitor_playback(self):
-    #     if self._process:
-    #         await self._process.wait()
-    #         print(f"Playback finished naturally (PID: {self._process.pid}, Return Code: {self._process.returncode}).")
-    #         # Clean up state when process exits
-    #         self._process = None
-    #         self._current_file = None
-    #         self._is_paused = False
+    async def _monitor_playback(self):
+        if self._process:
+            await self._process.wait()
+            print(f"Playback finished naturally (PID: {self._process.pid}, Return Code: {self._process.returncode}).")
+            # Clean up state when process exits
+            self._process = None
+            self._current_file = None
+            self._is_paused = False
 

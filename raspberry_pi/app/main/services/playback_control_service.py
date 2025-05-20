@@ -11,6 +11,7 @@ from main.database.cluster_crud import ClusterManager
 from main.database.playlist_crud import PlaylistManager
 from main.communication.backend.schemas import PlaybackResponseDTO
 from sqlalchemy import select
+from main.communication.speaker.music_player import player
 
 
 logger = setup_logger(__name__)
