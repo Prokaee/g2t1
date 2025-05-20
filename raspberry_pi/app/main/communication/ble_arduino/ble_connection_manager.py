@@ -212,10 +212,30 @@ async def ble_start_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x01')
+            await client.write_gatt_char(MEDIA_STATE_UUID, b'\x01')
             logger.info(f"Started playback on {client}")
         else:
             logger.error(f"Client {client} is not connected.")
+        
+        async with get_session() as session:
+                try:
+                    data = create_empty_data()
+                    data = await get_device_state(session, device.name, data)
+                    logger.debug(f"Data from Database: {data}")
+
+                    if data["track_title"] is None:
+                        data["track_title"] = "No track title"
+                    if data["next_track_title"] is None:
+                        data["next_track_title"] = "No next track title"
+                    if data["playlist_name"] is None:
+                        data["playlist_name"] = "No playlist name"
+
+                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+                    await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
+                    await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
+                    await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
+                except Exception as e:
+                    logger.error(f"Exception in BLE During Skip: {e}")
 
 
 async def ble_stop_playback():
@@ -228,10 +248,30 @@ async def ble_stop_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x02')
+            await client.write_gatt_char(MEDIA_STATE_UUID, b'\x02')
             logger.info(f"Stopped playback on {client}")
         else:
             logger.error(f"Client {client} is not connected.")
+
+        async with get_session() as session:
+                try:
+                    data = create_empty_data()
+                    data = await get_device_state(session, device.name, data)
+                    logger.debug(f"Data from Database: {data}")
+
+                    if data["track_title"] is None:
+                        data["track_title"] = "No track title"
+                    if data["next_track_title"] is None:
+                        data["next_track_title"] = "No next track title"
+                    if data["playlist_name"] is None:
+                        data["playlist_name"] = "No playlist name"
+
+                    logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
+                    await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
+                    await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
+                    await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
+                except Exception as e:
+                    logger.error(f"Exception in BLE During Skip: {e}")
 
 async def ble_skip_track():
     """
@@ -254,10 +294,13 @@ async def ble_skip_track():
                         data["track_title"] = "No track title"
                     if data["next_track_title"] is None:
                         data["next_track_title"] = "No next track title"
+                    if data["playlist_name"] is None:
+                        data["playlist_name"] = "No playlist name"
 
                     logger.info(f"Skipping traac: {data['track_title']} to {data['next_track_title']}")
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
+                    await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
                 except Exception as e:
                     logger.error(f"Exception in BLE During Skip: {e}")
             
@@ -287,3 +330,5 @@ def create_empty_data():
         "eco_mode_sensor_timeout": None,
         "next_timed_playback": None
     }
+
+

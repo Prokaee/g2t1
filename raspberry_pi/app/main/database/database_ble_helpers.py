@@ -4,7 +4,7 @@ It includes functions to get the current state of a device and to update the dev
 """
 
 from typing import Optional, Dict
-from sqlalchemy import select
+from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Any, Optional, Tuple
 from main.models import SensorStation, StateFile, Song, Room, Cluster, Playlist
@@ -12,6 +12,7 @@ from main.database.cluster_crud import ClusterManager
 from main.database.song_crud import SongManager
 from main.database.room_crud import RoomManager
 from main.database.playlist_crud import PlaylistManager
+import json
 
 
 
@@ -56,6 +57,7 @@ async def get_device_state(session: AsyncSession, arduino_generated_id, data) ->
 
                
             room = await RoomManager.get_room_by_sensor_station_id(session, arduino_generated_id)
+            print(f"Room: {room}")
             if room is not None:
                 pass
                 
@@ -83,6 +85,16 @@ async def getSensorStationIds(session: AsyncSession) -> Any:
     """
      
     async with session.begin():
-        result = await session.execute(select(SensorStation.generateId))
-        return result.scalars().all()
+        result = await session.execute(
+            select(Room.sensorStationGeneratedId)
+        )
+        all_ids = []
+        for json_array in result.scalars():
+            if json_array is not None:
+                all_ids.extend(json_array)
+        return all_ids
+
+    
+    return None
+
     
