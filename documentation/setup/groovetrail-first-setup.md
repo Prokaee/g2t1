@@ -6,7 +6,7 @@ Ensure that **Docker** and **Docker Compose** are installed on your system.
 
 ## 1. Linux (Systemd Distros)
 
-For Linux users (Fedora, Ubuntu, Arch, RedHat, CentOS, OpenSUSE), follow these steps:
+This is a guide for Linux users (Fedora, Ubuntu, Arch, RedHat, CentOS, OpenSUSE). Follow these steps:
 
 ### 1.1 Install Docker and Docker Compose
 
@@ -36,11 +36,7 @@ sudo docker-compose up --build
 
 During the build process, a database named **groovetraildb** will be created. The database will be owned by the user **groovetrailuser**, and the password for the user will be **passwd**.
 
-## 2. Windows
-
-> **TODO**: Provide Windows setup instructions here.
-
-## 3. Visualize your Database Using pgAdmin4
+## 2. Visualize your Database Using pgAdmin4
 
 To visualize the database, follow these steps in pgAdmin4:
 
