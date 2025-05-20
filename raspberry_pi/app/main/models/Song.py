@@ -10,12 +10,5 @@ class Song(Base):
     artist = Column(String)
     seconds = Column(Integer)
     song_path = Column(String)
-    playlist_position = Column(Integer)
 
-    playlist_id = Column(Integer, ForeignKey("playlist.id"))
     playlists = relationship("Playlist", secondary="playlist_songs", back_populates="songs")
-
-    playlist_position = Column(Integer)
-
-    def __repr__(self):
-        return f"<Song(id={self.song_id}, name='{self.song_name}', playlist_id={self.playlist_id})>"

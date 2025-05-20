@@ -1,20 +1,23 @@
 package at.qe.skeleton.model;
 
 
+import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Setter
 @Getter
 @Entity
-public class Building implements Persistable<Long>, Serializable{
+public class Building extends  AccessControl implements Persistable<Long>, Serializable, Loggable{
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -24,7 +27,7 @@ public class Building implements Persistable<Long>, Serializable{
     @Column(unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "building")
+    @OneToMany(mappedBy = "building", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     Set<Room> rooms = new HashSet<>();
 
     @Override
@@ -39,12 +42,51 @@ public class Building implements Persistable<Long>, Serializable{
 
     @Override
     public boolean equals(Object obj) {
-        if(obj == null){
-            return false;
-        }
-        if(!(obj instanceof Building other)){
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null) return false;
+        if (Hibernate.getClass(this) != Hibernate.getClass(obj)) return false;
+        Building other = (Building) obj;
         return Objects.equals(id, other.id);
+    }
+
+    @Override
+    public String toString() {
+        return "Building{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+
+    @Override
+    public void loadAccessControl(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN) {
+            Set<Room> rooms = this.getRooms();
+            Set<Cluster> clusters = rooms.stream().map(Room::getCluster).collect(Collectors.toSet());
+            Set<Network> networks = clusters.stream().map(Cluster::getNetwork).collect(Collectors.toSet());
+            Set<Userx> users = new HashSet<>();
+            networks.forEach(network -> {
+                Set<Userx> u = network.getUsers();
+                users.addAll(u);});
+            if(!users.contains(user)) {
+                throw new SecurityException(String.format("User %s is not authorized to load this building", user.getUsername()));
+            }
+        }
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+        if(getHighestRole(user) != UserxRole.SYSTEM_ADMIN) {
+            throw new SecurityException(String.format("User %s is not authorized to manage this building", user.getUsername()));
+        }
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN) {
+            throw new SecurityException(String.format("User %s is not authorized to create/delete this building", user.getUsername()));
+        }
     }
 }

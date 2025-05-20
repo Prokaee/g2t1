@@ -8,7 +8,6 @@ import java.util.Set;
 
 public record ClusterDTO (
         Long id,
-        LocalTime timedPlaybackStart,
         Long playlist1,
         Long playlist2,
         Long network,
@@ -16,7 +15,5 @@ public record ClusterDTO (
         Set<Long> raspberryPis,
         @ArraySchema(schema = @Schema(implementation = Long.class))
         Set<Long> rooms,
-        String name,
-        boolean ecoModeEnabled,
-        boolean timedPlaybackEnabled
+        String name
 ) {}

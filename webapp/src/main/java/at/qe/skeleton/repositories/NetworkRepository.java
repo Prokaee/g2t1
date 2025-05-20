@@ -1,4 +1,26 @@
 package at.qe.skeleton.repositories;
 
-public interface NetworkRepository {
+import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Playlist;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface NetworkRepository extends AbstractRepository<Network, Long> {
+    @EntityGraph(attributePaths = {"users"})
+    Optional<Network> findById(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"users"})
+    List<Network> findAll();
+
+    @Modifying
+    void deleteById(Long id);
+
+    @Modifying
+    @Query("DELETE FROM Network")
+    void deleteAll();
 }

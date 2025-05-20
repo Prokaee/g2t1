@@ -11,7 +11,4 @@ class SensorStation(Base):
     room_id = Column(Integer, ForeignKey("room.id"))
     room = relationship("Room", back_populates="sensorStations")
 
-    raspberry_pi_id = Column(Integer, ForeignKey("statefile.id"))
-    raspberry_pi = relationship("StateFile", back_populates="sensor_stations")
-
     speakers = relationship("Speaker", back_populates="sensorStation")
