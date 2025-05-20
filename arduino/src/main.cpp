@@ -40,6 +40,7 @@ int scrollPos = 0; // Scrolling position for the display
 String scrollText = ""; // Text to be scrolled on the display
 
 
+
 // Display state tracking
 enum DisplayStates {
   TRACK_TITLE,
@@ -159,7 +160,7 @@ void loop() {
       // Button handling with edge detection
       checkButtons();
 
-      if(ecoModeStatusChar.value() && mediaStateChar.value() == 0x01) {
+      if(ecoModeStatusChar.value() && mediaState == 0x01) {
         handleSensor(); // Handle the motion sensor in eco mode
       }
 
@@ -225,6 +226,7 @@ void handleButtonAction(int buttonIndex) {
      }
      else {
       // Play music by sending a notification to the raspberry pi
+      mediaState = 0x01; // Set media state to playing
       mediaStateChar.setValue(0x01); //playing
       setDisplayState(START_PLAYING); // Set display state to START_PLAYING   
       lcd.clear(); // Clear the LCD display  
@@ -232,6 +234,7 @@ void handleButtonAction(int buttonIndex) {
 
       break;
     case STOP:
+      mediaState = 0x02; // Set media state to playing
       mediaStateChar.setValue(0x02); //stoppinh
       setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
       lcd.clear(); // Clear the LCD display
@@ -264,8 +267,8 @@ void handleMediaControl() {
 
   switch (opcode) {
     case 0x01: // Play
-      if(mediaStateChar.value() == 0x02) {
-        mediaStateChar.setValue(0x01); // Set media state to playing
+      if(mediaState == 0x02) {
+        mediaState = 0x01; // Set media state to playing
       }
       Serial.println("BLE CMD: Play");
 
@@ -274,8 +277,8 @@ void handleMediaControl() {
       break;
 
     case 0x02: // Pause (as Stop)
-      if(mediaStateChar.value() == 0x01) {
-        mediaStateChar.setValue(0x02); // Set media state to paused
+      if(mediaState == 0x01) {
+        mediaState = 0x02; // Set media state to paused
       }
 
       Serial.println("BLE CMD: Pause");
@@ -324,7 +327,16 @@ void updateDisplay() {
   switch (displayState) {
     case TRACK_TITLE: {
       lcd.setCursor(0, 0);
-      lcd.print("Current Song:   ");
+      lcd.print("Playback ");
+      if(mediaState == 0x01) {
+        lcd.print("Playing");
+      }
+      else if(mediaState == 0x02) {
+        lcd.print("Paused");
+      }
+      else {
+        lcd.print("Stopped");
+      }
       lcd.setCursor(0, 1);
       String currentTrack = trackTitleChar.value(); // Get the next track title
       scrollText = currentTrack + "   "; // Add padding for scrolling

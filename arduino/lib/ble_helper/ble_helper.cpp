@@ -1,6 +1,13 @@
 #include "ble_helper.h" // Include the BLE helper header file
 #include <ArduinoBLE.h> // Arduino Low Energy Bluetooth library
 
+// This is the ID of the Arduino device that will be used for advertising
+// Set this to the generated ID which is displayed in your web app
+const char *ADVERTISING_ID = "123"; // Arduino ID for the device
+
+
+
+
 
 // initial values of characteristics before the raspberry pi overwrites them
 String PLAYER_NAME = "GrooveTrail Sensorstation"; // Player name
@@ -27,8 +34,7 @@ int INIT_ECO_MODE_SENSOR_TIMEOUT = 10000; // Default eco mode sensor timeout in 
 uint8_t mediaState = 0x00; // 0 = Inactive
 
 
-// BLE constants regarding all the UUIDs 
-const char *ADVERTISING_ID = "5001"; // Arduino ID for the device
+
 
 // BLE Services/Characteristcs for the Medial Control Service
 const char* MCS_SERVICE_UUID = "00001848-0000-1000-8000-00805F9B34FB"; // Media Control Service UUID
