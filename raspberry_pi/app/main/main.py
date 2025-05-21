@@ -106,11 +106,11 @@ async def shutdown():
     """
     logger.info("Shutdown initiated. Cancelling tasks...")
     if app_server:
-        app_server.should_exit = True
+        await app_server.shutdown()
+
 
     for task in background_tasks:
         task.cancel()  
-    results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
 async def main_loop():
@@ -133,59 +133,48 @@ async def main_loop():
         await shutdown()
 
 
-def setup_signal_handlers():
-    """
-    Configures OS signal handlers for SIGINT (Ctrl+C) and SIGTERM.
-
-    When either of these signals is received, a handler function is invoked
-    which sets the global `shutdown_event`. This event then triggers the
-    graceful shutdown sequence in other parts of the application, such as
-    the `main_loop`. The signal handlers are registered with the current
-    asyncio event loop.
-    """
-    def signal_handler():
-        logger.info("Signal received, setting shutdown_event")
+def setup_signal_handlers(loop):
+    def _handler():
+        logger.warning(">>> SIGNAL HANDLER TRIGGERED <<<")
         shutdown_event.set()
-        loop = asyncio.get_event_loop()
-        loop.add_signal_handler(signal.SIGINT, signal_handler)
-        loop.add_signal_handler(signal.SIGTERM, signal_handler)
+
+    loop.add_signal_handler(signal.SIGINT, _handler)
+    loop.add_signal_handler(signal.SIGTERM, _handler)
+
+
 
 
 async def async_main():
-    """
-    The primary asynchronous function that orchestrates the application's lifecycle.
-
-    It performs the initial setup, runs the main operational loop, and then
-    executes the shutdown procedure once the main loop or setup signals termination.
-    """
     await setup()
-    if not shutdown_event.is_set(): 
-        await main_loop()
+
+    if not shutdown_event.is_set():
+        mainloop_task = asyncio.create_task(main_loop(), name="MainLoop")
+        await shutdown_event.wait()
+        logger.info("Shutdown event triggered, cancelling main loop")
+        mainloop_task.cancel()
+        await asyncio.gather(mainloop_task, return_exceptions=True)
+
     await shutdown()
 
-def main():
-    """
-    The main synchronous entry point for the GrooveTrail service application.
 
-    This function initializes logging, sets up OS signal handlers for graceful
-    termination, and then runs the main asynchronous logic of the application
-    using `asyncio.run()`. It includes top-level exception handling for
-    `KeyboardInterrupt` (Ctrl+C), `asyncio.CancelledError`, and any other
-    unexpected exceptions to ensure the application terminates with appropriate logging.
-    """
+
+def main():
     logger.info("Starting GrooveTrail main service")
-    setup_signal_handlers()
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    setup_signal_handlers(loop) 
+
     try:
-        asyncio.run(async_main())
+        loop.run_until_complete(async_main())
     except KeyboardInterrupt:
-        logger.warning("KeyboardInterrupt received  triggering shutdown")
-        shutdown_event.set()
-    except asyncio.CancelledError:
-        logger.info("CancelledError during shutdown  expected and handled cleanly.")
+        logger.warning("KeyboardInterrupt received — triggering shutdown")
+        loop.run_until_complete(shutdown())  # ← safe shutdown coroutine
     except Exception as e:
         logger.critical(f"Unhandled Exception: {e}", exc_info=True)
     finally:
         logger.info("Main function terminated")
+        loop.close()
+
 
 
 if __name__ == "__main__":

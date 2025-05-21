@@ -57,7 +57,6 @@ async def get_device_state(session: AsyncSession, arduino_generated_id, data) ->
 
                
             room = await RoomManager.get_room_by_sensor_station_id(session, arduino_generated_id)
-            print(f"Room: {room}")
             if room is not None:
                 pass
                 

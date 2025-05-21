@@ -30,7 +30,8 @@ def create_uvicorn_server(app) -> Server:
         app,
         host="0.0.0.0", 
         port=8001,      
-        log_level="info"
+        log_level="info",
+        lifespan="off" 
     )
 
     return Server(config)
