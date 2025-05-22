@@ -6,6 +6,7 @@ import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
 import at.qe.skeleton.repositories.SongRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -23,7 +24,8 @@ import java.util.Set;
 @Service
 public class SongService{
 
-    private static final String mp3Path = "/app/mp3_storage/";
+    @Value("${mp3Path}")
+    private String mp3Path;
 
     private final SongRepository songRepository;
     private final CommonService commonService;
