@@ -1,52 +1,120 @@
-# full deploy - Brief Description
+# Raspberry Pi Setup & Management Scripts
 
-**Purpose**  
-Automates the entire Raspberry Pi setup from zero to a running GrooveTrail container, what is does:
+This document provides an overview and usage instructions for the scripts designed to set up and manage the GrooveTrail application on a Raspberry Pi.
 
-1. Ensures system prerequisites are installed (Docker, Docker Compose, Python3, etc.)  
-2. Clones (or updates) the private GitLab repo and checks out the correct branch  
-3. Runs `install.sh` to set up Python dependencies  
-4. Copies your `config.yaml` into the app directory  
-5. Builds and starts all Docker containers via `docker compose`
+---
 
-**How to use**  
-1. Place your **SSH private key** (`~/.ssh/id_ed25519`) on the Pi and ensure your **public key** is registered in GitLab.  
-2. Download or create a valid `config.yaml` next to `full_deploy.sh`.  
-3. Might have to Make the script executable:  
-   ```bash
-   chmod 777 full_deploy.sh
-   chmod 600 config.yaml
+## `full_deploy.sh` - Automated Full System Deployment
 
-# how to just let it run in docker
+**Purpose:**
+This script automates the entire Raspberry Pi setup process, transforming a bare system into one running the GrooveTrail application within Docker containers.
 
-1. docker compose up --build -d rpi_app to build the docker
-2. docker compose logs -f rpi_app to get live logs
+**Key Operations:**
 
+1.  **System Prerequisites:** Ensures essential tools like Docker, Docker Compose, and Python 3 are installed and up-to-date.
+2.  **Repository Management:** Clones the private GrooveTrail GitLab repository. If the repository already exists, it fetches the latest changes and checks out the specified branch.
+3.  **Python Environment:** Executes `install.sh` to set up the Python virtual environment and install necessary dependencies.
+4.  **Configuration:** Copies your `config.yaml` file into the application directory.
+5.  **Container Orchestration:** Builds and starts all required Docker containers using `docker-compose`.
 
-# install.sh – Brief Description
+**Prerequisites & Setup:**
 
-This install Script installs the `.venv` environment and the necessary dependencies for Python. 
+1.  **SSH Access to GitLab:**
+    *   Place your **SSH private key** (e.g., `~/.ssh/id_ed25519`) on the Raspberry Pi.
+    *   Ensure your corresponding **SSH public key** is registered in your GitLab account to allow cloning the private repository.
+2.  **Configuration File:**
+    *   Download or create a valid `config.yaml` file.
+    *   Place this `config.yaml` in the same directory as the `full_deploy.sh` script.
+3.  **Script Permissions:**
+    *   Make the deployment script executable and secure your configuration file:
+      ```bash
+      chmod +x full_deploy.sh
+      chmod 600 config.yaml
+      ```
+      *Note: `chmod 777` is generally not recommended for security reasons. `+x` (or `755`) is usually sufficient for executables.*
 
-Information about the install script:
-- Checks if a virtual environment (.venv) exists and prompts asks you if it should be deleted.
-- Creates a new virtual environment and activates it.
-- Updates pip and installs all dependencies from requirements.txt (Everything we need for the Project).
+**How to Use:**
 
-How to use the Install script:
-- go to: my/path/to/g2t1/RaspberryPi
-- execute the script with: `sudo ./install.sh`
+1.  Navigate to the directory containing `full_deploy.sh` and `config.yaml`.
+2.  Execute the script:
+    ```bash
+    ./full_deploy.sh
+    ```
 
+---
 
-# configure.sh - Brief Desciption
+## Running the Application with Docker Compose (Manual Steps)
 
-## USESES THE INSTALL.SH SCRIPT TO INSTALL AND UPDATE DEPENDICIYS ##
+If you prefer to manage the Docker containers manually after the initial setup or for development purposes:
 
-The configure.sh let you set the Webseveradress, room_id and the uniqe ID for the device.
+1.  **Build and Start Containers:**
+    To build the Docker images (if they don't exist or need updating) and start the application in detached mode:
+    ```bash
+    docker compose up --build -d rpi_app
+    ```
+    *(Replace `rpi_app` with the actual service name defined in your `docker-compose.yaml` if different.)*
 
-Information about the configure.sh script:
-- sets up Database with corrisponding Tables
-- start a Python Program that Reads the conf.yaml into the Database -> stateFile.
+2.  **View Live Logs:**
+    To monitor the live logs of the application container:
+    ```bash
+    docker compose logs -f rpi_app
+    ```
+    *(Again, replace `rpi_app` if your service name differs.)*
 
-How to use the configure.sh:
-- go to: my/path/to/g2t1/RaspberryPi if you arent there alreddy.
-- execute the script with: `./conf.sh`
+---
+
+## `install.sh` - Python Environment & Dependency Setup
+
+**Purpose:**
+This script is responsible for creating a dedicated Python virtual environment (`.venv`) and installing all project-specific dependencies.
+
+**Key Operations:**
+
+1.  **Environment Check:** Verifies if a `.venv` directory already exists. If found, it prompts the user whether to delete and recreate it.
+2.  **Environment Creation:** Creates a new Python virtual environment.
+3.  **Activation & Updates:** Activates the newly created environment.
+4.  **Dependency Installation:** Updates `pip` (the Python package installer) and then installs all packages listed in the `requirements.txt` file.
+
+**How to Use:**
+
+1.  Navigate to the application's root directory on the Raspberry Pi:
+    ```bash
+    cd /my/path/to/g2t1/RaspberryPi
+    ```
+    *(Adjust the path according to your project structure.)*
+2.  Execute the script. Using `sudo` might be necessary depending on system configuration and permissions for global package installations if any were needed (though typically for venv it's not):
+    ```bash
+    ./install.sh
+    ```
+    *Note: Running `./install.sh` without `sudo` is generally preferred for managing user-level virtual environments unless specific global actions are intended and understood.*
+
+---
+
+## `configure.sh` - Device Configuration & Database Setup
+
+**Purpose:**
+The `configure.sh` script facilitates the initial configuration of the device, including setting essential parameters and preparing the database.
+**Important: This script internally utilizes `install.sh` to ensure all Python dependencies are correctly installed and up-to-date before proceeding with configuration tasks.**
+
+**Key Operations:**
+
+1.  **User Configuration:** Prompts the user to input or confirm:
+    *   Webserver Address
+    *   `room_id`
+    *   Unique Device ID
+2.  **Database Initialization:** Sets up the local database and creates the necessary tables for the application.
+3.  **State Persistence:** Executes a Python program that reads the `config.yaml` (and potentially other state information) and populates the database, effectively creating or updating the `stateFile` or its equivalent within the database.
+
+**How to Use:**
+
+1.  Ensure you are in the application's root directory:
+    ```bash
+    cd /my/path/to/g2t1/RaspberryPi
+    ```
+    *(Adjust path as needed.)*
+2.  Execute the script:
+    ```bash
+    ./configure.sh
+    ```
+    *(Note: The original script was named `conf.sh` in one place. I've standardized to `configure.sh` for clarity, assuming this is the intended name. If it's indeed `conf.sh`, adjust accordingly.)*
+

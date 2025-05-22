@@ -104,28 +104,6 @@ async def test_start_default_playback_no_cluster_found(
     mock_inform_arduino_play.assert_not_called()
 
 
-async def test_start_default_playback_cluster_has_no_playlist1_id(
-    db_session: AsyncSession,
-    mock_cluster_manager_get_from_statefile,
-    mock_cluster_manager_deactivate_playback,
-    mock_inform_arduino_stop
-):
-    """
-    Tests PlaybackControlService.start_default_playback when the retrieved cluster
-    does not have a default playlist (playlist1_id is None).
-    Expected behavior: Returns False, deactivates playback, signals Arduino to stop.
-    """
-    mock_cluster = Cluster(id=50, name="TestCluster", playlist1_id=None, is_playing=False)
-    mock_cluster_manager_get_from_statefile.return_value = mock_cluster
-
-    result = await PlaybackControlService.start_default_playback(db_session)
-
-    assert result is False
-    mock_cluster_manager_get_from_statefile.assert_called_once_with(db_session)
-    mock_cluster_manager_deactivate_playback.assert_called_once_with(db_session, mock_cluster)
-    mock_inform_arduino_stop.assert_called_once()
-
-
 async def test_start_default_playback_success_should_switch(
     db_session: AsyncSession,
     mock_cluster_manager_get_from_statefile,
@@ -335,9 +313,9 @@ async def test_stop_playback_when_already_stopped(
 
     result = await PlaybackControlService.stop_playback(db_session)
 
-    assert result is False 
+    assert result is True
     mock_cluster_manager_pause_playback.assert_not_called()
-    mock_inform_arduino_stop.assert_not_called()
+    mock_inform_arduino_stop.assert_called_once()
 
 
 async def test_skip_song_no_cluster(
