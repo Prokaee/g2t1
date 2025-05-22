@@ -85,7 +85,7 @@ public class BuildingServiceTest {
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void loadBuildingFailure() {
-        assertThrows(EntityNotFoundException.class, () -> commonService.loadBuilding(12L));
+        assertThrows(EntityNotFoundException.class, () -> commonService.loadBuilding(500L));
     }
 
     @Test

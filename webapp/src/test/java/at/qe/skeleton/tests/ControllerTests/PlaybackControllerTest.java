@@ -1,5 +1,6 @@
 package at.qe.skeleton.tests.ControllerTests;
 
+import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.services.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -24,6 +25,11 @@ public class PlaybackControllerTest {
     @MockitoBean
     private PlaybackService playbackService;
 
+    @MockitoBean
+    private ClusterService clusterService;
+    @MockitoBean
+    private CommonService commonService;
+
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testStartPlaybackDefault() throws Exception {
@@ -32,16 +38,37 @@ public class PlaybackControllerTest {
         map.put(2L, "204");
         map.put(3L, "202");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
         Mockito
                 .when(playbackService.startPlaybackDefault(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/start-default/1"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("204"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("202"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("204"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("202"));
     }
 
     @Test
@@ -53,17 +80,45 @@ public class PlaybackControllerTest {
         map.put(3L, "404");
         map.put(4L, "500");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
+        RaspberryPi raspberryPi4 = new RaspberryPi();
+        raspberryPi4.setId(4L);
+        raspberryPi4.setGenerateId(444L);
+
         Mockito
                 .when(playbackService.startPlaybackDefault(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
+        Mockito
+                .when(commonService.loadRaspberryPi(4L))
+                .thenReturn(raspberryPi4);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/start-default/1"))
                 .andExpect(MockMvcResultMatchers.status().isMultiStatus())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("201"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("404"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['4']").value("500"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("201"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("404"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['444']").value("500"));
     }
 
     @Test
@@ -74,16 +129,37 @@ public class PlaybackControllerTest {
         map.put(2L, "204");
         map.put(3L, "202");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
         Mockito
                 .when(playbackService.startPlaybackAlternative(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/start-alternative/1"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("204"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("202"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("204"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("202"));
     }
 
     @Test
@@ -95,17 +171,45 @@ public class PlaybackControllerTest {
         map.put(3L, "404");
         map.put(4L, "500");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
+        RaspberryPi raspberryPi4 = new RaspberryPi();
+        raspberryPi4.setId(4L);
+        raspberryPi4.setGenerateId(444L);
+
         Mockito
                 .when(playbackService.startPlaybackAlternative(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
+        Mockito
+                .when(commonService.loadRaspberryPi(4L))
+                .thenReturn(raspberryPi4);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/start-alternative/1"))
                 .andExpect(MockMvcResultMatchers.status().isMultiStatus())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("201"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("404"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['4']").value("500"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("201"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("404"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['444']").value("500"));
     }
 
     @Test
@@ -116,16 +220,38 @@ public class PlaybackControllerTest {
         map.put(2L, "204");
         map.put(3L, "202");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
         Mockito
                 .when(playbackService.stopPlayback(Mockito.anyLong()))
                 .thenReturn(map);
 
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
+
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/stop/1"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("204"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("202"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("204"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("202"));
     }
 
     @Test
@@ -137,17 +263,45 @@ public class PlaybackControllerTest {
         map.put(3L, "404");
         map.put(4L, "500");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
+        RaspberryPi raspberryPi4 = new RaspberryPi();
+        raspberryPi4.setId(4L);
+        raspberryPi4.setGenerateId(444L);
+
         Mockito
                 .when(playbackService.stopPlayback(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
+        Mockito
+                .when(commonService.loadRaspberryPi(4L))
+                .thenReturn(raspberryPi4);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/stop/1"))
                 .andExpect(MockMvcResultMatchers.status().isMultiStatus())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("201"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("404"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['4']").value("500"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("201"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("404"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['444']").value("500"));
     }
 
     @Test
@@ -158,16 +312,37 @@ public class PlaybackControllerTest {
         map.put(2L, "204");
         map.put(3L, "202");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
         Mockito
                 .when(playbackService.skipPlayback(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/skip/1"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("204"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("202"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("204"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("202"));
     }
 
     @Test
@@ -179,16 +354,44 @@ public class PlaybackControllerTest {
         map.put(3L, "404");
         map.put(4L, "500");
 
+        RaspberryPi raspberryPi1 = new RaspberryPi();
+        raspberryPi1.setId(1L);
+        raspberryPi1.setGenerateId(111L);
+
+        RaspberryPi raspberryPi2 = new RaspberryPi();
+        raspberryPi2.setId(2L);
+        raspberryPi2.setGenerateId(222L);
+
+        RaspberryPi raspberryPi3 = new RaspberryPi();
+        raspberryPi3.setId(3L);
+        raspberryPi3.setGenerateId(333L);
+
+        RaspberryPi raspberryPi4 = new RaspberryPi();
+        raspberryPi4.setId(4L);
+        raspberryPi4.setGenerateId(444L);
+
         Mockito
                 .when(playbackService.skipPlayback(Mockito.anyLong()))
                 .thenReturn(map);
+        Mockito
+                .when(commonService.loadRaspberryPi(1L))
+                .thenReturn(raspberryPi1);
+        Mockito
+                .when(commonService.loadRaspberryPi(2L))
+                .thenReturn(raspberryPi2);
+        Mockito
+                .when(commonService.loadRaspberryPi(3L))
+                .thenReturn(raspberryPi3);
+        Mockito
+                .when(commonService.loadRaspberryPi(4L))
+                .thenReturn(raspberryPi4);
 
         mockMvc
                 .perform(MockMvcRequestBuilders.post("/api/playback/skip/1"))
                 .andExpect(MockMvcResultMatchers.status().isMultiStatus())
-                .andExpect(MockMvcResultMatchers.jsonPath("$['1']").value("200"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['2']").value("201"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['3']").value("404"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$['4']").value("500"));
+                .andExpect(MockMvcResultMatchers.jsonPath("$['111']").value("200"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['222']").value("201"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['333']").value("404"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$['444']").value("500"));
     }
 }

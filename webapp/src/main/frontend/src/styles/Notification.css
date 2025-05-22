@@ -1,0 +1,78 @@
+.notification-table-wrapper {
+    flex-grow: 1;
+    overflow: hidden;
+    max-height: 100vh;
+}
+
+.notification-table-wrapper .filter-actions-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notification-table-wrapper .filter-toggle-button {
+
+    color: white;
+    background: #7875B5;
+}
+
+.notification-table-wrapper .refresh-button {
+
+    color: white;
+    background: #7875B5;
+}
+
+.notification-table-wrapper .filter-popup-content {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1rem;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    min-width: 280px;
+}
+
+.notification-table-wrapper .filter-popup-content.visible {
+    display: flex !important;
+}
+
+.notification-table-wrapper .filter-popup-content .p-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.notification-table-wrapper .filter-popup-content label {
+    font-size: 1rem;
+    color: #495057;
+    margin-bottom: 0.25rem;
+}
+
+.notification-table-wrapper .filter-calendar .p-inputtext {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    width: 100% !important;
+}
+
+.filter-custom-calendar-panel.p-datepicker,
+.filter-custom-calendar-panel.p-calendar-panel {
+    min-width: 260px;
+}
+.filter-custom-calendar-panel .p-datepicker table td > span {
+    padding: 0.3rem;
+}
+.filter-custom-calendar-panel .p-timepicker > div {
+    padding: 0.3rem;
+}
+
+.notification-table-wrapper .filter-popup-content .filter-apply-button-prime {
+    align-self: flex-end;
+    margin-top: 0.5rem;
+}

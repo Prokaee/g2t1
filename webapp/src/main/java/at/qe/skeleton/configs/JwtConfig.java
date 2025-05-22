@@ -4,6 +4,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configuration class that holds JWT-related properties, which are loaded from
+ * the application configuration (e.g., application.yml or application.properties).
+ * <p>
+ * The properties are prefixed with {@code app.jwt}.
+ */
 @Configuration
 @ConfigurationProperties(prefix = "app.jwt")
 public class JwtConfig {

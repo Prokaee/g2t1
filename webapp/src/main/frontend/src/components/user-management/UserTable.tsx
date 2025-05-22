@@ -70,14 +70,14 @@ const UserTable: React.FC = () => {
             <DataTable
                 filterable
                 header={[
-                    { node: 'Username', hideWhenSmall: null},
-                    { node: 'First Name', hideWhenSmall: null},
-                    { node: 'Last Name', hideWhenSmall: null},
-                    { node: 'Email', hideWhenSmall: 800},
-                    { node: 'Phone', hideWhenSmall: 800},
-                    { node: 'Roles', hideWhenSmall: 800},
-                    { node: 'Enabled', hideWhenSmall: 800},
-                    { node: 'Action', hideWhenSmall: null},
+                    { node: 'Username', hideWhenSmall: null, sortable: true},
+                    { node: 'First Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Last Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Email', hideWhenSmall: 800, sortable: true},
+                    { node: 'Phone', hideWhenSmall: 800, sortable: true},
+                    { node: 'Roles', hideWhenSmall: 800, sortable: true},
+                    { node: 'Enabled', hideWhenSmall: 800, sortable: true},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={rows}
                 topLeft={

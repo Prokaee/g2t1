@@ -11,8 +11,8 @@ import {
     LocalTime,
     SettingsControllerApi,
     TimedPlaybackDTO
-} from "./generated-skeleton-api";
-import {validateTimedPlayback} from "./utilities/modeValidation";
+} from "../generated-skeleton-api";
+import {validateTimedPlayback} from "../utilities/modeValidation";
 
 interface NightModeSettingsProps {
     dialogVisibility: boolean;
@@ -66,12 +66,21 @@ const TimedPlaybackSettings: React.FC<NightModeSettingsProps> = ({dialogVisibili
             } else {  // deactivate timed playback
                 await clusterController.deactivateTimedPlayback1({id: cluster.id!}, {withCredentials: true});
             }
+            toastRef.current?.show({
+                severity: 'success',
+                summary: 'Timed Playback Settings Broadcasted',
+                detail: 'Broadcasted timed playback settings to all associated rooms.',
+                life: 3000
+            });
         } catch (error : any) {
             console.error("Error saving timed playback settings " + error);
+            // Use getDetailedErrorMessage for error toast
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { getDetailedErrorMessage } = require("../utilities/errorHelpers");
             toastRef.current?.show({
                 severity: 'error',
                 summary: 'Timed Playback Settings Failed',
-                detail: 'There was an error while saving the timed playback settings.',
+                detail: getDetailedErrorMessage(error, "Timed Playback Settings Failed"),
                 life: 3000
             });
         }

@@ -2,7 +2,21 @@ package at.qe.skeleton.monitors.logger;
 
 import org.aspectj.lang.JoinPoint;
 
+/**
+ * Utility class for extracting method invocation details from a JoinPoint.
+ * <p>
+ * Provides functionality to generate a formatted string representing the
+ * method name and its arguments at a given join point.
+ * </p>
+ */
 public class Spy {
+
+    /**
+     * Generates a descriptive string of the method invocation at the given join point.
+     *
+     * @param joinpoint the JoinPoint representing a method invocation
+     * @return a formatted string containing the method name and its non-null arguments
+     */
     public static String invokeMethod(JoinPoint joinpoint) {
         String methodName = joinpoint.getSignature().getName();
         Object[] args = joinpoint.getArgs();

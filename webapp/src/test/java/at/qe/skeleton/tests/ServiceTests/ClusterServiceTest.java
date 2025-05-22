@@ -4,7 +4,9 @@ import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.*;
 import at.qe.skeleton.services.ClusterService;
 import at.qe.skeleton.services.CommonService;
+import at.qe.skeleton.services.PlaybackAction;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,7 @@ import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Set;
 
@@ -383,5 +386,34 @@ public class ClusterServiceTest {
         Assertions.assertEquals(cluster1.getName(), result.getName());
         Assertions.assertEquals(network1.getId(), result.getNetwork().getId());
         Assertions.assertEquals(Set.of(commonService.loadRoom(1L), commonService.loadRoom(2L), commonService.loadRoom(3L)), result.getRooms());
+    }
+
+    @Transactional
+    @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+    public void testAdjustClusterTowardsPlayback(){
+        Cluster viktorCluster = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get();
+        clusterService.adjustClusterTowardsPlayback(viktorCluster.getId(), PlaybackAction.START_DEFAULT);
+        Cluster loadedCluster = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get();
+        Assertions.assertTrue(loadedCluster.getIsPlaying());
+        Assertions.assertEquals(loadedCluster.getPlaylist1().getId(), loadedCluster.getCurrentPlaylistId());
+        Assertions.assertEquals(loadedCluster.getPlaylist1().getSongs().stream().min(Comparator.comparing(Song::getId)).get().getId(), loadedCluster.getCurrentSongId());
+
+        clusterService.adjustClusterTowardsPlayback(viktorCluster.getId(), PlaybackAction.START_ALTERNATIVE);
+        loadedCluster = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get();
+        Assertions.assertTrue(loadedCluster.getIsPlaying());
+        Assertions.assertEquals(loadedCluster.getPlaylist2().getId(), loadedCluster.getCurrentPlaylistId());
+        Assertions.assertEquals(loadedCluster.getPlaylist2().getSongs().stream().min(Comparator.comparing(Song::getId)).get().getId(), loadedCluster.getCurrentSongId());
+
+        clusterService.adjustClusterTowardsPlayback(viktorCluster.getId(), PlaybackAction.STOP);
+        loadedCluster = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get();
+        Assertions.assertFalse(loadedCluster.getIsPlaying());
+
+        Long oldSong = loadedCluster.getCurrentSongId();
+        clusterService.adjustClusterTowardsPlayback(viktorCluster.getId(), PlaybackAction.SKIP);
+        loadedCluster = clusterRepository.findByName("Viktor-Franz-Hess-Cluster").get();
+        Assertions.assertTrue(loadedCluster.getIsPlaying());
+        Assertions.assertEquals(loadedCluster.getPlaylist2().getId(), loadedCluster.getCurrentPlaylistId());
+        Assertions.assertEquals(oldSong + 1, loadedCluster.getCurrentSongId());
     }
 }

@@ -4,6 +4,9 @@ import at.qe.skeleton.dtos.EntityNotificationDTO;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import org.springframework.stereotype.Service;
 
+/**
+ * Mapping between EntityNotificationDTO and EntityNotification.
+ */
 @Service
 public class EntityNotificationMapper implements DTOMapper<EntityNotification, EntityNotificationDTO> {
 

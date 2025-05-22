@@ -13,6 +13,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between RaspberryPiDTO and RaspberryPi.
+ */
 @Service
 public class RaspberryPiMapper implements DTOMapper<RaspberryPi, RaspberryPiDTO> {
     private final CommonService commonService;
