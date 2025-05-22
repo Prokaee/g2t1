@@ -4,7 +4,7 @@ import {
     ClusterDTO,
     NetworkControllerApi, NetworkDTO,
     PlaylistControllerApi,
-    PlaylistDTO
+    PlaylistDTO, UserxRole
 } from "../../generated-skeleton-api";
 import ClusterDialog from "./ClusterDialog";
 import DataTable from "../widgets/DataTable";
@@ -16,7 +16,18 @@ import ClusterSplittingDialog from "./ClusterSplittingDialog";
 import "../../styles/Button.css"
 import NightModeSettings from "../NightModeSettings";
 import EcoModeSettings from "../EcoModeSettings";
-import TimedPlaybackSettings from "../../TimedPlaybackSettings";
+import TimedPlaybackSettings from "../TimedPlaybackSettings";
+
+const isAdmin = (roles: UserxRole[]): boolean => {
+    return roles.some(role => {
+        switch (role) {
+            case UserxRole.SYSTEM_ADMIN:
+                return true;
+            default:
+                return false;
+        }
+    });
+};
 
 const ClusterTable = () => {
 
@@ -48,8 +59,14 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const clusterController = new ClusterControllerApi();
-                const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then(response => response.data);
-                setClusters(clusterData);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets all clusters
+                    const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
+                } else {
+                    const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
+                }
+
                 console.log("Clusters ", clusters);
             } catch (error : any) {
                 console.log("error fetching clusters " + error);
@@ -69,8 +86,14 @@ const ClusterTable = () => {
             setLoading(true);
             try {
                 const networkController = new NetworkControllerApi();
-                const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
-                setAvailableNetworks(networkData);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets all networks
+                    const networkData = await networkController.getNetworks({withCredentials: true}).then(response => response.data);
+                    setAvailableNetworks(networkData)
+                } else {
+                    const networkData = await networkController.getNetworksOfUser({withCredentials: true}).then(response => response.data);
+                    setAvailableNetworks(networkData);
+                }
+
             } catch (error : any) {
                 console.error("Error fetching networks " + error);
             } finally {
@@ -146,10 +169,10 @@ const ClusterTable = () => {
         <div className="cluster-table-wrapper">
             <DataTable
                 header={[
-                    { node: 'Cluster Name', hideWhenSmall: null},
-                    { node: 'Playlist 1', hideWhenSmall: 800},
-                    { node: 'Playlist 2', hideWhenSmall: 800},
-                    { node: 'Actions', hideWhenSmall: null},
+                    { node: 'Cluster Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Playlist 1', hideWhenSmall: 800, sortable: true},
+                    { node: 'Playlist 2', hideWhenSmall: 800, sortable: true},
+                    { node: 'Actions', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
@@ -234,8 +257,6 @@ const ClusterTable = () => {
                 availableNetworks={availableNetworks}
                 setAvailableNetworks={setAvailableNetworks}
             />
-
-            {/* dialog for splitting clusters */}
 
             {/* dialog for merging clusters */}
             <ClusterMergingDialog

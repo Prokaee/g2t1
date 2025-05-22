@@ -71,6 +71,9 @@ public class ClusterControllerTest {
                         clusterId,
                         null,
                         null,
+                        null,
+                        null,
+                        null,
                         networkId,
                         Set.of(),
                         Set.of(),
@@ -101,6 +104,9 @@ public class ClusterControllerTest {
                 .when(clusterMapper.mapTo(cluster))
                 .thenReturn(new ClusterDTO(
                         clusterId,
+                        null,
+                        null,
+                        null,
                         null,
                         null,
                         null,
@@ -146,6 +152,9 @@ public class ClusterControllerTest {
                         null,
                         null,
                         null,
+                        null,
+                        null,
+                        null,
                         Set.of(),
                         Set.of(),
                         clusterName
@@ -179,6 +188,9 @@ public class ClusterControllerTest {
                 .when(clusterMapper.mapTo(cluster))
                 .thenReturn(new ClusterDTO(
                         clusterId,
+                        null,
+                        null,
+                        null,
                         null,
                         null,
                         null,
@@ -225,6 +237,9 @@ public class ClusterControllerTest {
                         null,
                         null,
                         null,
+                        null,
+                        null,
+                        null,
                         Set.of(),
                         Set.of(),
                         clusterName
@@ -257,6 +272,9 @@ public class ClusterControllerTest {
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
                 Set.of(),
                 Set.of(),
                 clusterName
@@ -272,6 +290,9 @@ public class ClusterControllerTest {
                 .when(clusterMapper.mapTo(cluster))
                 .thenReturn(new ClusterDTO(
                         clusterId,
+                        null,
+                        null,
+                        null,
                         null,
                         null,
                         null,
@@ -305,6 +326,9 @@ public class ClusterControllerTest {
 
         ClusterDTO clusterDTO = new ClusterDTO(
                 notMatchingClusterId,
+                null,
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -355,6 +379,9 @@ public class ClusterControllerTest {
                         null,
                         null,
                         null,
+                        null,
+                        null,
+                        null,
                         Set.of(),
                         Set.of(),
                         name
@@ -401,6 +428,9 @@ public class ClusterControllerTest {
                 .when(clusterMapper.mapTo(result))
                 .thenReturn(new ClusterDTO(
                         resultId,
+                        null,
+                        null,
+                        null,
                         null,
                         null,
                         null,

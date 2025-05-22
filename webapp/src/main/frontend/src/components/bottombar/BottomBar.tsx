@@ -1,38 +1,131 @@
 import React, {useState, useEffect} from 'react';
+import {useLocation, useNavigate} from 'react-router-dom';
 import '../../styles/BottomBar.css';
 import BottomBarButton from "./BottomBarButton";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../../generated-skeleton-api";
-import {BuildingRoute, NetworkRoute, NotificationRoute} from "../../routes";
+import {
+    BuildingRoute,
+    ClusterRoute,
+    HomePageRoute,
+    ManageUsersRoute,
+    NetworkRoute, NotificationRoute,
+    PlaylistRoute,
+    RoomRoute, SetupRoute
+} from "../../routes";
+
+interface NavigationOptions {
+    text: string;
+    icon: string;
+    canSee: UserxRole[];
+    url?: string;
+}
 
 interface BottomBarProps {
     maxViewportWidth?: number;
 }
 
-interface BottomBarOption {
-    icon: string;
-    url: string;
-    canSee: UserxRole[];
-}
+const MAX_DISPLAYED_ICONS_BOTTOM_BAR = 4;
 
 const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
-    const [visible, setVisible] = useState(true);
+
+    const [visible, setVisible] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.innerWidth <= maxViewportWidth;
+        }
+        return false;
+    });
+
+    const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
     const userCtx = useUser();
+    const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
-        const handleResize = () => setVisible(window.innerWidth <= maxViewportWidth);
-        handleResize();
+        const handleResize = () => {
+            const shouldBeVisible = window.innerWidth <= maxViewportWidth;
+            if (!shouldBeVisible && isMoreMenuOpen) {
+                setIsMoreMenuOpen(false);
+            }
+            setVisible(shouldBeVisible);
+        };
+
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [maxViewportWidth]);
+    }, [maxViewportWidth, isMoreMenuOpen]);
 
-    if (!visible) return null;
+    useEffect(() => {
+        if (isMoreMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [isMoreMenuOpen]);
 
-    const bottomBarOptions: BottomBarOption[] = [
-        {icon: "pi-sitemap", url: NetworkRoute.url, canSee: [UserxRole.SYSTEM_ADMIN]},
-        {icon: "pi-bell", url: NotificationRoute.url, canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN]},
-        {icon: "pi-building", url: BuildingRoute.url, canSee: [UserxRole.SYSTEM_ADMIN]},
-        {icon: "pi-bars", url: "/", canSee: [UserxRole.SYSTEM_ADMIN, UserxRole.NET_ADMIN]}
+    const navigationOptions: NavigationOptions[] = [
+        {
+            text: "Playback",
+            icon: "pi-play-circle",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: HomePageRoute.url,
+        },
+        {
+            text: "Networks",
+            icon: "pi-sitemap",
+            canSee: [UserxRole.SYSTEM_ADMIN, UserxRole.NET_ADMIN],
+            url: NetworkRoute.url,
+        },
+        {
+            text: "Playlists",
+            icon: "pi-list",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: PlaylistRoute.url
+        },
+        {
+            text: "Buildings",
+            icon: "pi-building",
+            canSee: [UserxRole.SYSTEM_ADMIN],
+            url: BuildingRoute.url
+        },
+        {
+            text: "Users",
+            icon: "pi-user-edit",
+            canSee: [UserxRole.SYSTEM_ADMIN],
+            url: ManageUsersRoute.url,
+        },
+        {
+            text: "Rooms",
+            icon: "pi pi-th-large",
+            canSee: [UserxRole.NET_ADMIN],
+            url: RoomRoute.url,
+        },
+        {
+            text: "Cluster",
+            icon: "pi pi-server",
+            canSee: [UserxRole.NET_ADMIN, UserxRole.NET_USER],
+            url: ClusterRoute.url
+        },
+        {
+            text: "Notifications",
+            icon: "pi pi-bell",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: NotificationRoute.url
+        },
+        {
+            text: "Setup",
+            icon: "pi pi-cog",
+            canSee: [UserxRole.NET_ADMIN],
+            url: SetupRoute.url
+        },
+        {
+            text: "Logout",
+            icon: "pi pi-sign-out",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN, UserxRole.SYSTEM_ADMIN],
+            url: "/logout"
+        }
     ];
 
     const hasPermission = (roles: UserxRole[]): boolean => {
@@ -50,18 +143,88 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         });
     };
 
+    const accessibleOptions = navigationOptions.filter(option => hasPermission(option.canSee) && option.url);
+
+    if (!visible) return null;
+    if (accessibleOptions.length === 0) return null;
+
+    let displayedItemsInBar: NavigationOptions[] = [];
+    let itemsForMoreMenu: NavigationOptions[] = [];
+    let showMoreButton = false;
+
+    if (accessibleOptions.length > MAX_DISPLAYED_ICONS_BOTTOM_BAR) {
+        displayedItemsInBar = accessibleOptions.slice(0, MAX_DISPLAYED_ICONS_BOTTOM_BAR - 1);
+        itemsForMoreMenu = accessibleOptions.slice(MAX_DISPLAYED_ICONS_BOTTOM_BAR - 1);
+        showMoreButton = true;
+    } else {
+        displayedItemsInBar = accessibleOptions;
+    }
+
+    const handleMenuItemClick = (url?: string) => {
+        if (url) {
+            navigate(url);
+        }
+        setIsMoreMenuOpen(false);
+    };
+
     return (
-        <div className="bottombar-container">
-            {bottomBarOptions
-                .filter(option => hasPermission(option.canSee))
-                .map((option, index) => (
+        <>
+            <div className="bottombar-container">
+                {displayedItemsInBar.map((option) => (
                     <BottomBarButton
-                        key={index}
+                        key={option.url || option.text}
                         icon={option.icon}
                         url={option.url}
+                        focused={!!option.url && location.pathname === option.url}
                     />
                 ))}
-        </div>
+                {showMoreButton && (
+                    <button
+                        className="bottombar-button bottombar-more-button"
+                        onClick={() => setIsMoreMenuOpen(true)}
+                        aria-label="More options"
+                        aria-haspopup="true"
+                        aria-expanded={isMoreMenuOpen}
+                    >
+                        <div className="bottombar-button-inner">
+                            <i className="bottombar-button-icon pi pi-fw pi-bars"/>
+                        </div>
+                    </button>
+                )}
+            </div>
+
+            {isMoreMenuOpen && (
+                <div className="more-options-overlay" onClick={() => setIsMoreMenuOpen(false)} role="dialog" aria-modal="true">
+                    <div className="more-options-panel" onClick={(e) => e.stopPropagation()}>
+                        <div className="more-options-header">
+                            <h3>More Options</h3>
+                            <button
+                                className="more-options-close-button"
+                                onClick={() => setIsMoreMenuOpen(false)}
+                                aria-label="Close menu"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <ul className="more-options-list" role="menu">
+                            {itemsForMoreMenu.map((option) => (
+                                <li
+                                    key={option.url || option.text}
+                                    className="more-options-item"
+                                    onClick={() => handleMenuItemClick(option.url)}
+                                    onKeyPress={(e) => { if (e.key === 'Enter' || e.key === ' ') handleMenuItemClick(option.url)}}
+                                    role="menuitem"
+                                    tabIndex={0}
+                                >
+                                    <i className={`more-options-item-icon pi pi-fw ${option.icon}`}/>
+                                    <span className="more-options-item-text">{option.text}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            )}
+        </>
     );
 };
 

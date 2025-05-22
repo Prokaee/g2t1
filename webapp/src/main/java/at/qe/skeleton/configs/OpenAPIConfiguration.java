@@ -10,6 +10,14 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+/**
+ * Configuration class for setting up the OpenAPI (Swagger) documentation.
+ * <p>
+ * This class defines a {@link OpenAPI} bean that configures API metadata,
+ * such as title, version, contact information, and server details.
+ * The configuration is used by tools like Swagger UI to generate
+ * interactive API documentation.
+ */
 @Configuration
 public class OpenAPIConfiguration {
 

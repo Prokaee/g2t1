@@ -12,4 +12,3 @@ class Song(Base):
     song_path = Column(String)
 
     playlists = relationship("Playlist", secondary="playlist_songs", back_populates="songs")
-

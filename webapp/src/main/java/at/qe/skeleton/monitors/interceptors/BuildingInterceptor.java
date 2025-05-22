@@ -21,6 +21,19 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Aspect-based interceptor for {@link Building} entities.
+ * <p>
+ * Monitors persistence operations (save and delete) to trigger:
+ * <ul>
+ *     <li>Entity change logging</li>
+ *     <li>Notification creation</li>
+ *     <li>Inbox key calculation for affected users</li>
+ * </ul>
+ * <p>
+ * The interceptor compares entity state before and after the save operation
+ * and logs meaningful diffs (name and room assignments).
+ */
 @Aspect
 @Component
 public class BuildingInterceptor implements Interceptor, Notifier<Building> {
@@ -29,6 +42,14 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
     private final CommonService commonService;
     private final EntityManager entityManager;
 
+    /**
+     * Creates a new BuildingInterceptor with required services.
+     *
+     * @param entityNotificationService the service for sending entity notifications
+     * @param commonService             utility service for entity loading
+     * @param logger                    logger used to log entity changes
+     * @param entityManager             JPA entity manager for detaching entities before diffing
+     */
     @Autowired
     public BuildingInterceptor(EntityNotificationService entityNotificationService,
                                CommonService commonService, EntityLogger<Building> logger,
@@ -45,18 +66,40 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
         this.commonService = commonService;
     }
 
+    /**
+     * Aspect wrapper for the save operation on {@link at.qe.skeleton.services.BuildingService}.
+     * Delegates to the generic {@link EntityInterceptor}.
+     *
+     * @param joinPoint the join point of the intercepted method
+     * @return the result of the original save method
+     * @throws Throwable if any error occurs during the interception or target method
+     */
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.BuildingService.save(..))")
     public Object interceptAroundSave(ProceedingJoinPoint joinPoint) throws Throwable {
         return entityInterceptor.interceptAroundSave(joinPoint);
     }
 
+    /**
+     * Aspect wrapper for the delete operation on {@link at.qe.skeleton.services.BuildingService}.
+     * Delegates to the generic {@link EntityInterceptor}.
+     *
+     * @param joinPoint the join point of the intercepted method
+     * @return the result of the original delete method
+     * @throws Throwable if any error occurs during the interception or target method
+     */
     @Override
     @Around(value = "execution(* at.qe.skeleton.services.BuildingService.deleteBuilding(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
         return entityInterceptor.interceptAroundDelete(joinPoint);
     }
 
+    /**
+     * Initializes a notification for a given {@link Building} entity.
+     *
+     * @param entity the building entity to notify about
+     * @return a new {@link EntityNotification} for the building
+     */
     @Override
     public EntityNotification initializeNotification(Building entity) {
         return new EntityNotification(
@@ -66,6 +109,13 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
         );
     }
 
+    /**
+     * Adds inbox keys to a notification based on the building's room-network structure.
+     *
+     * @param notification the notification to enrich
+     * @param entity       the building entity
+     * @param reload       whether to reload the building entity from the database
+     */
     @Override
     public void addInboxKeys(EntityNotification notification, Building entity, boolean reload) {
         if (entity == null) {
@@ -86,6 +136,12 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
         );
     }
 
+    /**
+     * Computes a textual diff between the old and new state of a {@link Building}.
+     *
+     * @param newBuilding the updated building entity
+     * @return a textual description of differences (name and rooms)
+     */
     @Override
     public String getDiff(Building newBuilding) {
         entityManager.flush();
@@ -94,10 +150,10 @@ public class BuildingInterceptor implements Interceptor, Notifier<Building> {
         Building oldBuilding = (Building) commonService.loadFresh(commonService::loadBuilding, newBuilding.getId());
         StringBuilder sb = new StringBuilder();
 
-        Differ<String> nameDiff = new ElementDiff<>("Name", oldBuilding.getName(), newBuilding.getName(), sb);
+        Differ nameDiff = new ElementDiff<>("Name", oldBuilding.getName(), newBuilding.getName(), sb);
         nameDiff.appendDiff();
 
-        Differ<Room> roomDiff = new CollectionDiff<>("Rooms", oldBuilding.getRooms(), newBuilding.getRooms(), sb);
+        Differ roomDiff = new CollectionDiff<>("Rooms", oldBuilding.getRooms(), newBuilding.getRooms(), sb);
         roomDiff.appendDiff();
 
         return sb.toString();

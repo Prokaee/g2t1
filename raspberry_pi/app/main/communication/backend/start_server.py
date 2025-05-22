@@ -1,0 +1,37 @@
+import uvicorn
+from fastapi import FastAPI
+from main.communication.backend.routes import router
+
+class Server(uvicorn.Server):
+    """Custom Uvicorn Server that overrides signal handler installation."""
+    def install_signal_handlers(self) -> None:
+        """Prevent Uvicorn from installing its own signal handlers."""
+        pass
+
+
+def create_uvicorn_server(app) -> Server:
+    """
+    Create and configure the FastAPI application and the custom Uvicorn server.
+
+    Initializes the FastAPI app, includes the API routers under their
+    respective prefixes ('/notify' and '/playback'), configures Uvicorn
+    settings (host, port, log level), and returns an instance of the
+    custom `Server` class, ready to be served.
+
+    Returns:
+        An instance of the custom `Server` class wrapping the configured app.
+    """
+
+
+    app.include_router(router)
+
+
+    config = uvicorn.Config(
+        app,
+        host="0.0.0.0", 
+        port=8001,      
+        log_level="info",
+        lifespan="off" 
+    )
+
+    return Server(config)

@@ -11,10 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 
@@ -54,33 +56,34 @@ public class PlaybackServiceTest {
     @Test
     public void testStartPlayback() {
         Mockito
-                .when(restTemplate.postForObject(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("200");
+                .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))
+                .thenReturn(ResponseEntity.ok().body("200"));
 
         Assertions.assertDoesNotThrow(() -> playbackService.startPlaybackDefault(cluster.getId()));
+        Map<Long, String> map = playbackService.startPlaybackDefault(cluster.getId());
         Assertions.assertTrue(playbackService.startPlaybackDefault(cluster.getId()).values().stream()
-                .allMatch(str -> str.equals("200")));
+                .allMatch(str -> str.startsWith("200")));
     }
 
     @Test
     public void testStopPlayback() {
         Mockito
-                .when(restTemplate.postForObject(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("200");
+                .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))
+                .thenReturn(ResponseEntity.ok().body("200"));
 
         Assertions.assertDoesNotThrow(() -> playbackService.stopPlayback(cluster.getId()));
         Assertions.assertTrue(playbackService.stopPlayback(cluster.getId()).values().stream()
-                .allMatch(str -> str.equals("200")));
+                .allMatch(str -> str.startsWith("200")));
     }
 
     @Test
     public void testSkipPlayback() {
         Mockito
-                .when(restTemplate.postForObject(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("200");
+                .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))
+                .thenReturn(ResponseEntity.ok().body("200"));
 
         Assertions.assertDoesNotThrow(() -> playbackService.skipPlayback(cluster.getId()));
         Assertions.assertTrue(playbackService.skipPlayback(cluster.getId()).values().stream()
-                .allMatch(str -> str.equals("200")));
+                .allMatch(str -> str.startsWith("200")));
     }
 }

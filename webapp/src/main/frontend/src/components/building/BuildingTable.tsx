@@ -45,9 +45,9 @@ const BuildingTable = () => {
         <div className="building-table-wrapper">
             <DataTable
                 header={[
-                    {node: 'Building Name', hideWhenSmall: null},
-                    {node: 'Amount Rooms', hideWhenSmall: 800},
-                    {node: 'Action', hideWhenSmall: null},
+                    {node: 'Building Name', hideWhenSmall: null, sortable: true},
+                    {node: 'Amount Rooms', hideWhenSmall: 800, sortable: true},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={buildings.map((building) => [
                     building.name,

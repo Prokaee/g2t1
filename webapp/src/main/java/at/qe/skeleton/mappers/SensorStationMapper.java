@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 
+/**
+ * Mapping between SensorStationDTO and SensorStation.
+ */
 @Service
 public class SensorStationMapper implements DTOMapper<SensorStation, SensorStationDTO> {
     private final CommonService commonService;
@@ -32,7 +35,8 @@ public class SensorStationMapper implements DTOMapper<SensorStation, SensorStati
                         : null,
                 entity.getRaspberryPi() != null
                         ? entity.getRaspberryPi().getId()
-                        : null
+                        : null,
+                entity.getGenerateId()
         );
     }
 

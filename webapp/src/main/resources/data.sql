@@ -4,19 +4,19 @@ ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID DROP NOT NULL;
 
 -- Insert users into USERX table
 INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
-VALUES (TRUE, 'Admin', 'Istrator', '{noop}passwd', 'admin', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
+VALUES (TRUE, 'Admin', 'Istrator', '{bcrypt}$2a$10$sja1.WAx1H4Yxk532LWL0.5J.hBSoO4znpiCUdclzsBGippYmcQuO', 'admin', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
 INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
-VALUES (TRUE, 'Susi', 'Kaufgern', '{noop}passwd', 'user1', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
+VALUES (TRUE, 'Susi', 'Kaufgern', '{bcrypt}$2a$10$sja1.WAx1H4Yxk532LWL0.5J.hBSoO4znpiCUdclzsBGippYmcQuO', 'user1', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
 INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
-VALUES (TRUE, 'Max', 'Mustermann', '{noop}passwd', 'user2', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
+VALUES (TRUE, 'Max', 'Mustermann', '{bcrypt}$2a$10$sja1.WAx1H4Yxk532LWL0.5J.hBSoO4znpiCUdclzsBGippYmcQuO', 'user2', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
 INSERT INTO USERX (ENABLED, FIRST_NAME, LAST_NAME, PASSWORD, USERNAME, CREATE_USER_ID, CREATE_DATE, LAST_CHECKED_NOTIFICATIONS)
-VALUES (TRUE, 'Elvis', 'The King', '{noop}passwd', 'elvis', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
+VALUES (TRUE, 'Elvis', 'The King', '{bcrypt}$2a$10$sja1.WAx1H4Yxk532LWL0.5J.hBSoO4znpiCUdclzsBGippYmcQuO', 'elvis', NULL, '2024-01-01 00:00:00', '2024-01-01 00:00:00')
     ON CONFLICT DO NOTHING;
 
 -- Insert roles into USERX_USERX_ROLE table by looking up the corresponding user ID
@@ -149,11 +149,11 @@ INSERT INTO network_user (NETWORK_ID, USERX_ID) VALUES
 
 -- insert clusters into CLUSTER table
 INSERT INTO cluster (CREATED_BY_ID, NETWORK_ID, PLAYLIST1_id, PLAYLIST2_id, NAME) VALUES
-                                                                                                            (2, 1, 1, 2, 'Morning Vibes'),
-                                                                                                            (2, 2, 3, 4, 'Workout Motivation'),
+                                                                                                            (2, 1, 10, 2, 'Morning Vibes'),
+                                                                                                            (2, 2, 3, 6, 'Workout Motivation'),
                                                                                                             (2, 3, 5, 6, 'Chill Evening'),
-                                                                                                            (2, 1, 7, 8, 'Party Time'),
-                                                                                                            (2, 3, 9, 10, 'Late Night Grooves');
+                                                                                                            (2, 1, 7, 5, 'Party Time'),
+                                                                                                            (2, 3, 10, 10, 'Late Night Grooves');
 
 -- insert buildings into BUILDING table
 INSERT INTO building (NAME) VALUES
@@ -209,25 +209,25 @@ INSERT INTO room (
           'Break Room'
       ),
       (
-          25,
+          20,
           TRUE,
-          '20:00:00',
+          '23:59:59',
           TRUE,
-          '11:00:00',
-          FALSE,
-          NULL,
+          '08:00:00',
+          TRUE,
+          '08:00:00',
           1,
           2,
           'Training Room'
       ),
       (
-          30,
+          15,
           FALSE,
           NULL,
           FALSE,
           NULL,
-          TRUE,
-          '12:00:00',
+          FALSE,
+          NULL,
           2,
           3,
           'Innovation Hub'

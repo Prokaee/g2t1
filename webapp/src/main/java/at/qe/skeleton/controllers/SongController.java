@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller for managing Songs.
+ * Provides endpoints to retrieve all songs available in the system.
+ */
 @Tag(name = "Song Controller")
 @RestController
 @RequestMapping("/api/song")
@@ -27,6 +31,11 @@ public class SongController {
         this.songMapper = songMapper;
     }
 
+    /**
+     * Retrieves all existing songs.
+     *
+     * @return ResponseEntity containing a set of SongDTOs representing all songs.
+     */
     @Operation(summary = "Get all Songs", description = "Get all existing Songs.")
     @ApiResponse(responseCode = "200", description = "Songs returned.")
     @ApiResponse(responseCode = "400", description = "Bad Request.")
