@@ -11,6 +11,12 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
+/**
+ * Entity representing a Song within the Groove-Trail-System.
+ *
+ * A Song contains metadata such as title, artist, duration (in seconds), and binary song data.
+ * It is associated with multiple Playlists via a many-to-many relationship.
+ */
 
 @Getter
 @Setter

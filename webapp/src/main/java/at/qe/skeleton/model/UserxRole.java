@@ -7,11 +7,12 @@ import org.springframework.security.core.GrantedAuthority;
 import java.util.Comparator;
 
 /**
- * Enumeration of available user roles.
+ * Enumeration of available user roles within the Groove-Trail-System.
  *
- * This class is part of the skeleton project provided for students of the
- * course "Software Engineering" offered by the University of Innsbruck.
-*/
+ * Defines the roles SYSTEM_ADMIN, NET_ADMIN, and NET_USER, which are used to control
+ * user permissions and access levels throughout the system.
+ */
+
 @Schema(description = "Enumeration of available user roles.", enumAsRef = true)
 public enum UserxRole implements GrantedAuthority, Comparable<UserxRole> {
     SYSTEM_ADMIN,
