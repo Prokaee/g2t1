@@ -27,8 +27,7 @@ int INIT_ECO_MODE_SENSOR_TIMEOUT = 10000; // Default eco mode sensor timeout in 
 uint8_t mediaState = 0x00; // 0 = Inactive
 
 
-// BLE constants regarding all the UUIDs 
-const char *ADVERTISING_ID = "5001"; // Arduino ID for the device
+
 
 // BLE Services/Characteristcs for the Medial Control Service
 const char* MCS_SERVICE_UUID = "00001848-0000-1000-8000-00805F9B34FB"; // Media Control Service UUID
