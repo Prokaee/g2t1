@@ -3,9 +3,7 @@ package at.qe.skeleton.monitors.updaters;
 
 import at.qe.skeleton.dtos.*;
 
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.Room;
+import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.services.CommonService;
@@ -29,14 +27,12 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
-    private final CommonService commonService;
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
     @Autowired
-    public WebappUpdater(EntityNotificationService entityNotificationService, CommonService commonService, RestTemplate restTemplate) {
+    public WebappUpdater(EntityNotificationService entityNotificationService, RestTemplate restTemplate) {
         this.entityNotificationService = entityNotificationService;
-        this.commonService = commonService;
         this.restTemplate = restTemplate;
     }
 
@@ -84,8 +80,8 @@ public class WebappUpdater {
                     validState.isPlaying(),
                     validState.currentSong(),
                     validState.currentPlaylist(),
-                    commonService.loadSong(validState.currentSong()).getTitle(),
-                    commonService.loadPlaylist(validState.currentPlaylist()).getTitle(),
+                    null,
+                    null,
                     generateErrorNotifications(responses)
             ));
         }
