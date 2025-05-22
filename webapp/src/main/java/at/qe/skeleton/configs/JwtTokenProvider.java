@@ -23,7 +23,21 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
+/**
+ * Component responsible for generating and validating JSON Web Tokens (JWTs).
+ * <p>
+ * This class encapsulates the logic for:
+ * <ul>
+ *   <li>Creating signed JWTs containing authenticated user details</li>
+ *   <li>Parsing and validating received JWTs</li>
+ * </ul>
+ * <p>
+ * Configuration values are injected via {@link JwtConfig}. The tokens are signed
+ * using HMAC-SHA512 algorithm and include claims such as username, roles, and email.
+ * <p>
+ * This class is used as part of the authentication process and is crucial for
+ * stateless session handling in the application.
+ */
 @Component
 public class JwtTokenProvider {
 

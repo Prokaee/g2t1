@@ -20,6 +20,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
+/**
+ * REST Controller for managing network resources.
+ * Provides endpoints to get, create, update, and delete networks,
+ * as well as activate/deactivate network features like EcoMode, TimedPlayback, and NightMode.
+ */
 @Tag(name = "Network Controller")
 @RestController
 @RequestMapping("/api/network")
@@ -31,6 +36,7 @@ public class NetworkController {
     private final NetworkCreateMapper networkCreateMapper;
     private final CommonService commonService;
 
+
     public NetworkController(UserxService userxService, NetworkMapper networkMapper, NetworkService networkService, NetworkCreateMapper networkCreateMapper, CommonService commonService) {
         this.userxService = userxService;
         this.networkMapper = networkMapper;
@@ -39,6 +45,12 @@ public class NetworkController {
         this.commonService = commonService;
     }
 
+    /**
+     * Get all networks associated with a specific user.
+     * @param id the user ID
+     * @return a collection of NetworkDTO objects belonging to the user
+     * @throws EntityNotFoundException if the user is not found
+     */
     @Operation(summary = "Get all Networks by User", description = "Get all Networks by User id.")
     @ApiResponse(responseCode = "200", description = "Networks returned.")
     @ApiResponse(responseCode = "404", description = "No User found.")
@@ -53,6 +65,10 @@ public class NetworkController {
                         .collect(Collectors.toSet()));
     }
 
+    /**
+     * Get all existing networks.
+     * @return a collection of all NetworkDTO objects
+     */
     @Operation(summary = "Get all Networks", description = "Get all existing Networks.")
     @ApiResponse(responseCode = "200", description = "Networks returned.")
     @ApiResponse(responseCode = "404", description = "No Users found.")
@@ -64,6 +80,10 @@ public class NetworkController {
                         .collect(Collectors.toSet()));
     }
 
+    /**
+     * Get all networks where the currently logged-in user is a member.
+     * @return a collection of NetworkDTO objects
+     */
     @Operation(summary = "Get all Networks for a user", description = "Get all Networks that contain the current user.")
     @ApiResponse(responseCode = "200", description = "Networks returned.")
     @GetMapping("/member")
@@ -71,6 +91,12 @@ public class NetworkController {
         return ResponseEntity.ok(networkService.getAllNetworksOfUser().stream().map(networkMapper::mapTo).toList());
     }
 
+    /**
+     * Get a network by its ID.
+     * @param id the network ID
+     * @return the NetworkDTO object for the given ID
+     * @throws EntityNotFoundException if the network is not found
+     */
     @Operation(summary = "Get a Network", description = "Get an existing Network.")
     @ApiResponse(responseCode = "200", description = "Network returned.")
     @ApiResponse(responseCode = "404", description = "No Network found.")
@@ -81,6 +107,11 @@ public class NetworkController {
                 .ok(networkMapper.mapTo(commonService.loadNetwork(id)));
     }
 
+    /**
+     * Create a new network.
+     * @param networkDTO the data for the new network
+     * @return the created NetworkDTO object
+     */
     @Operation(summary = "Create a Network", description = "Create a new Network.")
     @ApiResponse(responseCode = "201", description = "Network created.")
     @ApiResponse(responseCode = "404", description = "No Networks found.")
@@ -92,6 +123,13 @@ public class NetworkController {
                 .body(networkMapper.mapTo(networkService.saveNetwork(networkCreateMapper.mapFrom(networkDTO))));
     }
 
+    /**
+     * Update an existing network by ID.
+     * @param id the ID of the network to update
+     * @param networkDTO the updated network data
+     * @return the updated NetworkDTO object
+     * @throws IllegalArgumentException if the ID in path and DTO don't match
+     */
     @Operation(summary = "Update a Network", description = "Update a Network by id.")
     @ApiResponse(responseCode = "200", description = "Network updated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -108,6 +146,10 @@ public class NetworkController {
                 .ok(networkMapper.mapTo(networkService.saveNetwork(networkMapper.mapFrom(networkDTO))));
     }
 
+    /**
+     * Delete a network by ID.
+     * @param id the ID of the network to delete
+     */
     @Operation(summary = "Delete a Network", description = "Delete a Network by id.")
     @ApiResponse(responseCode = "204", description = "Network deleted.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -119,6 +161,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Delete a network by ID.
+     * @param id the ID of the network to delete
+     */
     @Operation(summary = "Activate EcoMode settings", description = "Activate EcoMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "activated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -130,6 +176,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Deactivate EcoMode for the given network ID.
+     * @param id the network ID
+     */
     @Operation(summary = "Deactivate EcoMode settings", description = "Deactivate EcoMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "deactivated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -141,6 +191,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Activate TimedPlayback for the given network ID.
+     * @param id the network ID
+     */
     @Operation(summary = "Activate TimedPlayback settings", description = "Activate TimedPlayback settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "activated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -152,6 +206,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Deactivate TimedPlayback for the given network ID.
+     * @param id the network ID
+     */
     @Operation(summary = "Deactivate TimedPlayback settings", description = "Deactivate TimedPlayback settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "deactivated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -163,6 +221,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Activate NightMode for the given network ID.
+     * @param id the network ID
+     */
     @Operation(summary = "Activate NightMode settings", description = "Activate NightMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "activated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -174,6 +236,10 @@ public class NetworkController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Deactivate NightMode for the given network ID.
+     * @param id the network ID
+     */
     @Operation(summary = "Deactivate NightMode settings", description = "Deactivate NightMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "deactivated.")
     @ApiResponse(responseCode = "404", description = "Network not found.")

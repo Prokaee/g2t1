@@ -15,6 +15,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between SongDTO and Song.
+ */
 @Service
 public class SongMapper implements DTOMapper<Song, SongDTO> {
     private final CommonService commonService;

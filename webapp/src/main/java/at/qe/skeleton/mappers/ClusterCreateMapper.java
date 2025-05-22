@@ -9,6 +9,9 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between ClusterCreateDTO and Cluster.
+ */
 @Service
 public class ClusterCreateMapper implements DTOMapper<Cluster, ClusterCreateDTO> {
     private final CommonService commonService;

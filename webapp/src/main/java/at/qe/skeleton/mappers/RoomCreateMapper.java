@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 
+/**
+ * Mapping between RoomCreateDTO and Room.
+ */
 @Service
 public class RoomCreateMapper implements DTOMapper<Room, RoomCreateDTO> {
 

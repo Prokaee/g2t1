@@ -13,6 +13,10 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service responsible for creating log events and writing log messages to files.
+ * Supports different log severities and handles user context retrieval.
+ */
 @Service
 public class LogService {
 
@@ -30,6 +34,15 @@ public class LogService {
         this.commonService = commonService;
     }
 
+    /**
+     * Creates a log event with severity INFO and a specified event type.
+     * Attempts to attach the currently authenticated user.
+     *
+     * @param joinpoint the join point representing the intercepted method
+     * @param logEventType the type of the log event
+     * @param loggable the entity related to the event
+     * @return a new {@link LogEvent} instance
+     */
     public LogEvent createLogEvent(JoinPoint joinpoint, LogEventType logEventType, Loggable loggable) {
         String message = Spy.invokeMethod(joinpoint);
         LocalDateTime now = LocalDateTime.now();
@@ -51,6 +64,15 @@ public class LogService {
         );
     }
 
+    /**
+     * Creates a log event with severity INFO and a custom message appended.
+     * Attempts to attach the currently authenticated user.
+     *
+     * @param joinpoint the join point representing the intercepted method
+     * @param message additional message to append to the log
+     * @param loggable the entity related to the event
+     * @return a new {@link LogEvent} instance with event type OTHER
+     */
     public LogEvent createLogEvent(JoinPoint joinpoint, String message, Loggable loggable) {
         message = Spy.invokeMethod(joinpoint) + message;
         LocalDateTime now = LocalDateTime.now();
@@ -72,6 +94,14 @@ public class LogService {
         );
     }
 
+    /**
+     * Creates a log event representing an exception with specified severity.
+     *
+     * @param joinpoint the join point representing the intercepted method
+     * @param logSeverity severity level of the log event
+     * @param throwable the exception to log
+     * @return a new {@link LogEvent} instance with event type EXCEPTION
+     */
     public LogEvent createLogEvent(JoinPoint joinpoint, LogSeverity logSeverity, Throwable throwable) {
         String message = Spy.invokeMethod(joinpoint);
         LocalDateTime now = LocalDateTime.now();
@@ -87,6 +117,16 @@ public class LogService {
         );
     }
 
+    /**
+     * Creates a log event representing an exception with specified severity
+     * using explicit method name and parameters.
+     *
+     * @param methodName the name of the method where the exception occurred
+     * @param params string representation of the method parameters
+     * @param logSeverity severity level of the log event
+     * @param throwable the exception to log
+     * @return a new {@link LogEvent} instance with event type EXCEPTION
+     */
     public LogEvent createLogEvent(String methodName, String params, LogSeverity logSeverity, Throwable throwable) {
         String message = methodName + " " + params;
         LocalDateTime now = LocalDateTime.now();
@@ -102,34 +142,12 @@ public class LogService {
         );
     }
 
-    public String updateInfoPath(String path) {
-        Path infoPath = Paths.get(path).normalize();
-        infoPathStr = infoPath.toString();
-        infoLogger.log("Info log path updated: " + infoPathStr);
-        infoLogger.setLogFilePath(infoPathStr);
-        createLogDirectory(infoPath.getParent());
-        return infoPathStr;
-    }
-
-    private void createLogDirectory(Path logDirectory) {
-        if (!Files.exists(logDirectory)) {
-            try {
-                Files.createDirectory(logDirectory);
-            } catch (IOException e) {
-                System.err.println("Failed to create log directory: " + e.getMessage());
-            }
-        }
-    }
-
-    public String updateErrorPath(String path) {
-        Path errorPath = Paths.get(path).normalize();
-        errorPathStr = errorPath.toString();
-
-        errorLogger.setLogFilePath(errorPathStr);
-        createLogDirectory(errorPath.getParent());
-        return errorPathStr;
-    }
-
+    /**
+     * Reads and returns all lines from the info log file.
+     * Returns an empty list in case of an IO error.
+     *
+     * @return list of log lines from the info log
+     */
     public List<String> getLogs() {
         try {
             return (Files.readAllLines(Paths.get(infoLogger.getLogFilePath())));
@@ -139,23 +157,39 @@ public class LogService {
         }
     }
 
+    /**
+     * Writes a generic log message to the info log.
+     *
+     * @param message the message to log
+     */
     public void log(String message) {
         infoLogger.log(message);
     }
 
+    /**
+     * Writes an info level log message.
+     *
+     * @param message the message to log
+     */
     public void info(String message) {
         infoLogger.log(message);
     }
 
+    /**
+     * Writes a warning level log message to the error log.
+     *
+     * @param message the message to log
+     */
     public void warn(String message) {
         errorLogger.log(message);
     }
 
+    /**
+     * Writes an error level log message to the error log.
+     *
+     * @param message the message to log
+     */
     public void error(String message) {
-        errorLogger.log(message);
-    }
-
-    public void fatal(String message) {
         errorLogger.log(message);
     }
 }

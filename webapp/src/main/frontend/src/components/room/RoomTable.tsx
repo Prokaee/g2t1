@@ -43,7 +43,7 @@ const RoomTable = () => {
 
                 const roomData = await roomController.getVisibleRooms({withCredentials: true}).then((response) => response.data);
 
-                const buildingData = await buildingController.getVisibleSensorStations3({withCredentials: true}).then((response) => response.data);
+                const buildingData = await buildingController.getVisibleBuildings({withCredentials: true}).then((response) => response.data);
 
                 if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets al clusters
                     const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
@@ -138,6 +138,7 @@ const RoomTable = () => {
                 rooms={rooms}
                 setRooms={setRooms}
                 selectedRoom={selectedRoom}
+                setSelectedRoom={setSelectedRoom}
                 isNewRoom={isNewRoom}
                 clusters={clusters}
                 buildings={buildings}

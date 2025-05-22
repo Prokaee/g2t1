@@ -13,26 +13,49 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository interface for managing Room entities.
+ */
 public interface RoomRepository extends AbstractRepository<Room, Long> {
+
+    /**
+     * Finds a Room by its ID including its building, speakers, and sensor stations.
+     *
+     * @param id the ID of the Room to find
+     * @return an Optional containing the Room if found, otherwise empty
+     */
     @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     Optional<Room> findById(Long id);
 
+    /**
+     * Finds all Rooms including their buildings, speakers, and sensor stations.
+     *
+     * @return a List of all Rooms with their related buildings, speakers, and sensor stations
+     */
     @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     List<Room> findAll();
 
+    /**
+     * Deletes a Room by its ID.
+     *
+     * @param id the ID of the Room to delete
+     */
     @Modifying
     void deleteById(Long id);
 
+    /**
+     * Deletes all Room entries.
+     */
     @Modifying
-    @Query("DELETE FROM Cluster")
+    @Query("DELETE FROM Room")
     void deleteAll();
 
+    /**
+     * Finds a Room by its name including its building, speakers, and sensor stations.
+     *
+     * @param name the name of the Room to find
+     * @return an Optional containing the Room if found, otherwise empty
+     */
     @EntityGraph(attributePaths = {"building", "speakers", "sensorStations"})
     Optional<Room> findByName(String name);
-
-    List<Room> findByNightModeEnabled(Boolean nightModeEnabled);
-
-    List<Room> findByBuilding(Building building);
-
-    List<Room> findByCluster(Cluster cluster);
 }

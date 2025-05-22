@@ -25,13 +25,14 @@ interface RoomDialogProps {
     rooms: RoomDTO[];
     setRooms: React.Dispatch<React.SetStateAction<RoomDTO[]>>;
     selectedRoom: RoomDTO | null;
+    setSelectedRoom: React.Dispatch<React.SetStateAction<RoomDTO | null>>;
     isNewRoom: boolean;
     clusters: ClusterDTO[];
     buildings: BuildingDTO[];
 }
 
 const RoomDialog: React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, isNewRoom, clusters, buildings }) => {
+    dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, setSelectedRoom, isNewRoom, clusters, buildings }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -49,6 +50,42 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
     const [speakers, setSpeakers] = useState<SpeakerDTO[]>([]);
     const [sensorStations, setSensorStations] = useState<SensorStationDTO[]>([]);
     const [durationString, setDurationString] = useState<string>("");
+
+
+    /**
+     * Syncs night mode state from backend for the selected room on mount.
+     */
+    useEffect(() => {
+        const fetchNightMode = async () => {
+            if (!selectedRoom) return;
+            if (!selectedRoom.id) return;
+
+            try {
+                const roomController = new RoomControllerApi();
+
+                const nightModeEnabledData = await roomController.getNightMode({ id: selectedRoom.id}, {withCredentials:true}).then(response => response.data);
+
+                console.log("test", nightModeEnabledData)
+                setSelectedRoom(prev => ({
+                    ...prev,
+                    nightModeEnabled: nightModeEnabledData.isNightModeActive
+                }));
+            } catch (error : any) {
+                console.error("Error fetching nightMode Data from Raspberries", error);
+
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'warn',
+                        summary: 'Setting Sync Failed',
+                        detail: `NightMode Settings could not be fetched.`,
+                        life: 3000
+                    });
+                }
+            }
+        }
+
+        fetchNightMode();
+    }, [dialogVisibility]);
 
 
     /**

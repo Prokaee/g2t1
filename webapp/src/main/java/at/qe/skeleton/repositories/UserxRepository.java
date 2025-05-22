@@ -18,23 +18,37 @@ import java.util.Optional;
 * course "Software Engineering" offered by Innsbruck University.
  */
 public interface UserxRepository extends AbstractRepository<Userx, Long> {
+    /**
+     * Finds a Userx by its ID including associated networks, roles, and playlists created by the user.
+     *
+     * @param id the ID of the Userx to find
+     * @return an Optional containing the Userx if found, otherwise empty
+     */
     @EntityGraph(attributePaths = {"networks", "roles", "createdPlaylists"})
     Optional<Userx> findById(Long id);
 
+    /**
+     * Finds all Userx entities including their networks and roles.
+     *
+     * @return a List of all Userx with their associated networks and roles
+     */
     @EntityGraph(attributePaths = {"networks", "roles"})
     List<Userx> findAll();
 
+    /**
+     * Finds the first Userx by username including associated networks and roles.
+     *
+     * @param username the username of the Userx to find
+     * @return an Optional containing the Userx if found, otherwise empty
+     */
     @EntityGraph(attributePaths = {"networks", "roles"})
     Optional<Userx> findFirstByUsername(String username);
 
-    List<Userx> findByUsernameContaining(String username);
-
-    @Query("SELECT u FROM Userx u WHERE CONCAT(u.firstName, ' ', u.lastName) = :wholeName")
-    List<Userx> findByWholeNameConcat(@Param("wholeName") String wholeName);
-
-    @Query("SELECT u FROM Userx u WHERE :role MEMBER OF u.roles")
-    List<Userx> findByRole(@Param("role") UserxRole role);
-
-    public boolean existsByUsername(String username);
-
+    /**
+     * Checks if a Userx with the given username exists.
+     *
+     * @param username the username to check for existence
+     * @return true if a Userx with the username exists, false otherwise
+     */
+    boolean existsByUsername(String username);
 }
