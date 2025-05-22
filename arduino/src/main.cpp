@@ -7,6 +7,9 @@
 #include "ble_helper.h" // UUIDs for BLE characteristics
 
 
+// BLE constants regarding all the UUIDs 
+const char *ADVERTISING_ID = "111003"; // Arduino ID for the device
+
 // Pin definitions
 #define MOTION_PIN D2
 #define PLAY_PIN D3
@@ -159,7 +162,7 @@ void loop() {
       // Button handling with edge detection
       checkButtons();
 
-      if(ecoModeStatusChar.value() && mediaStateChar.value() == 0x01) {
+      if(ecoModeStatusChar.value() && mediaState == 0x01) {
         handleSensor(); // Handle the motion sensor in eco mode
       }
 
@@ -225,6 +228,7 @@ void handleButtonAction(int buttonIndex) {
      }
      else {
       // Play music by sending a notification to the raspberry pi
+      mediaState = 0x01;
       mediaStateChar.setValue(0x01); //playing
       setDisplayState(START_PLAYING); // Set display state to START_PLAYING   
       lcd.clear(); // Clear the LCD display  
@@ -232,6 +236,7 @@ void handleButtonAction(int buttonIndex) {
 
       break;
     case STOP:
+      mediaState = 0x02;
       mediaStateChar.setValue(0x02); //stoppinh
       setDisplayState(STOP_PLAYING); // Set display state to STOP_PLAYING
       lcd.clear(); // Clear the LCD display
@@ -264,9 +269,7 @@ void handleMediaControl() {
 
   switch (opcode) {
     case 0x01: // Play
-      if(mediaStateChar.value() == 0x02) {
-        mediaStateChar.setValue(0x01); // Set media state to playing
-      }
+      mediaState = 0x01;
       Serial.println("BLE CMD: Play");
 
       setDisplayState(START_PLAYING); // Set display state to START_PLAYING  
@@ -274,9 +277,7 @@ void handleMediaControl() {
       break;
 
     case 0x02: // Pause (as Stop)
-      if(mediaStateChar.value() == 0x01) {
-        mediaStateChar.setValue(0x02); // Set media state to paused
-      }
+      mediaState = 0x02; 
 
       Serial.println("BLE CMD: Pause");
 
@@ -324,7 +325,16 @@ void updateDisplay() {
   switch (displayState) {
     case TRACK_TITLE: {
       lcd.setCursor(0, 0);
-      lcd.print("Current Song:   ");
+      lcd.print("Playback ");
+      if(mediaState == 0x01) {
+        lcd.print("playing");
+      }
+      else if(mediaState == 0x02) {
+        lcd.print("paused");
+      }
+      else {
+        lcd.print("stopped");
+      }
       lcd.setCursor(0, 1);
       String currentTrack = trackTitleChar.value(); // Get the next track title
       scrollText = currentTrack + "   "; // Add padding for scrolling
