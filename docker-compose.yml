@@ -1,8 +1,11 @@
 version: "3.8"
-
 services:
   webapp:
-    build: ./webapp
+    build:
+      context: ./webapp
+      args:
+        UID: 1000  # Hier deine Host UID rein
+        GID: 1000  # Hier deine Host GID rein
     container_name: webapp
     ports:
       - "8080:8080"
@@ -10,6 +13,8 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
     depends_on:
       - postgres
+    volumes:
+      - ./webapp/songs:/app/songs:ro
   postgres:
     image: postgres:latest
     container_name: postgres-container
