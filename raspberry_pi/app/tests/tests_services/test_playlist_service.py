@@ -1,75 +1,54 @@
 import pytest
-import pytest_asyncio
-from unittest.mock import AsyncMock, patch
+import asyncio
+from unittest.mock import AsyncMock, MagicMock, patch
+from sqlalchemy.ext.asyncio import AsyncSession
+from main.services.playlist_service import PlaylistService
+from main.communication.backend.schemas import PlaylistDTO
+from main.models import Song
 
-from main.core_logic.playlist_service import PlaylistService
-from main.communication.schemas import PlaylistDTO, SongItemDTO
-from main.models import Playlist, Song
-
-@pytest_asyncio.fixture
-async def fake_session():
-    # Ein Dummy-Objekt, das nur .begin() und .add() kennt
-    class DummySession:
-        def __init__(self):
-            self.committed = False
-        async def begin(self):
-            class Ctx:
-                async def __aenter__(inner_self):
-                    return self
-                async def __aexit__(inner_self, exc_type, exc, tb):
-                    self.committed = True
-            return Ctx()
-    return DummySession()
 
 @pytest.mark.asyncio
-async def test_process_empty_playlist(monkeypatch, fake_session):
-    # DTO mit leerer Songs-Liste
-    dto = PlaylistDTO(id=1, title="Test", visibility="PUBLIC", songs=[])
+async def test_delete_orphaned_playlists(mocker):
+    session = AsyncMock(spec=AsyncSession)
 
-    # Mock get_or_create auf ein leeres Playlist-Objekt
-    fake_playlist = Playlist(id=1, title="Test", visibility="PUBLIC")
-    monkeypatch.setattr(
-        "main.core_logic.playlist_service.PlaylistManager.get_or_create",
-        AsyncMock(return_value=fake_playlist)
-    )
-    # fetch_or_create_song wird nie aufgerufen, da songs=[]
-    monkeypatch.setattr(
-        "main.core_logic.playlist_service.fetch_or_create_song",
-        AsyncMock()
-    )
+    cluster_mock = MagicMock(playlist1_id=1, playlist2_id=2)
+    mocker.patch("main.services.playlist_service.ClusterManager.get_cluster_from_statefile", return_value=cluster_mock)
 
-    result = await PlaylistService.process_playlist_update_from_backend(fake_session, dto)
+    result_mock = MagicMock()
+    result_mock.all = MagicMock(return_value=[(1,), (2,), (3,)])  # playlist 3 is orphaned
+    session.execute = AsyncMock(return_value=result_mock)
 
-    # Prüfung des Ergebnisses
-    assert result is fake_playlist
-    assert result.songs == []  # Replace-All: leere Liste
+    playlist_mock = MagicMock()
+    mocker.patch("main.services.playlist_service.PlaylistManager.get_by_id", return_value=playlist_mock)
+
+    deleted = await PlaylistService.delete_orphaned_playlists(session)
+
+    assert deleted == 1
+    session.delete.assert_awaited_once_with(playlist_mock)
+
 
 @pytest.mark.asyncio
-async def test_process_with_songs(monkeypatch, fake_session):
-    # DTO mit zwei SongItemDTOs
-    dto = PlaylistDTO(
-        id=2,
-        title="Hits",
-        visibility="PUBLIC",
-        songs=[SongItemDTO(song_id=10), SongItemDTO(song_id=20)]
-    )
+async def test_process_playlist_update_from_backend(mocker):
+    session = AsyncMock(spec=AsyncSession)
 
-    fake_playlist = Playlist(id=2, title="Hits", visibility="PUBLIC")
-    monkeypatch.setattr(
-        "main.core_logic.playlist_service.PlaylistManager.get_or_create",
-        AsyncMock(return_value=fake_playlist)
-    )
+    playlist_dto = PlaylistDTO(id=1, title="Test", songs=[1001, 1002])
 
-    # Erzeuge je ein Song-Objekt
-    song10 = Song(song_id=10, song_name="A", artist="X", seconds=100)
-    song20 = Song(song_id=20, song_name="B", artist="Y", seconds=200)
-    fetch_mock = AsyncMock(side_effect=[song10, song20])
-    monkeypatch.setattr(
-        "main.core_logic.playlist_service.fetch_or_create_song",
-        fetch_mock
-    )
+    playlist_obj = MagicMock(id=1)
+    mocker.patch("main.services.playlist_service.PlaylistManager.get_or_create", return_value=playlist_obj)
 
-    result = await PlaylistService.process_playlist_update_from_backend(fake_session, dto)
+    song1 = MagicMock(song_id=1001)
+    song2 = MagicMock(song_id=1002)
+    mocker.patch("main.services.playlist_service.fetch_or_create_song", side_effect=[song1, song2])
 
-    assert result.songs == [song10, song20]
-    assert fetch_mock.call_count == 2
+    mocker.patch("main.services.playlist_service.PlaylistManager.replace_songs", new_callable=AsyncMock)
+
+    mocker.patch("main.services.playlist_service.PlaylistService.delete_orphaned_playlists", return_value=1)
+    mocker.patch("main.services.playlist_service.PlaylistService.delete_orphaned_songs", return_value=2)
+    mocker.patch("main.services.playlist_service.PlaylistService.delete_orphaned_files_only", return_value=3)
+
+    ble_mock = mocker.patch("main.services.playlist_service.BleManager.ble_update_data")
+
+    result = await PlaylistService.process_playlist_update_from_backend(session, playlist_dto)
+
+    assert result == playlist_obj
+    ble_mock.assert_called_once()

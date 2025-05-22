@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from main.models.Base import Base
 from main.models import StateFile
-import main.core_logic.song_service as song_svc
+import main.services.song_service as song_svc
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -24,7 +24,6 @@ async def db_session(db_engine) -> AsyncSession:
         expire_on_commit=False
     )
     async with AsyncSessionLocal() as session:
-        # Default-StateFile ID=1 anlegen, falls noch nicht da
         existing = await session.get(StateFile, 1)
         if not existing:
             sf = StateFile(
@@ -37,7 +36,6 @@ async def db_session(db_engine) -> AsyncSession:
             await session.commit()
         yield session
 
-# --- 3) Temp-Song-Verzeichnis für Song-Service ---
 @pytest_asyncio.fixture(autouse=True)
 def temp_song_dir(tmp_path, monkeypatch):
     tmp = tmp_path / "songs"
