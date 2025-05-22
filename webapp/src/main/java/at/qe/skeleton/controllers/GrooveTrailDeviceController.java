@@ -168,10 +168,4 @@ public class GrooveTrailDeviceController {
         return ResponseEntity
                 .ok(raspberryPiMapper.mapTo(raspberryPiService.registerRaspberryPi(id, request.getRemoteAddr())));
     }
-
-    /*@PatchMapping("/{id}/synchronized")
-    public ResponseEntity<Void> confirmSynchronization(@PathVariable Long id) {
-        raspberryPiService.confirmSynchronization(id);
-        return ResponseEntity.noContent().build();
-    }*/
 }
