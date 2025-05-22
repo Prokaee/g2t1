@@ -3,7 +3,7 @@ set -euo pipefail  # Exit on error, undefined variable, or pipe failure
 
 # --- Configuration: Adjust these! ---
 REPO_URL="git@git.uibk.ac.at:informatik/qe/swa_swe/swe/swess25/group2/g2t1.git"
-BRANCH="harware/feature/raspberryPI-rest"
+BRANCH="main"  # Branch to checkout
 
 # Base directory where the repo will be cloned
 CLONE_PARENT_DIR="$HOME"
