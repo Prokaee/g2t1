@@ -26,4 +26,3 @@ services:
       - postgres_data:/var/lib/postgresql/data
 volumes:
   postgres_data:
-  mp3_storage:
