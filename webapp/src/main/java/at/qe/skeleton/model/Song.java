@@ -21,7 +21,7 @@ import java.util.*;
 @Getter
 @Setter
 @Entity
-public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Song extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -90,5 +90,22 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
                 ", title='" + title + '\'' +
                 ", artist='" + artist + '\'' +
                 '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            throw new SecurityException("User %s us not allowed to create/delete this song");
+        }
     }
 }
