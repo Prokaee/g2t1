@@ -32,6 +32,9 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
     private String artist;
 
     @Column()
+    private String songDataPath;
+
+    @Column()
     private byte[] songData;
 
     @Column()

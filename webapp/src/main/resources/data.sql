@@ -63,25 +63,26 @@ ALTER TABLE USERX ALTER COLUMN CREATE_USER_ID SET NOT NULL;
 
 
 -- insert songs into SONG table
-INSERT INTO song (SECONDS, ARTIST, TITLE) VALUES
-                                              (172, 'John Doe', 'Johnny'),
-                                              (183, 'The Beatles', 'Hey Jude'),
-                                              (210, 'Taylor Swift', 'Shake It Off'),
-                                              (199, 'Adele', 'Rolling in the Deep'),
-                                              (245, 'Drake', 'Gods Plan'),
-                                              (180, 'Queen', 'Dont Stop Me Now'),
-                                              (200, 'Ed Sheeran', 'Shape of You'),
-                                              (230, 'Billie Eilish', 'Bad Guy'),
-                                              (215, 'Red Hot Chili Peppers', 'Californication'),
-                                              (198, 'Red Hot Chili Peppers', 'Under the Bridge'),
-                                              (190, 'Red Hot Chili Peppers', 'Otherside'),
-                                              (185, 'Nirvana', 'Smells Like Teen Spirit'),
-                                              (240, 'ACDC', 'Back In Black'),
-                                              (195, 'Led Zeppelin', 'Stairway to Heaven'),
-                                              (205, 'Metallica', 'Enter Sandman'),
-                                              (200, 'Pink Floyd', 'Comfortably Numb'),
-                                              (188, 'Foo Fighters', 'Everlong'),
-                                              (220, 'Guns N Roses', 'Sweet Child O Mine');
+INSERT INTO song (SECONDS, ARTIST, TITLE, SONG_DATA_PATH) VALUES
+                                                              (172, 'John Doe', 'Johnny', '/app/mp3_storage/johnny.mp3'),
+                                                              (183, 'The Beatles', 'Hey Jude', '/app/mp3_storage/hey_jude.mp3'),
+                                                              (210, 'Taylor Swift', 'Shake It Off', '/app/mp3_storage/shake_it_off.mp3'),
+                                                              (199, 'Adele', 'Rolling in the Deep', '/app/mp3_storage/rolling_in_the_deep.mp3'),
+                                                              (245, 'Drake', 'Gods Plan', '/app/mp3_storage/gods_plan.mp3'),
+                                                              (180, 'Queen', 'Dont Stop Me Now', '/app/mp3_storage/dont_stop_me_now.mp3'),
+                                                              (200, 'Ed Sheeran', 'Shape of You', '/app/mp3_storage/shape_of_you.mp3'),
+                                                              (230, 'Billie Eilish', 'Bad Guy', '/app/mp3_storage/bad_guy.mp3'),
+                                                              (215, 'Red Hot Chili Peppers', 'Californication', '/app/mp3_storage/californication.mp3'),
+                                                              (198, 'Red Hot Chili Peppers', 'Under the Bridge', '/app/mp3_storage/under_the_bridge.mp3'),
+                                                              (190, 'Red Hot Chili Peppers', 'Otherside', '/app/mp3_storage/otherside.mp3'),
+                                                              (185, 'Nirvana', 'Smells Like Teen Spirit', '/app/mp3_storage/smells_like_teen_spirit.mp3'),
+                                                              (240, 'ACDC', 'Back In Black', '/app/mp3_storage/back_in_black.mp3'),
+                                                              (195, 'Led Zeppelin', 'Stairway to Heaven', '/app/mp3_storage/stairway_to_heaven.mp3'),
+                                                              (205, 'Metallica', 'Enter Sandman', '/app/mp3_storage/enter_sandman.mp3'),
+                                                              (200, 'Pink Floyd', 'Comfortably Numb', '/app/mp3_storage/comfortably_numb.mp3'),
+                                                              (188, 'Foo Fighters', 'Everlong', '/app/mp3_storage/everlong.mp3'),
+                                                              (220, 'Guns N Roses', 'Sweet Child O Mine', '/app/mp3_storage/sweet_child_o_mine.mp3');
+
 
 
 -- insert playlists into PLAYLIST table

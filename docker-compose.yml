@@ -10,6 +10,8 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
     depends_on:
       - postgres
+    volumes:
+      - ./mp3_files:/app/mp3_storage
   postgres:
     image: postgres:latest
     container_name: postgres-container
@@ -24,3 +26,4 @@ services:
       - postgres_data:/var/lib/postgresql/data
 volumes:
   postgres_data:
+  mp3_storage:
