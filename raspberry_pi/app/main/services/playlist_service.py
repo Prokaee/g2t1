@@ -6,10 +6,10 @@ from sqlalchemy import select
 
 from main.database.playlist_crud import PlaylistManager
 from main.database.cluster_crud import ClusterManager
-from main.services.song_service import fetch_or_create_song # Assuming this is the correct import path
+from main.services.song_service import fetch_or_create_song 
 from main.models import Playlist, Song
-from main.models.Playlist import playlist_songs # Assuming this is the association table object
-from main.communication.backend.schemas import PlaylistDTO # Assuming this is the correct import path
+from main.models.Playlist import playlist_songs 
+from main.communication.backend.schemas import PlaylistDTO 
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_backend_interface import BleManager
 
