@@ -49,10 +49,19 @@ public class SongService{
             if(song.getArtist() == null || song.getArtist().isEmpty()){
                 throw new IllegalArgumentException("Song must have an artist and Title");
             }
-            Path savePath = Paths.get(mp3Path + song.getTitle() + song.getArtist() + ".mp3");
-            Files.write(savePath, song.getSongData(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            byte[] songData = song.getSongData();
             song.setSongData(null);
-            return songRepository.save(song);
+            Song savedSong = songRepository.save(song);
+            String songPath = mp3Path + savedSong.getId() + "/" +  song.getArtist() + "/" + song.getTitle() + ".mp3";
+            try{
+                Files.write(Paths.get(songPath), song.getSongData(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                savedSong.setSongDataPath(songPath);
+                return songRepository.save(savedSong);
+            }
+            catch (IOException e){
+                songRepository.delete(song);
+                throw e;
+            }
         }
         else{
             throw new IllegalArgumentException("Songs cannot be updated");
