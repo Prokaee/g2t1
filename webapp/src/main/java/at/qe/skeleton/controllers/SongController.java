@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Set;
@@ -63,9 +64,13 @@ public class SongController {
     @ApiResponse(responseCode = "403", description = "User is not allowed to create this Song")
     @ApiResponse(responseCode = "500", description = "Possible issues while saving the songData")
     @PostMapping("")
-    public ResponseEntity<SongDTO> createSong(@RequestBody SongCreateDTO songCreateDTO){
+    public ResponseEntity<SongDTO> createSong(
+            @RequestPart("metadata") SongCreateDTO songCreateDTO,
+            @RequestPart("file") MultipartFile file){
+
         try{
-            return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO))));
+            byte[] songData = file.getBytes();
+            return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO), songData)));
         }
         catch(IOException e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

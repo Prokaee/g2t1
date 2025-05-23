@@ -174,6 +174,25 @@ export interface ClusterDTO {
 /**
  * 
  * @export
+ * @interface CreateSongRequest
+ */
+export interface CreateSongRequest {
+    /**
+     * 
+     * @type {SongCreateDTO}
+     * @memberof CreateSongRequest
+     */
+    'metadata': SongCreateDTO;
+    /**
+     * 
+     * @type {File}
+     * @memberof CreateSongRequest
+     */
+    'file': File;
+}
+/**
+ * 
+ * @export
  * @interface EcoModeSettingsDTO
  */
 export interface EcoModeSettingsDTO {
@@ -936,12 +955,6 @@ export interface SongCreateDTO {
      * @memberof SongCreateDTO
      */
     'duration'?: number;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof SongCreateDTO
-     */
-    'songData'?: Array<string>;
 }
 /**
  * 
@@ -10063,13 +10076,11 @@ export const SongControllerApiAxiosParamCreator = function (configuration?: Conf
         /**
          * Create a new Song, Song needs Title and Artist
          * @summary Create a new Song
-         * @param {SongCreateDTO} songCreateDTO 
+         * @param {CreateSongRequest} [createSongRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSong: async (songCreateDTO: SongCreateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'songCreateDTO' is not null or undefined
-            assertParamExists('createSong', 'songCreateDTO', songCreateDTO)
+        createSong: async (createSongRequest?: CreateSongRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/song`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10089,7 +10100,7 @@ export const SongControllerApiAxiosParamCreator = function (configuration?: Conf
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(songCreateDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(createSongRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10173,12 +10184,12 @@ export const SongControllerApiFp = function(configuration?: Configuration) {
         /**
          * Create a new Song, Song needs Title and Artist
          * @summary Create a new Song
-         * @param {SongCreateDTO} songCreateDTO 
+         * @param {CreateSongRequest} [createSongRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createSong(songCreateDTO: SongCreateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SongDTO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.createSong(songCreateDTO, options);
+        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SongDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createSong(createSongRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SongControllerApi.createSong']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -10225,8 +10236,8 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSong(requestParameters: SongControllerApiCreateSongRequest, options?: RawAxiosRequestConfig): AxiosPromise<SongDTO> {
-            return localVarFp.createSong(requestParameters.songCreateDTO, options).then((request) => request(axios, basePath));
+        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SongDTO> {
+            return localVarFp.createSong(requestParameters.createSongRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Delete a song by its id
@@ -10258,10 +10269,10 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
 export interface SongControllerApiCreateSongRequest {
     /**
      * 
-     * @type {SongCreateDTO}
+     * @type {CreateSongRequest}
      * @memberof SongControllerApiCreateSong
      */
-    readonly songCreateDTO: SongCreateDTO
+    readonly createSongRequest?: CreateSongRequest
 }
 
 /**
@@ -10293,8 +10304,8 @@ export class SongControllerApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof SongControllerApi
      */
-    public createSong(requestParameters: SongControllerApiCreateSongRequest, options?: RawAxiosRequestConfig) {
-        return SongControllerApiFp(this.configuration).createSong(requestParameters.songCreateDTO, options).then((request) => request(this.axios, this.basePath));
+    public createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig) {
+        return SongControllerApiFp(this.configuration).createSong(requestParameters.createSongRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

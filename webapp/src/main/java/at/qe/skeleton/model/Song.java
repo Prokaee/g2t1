@@ -41,9 +41,6 @@ public class Song extends AccessControl implements Persistable<Long>, Serializab
     private String songDataPath;
 
     @Column()
-    private byte[] songData;
-
-    @Column()
     private int seconds;
 
     @ManyToMany(mappedBy = "songs", fetch = FetchType.LAZY)

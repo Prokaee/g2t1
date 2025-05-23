@@ -45,18 +45,16 @@ public class SongService{
         return Set.copyOf(songRepository.findAll());
     }
 
-    public Song saveSong(Song song) throws IOException {
+    public Song saveSong(Song song, byte[] songData) throws IOException {
         if(song.isNew()){
             commonService.authorizeCreateOperation(song);
             if(song.getArtist() == null || song.getArtist().isEmpty()){
                 throw new IllegalArgumentException("Song must have an artist and Title");
             }
-            byte[] songData = song.getSongData();
-            song.setSongData(null);
             Song savedSong = songRepository.save(song);
             String songPath = mp3Path + savedSong.getId() + "/" +  song.getArtist() + "/" + song.getTitle() + ".mp3";
             try{
-                Files.write(Paths.get(songPath), song.getSongData(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                Files.write(Paths.get(songPath), songData, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 savedSong.setSongDataPath(songPath);
                 return songRepository.save(savedSong);
             }

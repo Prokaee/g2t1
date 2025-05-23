@@ -21,7 +21,6 @@ public class SongCreateMapper implements DTOMapper<Song, SongCreateDTO> {
         song.setTitle(dto.title());
         song.setArtist(dto.artist());
         song.setSeconds(dto.duration());
-        song.setSongData(dto.songData());
         return song;
     }
 
