@@ -102,7 +102,7 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
         {
             text: "Songs",
             icon: "pi pi-upload",
-            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            canSee: [UserxRole.SYSTEM_ADMIN],
             url: "/song"
         },
         {
