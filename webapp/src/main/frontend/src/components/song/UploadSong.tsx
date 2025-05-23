@@ -114,7 +114,7 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
             formData.append("file", file);
 
             const response = await songController.axios.post(
-                songController.basePath + "/api/songs",
+                songController.basePath + "/api/song",
                 formData,
                 {
                     headers: { "Content-Type": "multipart/form-data" },

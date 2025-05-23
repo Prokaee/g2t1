@@ -64,7 +64,7 @@ public class SongController {
     @ApiResponse(responseCode = "403", description = "User is not allowed to create this Song")
     @ApiResponse(responseCode = "500", description = "Possible issues while saving the songData")
     @PostMapping("")
-    public ResponseEntity<SongDTO> createSong(
+    public ResponseEntity<?> createSong(
             @RequestPart("metadata") SongCreateDTO songCreateDTO,
             @RequestPart("file") MultipartFile file){
 
@@ -73,7 +73,7 @@ public class SongController {
             return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO), songData)));
         }
         catch(IOException e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage() + "File path: ");
         }
     }
 

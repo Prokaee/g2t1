@@ -52,7 +52,7 @@ public class SongService{
                 throw new IllegalArgumentException("Song must have an artist and Title");
             }
             Song savedSong = songRepository.save(song);
-            String songPath = mp3Path + savedSong.getId() + "/" +  song.getArtist() + "/" + song.getTitle() + ".mp3";
+            String songPath = mp3Path + savedSong.getId()+ ".mp3";
             try{
                 Files.write(Paths.get(songPath), songData, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 savedSong.setSongDataPath(songPath);
