@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import {SongControllerApi, SongCreateDTO, SongDTO} from "../../generated-skeleton-api";
 import {Toast} from "primereact/toast";
+import axios from 'axios';
 
 // Define component props interface
 interface UploadSongProps {
@@ -101,23 +102,27 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
 
         try {
             const songController = new SongControllerApi();
-            // Convert file to base64 string for DTO - TODO: might need to change
-            const base64String = await fileToBase64(file);
-            const chunkSize = 100000; // Example chunk size (100 KB base64 chunks)
-            const chunks = base64String.match(new RegExp(`.{1,${chunkSize}}`, 'g')) || [];
 
             const newSong: SongCreateDTO = {
-                artist: artist,
-                title: title,
-                duration: duration,
-                songData: chunks,
+                artist,
+                title,
+                duration,
             };
 
-            const response = await songController.createSong({songCreateDTO: newSong}, {withCredentials: true});
-            const createdSong = response.data; // Assuming the API returns the created song
+            const formData = new FormData();
+            formData.append("metadata", new Blob([JSON.stringify(newSong)], { type: "application/json" }));
+            formData.append("file", file);
 
-            // Add the new song to the parent's state
-            onSongUploaded(createdSong);
+            const response = await songController.axios.post(
+                songController.basePath + "/api/songs",
+                formData,
+                {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    withCredentials: true,
+                }
+            ).then(res => res.data);
+
+            onSongUploaded(response);
 
             // Reset form
             setFile(null);
@@ -125,27 +130,26 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
             setArtist("");
             setDuration(null);
 
-            if (toastRef.current) {
-                toastRef.current.show({
-                    severity: 'info',
-                    summary: 'Success',
-                    detail: 'Song uploaded successfully.',
-                    life: 3000
-                });
-            }
+            toastRef.current?.show({
+                severity: "info",
+                summary: "Success",
+                detail: "Song uploaded successfully.",
+                life: 3000,
+            });
+
         } catch (error) {
-            console.error('Upload error:', error);
-            if (toastRef.current) {
-                toastRef.current.show({
-                    severity: 'error',
-                    summary: 'Uploading Failed',
-                    detail: 'Could not upload song',
-                    life: 3000
-                });
-            }
+            console.error("Upload error:", error);
+            toastRef.current?.show({
+                severity: "error",
+                summary: "Uploading Failed",
+                detail: "Could not upload song",
+                life: 3000,
+            });
         }
+
         setIsUploading(false);
     };
+
 
     /**
      * Converts a file into a base64 encoded string
