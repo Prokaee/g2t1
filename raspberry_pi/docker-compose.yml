@@ -10,4 +10,5 @@ services:
     volumes:
       - ./config.yaml:/usr/src/app/config.yaml
       - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket # quickfix for dbus
+      - ./app/songs:/usr/src/app/songs
     restart: unless-stopped
