@@ -21,6 +21,10 @@ class MusicPlayer:
         print("Using mpg123 for playback.")
 
 
+    async def play_or_resume(self):
+        pass
+
+
     async def play(self, file_path: str):
         """
         Starts playback of the given audio file.
