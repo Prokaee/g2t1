@@ -1,9 +1,7 @@
 package at.qe.skeleton.services;
 
-import at.qe.skeleton.model.AccessControl;
-import at.qe.skeleton.model.Song;
-import at.qe.skeleton.model.Userx;
-import at.qe.skeleton.model.UserxRole;
+import at.qe.skeleton.model.*;
+import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.SongRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -24,6 +24,7 @@ import java.util.Set;
 @Service
 public class SongService{
 
+    private final PlaylistRepository playlistRepository;
     @Value("${mp3Path}")
     private String mp3Path;
 
@@ -31,9 +32,10 @@ public class SongService{
     private final CommonService commonService;
 
     @Autowired
-    public SongService(SongRepository songRepository, CommonService commonService) {
+    public SongService(SongRepository songRepository, CommonService commonService, PlaylistRepository playlistRepository) {
         this.songRepository = songRepository;
         this.commonService = commonService;
+        this.playlistRepository = playlistRepository;
     }
 
     /**
@@ -73,6 +75,13 @@ public class SongService{
             throw new IllegalArgumentException("Song has no Id");
         }
         Song savedSong = commonService.loadSong(song.getId(), AccessControlOperation.DELETE);
+        List<Playlist> playlists = playlistRepository.findAllBySongsContains(savedSong);
+        playlists.forEach(playlist -> {
+            playlist.getSongs().remove(song);
+            playlistRepository.save(playlist);
+        });
+        song.setPlaylists(new HashSet<>());
+        songRepository.save(song);
         if(Files.exists(Paths.get(savedSong.getSongDataPath()))) {
             Files.delete(Paths.get(savedSong.getSongDataPath()));
         }

@@ -11,7 +11,7 @@ services:
     depends_on:
       - postgres
     volumes:
-      - ./mp3_files:/app/mp3_storage
+      - .webapp/mp3_files:/app/mp3_storage
   postgres:
     image: postgres:latest
     container_name: postgres-container
