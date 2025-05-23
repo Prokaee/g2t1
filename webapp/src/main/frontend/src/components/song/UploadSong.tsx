@@ -1,8 +1,13 @@
 import React, { useRef, useState } from "react";
-import {SongControllerApi, SongCreateDTO} from "../../generated-skeleton-api";
+import {SongControllerApi, SongCreateDTO, SongDTO} from "../../generated-skeleton-api";
 import {Toast} from "primereact/toast";
 
-const UploadSong = () => {
+// Define component props interface
+interface UploadSongProps {
+    onSongUploaded: (song: SongDTO) => void;
+}
+
+const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
     const toastRef = useRef<Toast>(null);
     const [file, setFile] = useState<File | null>(null);
     const [title, setTitle] = useState<string>("");
@@ -108,13 +113,23 @@ const UploadSong = () => {
                 songData: chunks,
             };
 
-            await songController.createSong({songCreateDTO: newSong}, {withCredentials: true}).then(response => response.data);
+            const response = await songController.createSong({songCreateDTO: newSong}, {withCredentials: true});
+            const createdSong = response.data; // Assuming the API returns the created song
+
+            // Add the new song to the parent's state
+            onSongUploaded(createdSong);
+
+            // Reset form
+            setFile(null);
+            setTitle("");
+            setArtist("");
+            setDuration(null);
 
             if (toastRef.current) {
                 toastRef.current.show({
                     severity: 'info',
                     summary: 'Success',
-                    detail: 'Song uploadedsuccessfully.',
+                    detail: 'Song uploaded successfully.',
                     life: 3000
                 });
             }
@@ -152,7 +167,7 @@ const UploadSong = () => {
     return (
         <>
             <Toast ref={toastRef} />
-            <div className="min-h-screen w-full bg-[#5C5696] p-6">
+            <div className="w-full bg-[#5C5696] p-6">
                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
                     {/* Header */}
                     <div className="px-8 py-6" style={{ background: 'linear-gradient(90deg, #5C5696, #726AAE)' }}>
