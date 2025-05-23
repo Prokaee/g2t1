@@ -1,12 +1,15 @@
 import React, { useRef, useState } from "react";
-import {SongControllerApi, SongCreateDTO, SongDTO} from "../../generated-skeleton-api";
+import {SongCreateDTO, SongDTO} from "../../generated-skeleton-api";
 import {Toast} from "primereact/toast";
-import axios from 'axios';
+import {ExtendedSongController} from "../../controllers/ExtendedSongController";
 
 // Define component props interface
 interface UploadSongProps {
     onSongUploaded: (song: SongDTO) => void;
 }
+
+// maximum size for files to upload
+const MAX_FILE_SIZE_MB = 10;
 
 const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
     const toastRef = useRef<Toast>(null);
@@ -93,15 +96,26 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
     };
 
     /**
-    * Uploads the selected song to the backend API
-    */
+     * Uploads the selected song to the backend API
+     */
     const handleUpload = async () => {
         if (!file || !title || !artist || duration == null) return;
+
+        // check file size
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+            toastRef.current?.show({
+                severity: "warn",
+                summary: "File Too Large",
+                detail: `Maximum file size is ${MAX_FILE_SIZE_MB} MB.`,
+                life: 3000,
+            });
+            return;
+        }
 
         setIsUploading(true);
 
         try {
-            const songController = new SongControllerApi();
+            const extendedSongController = new ExtendedSongController();
 
             const newSong: SongCreateDTO = {
                 artist,
@@ -113,14 +127,7 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
             formData.append("metadata", new Blob([JSON.stringify(newSong)], { type: "application/json" }));
             formData.append("file", file);
 
-            const response = await songController.axios.post(
-                songController.basePath + "/api/song",
-                formData,
-                {
-                    headers: { "Content-Type": "multipart/form-data" },
-                    withCredentials: true,
-                }
-            ).then(res => res.data);
+            const response = await extendedSongController.uploadSong(formData)
 
             onSongUploaded(response);
 
@@ -151,23 +158,6 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
     };
 
 
-    /**
-     * Converts a file into a base64 encoded string
-     * @param file - The file to convert
-     * @returns Promise with base64 string
-     */
-    const fileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-                const base64 = (reader.result as string).split(",")[1];
-                resolve(base64);
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
-    };
-
     return (
         <>
             <Toast ref={toastRef} />
@@ -175,8 +165,8 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
                     {/* Header */}
                     <div className="px-8 py-6" style={{ background: 'linear-gradient(90deg, #5C5696, #726AAE)' }}>
-                    <h2 className="text-2xl font-bold text-white flex items-center gap-3">
-                        {/* render vertical upload icon */}
+                        <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                            {/* render vertical upload icon */}
                             <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd"
                                       d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
