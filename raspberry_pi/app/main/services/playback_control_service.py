@@ -85,11 +85,13 @@ class PlaybackControlService:
 
         if cluster.is_playing is True:
             logger.info("PlaybackControlService: Playback is already active.")
+            await _inform_arduino_play()
             return True
 
         if cluster.current_playlist_id is None:
             logger.info("PlaybackControlService: No playlist set, starting default playback.")
             await PlaybackControlService.start_default_playback(session)
+            await _inform_arduino_play()
             return True
 
         
@@ -145,7 +147,7 @@ class PlaybackControlService:
                 logger.info("Cluster has no default playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
-                return False
+                return True
 
             should_switch = (
                 (not cluster.is_playing and cluster.current_song_id is None)
@@ -294,7 +296,8 @@ class PlaybackControlService:
 
             if not cluster.is_playing:
                 logger.info("Cluster is already not playing. No action taken.")
-                return False
+                await _inform_arduino_stop()
+                return True
 
             await ClusterManager.pause_playback(session, cluster)
             await _inform_arduino_stop()

@@ -1,8 +1,6 @@
 import asyncio
 import signal
-import socket
 import httpx
-import main.communication.backend.register as register
 from main.database.database import get_session
 from main.database.statefile_crud import set_statefile_field
 from main.logger import setup_logger
@@ -10,10 +8,16 @@ from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
 from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.services.sync_service import SyncService
-from main.communication.ble_arduino.ble_connection_manager import handle_clients
+from main.communication.ble_arduino.ble_connection_manager import handle_clients, disconnect_all_clients
 from main.services.mode_service import ModeService
 
 from main.communication.speaker.music_player import MusicPlayer, player
+import asyncio
+import httpx
+from main.database.statefile_crud import get_webapp_port_generated_id
+from sqlalchemy.ext.asyncio import AsyncSession
+from main.logger import setup_logger
+
 
 
 shutdown_event = asyncio.Event()
@@ -22,6 +26,60 @@ logger = setup_logger()
 app = FastAPI(title="RaspberryPiBackendListener")
 app_server = None
 
+async def register(session: AsyncSession) -> httpx.Response | None:
+    """
+    Attempt to register this device with the backend API, retrying on failure.
+
+    Fetches necessary connection details (backend URL, port, Pi ID) from the
+    local StateFile. Constructs the registration URL and attempts to POST to it.
+    Retries up to `max_attempts` times with a delay if the request fails or
+    does not return a 200 OK status.
+
+    Args:
+        session: The SQLAlchemy async session, used to fetch configuration details.
+
+    Returns:
+        True if registration was successful (received 200 OK), False otherwise.
+
+    Raises:
+        ValueError: If essential configuration values (URL, port, ID) are missing.
+        ConnectionError: If registration fails after all retry attempts.
+    """
+
+    logger.debug("Starting registration process...")
+    BASE_URL, PORT, RASPBERRY_ID = await get_webapp_port_generated_id(session)
+    logger.debug(f"Base URL: {BASE_URL}, Port: {PORT}, Raspberry ID: {RASPBERRY_ID}")
+    if not BASE_URL or not PORT or not RASPBERRY_ID:
+        logger.error("Missing config values for registration!")
+        raise ValueError("Missing configuration for backend registration.")
+
+    url = f"{BASE_URL}:{PORT}/device/raspberry-pi/{RASPBERRY_ID}/register"
+    logger.debug(f"Registering at {url}")
+
+    max_attempts = 100
+    delay_seconds = 3
+
+    async with httpx.AsyncClient() as client:
+        for attempt in range(1, max_attempts + 1):
+            if shutdown_event.is_set():
+                logger.info("Shutdown event set, stopping registration attempts.")
+                return None
+            try:
+                response = await client.post(url, json={})
+                if response.status_code == 200:
+                    logger.info(f"Successfully registered with backend on attempt {attempt}")
+                    return response
+                else:
+                    logger.error(f"Attempt {attempt}: Failed with status code {response.status_code}")
+            except httpx.RequestError as e:
+                logger.error(f"Attempt {attempt} on address {url}: HTTP request failed: {e}")
+
+            if attempt < max_attempts:
+                logger.info(f"Retrying in {delay_seconds} seconds...")
+                await asyncio.sleep(delay_seconds)
+
+    logger.critical("Failed to register with backend after 100 attempts or interrupted.")
+    raise ConnectionError("Unable to register Raspberry Pi after multiple attempts.")
 
 async def run_with_session(task_func):
     """
@@ -77,7 +135,8 @@ async def setup():
 
         await player.play("app/main/communication/speaker/track1.mp3")  # Example usage, replace with actual file path
 
-        await run_with_session(register.register)
+
+        await run_with_session(register)
 
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
@@ -111,10 +170,14 @@ async def shutdown():
     """
     logger.info("Shutdown initiated. Cancelling tasks...")
     if app_server:
-        app_server.should_exit = True
+        await app_server.shutdown()
+
+    await disconnect_all_clients() # disconnect all BLE clients
 
     for task in background_tasks:
         task.cancel()  
+
+
 
     if player is not None:
         await player.stop()
@@ -163,61 +226,45 @@ async def main_loop():
         await shutdown()
 
 
-def setup_signal_handlers():
-    """
-    Configures OS signal handlers for SIGINT (Ctrl+C) and SIGTERM.
-
-    When either of these signals is received, a handler function is invoked
-    which sets the global `shutdown_event`. This event then triggers the
-    graceful shutdown sequence in other parts of the application, such as
-    the `main_loop`. The signal handlers are registered with the current
-    asyncio event loop.
-    """
-    def signal_handler():
-        logger.info("Signal received, setting shutdown_event")
+def setup_signal_handlers(loop):
+    def _handler():
+        logger.warning(">>> SIGNAL HANDLER TRIGGERED <<<")
         shutdown_event.set()
-        loop = asyncio.get_event_loop()
-        loop.add_signal_handler(signal.SIGINT, signal_handler)
-        loop.add_signal_handler(signal.SIGTERM, signal_handler)
+    loop.add_signal_handler(signal.SIGINT, _handler)
+    loop.add_signal_handler(signal.SIGTERM, _handler)
+
 
 
 async def async_main():
-    """
-    The primary asynchronous function that orchestrates the application's lifecycle.
-
-    It performs the initial setup, runs the main operational loop, and then
-    executes the shutdown procedure once the main loop or setup signals termination.
-    """
     await setup()
-    if not shutdown_event.is_set(): 
-        logger.info("Setup completed successfully, starting main loop")
-        await main_loop()
+
+    if not shutdown_event.is_set():
+        mainloop_task = asyncio.create_task(main_loop(), name="MainLoop")
+        await shutdown_event.wait()
+        logger.info("Shutdown event triggered, cancelling main loop")
+        mainloop_task.cancel()
+        await asyncio.gather(mainloop_task, return_exceptions=True)
+
     await shutdown()
 
-def main():
-    """
-    The main synchronous entry point for the GrooveTrail service application.
 
-    This function initializes logging, sets up OS signal handlers for graceful
-    termination, and then runs the main asynchronous logic of the application
-    using `asyncio.run()`. It includes top-level exception handling for
-    `KeyboardInterrupt` (Ctrl+C), `asyncio.CancelledError`, and any other
-    unexpected exceptions to ensure the application terminates with appropriate logging.
-    """
+
+def main():
     logger.info("Starting GrooveTrail main service")
-    setup_signal_handlers()
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    setup_signal_handlers(loop) 
+
     try:
-        asyncio.run(async_main())
+        loop.run_until_complete(async_main())
     except KeyboardInterrupt:
-        logger.warning("KeyboardInterrupt received  triggering shutdown")
-        shutdown_event.set()
-    except asyncio.CancelledError:
-        logger.info("CancelledError during shutdown  expected and handled cleanly.")
+        logger.warning("KeyboardInterrupt received — triggering shutdown")
+        loop.run_until_complete(shutdown())  # ← safe shutdown coroutine
     except Exception as e:
         logger.critical(f"Unhandled Exception: {e}", exc_info=True)
     finally:
         logger.info("Main function terminated")
-
+        loop.close()
 
 if __name__ == "__main__":
     main()

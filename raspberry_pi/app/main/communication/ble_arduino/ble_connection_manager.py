@@ -77,7 +77,7 @@ async def disconnect_all_clients():
     Returns:
         None
     """
-    for client in clients:
+    for client, device in clients:
         await client.disconnect()
         logger.info(f"Disconnected from {client.address}")
 
@@ -184,7 +184,7 @@ async def update_device_data (client: BleakClient, device: BLEDevice):
     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
     await client.write_gatt_char(TRACK_DURATION_UUID, data["track_duration"].to_bytes(8, byteorder='little'))
 
-    await client.write_gatt_char(MEDIA_STATE_UUID, data["media_state"].to_bytes(1, byteorder='little'))
+    await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, data["media_state"].to_bytes(1, byteorder='little'))
     await client.write_gatt_char(IS_PLAYLIST_ACTIVE_UUID, b'\x01' if data["is_playlist_active"]  else b'\x00')
 
 
@@ -212,12 +212,9 @@ async def ble_start_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x01')
+            await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, b'\x01')
             logger.info(f"Started playback on {client}")
-        else:
-            logger.error(f"Client {client} is not connected.")
-        
-        async with get_session() as session:
+            async with get_session() as session:
                 try:
                     data = create_empty_data()
                     data = await get_device_state(session, device.name, data)
@@ -230,12 +227,15 @@ async def ble_start_playback():
                     if data["playlist_name"] is None:
                         data["playlist_name"] = "No playlist name"
 
-
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
                     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
                 except Exception as e:
                     logger.error(f"Exception in BLE During Skip: {e}")
+        else:
+            logger.error(f"Client {client} is not connected.")
+        
+
 
 
 async def ble_stop_playback():
@@ -248,12 +248,9 @@ async def ble_stop_playback():
     """
     for client, device in clients:
         if client.is_connected:
-            await client.write_gatt_char(CONTENT_CONTROL_ID_UUID, b'\x02')
-            logger.info(f"Stopped playback on {client}")
-        else:
-            logger.error(f"Client {client} is not connected.")
+            await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, b'\x02')
 
-        async with get_session() as session:
+            async with get_session() as session:
                 try:
                     data = create_empty_data()
                     data = await get_device_state(session, device.name, data)
@@ -266,12 +263,16 @@ async def ble_stop_playback():
                     if data["playlist_name"] is None:
                         data["playlist_name"] = "No playlist name"
 
-
                     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
                     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
                     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
                 except Exception as e:
                     logger.error(f"Exception in BLE During Skip: {e}")
+            logger.info(f"Stopped playback on {client}")
+        else:
+            logger.error(f"Client {client} is not connected.")
+
+        
 
 async def ble_skip_track():
     """
@@ -283,7 +284,7 @@ async def ble_skip_track():
     """
     for client, device in clients:
         if client.is_connected:
-            
+            await client.write_gatt_char(MEDIA_CONTROL_POINT_UUID, b'\x01')
             async with get_session() as session:
                 try:
                     data = create_empty_data()
