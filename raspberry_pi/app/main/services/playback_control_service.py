@@ -105,10 +105,7 @@ class PlaybackControlService:
                 )
             logger.info("PING")
             if cluster.current_song_id is not None:
-                if player._song_loaded is False:
-                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
-                else:
-                    await player.resume()
+                await player.start_or_resume()
             await _inform_arduino_play()
             return True
         
@@ -147,6 +144,7 @@ class PlaybackControlService:
                 logger.info("Cluster has no default playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
+                await player.stop()
                 return True
 
             should_switch = (
@@ -163,10 +161,7 @@ class PlaybackControlService:
                     song_id=first_song_id
                 )
 
-                if player._song_loaded is False:
-                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
-                else:
-                    await player.resume()
+
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -174,17 +169,17 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=cluster.current_song_id
                 )
-                if player._song_loaded is False:
-                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
-                else:
-                    await player.resume()
+
+
             logger.info(f"Cluster current song ID: {cluster.current_song_id}")
             if cluster.current_song_id:
                 await _inform_arduino_play()
+                await player.start_or_resume() # starts media playback
                 return True
             else:
                 logger.info("No song available in default playlist. Sending stop signal.")
                 await _inform_arduino_stop()
+                await player.stop()  
                 return False
 
         except Exception as e:
@@ -221,6 +216,7 @@ class PlaybackControlService:
                 logger.warning("Cluster has no alternative playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
+                await player.stop()
                 return False
 
             should_switch = (
@@ -236,10 +232,7 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist2_id,
                     song_id=first_song_id
                 )
-                if player._song_loaded is False:
-                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
-                else:
-                    await player.resume()
+
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -248,17 +241,15 @@ class PlaybackControlService:
                     song_id=cluster.current_song_id
                 )
 
-                if player._song_loaded is False:
-                    await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
-                else:
-                    await player.resume()
 
             if cluster.current_song_id:
                 await _inform_arduino_play()
+                await player.start_or_resume()  # starts media playback
                 return True
             else:
                 logger.info("No song available in alternative playlist. Sending stop signal.")
                 await _inform_arduino_stop()
+                await player.stop()
                 return False
 
         except Exception as e:
@@ -297,11 +288,12 @@ class PlaybackControlService:
             if not cluster.is_playing:
                 logger.info("Cluster is already not playing. No action taken.")
                 await _inform_arduino_stop()
+                await player.pause()
                 return True
 
             await ClusterManager.pause_playback(session, cluster)
             await _inform_arduino_stop()
-            await player.pause()  # Example usage, replace with actual file path 
+            await player.pause()  
             return True
 
         except Exception as e:
@@ -345,9 +337,12 @@ class PlaybackControlService:
 
                 if next_song:
                     await _inform_arduino_skip()
+                    await player.stop()
+                    await player.start_or_resume()
                     return True
                 else:
                     await _inform_arduino_stop()
+                    await player.stop()
                     return False
 
         except Exception as e:

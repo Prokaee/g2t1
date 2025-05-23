@@ -133,7 +133,7 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        await player.play("app/main/communication/speaker/track1.mp3")  # Example usage, replace with actual file path
+        #await player.play("app/main/communication/speaker/track1.mp3")  # Example usage, replace with actual file path
 
 
         await run_with_session(register)

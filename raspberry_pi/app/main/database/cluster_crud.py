@@ -288,7 +288,7 @@ class ClusterManager:
         current_song_id = cluster.current_song_id
         current_playlist_id = cluster.current_playlist_id
             
-        if not current_playlist_id:
+        if current_playlist_id is None:
             return None
 
         result = await session.execute(
@@ -322,7 +322,7 @@ class ClusterManager:
         
         current_song_id = cluster.current_song_id
 
-        if not current_song_id:
+        if current_song_id is None:
             return None	
         
         result = await session.execute(

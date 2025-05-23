@@ -21,8 +21,11 @@ class MusicPlayer:
         print("Using mpg123 for playback.")
 
 
-    async def play_or_resume(self):
-        pass
+    async def start_or_resume(self):
+        if player._song_loaded is False:
+            await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+        else:
+            await player.resume()
 
 
     async def play(self, file_path: str):
