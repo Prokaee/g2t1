@@ -11,6 +11,15 @@ import {BaseAPI} from "../generated-skeleton-api/base";
 export class ExtendedSongController extends BaseAPI {
 
     /**
+     * Initializes the controller with a basePath taken from the environment variable.
+     * Falls back to 'http://localhost:8080' if the environment variable is not set.
+     */
+    constructor() {
+        const basePath = process.env.REACT_APP_BACKEND_SERVER_URL ?? "http://localhost:8080";
+        super(undefined, basePath);
+    }
+
+    /**
      * uploadSong
      * Sends a multipart/form-data request to upload an audio file with metadata.
      *
