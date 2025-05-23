@@ -10,6 +10,21 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
     depends_on:
       - postgres
+
+  frontend:
+    build:
+      context: ./webapp/src/main/frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./webapp/src/main/frontend:/app
+      - /app/node_modules
+    depends_on:
+      - webapp
+
   postgres:
     image: postgres:latest
     container_name: postgres-container
