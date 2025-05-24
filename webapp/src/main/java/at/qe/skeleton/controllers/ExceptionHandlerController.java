@@ -1,6 +1,8 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.exceptions.Mp3FileException;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -54,6 +56,17 @@ public class ExceptionHandlerController {
     }
 
     /**
+     * Handles Mp3FileException and returns HTTP 500.
+     *
+     * @param ex the exception thrown if errors during mp3-file-operations occur
+     * @return ResponseEntity with status 500 and appropriate error message
+     */
+    @ExceptionHandler
+    public ResponseEntity<String> handleMp3FileException(Mp3FileException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error during Mp3FileOperation! Cause: " + ex.getMessage());
+    }
+
+    /**
      * Handles all other exceptions and returns HTTP 500.
      *
      * @param ex the exception thrown
@@ -65,4 +78,5 @@ public class ExceptionHandlerController {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("Error: " + ex.getMessage());
     }
+
 }

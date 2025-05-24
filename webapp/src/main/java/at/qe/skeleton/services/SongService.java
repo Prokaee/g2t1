@@ -1,5 +1,6 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.Mp3FileException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.SongRepository;
@@ -49,7 +50,7 @@ public class SongService{
         return Set.copyOf(songRepository.findAll());
     }
 
-    public Song saveSong(Song song, byte[] songData) throws IOException {
+    public Song saveSong(Song song, byte[] songData) {
         if(song.isNew()){
             commonService.authorizeCreateOperation(song);
             if(song.getArtist() == null || song.getArtist().isEmpty()){
@@ -73,7 +74,7 @@ public class SongService{
             }
             catch (IOException e){
                 songRepository.delete(song);
-                throw e;
+                throw new Mp3FileException(e.getMessage());
             }
         }
         else{
@@ -81,7 +82,7 @@ public class SongService{
         }
     }
 
-    public void deleteSong(Song song) throws IOException {
+    public void deleteSong(Song song) {
         if(song.isNew()){
             throw new IllegalArgumentException("Song has no Id");
         }
@@ -94,7 +95,12 @@ public class SongService{
         song.setPlaylists(new HashSet<>());
         songRepository.save(song);
         if(Files.exists(Paths.get(savedSong.getSongDataPath()))) {
-            Files.delete(Paths.get(savedSong.getSongDataPath()));
+            try{
+                Files.delete(Paths.get(savedSong.getSongDataPath()));
+            }
+            catch (IOException e){
+                throw new Mp3FileException(e.getMessage());
+            }
         }
         songRepository.delete(song);
     }

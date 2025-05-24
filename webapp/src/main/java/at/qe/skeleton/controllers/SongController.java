@@ -67,14 +67,14 @@ public class SongController {
     public ResponseEntity<?> createSong(
             @RequestPart("metadata") SongCreateDTO songCreateDTO,
             @RequestPart("file") MultipartFile file){
-
+        byte[] songData = null;
         try{
-            byte[] songData = file.getBytes();
-            return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO), songData)));
+            songData = file.getBytes();
         }
         catch(IOException e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage() + "File path: ");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Transmitted data could not be read: " + e.getMessage());
         }
+        return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO), songData)));
     }
 
     @Operation(summary = "Delete a Song", description = "Delete a song by its id")
@@ -84,12 +84,7 @@ public class SongController {
     @ApiResponse(responseCode = "500", description = "Possible issues while deleting the songData")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSong(@Parameter(description = "Id of the Song to delete") @PathVariable Long id){
-        try{
-            songService.deleteSong(commonService.loadSong(id));
-            return ResponseEntity.ok().build();
-        }
-        catch (IOException e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        songService.deleteSong(commonService.loadSong(id));
+        return ResponseEntity.ok().build();
     }
 }
