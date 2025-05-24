@@ -61,7 +61,7 @@ public class ExceptionHandlerController {
      * @param ex the exception thrown if errors during mp3-file-operations occur
      * @return ResponseEntity with status 500 and appropriate error message
      */
-    @ExceptionHandler
+    @ExceptionHandler(Mp3FileException.class)
     public ResponseEntity<String> handleMp3FileException(Mp3FileException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error during Mp3FileOperation! Cause: " + ex.getMessage());
     }
