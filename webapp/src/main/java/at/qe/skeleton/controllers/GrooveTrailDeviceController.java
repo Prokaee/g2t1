@@ -21,6 +21,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -76,8 +80,23 @@ public class GrooveTrailDeviceController {
     public ResponseEntity<InputStreamResource> download(@PathVariable("id") Long id) {
         Song song = commonService.loadSong(id, AccessControlOperation.LOAD_VIA_RASPBERRY);
 
-        byte[] songData = song.getSongData();
+        Path songPath = Paths.get(song.getSongDataPath());
+        byte[] songData = null;
+        if (!Files.exists(songPath)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        if (songPath.toFile().exists()) {
+            try{
+                songData = Files.readAllBytes(songPath);
+            }
+            catch (IOException exception){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
+        }
+
         String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
+        /*
+        byte[] songData = song.getSongData();
 
         if (songData == null) {
             //TODO: For Testing as we have no song data :/
@@ -87,7 +106,7 @@ public class GrooveTrailDeviceController {
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .contentLength(fakeSongData.length)
                     .body(new InputStreamResource(new ByteArrayInputStream(fakeSongData)));
-        }
+        }*/
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
@@ -168,10 +187,4 @@ public class GrooveTrailDeviceController {
         return ResponseEntity
                 .ok(raspberryPiMapper.mapTo(raspberryPiService.registerRaspberryPi(id, request.getRemoteAddr())));
     }
-
-    /*@PatchMapping("/{id}/synchronized")
-    public ResponseEntity<Void> confirmSynchronization(@PathVariable Long id) {
-        raspberryPiService.confirmSynchronization(id);
-        return ResponseEntity.noContent().build();
-    }*/
 }

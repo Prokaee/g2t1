@@ -14,10 +14,17 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Entity representing a network in the Groove-Trail-System.
+ *
+ * A network groups users and clusters, and enforces access control
+ * for management operations. Networks are administered by {@link Userx}
+ * instances with appropriate roles.
+ */
 @Getter
 @Setter
 @Entity
-public class Network extends  AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Network extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -26,7 +33,7 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     @Id
     private Long id;
 
-    @Column()
+    @Column
     private String name;
 
     @ManyToOne
@@ -64,12 +71,8 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null) {
-            return false;
-        }
-        if (!(obj instanceof Network other)) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (!(obj instanceof Network other)) return false;
         return Objects.equals(this.getId(), other.getId());
     }
 
@@ -85,7 +88,7 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     public void loadAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         SecurityException e = new SecurityException(String.format("User %s is not authorized to load this network", user.getUsername()));
-        if(role != UserxRole.SYSTEM_ADMIN && !this.getUsers().contains(user)) {
+        if (role != UserxRole.SYSTEM_ADMIN && !this.getUsers().contains(user)) {
             throw e;
         }
     }
@@ -94,22 +97,21 @@ public class Network extends  AccessControl implements Persistable<Long>, Serial
     public void manageAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this network", user.getUsername()));
-        switch(role) {
-            case SYSTEM_ADMIN:
-                break;
-            case NET_ADMIN:
-                if(!this.getUsers().contains(user)) {
+        switch (role) {
+            case SYSTEM_ADMIN -> {}
+            case NET_ADMIN -> {
+                if (!this.getUsers().contains(user)) {
                     throw e;
                 }
-                break;
-            default:
-                throw e;
+            }
+            default -> throw e;
         }
     }
 
+    @Override
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
-        if(role != UserxRole.SYSTEM_ADMIN){
+        if (role != UserxRole.SYSTEM_ADMIN) {
             throw new SecurityException(String.format("User %s is not authorized to create/delete this network", user.getUsername()));
         }
     }
