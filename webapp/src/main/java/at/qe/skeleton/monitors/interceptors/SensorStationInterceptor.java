@@ -184,7 +184,7 @@ public class SensorStationInterceptor implements Interceptor, Notifier<SensorSta
                 cluster =(Cluster) commonService.loadFresh(commonService::loadCluster, sensorStation.getRoom().getCluster().getId());
             }
             if(cluster != null) {
-                raspberryPiUpdater.handleNotificationRequest(Set.of(cluster), "rooms");
+                raspberryPiUpdater.handleNotificationRequest(Set.of(cluster), "rooms", commonService.getAuthenticatedUser().getId());
             }
         } catch (Exception ignored) {}
     }

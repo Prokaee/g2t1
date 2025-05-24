@@ -200,7 +200,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
+            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist", commonService.getAuthenticatedUser().getId());
         } catch (Exception ignored) {}
     }
 

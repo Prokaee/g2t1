@@ -1,6 +1,7 @@
 package at.qe.skeleton.repositories;
 
 import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.model.Song;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,4 +46,6 @@ public interface PlaylistRepository extends AbstractRepository<Playlist, Long> {
     @Modifying
     @Query("DELETE FROM Playlist")
     void deleteAll();
+
+    List<Playlist> findAllBySongsContains(Song song);
 }

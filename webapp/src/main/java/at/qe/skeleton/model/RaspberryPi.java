@@ -8,7 +8,15 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.HashSet;
 import java.util.Set;
-
+/**
+ * Entity representing a Raspberry Pi device in the Groove-Trail-System.
+ *
+ * Each Raspberry Pi is uniquely identified by a generated hashed ID based on its database ID
+ * and a fixed group string. It belongs to a {@link Cluster} and can have multiple associated {@link SensorStation}s.
+ *
+ * Access control for loading, managing, and creation operations is enforced based on the user's role
+ * and network association with the cluster.
+ */
 @Entity
 @Getter
 @Setter

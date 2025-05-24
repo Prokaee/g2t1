@@ -81,14 +81,15 @@ public class PlaybackService {
     private Map<Long, String> playbackRequestDefault(Long id, PlaybackAction action) {
         Cluster cluster = commonService.loadCluster(id);
         CompletableFuture<Map<RaspberryPi, String>> futureConflictMap = new CompletableFuture<>();
+        Long responsibleUserId = commonService.getAuthenticatedUser().getId();
         if(action.equals(PlaybackAction.START_DEFAULT)){
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-default");
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-default",responsibleUserId);
         }
         else if(action.equals(PlaybackAction.START_ALTERNATIVE)){
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-alternative");
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-alternative",responsibleUserId);
         }
         else {
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase());
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase(),responsibleUserId);
         }
 
         Map<Long, String> conflicts = new HashMap<>();

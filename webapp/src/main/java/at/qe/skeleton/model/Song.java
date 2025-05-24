@@ -11,11 +11,17 @@ import org.springframework.data.domain.Persistable;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
+/**
+ * Entity representing a Song within the Groove-Trail-System.
+ *
+ * A Song contains metadata such as title, artist, duration (in seconds), and binary song data.
+ * It is associated with multiple Playlists via a many-to-many relationship.
+ */
 
 @Getter
 @Setter
 @Entity
-public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Song extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -32,7 +38,7 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
     private String artist;
 
     @Column()
-    private byte[] songData;
+    private String songDataPath;
 
     @Column()
     private int seconds;
@@ -81,5 +87,22 @@ public class Song implements Persistable<Long>, Serializable, Comparable<Song>, 
                 ", title='" + title + '\'' +
                 ", artist='" + artist + '\'' +
                 '}';
+    }
+
+    @Override
+    public void loadAccessControl(Userx user) {
+    }
+
+    @Override
+    public void manageAccessControl(Userx user) {
+
+    }
+
+    @Override
+    public void authorizeCreateOperation(Userx user) {
+        UserxRole role = getHighestRole(user);
+        if(role != UserxRole.SYSTEM_ADMIN){
+            throw new SecurityException("User %s us not allowed to create/delete this song");
+        }
     }
 }

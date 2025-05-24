@@ -121,6 +121,12 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
             url: SetupRoute.url
         },
         {
+            text: "Songs",
+            icon: "pi pi-upload",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: "/song"
+        },
+        {
             text: "Logout",
             icon: "pi pi-sign-out",
             canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN, UserxRole.SYSTEM_ADMIN],
