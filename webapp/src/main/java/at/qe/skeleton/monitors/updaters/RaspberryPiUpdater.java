@@ -53,13 +53,13 @@ public class RaspberryPiUpdater {
      * @param subject  the subject suffix of the notification URL path
      */
     @Async
-    public void handleNotificationRequest(Set<Cluster> clusters, String subject) {
+    public void handleNotificationRequest(Set<Cluster> clusters, String subject, Long responsibleUserId) {
         Map<RaspberryPi, String> responses = new HashMap<>();
 
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/notify/" + subject));
         });
-        generateErrorNotifications(responses, "notify-" + subject);
+        generateErrorNotifications(responses, "notify-" + subject, responsibleUserId);
         handleReturnValues(responses);
     }
 
@@ -73,9 +73,9 @@ public class RaspberryPiUpdater {
      * @param subject     the subject suffix of the notification URL path
      */
     @Async
-    public void handleSingleNotificationRequest(RaspberryPi raspberryPi, String subject) {
+    public void handleSingleNotificationRequest(RaspberryPi raspberryPi, String subject, Long responsibleUserId) {
         Map<RaspberryPi, String> responses = new HashMap<>(send(raspberryPi, "http://%s:%s/notify/" + subject));
-        generateErrorNotifications(responses, "notify-" + subject);
+        generateErrorNotifications(responses, "notify-" + subject, responsibleUserId);
     }
 
 
@@ -91,13 +91,13 @@ public class RaspberryPiUpdater {
      * @return a CompletableFuture containing a map of Raspberry Pis to their response status codes
      */
     @Async
-    public CompletableFuture<Map<RaspberryPi, String>> handlePlaybackRequestDefault(Set<Cluster> clusters, String action) {
+    public CompletableFuture<Map<RaspberryPi, String>> handlePlaybackRequestDefault(Set<Cluster> clusters, String action, Long responsibleUserId) {
         Map<RaspberryPi, String> responses = new HashMap<>();
 
         clusters.parallelStream().forEach(cluster -> {
             responses.putAll(send(cluster, "http://%s:%s/playback/" + action));
         });
-        generateErrorNotifications(responses, "playback-" + action);
+        generateErrorNotifications(responses, "playback-" + action, responsibleUserId);
         return CompletableFuture.completedFuture(responses);
     }
 
@@ -130,7 +130,7 @@ public class RaspberryPiUpdater {
      * @param responses Map of RaspberryPi to their HTTP response status strings.
      * @param action The action that was attempted (used in the notification message).
      */
-    private void generateErrorNotifications(Map<RaspberryPi, String> responses, String action) {
+    private void generateErrorNotifications(Map<RaspberryPi, String> responses, String action, Long responsibleUserId) {
         Map<RaspberryPi, String> errors = new HashMap<>();
         for(Map.Entry<RaspberryPi, String> entry : responses.entrySet()) {
             if(entry.getValue() == null || !entry.getValue().startsWith("2")){
@@ -152,7 +152,7 @@ public class RaspberryPiUpdater {
             catch (NullPointerException e){
                 return;
             }
-            entityNotificationService.save(notification);
+            entityNotificationService.save(notification, responsibleUserId);
         }
     }
 

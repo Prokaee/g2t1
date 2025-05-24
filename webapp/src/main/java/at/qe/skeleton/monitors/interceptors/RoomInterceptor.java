@@ -181,7 +181,7 @@ public class RoomInterceptor implements Interceptor, Notifier<Room>, RaspberryPi
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(clusters, "rooms");
+            raspberryPiUpdater.handleNotificationRequest(clusters, "rooms", commonService.getAuthenticatedUser().getId());
         } catch (Exception ignored) {}
     }
 }
