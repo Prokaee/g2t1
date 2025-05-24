@@ -13,6 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -56,7 +58,16 @@ public class SongService{
             Song savedSong = songRepository.save(song);
             String songPath = mp3Path + savedSong.getId()+ ".mp3";
             try{
-                Files.write(Paths.get(songPath), songData, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                Path path = Paths.get(songPath);
+                if(Files.exists(path)){
+                    Files.delete(path);
+                }
+                Files.write(path, songData, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                try{
+                    Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxrwxrwx");
+                    Files.setPosixFilePermissions(path, permissions);
+                }
+                catch (UnsupportedOperationException windowsIgnored){}
                 savedSong.setSongDataPath(songPath);
                 return songRepository.save(savedSong);
             }
