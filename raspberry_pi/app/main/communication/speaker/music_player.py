@@ -3,6 +3,9 @@ import sys
 import os
 import signal # Needed for sending signals
 
+from main.database.cluster_crud import ClusterManager
+from main.database.database import get_provided_session
+
 
 
 class MusicPlayer:
@@ -23,7 +26,14 @@ class MusicPlayer:
 
     async def start_or_resume(self):
         if player._song_loaded is False:
-            await player.play("/home/swerasp/swe_project/g2t1/raspberry_pi/app/main/communication/speaker/track2.mp3")
+            
+            async with get_provided_session() as session:
+                song = await ClusterManager.get_current_song_file_path(session)
+
+            if song is None:
+                print("No song loaded. Cannot start playback.")
+                return
+            await player.play(song)
         else:
             await player.resume()
 

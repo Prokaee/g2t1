@@ -86,6 +86,7 @@ class PlaybackControlService:
         if cluster.is_playing is True:
             logger.info("PlaybackControlService: Playback is already active.")
             await _inform_arduino_play()
+            await player.start_or_resume()
             return True
 
         if cluster.current_playlist_id is None:

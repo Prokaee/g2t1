@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from main.database.room_crud import RoomManager
 from main.models import Room    
+from main.communication.speaker.music_player import player
 
 
 class ModeService:
