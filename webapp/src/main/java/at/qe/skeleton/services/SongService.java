@@ -90,7 +90,14 @@ public class SongService{
         List<Playlist> playlists = playlistRepository.findAllBySongsContains(savedSong);
         playlists.forEach(playlist -> {
             playlist.getSongs().remove(song);
-            playlistRepository.save(playlist);
+            song.getPlaylists().remove(playlist);
+            if(playlist.getSongs().isEmpty()){
+                playlistRepository.delete(playlist);
+            }
+            else
+            {
+                playlistRepository.save(playlist);
+            }
         });
         song.setPlaylists(new HashSet<>());
         songRepository.save(song);
