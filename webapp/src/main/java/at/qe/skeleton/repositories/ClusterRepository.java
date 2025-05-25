@@ -40,6 +40,7 @@ public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
      * @param playlist the Playlist entity
      * @return a Set of Clusters associated with playlist1
      */
+    @EntityGraph(attributePaths = {"raspberryPis"})
     Set<Cluster> findAllByPlaylist1(Playlist playlist);
 
     /**
@@ -48,6 +49,7 @@ public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
      * @param playlist the Playlist entity
      * @return a Set of Clusters associated with playlist2
      */
+    @EntityGraph(attributePaths = {"raspberryPis"})
     Set<Cluster> findAllByPlaylist2(Playlist playlist);
 
     /**

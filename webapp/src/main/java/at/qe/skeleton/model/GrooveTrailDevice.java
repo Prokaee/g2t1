@@ -28,7 +28,7 @@ public abstract class GrooveTrailDevice extends AccessControl implements Seriali
             for (int i = 0; i < 8; i++) {
                 result = (result << 8) | (hashBytes[i] & 0xFF);
             }
-            return result;
+            return (Math.abs(result) / 10000) % 10000;
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("HashAlgorithm not found", e);
         }

@@ -401,34 +401,7 @@ public class ClusterService {
         return possibleNextSongs.stream().min(Comparator.comparing(Song::getId)).get();
     }
 
-    /**
-     * Adjusts cluster playback based on the provided playback action.
-     * Actions include SKIP, STOP, START_DEFAULT, and START_ALTERNATIVE.
-     *
-     * @param clusterId ID of the cluster
-     * @param action playback action to apply
-     */
-    public void adjustClusterTowardsPlayback(Long clusterId, PlaybackAction action) {
-        Cluster cluster = commonService.loadCluster(clusterId);
-        switch (action) {
-            case SKIP -> {
-                cluster.setIsPlaying(Boolean.TRUE);
-                cluster.setCurrentSongId(getNextSong(cluster.getCurrentSongId(), commonService.loadPlaylist(cluster.getCurrentPlaylistId())).getId());
-            }
-            case STOP -> cluster.setIsPlaying(Boolean.FALSE);
-            case START_DEFAULT -> {
-                cluster.setIsPlaying(Boolean.TRUE);
-                cluster.setCurrentPlaylistId(cluster.getPlaylist1().getId());
-                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist1().getId())).getId());
-            }
-            case START_ALTERNATIVE -> {
-                cluster.setIsPlaying(Boolean.TRUE);
-                cluster.setCurrentPlaylistId(cluster.getPlaylist2().getId());
-                cluster.setCurrentSongId(getNextSong(null, commonService.loadPlaylist(cluster.getPlaylist2().getId())).getId());
-            }
-        }
-        clusterRepository.save(cluster);
-    }
+
 
     /**
      * Retrieves the current playback state for the given cluster.
