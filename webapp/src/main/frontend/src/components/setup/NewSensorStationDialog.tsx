@@ -37,6 +37,9 @@ const NewSensorStationDialog = ({
 
     const sensorStationController = new SensorStationControllerApi();
 
+    /**
+     * Resets all internal states when the dialog is closed
+     */
     const resetDialogState = () => {
         setSelectedRoom(null);
         setSelectedRaspberryPi(null);
@@ -47,11 +50,17 @@ const NewSensorStationDialog = ({
         setSelectedRoomClusterName("-");
     };
 
+    /**
+     * Handles hiding/closing the dialog
+     */
     const handleDialogHide = () => {
         resetDialogState();
         onHide();
     };
 
+    /**
+     * Update the displayed cluster name when the selected room changes
+     */
     useEffect(() => {
         if (selectedRoom) {
             if (selectedRoom.cluster != null) {
@@ -65,6 +74,9 @@ const NewSensorStationDialog = ({
         }
     }, [selectedRoom, availableClusters]);
 
+    /**
+     * Filter Raspberry Pis based on the room's cluster
+     */
     useEffect(() => {
         setSelectedRaspberryPi(null); // Reset selected Pi when room changes
         if (selectedRoom && selectedRoom.cluster != null) {
@@ -75,7 +87,9 @@ const NewSensorStationDialog = ({
         }
     }, [selectedRoom, availableRaspberryPis]);
 
-
+    /**
+     * Handles the submission to create a new Sensor Station
+     */
     const handleCreateSensorStation = async () => {
         if (!selectedRoom?.id) {
             setError("Please select a room.");
@@ -121,6 +135,9 @@ const NewSensorStationDialog = ({
         }
     };
 
+    /**
+     * Renders form to create a new Sensor Station
+     */
     const renderInitialContent = () => (
         <div className="p-fluid p-formgrid p-grid">
             {error && <div className="p-col-12"><p className="p-error">{error}</p></div>}
@@ -178,6 +195,9 @@ const NewSensorStationDialog = ({
         </div>
     );
 
+    /**
+     * Renders success message with setup instructions
+     */
     const renderSuccessContent = () => (
         <>
             <h4>Successfully Registered Sensor Station!</h4>

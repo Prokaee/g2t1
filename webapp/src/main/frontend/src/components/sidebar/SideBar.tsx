@@ -13,7 +13,6 @@ import {
     SetupRoute
 } from "../../routes";
 import {Link, useLocation} from 'react-router-dom';
-import {rolesBodyTemplate} from "../rolesBodyTemplate";
 import {beautifyRole} from "../../utilities/userUtilities";
 
 interface SidebarOption {
@@ -33,6 +32,9 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
     const location = useLocation();
     const [isVisible, setIsVisible] = useState(true);
 
+    /**
+     * Adjusts visibility based on screen size.
+     */
     useEffect(() => {
         const handleResize = () => {
             setIsVisible(hideWhenSmall === 0 || window.innerWidth > hideWhenSmall);
@@ -44,6 +46,9 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
 
     if (!isVisible) return null;
 
+    /**
+     * List of all sidebar options with access roles and associated icons.
+     */
     const sidebarOptions: SidebarOption[] = [
         {
             text: "Playback",
@@ -113,6 +118,11 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
         }
     ];
 
+    /**
+     * Checks whether the current user has at least one of the required roles.
+     * @param roles Roles allowed to see the option
+     * @returns true if the user has permission, otherwise false
+     */
     const hasPermission = (roles: UserxRole[]): boolean => {
         return roles.some(role => {
             switch (role) {

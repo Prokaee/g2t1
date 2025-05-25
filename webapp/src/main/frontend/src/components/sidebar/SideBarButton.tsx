@@ -11,6 +11,9 @@ interface SideBarButtonProps {
 const SideBarButton: React.FC<SideBarButtonProps> = ({text, icon, focused, url}) => {
     const navigate = useNavigate();
 
+    /**
+     * Handles navigation when the button is clicked.
+     */
     const handleClick = () => {
         if (url) {
             navigate(url);

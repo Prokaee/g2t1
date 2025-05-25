@@ -165,7 +165,7 @@ const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, se
 
                 {/* Eco Mode Timeout */}
                 {ecoMode && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="flex flex-col gap-3 mt-3">
                         <p style={{ marginBottom: "5pt" }}>Eco Mode Timeout</p>
                         <InputNumber value={days} onValueChange={(e) => setDays(e.value ?? 0)} placeholder="Days (default = 0)" />
                         <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? 0)} placeholder="Hours (default = 0)" />
