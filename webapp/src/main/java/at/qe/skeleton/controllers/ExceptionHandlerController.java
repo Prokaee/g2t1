@@ -67,6 +67,18 @@ public class ExceptionHandlerController {
     }
 
     /**
+     * Handles SecurityExceptions and returns HTTP 403.
+     *
+     * @param ex the exception thrown if unauthorized operations happen
+     * @return ResponseEntity with status 403 and error message
+     */
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity<String> handleSecurityException(SecurityException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
+
+
+    /**
      * Handles all other exceptions and returns HTTP 500.
      *
      * @param ex the exception thrown

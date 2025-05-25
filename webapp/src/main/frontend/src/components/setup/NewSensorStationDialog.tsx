@@ -210,7 +210,7 @@ const NewSensorStationDialog = ({
 
             <h5>To complete the Sensor Station setup:</h5>
             <ol>
-                <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.id}</strong> onto the Arduino device.
+                <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.generatedId}</strong> onto the Arduino device.
                 </li>
             </ol>
 

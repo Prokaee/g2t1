@@ -110,7 +110,7 @@ public class UserxService implements UserDetailsService {
     Userx workingUser = commonService.getAuthenticatedUser();
     userOpt.ifPresent(userx -> {
       if(workingUser.equals(userx)) {
-        throw new ErrorException("You cannot delete yourself!");
+        throw new SecurityException("You cannot delete yourself!");
       }
       userx.getCreatedPlaylists().forEach(playlistService::deletePlaylist);
       userx.getNetworks().forEach(network -> {

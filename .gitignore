@@ -5,4 +5,7 @@ webapp/.idea/
 webapp/target/
 webapp/src/main/frontend/node_modules/
 .idea
-/webapp/mp3_files/*
+webapp/mp3_files/*
+webapp/src/main/frontend/.env
+webapp/src/main/frontend/package.json
+webapp/src/main/resources/application.properties
