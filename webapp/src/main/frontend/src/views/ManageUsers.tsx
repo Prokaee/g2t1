@@ -5,7 +5,6 @@
 import '../styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React from "react";
-import {FooterComponent} from "../components/FooterComponent";
 import SidebarComponent from "../components/sidebar/SideBar";
 import UserTable from '../components/user-management/UserTable';
 import BottomBar from "../components/bottombar/BottomBar";
