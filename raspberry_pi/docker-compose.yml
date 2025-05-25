@@ -9,5 +9,6 @@ services:
       - "8001:8001"
     volumes:
       - ./config.yaml:/usr/src/app/config.yaml
-      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket # quickfix for dbus
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket 
+      - ./app/songs:/usr/src/app/app/songs
     restart: unless-stopped

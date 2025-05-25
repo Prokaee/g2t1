@@ -145,12 +145,12 @@ async def setup():
     except Exception as e:
         logger.critical(f"Unexpected setup error: {e}", exc_info=True)
         shutdown_event.set()
-    
-    try:
-        await run_with_session(SyncService.perform_initial_synchronization)
-        logger.info("Initial synchronization completed successfully.")
-    except Exception as e:
-        logger.error(f"Initial synchronization failed: {e}", exc_info=True)
+    if not shutdown_event.is_set():
+        try:
+            await run_with_session(SyncService.perform_initial_synchronization)
+            logger.info("Initial synchronization completed successfully.")
+        except Exception as e:
+            logger.error(f"Initial synchronization failed: {e}", exc_info=True)
 
 async def shutdown():
     """
