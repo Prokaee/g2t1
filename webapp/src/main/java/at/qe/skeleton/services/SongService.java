@@ -28,6 +28,7 @@ import java.util.Set;
 public class SongService{
 
     private final PlaylistRepository playlistRepository;
+    private final PlaylistService playlistService;
     @Value("${mp3Path}")
     private String mp3Path;
 
@@ -35,10 +36,11 @@ public class SongService{
     private final CommonService commonService;
 
     @Autowired
-    public SongService(SongRepository songRepository, CommonService commonService, PlaylistRepository playlistRepository) {
+    public SongService(SongRepository songRepository, CommonService commonService, PlaylistRepository playlistRepository, PlaylistService playlistService) {
         this.songRepository = songRepository;
         this.commonService = commonService;
         this.playlistRepository = playlistRepository;
+        this.playlistService = playlistService;
     }
 
     /**
@@ -92,11 +94,11 @@ public class SongService{
             playlist.getSongs().remove(song);
             song.getPlaylists().remove(playlist);
             if(playlist.getSongs().isEmpty()){
-                playlistRepository.delete(playlist);
+                playlistService.deletePlaylist(playlist);
             }
             else
             {
-                playlistRepository.save(playlist);
+                playlistService.savePlaylist(playlist);
             }
         });
         song.setPlaylists(new HashSet<>());
