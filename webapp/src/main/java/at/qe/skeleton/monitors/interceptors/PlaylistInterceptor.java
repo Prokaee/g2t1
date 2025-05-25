@@ -216,6 +216,12 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
      * @return a set of clusters associated with the playlist
      */
     private Set<Cluster> findClusters(Playlist playlist) {
+        if (playlist == null) {
+            throw new IllegalArgumentException("playlist cannot be null");
+        }
+        if (playlist.getId() == null) {
+            throw new IllegalArgumentException("playlist id cannot be null");
+        }
         Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
         clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));
         return clustersWithPlaylist;
