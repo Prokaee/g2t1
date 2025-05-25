@@ -264,8 +264,8 @@ class MusicPlayer:
                 # which would then fetch the "new" current song.
                 # This part needs to be designed based on your playlist logic.
                 print("TODO: Implement logic to play next song.")
-                from main.services.playback_control_service import PlaybackControlService
-                await PlaybackControlService.skip_song()
+                #from main.services.playback_control_service import PlaybackControlService
+                #await PlaybackControlService.skip_song()
                 # A simple way if your DB updates "current_song"
                 # await self.start_or_resume() # This might cause a loop if no new song is set
 
