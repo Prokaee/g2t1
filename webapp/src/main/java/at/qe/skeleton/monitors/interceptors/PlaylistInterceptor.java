@@ -42,6 +42,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     private final EntityManager entityManager;
     private final ClusterRepository clusterRepository;
 
+
     @Autowired
     public PlaylistInterceptor(EntityNotificationService entityNotificationService,
                                CommonService commonService, EntityLogger<Playlist> logger,
@@ -201,7 +202,9 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
             raspberryPiUpdater.handleNotificationRequest(clusters, "playlist", commonService.getAuthenticatedUser().getId());
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            System.out.println("test");
+        }
     }
 
     /**
