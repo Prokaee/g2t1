@@ -90,10 +90,11 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     @Override
     @Around("execution(* at.qe.skeleton.services.PlaylistService.deletePlaylist(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
+        Set<Cluster> clusters = findClusters((Playlist) joinPoint.getArgs()[0]);
+        clusters.forEach(entityManager::detach);
         Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
 
-        Playlist playlist = (Playlist) joinPoint.getArgs()[0];
-        notifyRaspberryPi(findClusters(playlist));
+        notifyRaspberryPi(clusters);
         return ret;
     }
 
@@ -203,7 +204,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         try {
             raspberryPiUpdater.handleNotificationRequest(clusters, "playlist", commonService.getAuthenticatedUser().getId());
         } catch (Exception ignored) {
-            System.out.println("test");
+
         }
     }
 
@@ -215,6 +216,12 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
      * @return a set of clusters associated with the playlist
      */
     private Set<Cluster> findClusters(Playlist playlist) {
+        if (playlist == null) {
+            throw new IllegalArgumentException("playlist cannot be null");
+        }
+        if (playlist.getId() == null) {
+            throw new IllegalArgumentException("playlist id cannot be null");
+        }
         Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
         clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));
         return clustersWithPlaylist;

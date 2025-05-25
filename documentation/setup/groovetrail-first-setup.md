@@ -38,6 +38,8 @@ During the build process, a database named **groovetraildb** will be created. Th
 
 After the webapp started you will be able to open it up by typing your ip-address into the browser with port 3000. You can login using the user: admin with password: passwd
 
+> IMPORTANT: Read section 3. Before you start setting up your environment in the groovetrail-webapp. This section is important to perform if you need a quick way to get you started, but cannot be done if you did some setup already. Read 3. carefully and figure out if that is what you want.
+
 ## 2. Visualize your Database Using pgAdmin4
 
 To visualize the database, follow these steps in pgAdmin4:
@@ -50,4 +52,5 @@ To visualize the database, follow these steps in pgAdmin4:
 
 ## 3. More Data to get you started
 
-For your first setup your might notice that there are no data in the webapp and there is only one user too. You can therefore use the data.sql in /project-setup to load some data into your database. The easiest way to do this is by using pgadmin4 and using the query tool, where you can import a .sql file and run it. You can safely do this during runtime. But make sure to only connect to the server (explained in section 2) AFTER you started the backend.
+For your first setup you might notice that there is no data in the webapp and there is only one user too. You can therefore use the data.sql in /project-setup to load some data into your database. After doing this you HAVE to run the schema.sql in project-setup as well to avoid collisions with the synthetically created data.
+The easiest way to do this is by using pgadmin4 and using the query tool, where you can import a .sql file and run it. You can safely do this during runtime. But make sure to only connect to the server (explained in section 2) AFTER you started the backend.

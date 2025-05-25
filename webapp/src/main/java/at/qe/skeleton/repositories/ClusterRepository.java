@@ -15,6 +15,7 @@ import java.util.Set;
  * Repository interface for managing Cluster entities.
  */
 public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
+
     /**
      * Finds a Cluster by its ID, including associated rooms, raspberryPis,
      * network, network users, playlist1, and playlist2.
@@ -34,11 +35,12 @@ public interface ClusterRepository extends AbstractRepository<Cluster, Long> {
     @EntityGraph(attributePaths = {"rooms", "raspberryPis", "network", "network.users", "playlist1", "playlist2"})
     List<Cluster> findAll();
 
+
     /**
      * Finds all Clusters linked to the given Playlist as playlist1.
      *
      * @param playlist the Playlist entity
-     * @return a Set of Clusters associated with playlist1
+     * @return a Set of Clusters associated with playlist2
      */
     @EntityGraph(attributePaths = {"raspberryPis"})
     Set<Cluster> findAllByPlaylist1(Playlist playlist);
