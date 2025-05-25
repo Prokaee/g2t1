@@ -14,5 +14,10 @@ services:
       - audio                   
     volumes:
       - ./config.yaml:/usr/src/app/config.yaml
+<<<<<<< HEAD
       - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
+=======
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket 
+      - ./app/songs:/usr/src/app/app/songs
+>>>>>>> d2d59a2c52d702ec63e8cd8f71abe312791e0f21
     restart: unless-stopped

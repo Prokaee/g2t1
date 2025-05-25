@@ -29,6 +29,7 @@ class MusicPlayer:
             
             async with get_provided_session() as session:
                 song = await ClusterManager.get_current_song_file_path(session)
+                print(f"Current song file path: {song}")
 
             if song is None:
                 print("No song loaded. Cannot start playback.")
