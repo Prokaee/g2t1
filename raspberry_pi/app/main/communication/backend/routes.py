@@ -136,15 +136,14 @@ async def _handle_playlist_notification(is_playlist1: bool):
         logger.error(f"API {log_name}: Unhandled exception: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Unexpected error during {log_name}")
 
-@router.post("/notify/playlist1")
+@router.post("/notify/playlist")
 async def notify_playlist1_route():
     """Handles a notification to update local Playlist 1 (Default) data."""
+    print("asd")
+    await _handle_playlist_notification(is_playlist1=False)
     return await _handle_playlist_notification(is_playlist1=True)
 
-@router.post("/notify/playlist2")
-async def notify_playlist2_route():
-    """Handles a notification to update local Playlist 2 (Alternative) data."""
-    return await _handle_playlist_notification(is_playlist1=False)
+
 
 
 async def _handle_playback_command(

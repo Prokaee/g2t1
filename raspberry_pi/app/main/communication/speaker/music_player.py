@@ -21,6 +21,7 @@ class MusicPlayer:
         self._current_file = None # To store the file currently being played
         self._player_command = "mpg123"
         self._song_loaded = False # To check if a song was loaded
+        self._monitor_task = None
         print("Using mpg123 for playback.")
 
 
@@ -57,6 +58,15 @@ class MusicPlayer:
             print(f"Error: File not found at {file_path}")
             return
 
+        # If a previous monitor task is still somehow running, cancel it
+        if self._monitor_task and not self._monitor_task.done():
+            self._monitor_task.cancel()
+            try:
+                await self._monitor_task # Allow cancellation to be processed
+            except asyncio.CancelledError:
+                pass # Expected
+            self._monitor_task = None
+
         print(f"Attempting to play: {file_path}")
         self._current_file = file_path
         self._is_paused = False # Ensure state is not paused when starting new track
@@ -85,7 +95,7 @@ class MusicPlayer:
             self._song_loaded = True # Set to true when a song is loaded
 
             # Optional: Create a task to monitor when the playback finishes naturally
-            # asyncio.create_task(self._monitor_playback())
+            monitor_task = asyncio.create_task(self._monitor_playback())
 
         except FileNotFoundError:
             print(f"Error: Player '{self._player_command}' not found. Is it installed?")
@@ -152,6 +162,18 @@ class MusicPlayer:
         """
         Stops (terminates) the current playback if active or paused.
         """
+        if self._monitor_task and not self._monitor_task.done():
+            print("Stop called: Cancelling monitor task.")
+            self._monitor_task.cancel()
+            try:
+                # Give the cancellation a chance to propagate
+                await self._monitor_task
+            except asyncio.CancelledError:
+                print("Monitor task successfully cancelled by stop.")
+            # It's good practice for the task itself or the canceller to nullify the reference
+            self._monitor_task = None
+
+        
         if self._process is not None and self._process.returncode is None:
             print(f"Stopping playback (PID: {self._process.pid})...")
             try:
@@ -209,14 +231,64 @@ class MusicPlayer:
     # Optional: Monitor task to clean up state when playback finishes naturally
     # This helps keep is_playing/is_paused state accurate.
     async def _monitor_playback(self):
-        if self._process:
+        if not self._process:
+            if self._monitor_task == asyncio.current_task(): # Defensive clear if process gone early
+                self._monitor_task = None
+            return
+
+        original_pid = self._process.pid # For logging in case self._process is cleared
+        try:
             await self._process.wait()
-            print(f"Playback finished naturally (PID: {self._process.pid}, Return Code: {self._process.returncode}).")
-            # Clean up state when process exits
+            # If we reach here, the process ended, AND this task was NOT cancelled.
+            # This means it's a natural finish (or a crash, not a manual stop call).
+
+            print(f"Playback process (PID: {original_pid}) ended. Assuming natural finish or crash.")
+
+            # Perform cleanup common to natural finish
             self._process = None
             self._current_file = None
             self._is_paused = False
-            self._song_loaded = False # Reset song loaded state
+            self._song_loaded = False
+            if self._monitor_task == asyncio.current_task(): # Clear self-reference
+                self._monitor_task = None
+
+            # !!! THIS IS WHERE YOU PLAY THE NEXT SONG !!!
+            print(f"Playback of PID {original_pid} finished naturally. Triggering next song logic...")
+            # Example: await self.play_next_song_in_playlist()
+            # For now, let's just simulate getting the next song
+            async with get_provided_session() as session:
+                # You'd likely have a method to mark current song as played
+                # and get the next one. For simplicity, let's imagine
+                # ClusterManager.get_next_song_file_path(session)
+                # For this example, let's assume it might call start_or_resume again
+                # which would then fetch the "new" current song.
+                # This part needs to be designed based on your playlist logic.
+                print("TODO: Implement logic to play next song.")
+                from main.services.playback_control_service import PlaybackControlService
+                await PlaybackControlService.skip_song()
+                # A simple way if your DB updates "current_song"
+                # await self.start_or_resume() # This might cause a loop if no new song is set
+
+        except asyncio.CancelledError:
+            # This block executes if self._monitor_task.cancel() was called in stop()
+            print(f"Monitor task for PID {original_pid} was cancelled (likely by stop()). Not playing next song.")
+            # stop() is responsible for the primary cleanup of _process, _current_file etc.
+            # We just ensure the _monitor_task reference is cleared.
+            if self._monitor_task == asyncio.current_task(): # Clear self-reference
+                self._monitor_task = None
+            raise # It's good practice to re-raise CancelledError
+
+        except Exception as e:
+            print(f"Error in _monitor_playback for PID {original_pid}: {e}")
+            # Also treat as an abnormal end, clean up state
+            self._process = None
+            self._current_file = None
+            self._is_paused = False
+            self._song_loaded = False
+            if self._monitor_task == asyncio.current_task(): # Clear self-reference
+                self._monitor_task = None
+        # No 'finally' needed here for self._monitor_task = None if handled in all paths
 
 
 player = MusicPlayer()
+monitor_task = None

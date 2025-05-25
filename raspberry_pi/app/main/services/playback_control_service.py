@@ -86,6 +86,7 @@ class PlaybackControlService:
         if cluster.is_playing is True:
             logger.info("PlaybackControlService: Playback is already active.")
             await _inform_arduino_play()
+            await session.commit()
             await player.start_or_resume()
             return True
 
@@ -106,6 +107,7 @@ class PlaybackControlService:
                 )
             logger.info("PING")
             if cluster.current_song_id is not None:
+                await session.commit()
                 await player.start_or_resume()
             await _inform_arduino_play()
             return True
@@ -174,7 +176,10 @@ class PlaybackControlService:
 
             logger.info(f"Cluster current song ID: {cluster.current_song_id}")
             if cluster.current_song_id:
+                if should_switch:
+                    await player.stop()
                 await _inform_arduino_play()
+                await session.commit()
                 await player.start_or_resume() # starts media playback
                 return True
             else:
@@ -244,7 +249,10 @@ class PlaybackControlService:
 
 
             if cluster.current_song_id:
+                if should_switch:
+                    await player.stop()
                 await _inform_arduino_play()
+                await session.commit()
                 await player.start_or_resume()  # starts media playback
                 return True
             else:
@@ -337,6 +345,7 @@ class PlaybackControlService:
                 next_song = await ClusterManager.set_next_song_in_playlist(session)
 
                 if next_song:
+                    await session.commit()  # Commit the change to the database
                     await _inform_arduino_skip()
                     await player.stop()
                     await player.start_or_resume()

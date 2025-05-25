@@ -1,7 +1,7 @@
-webapp_assigned_device_id: 123123
+webapp_assigned_device_id: 1132
 device_room_id: 100
 cluster_id: 1
-web_server_address: "http://10.0.0.17"
+web_server_address: "http://192.168.0.102"
 web_server_port: 8080
 
 

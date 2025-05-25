@@ -98,8 +98,12 @@ async def fetch_or_create_song(
         otherwise None if any step (database lookup, download, save, DB creation) fails.
     """
     existing_song = await SongManager.get_by_id(session, song_id)
+    
+
+
     if existing_song:
         logger.info(f"Song {song_id} found locally in DB.")
+        
         return existing_song
 
     logger.info(f"Song {song_id} not found locally. Attempting download.")
