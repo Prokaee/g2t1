@@ -12,6 +12,13 @@ services:
       - postgres
     volumes:
       - ./webapp/mp3_files:/app/mp3_storage:Z
+  frontend:
+    build: ./webapp/src/main/frontend
+    container_name: frontend
+    environment:
+      - BROWSER=none
+    ports:
+      - "3000:3000"
   postgres:
     image: postgres:latest
     container_name: postgres-container

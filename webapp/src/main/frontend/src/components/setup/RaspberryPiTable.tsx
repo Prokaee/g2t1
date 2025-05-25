@@ -44,11 +44,18 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
 
     const [piSyncLoading, setPiSyncLoading] = useState<PiSyncLoadingStates>({});
 
+    /**
+     * Opens the edit dialog for a specific Raspberry Pi.
+     * @param {RaspberryPiDTO} raspberryPi - The Raspberry Pi object to edit
+     */
     const openEditPiDialog = (raspberryPi: RaspberryPiDTO) => {
         setCurrentPiToEdit(raspberryPi);
         setEditPiDialogVisibility(true);
     };
 
+    /**
+     * Fetches all clusters and Raspberry Pis associated with the current user.
+     */
     const fetchAllData = async () => {
         if (!currentUserId) {
             console.warn("fetchAllData: User ID not available. Data fetch skipped.");
@@ -90,6 +97,10 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
         }
     };
 
+    /**
+     * useEffect hook to fetch Raspberry Pi and cluster data on component mount
+     * or when the current user ID changes.
+     */
     useEffect(() => {
         if (!currentUserId) {
             console.warn("RaspberryPiTable: User ID not available on mount. Data fetch skipped.");
@@ -100,6 +111,12 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
         fetchAllData();
     }, [currentUserId]);
 
+    /**
+     * Returns the name of a cluster by its ID.
+     *
+     * @param {number | undefined} clusterId - The ID of the cluster
+     * @returns {string} The name of the cluster or an empty string if not found
+     */
     const findClusterName = (clusterId?: number): string => {
         if (clusterId === undefined || clusterId === null) {
             return '';
@@ -108,6 +125,11 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
         return cluster?.name ?? '';
     };
 
+    /**
+     * Initiates synchronization for a specific Raspberry Pi.
+     *
+     * @param {number} piGeneratedId - The generated ID of the Raspberry Pi to sync
+     */
     const handleSyncPi = async (piGeneratedId: number) => {
         setPiSyncLoading(prev => ({ ...prev, [piGeneratedId]: true }));
         try {
@@ -131,6 +153,9 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
         }
     };
 
+    /**
+     * Menu items for the top-left menu button.
+     */
     const menu_items = [
         {
             label: 'View Sensor Stations',

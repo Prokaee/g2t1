@@ -106,9 +106,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         if (!playlist2) return;
 
 
-        if (isNewCluster) {
-            // create new cluster
-
+        if (isNewCluster) { // create new cluster
             const  newClusterDTO: ClusterCreateDTO = {
                 name: name,
                 network: selectedNetwork.id,

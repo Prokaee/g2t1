@@ -1,11 +1,8 @@
-import {Card} from "primereact/card";
 import {useEffect, useState} from "react";
 import {
     BuildingControllerApi, BuildingDTO, ClusterControllerApi, ClusterDTO,
     RoomControllerApi,
-    RoomDTO, SpeakerControllerApi,
-    UserxControllerApi,
-    UserxDTO
+    RoomDTO
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import '../../styles/Room.css';

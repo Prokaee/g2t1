@@ -17,7 +17,6 @@ import {
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
-import Setup from "./views/Setup";
 import PrivateRouteWithNotifications from "./components/PrivateRouteWithNotifications";
 
 const App: React.FC = () => {

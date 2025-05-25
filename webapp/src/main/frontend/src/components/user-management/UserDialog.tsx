@@ -21,11 +21,17 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
     const [password, setPassword] = useState<string>('');
     const toast = useRef<Toast>(null);
 
+    /**
+     * Reset local user and password when props change.
+     */
     useEffect(() => {
         setUser(value);
         setPassword('');
     }, [value]);
 
+    /**
+     * Submit handler for updating user.
+     */
     const submit = async (event: FormEvent) => {
         event.preventDefault();
 
@@ -85,6 +91,9 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
         }
     };
 
+    /**
+     * Handler for deleting the current user.
+     */
     const deleteUser = async () => {
         if (!user || user.id === undefined) {
             console.error("Cannot delete: User data or ID is missing.");
@@ -122,6 +131,7 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
         }
     }
 
+    /** Individual field update handlers */
     const changeUsername = (value: string) => {
         setUser(prev => ({
             ...prev,

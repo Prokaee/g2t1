@@ -11,6 +11,9 @@ interface BottomButtonProps {
 const BottomBarButton: React.FC<BottomButtonProps> = ({icon, focused, url}) => {
     const navigate = useNavigate();
 
+    /**
+     * Handles click event to navigate to the given URL
+     */
     const handleClick = () => {
         if (url) {
             navigate(url);

@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import DataTable from "../widgets/DataTable";
-import {PlaylistControllerApi, PlaylistCreateDTO, PlaylistDTO} from "../../generated-skeleton-api";
+import {PlaylistControllerApi, PlaylistDTO} from "../../generated-skeleton-api";
 import PlaylistDialog from "./PlaylistDialog";
 import {Button} from "primereact/button";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
