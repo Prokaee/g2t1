@@ -99,7 +99,7 @@ async def fetch_or_create_song(
     """
     existing_song = await SongManager.get_by_id(session, song_id)
     if existing_song:
-        logger.debug(f"Song {song_id} found locally in DB.")
+        logger.info(f"Song {song_id} found locally in DB.")
         return existing_song
 
     logger.info(f"Song {song_id} not found locally. Attempting download.")
@@ -109,7 +109,7 @@ async def fetch_or_create_song(
         return None
 
     song_download_url = f"{base_api_url}/download/song/{song_id}"
-    logger.debug(f"Downloading song from URL: {song_download_url}")
+    logger.info(f"Downloading song from URL: {song_download_url}")
 
     download_result = await download_song_bytes(song_download_url) 
     if not download_result:
