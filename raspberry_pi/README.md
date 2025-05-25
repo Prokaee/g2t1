@@ -1,120 +1,115 @@
-# Raspberry Pi Setup & Management Scripts
+## How to Run/Develop the Raspberry Pi & Arduino Components
 
-This document provides an overview and usage instructions for the scripts designed to set up and manage the GrooveTrail application on a Raspberry Pi.
+This section outlines the setup and development process for the Raspberry Pi (Accesspoint) and Arduino (Sensorstation) components of GrooveTrail.
 
----
+### Raspberry Pi (Accesspoint)
 
-## `full_deploy.sh` - Automated Full System Deployment
+The Raspberry Pi runs an `asyncio`-based Python application responsible for communicating with Sensorstations via BLE, interacting with the central Webapp via REST, managing local playback, and potentially serving local API endpoints. It's designed to be deployed and managed using Docker for consistency.
 
-**Purpose:**
-This script automates the entire Raspberry Pi setup process, transforming a bare system into one running the GrooveTrail application within Docker containers.
+#### Setup & Management Scripts
 
-**Key Operations:**
+These scripts are located in the `RaspberryPi` directory (or a similar path within your project structure, e.g., `g2t1/RaspberryPi`) and help automate the setup and configuration process.
 
-1.  **System Prerequisites:** Ensures essential tools like Docker, Docker Compose, and Python 3 are installed and up-to-date.
-2.  **Repository Management:** Clones the private GrooveTrail GitLab repository. If the repository already exists, it fetches the latest changes and checks out the specified branch.
-3.  **Python Environment:** Executes `install.sh` to set up the Python virtual environment and install necessary dependencies.
-4.  **Configuration:** Copies your `config.yaml` file into the application directory.
-5.  **Container Orchestration:** Builds and starts all required Docker containers using `docker-compose`.
+**1. `full_deploy.sh` - Automated Full System Deployment**
 
-**Prerequisites & Setup:**
+*   **Purpose:** This script automates the entire Raspberry Pi setup, transforming a bare system (or updating an existing one) to run the GrooveTrail Python application within Docker containers.
+*   **Key Operations:**
+    1.  **System Prerequisites:** Ensures essential tools like Docker, Docker Compose, and Python 3 are installed and up-to-date.
+    2.  **Repository Management:** Clones your private GrooveTrail GitLab repository. If it already exists, it fetches the latest changes and checks out the specified branch.
+    3.  **Python Environment:** Executes `install.sh` (see below) to set up the Python virtual environment and install necessary dependencies *for scripts or tools run outside Docker*. The main application's dependencies are managed within its Docker image.
+    4.  **Configuration:** Copies your `config.yaml` file into the application directory. This file is crucial for device-specific settings.
+    5.  **Container Orchestration:** Builds the Docker image for the Python application and starts all required services (e.g., `rpi_app`) using `docker compose up --build -d`.
+*   **Prerequisites & Setup for `full_deploy.sh`:**
+    1.  **SSH Access to GitLab:**
+        *   Place your **SSH private key** (e.g., `~/.ssh/id_ed25519`) on the Raspberry Pi.
+        *   Ensure your corresponding **SSH public key** is registered in your GitLab account.
+    2.  **Configuration File (`config.yaml`):**
+        *   Create or obtain a valid `config.yaml` containing device-specific settings (Device ID, Room ID, Server Address, etc.).
+        *   Place this `config.yaml` in the same directory as `full_deploy.sh`.
+    3.  **Script Permissions:**
+        *   Make the deployment script executable and secure your configuration file:
+            ```bash
+            chmod +x full_deploy.sh
+            chmod 600 config.yaml 
+            ```
+            *(Note: `chmod 755` or `+x` is generally sufficient and safer than `chmod 777` for executables.)*
+*   **How to Use `full_deploy.sh`:**
+    1.  Navigate to the directory containing `full_deploy.sh` and `config.yaml`.
+    2.  Execute the script:
+        ```bash
+        ./full_deploy.sh
+        ```
+    After successful execution, the GrooveTrail Python application should be running inside a Docker container.
 
-1.  **SSH Access to GitLab:**
-    *   Place your **SSH private key** (e.g., `~/.ssh/id_ed25519`) on the Raspberry Pi.
-    *   Ensure your corresponding **SSH public key** is registered in your GitLab account to allow cloning the private repository.
-2.  **Configuration File:**
-    *   Download or create a valid `config.yaml` file.
-    *   Place this `config.yaml` in the same directory as the `full_deploy.sh` script.
-3.  **Script Permissions:**
-    *   Make the deployment script executable and secure your configuration file:
-      ```bash
-      chmod +x full_deploy.sh
-      chmod 600 config.yaml
-      ```
-      *Note: `chmod 777` is generally not recommended for security reasons. `+x` (or `755`) is usually sufficient for executables.*
+**2. `install.sh` - Python Environment & Dependency Setup (Host/Scripts)**
 
-**How to Use:**
+*   **Purpose:** This script primarily sets up a Python virtual environment (`.venv`) on the Raspberry Pi host system. This environment is used for running local Python scripts (like parts of `configure.sh` or other utility scripts) that might not run inside the main application's Docker container. The main application's Python dependencies are managed by its `Dockerfile` and `requirements.txt`.
+*   **Key Operations:**
+    1.  **Environment Check:** Verifies if a `.venv` directory already exists and prompts for recreation if needed.
+    2.  **Environment Creation & Activation.**
+    3.  **Dependency Installation:** Updates `pip` and installs packages from a `requirements.txt` (this `requirements.txt` might be specific to host-run scripts, distinct from the one used for the Dockerized application).
+*   **How to Use `install.sh`:**
+    1.  Navigate to the directory containing `install.sh` (e.g., `g2t1/RaspberryPi`).
+    2.  Execute: `./install.sh` (Typically does not require `sudo` for user-level virtual environments).
 
-1.  Navigate to the directory containing `full_deploy.sh` and `config.yaml`.
-2.  Execute the script:
-    ```bash
-    ./full_deploy.sh
-    ```
+**3. `configure.sh` - Device Configuration & Database Setup**
 
----
+*   **Purpose:** Facilitates initial device-specific configuration, reading from `config.yaml` and populating a local persistent store (e.g., an SQLite database) that the main Python application will use.
+*   **Key Operations:**
+    1.  **Dependency Check:** May internally call `install.sh` to ensure its own Python script dependencies are met.
+    2.  **Configuration Loading:** Reads `config.yaml` for settings like Webserver Address, `room_id`, and Device ID.
+    3.  **Database/State Initialization:** Executes a Python program (using the venv set up by `install.sh`) to:
+        *   Initialize the local SQLite database (e.g., `groovetrail.db`) if it doesn't exist.
+        *   Create necessary tables (e.g., a `statefile` table).
+        *   Store the configurations from `config.yaml` into this database. The main application (running in Docker) will then read its configuration from this persistent store.
+*   **How to Use `configure.sh`:**
+    1.  Ensure `config.yaml` is present and correctly configured.
+    2.  Navigate to the directory containing `configure.sh`.
+    3.  Execute: `./configure.sh`
 
-## Running the Application with Docker Compose (Manual Steps)
+#### Running & Managing the Python Application with Docker Compose
 
-If you prefer to manage the Docker containers manually after the initial setup or for development purposes:
+Once the initial setup is done (e.g., via `full_deploy.sh` or manual steps), the Python application runs inside a Docker container, managed by Docker Compose.
 
-1.  **Build and Start Containers:**
-    To build the Docker images (if they don't exist or need updating) and start the application in detached mode:
-    ```bash
-    docker compose up --build -d rpi_app
-    ```
-    *(Replace `rpi_app` with the actual service name defined in your `docker-compose.yaml` if different.)*
+*   **Service Name:** Assume the service in `docker-compose.yaml` is named `rpi_app`. Adjust commands if your service name differs.
 
-2.  **View Live Logs:**
-    To monitor the live logs of the application container:
-    ```bash
-    docker compose logs -f rpi_app
-    ```
-    *(Again, replace `rpi_app` if your service name differs.)*
+*   **Starting the Application:**
+    *   If not already running (e.g., after a reboot or manual stop):
+        ```bash
+        docker compose up -d rpi_app 
+        ```
+    *   To rebuild the image (e.g., after code changes) and then start:
+        ```bash
+        docker compose up --build -d rpi_app
+        ```
 
----
+*   **Viewing Live Logs:**
+    *   To monitor the application's output:
+        ```bash
+        docker compose logs -f rpi_app
+        ```
 
-## `install.sh` - Python Environment & Dependency Setup
+*   **Stopping the Application (Graceful Shutdown):**
+    *   The Python application is designed to handle `SIGTERM` (sent by Docker on stop/down) and `SIGINT` (Ctrl+C if attached) for a graceful shutdown. This ensures that connections are closed properly, state is saved if necessary, and background tasks are cleaned up.
+    *   To stop the application container(s):
+        ```bash
+        docker compose down 
+        ```
+        or
+        ```bash
+        docker stop <container_id_or_name_of_rpi_app>
+        ```
 
-**Purpose:**
-This script is responsible for creating a dedicated Python virtual environment (`.venv`) and installing all project-specific dependencies.
+*   **Development Workflow:**
+    1.  Pull latest changes from Git.
+    2.  Modify Python application code in your local checkout on the Pi (or sync changes to it).
+    3.  Rebuild the Docker image: `docker compose build rpi_app`.
+    4.  Restart the application: `docker compose up -d rpi_app` (Docker Compose is smart enough to only recreate containers whose images have changed).
+    5.  Monitor logs and test functionality.
 
-**Key Operations:**
+### Arduino (Sensorstation) Setup
 
-1.  **Environment Check:** Verifies if a `.venv` directory already exists. If found, it prompts the user whether to delete and recreate it.
-2.  **Environment Creation:** Creates a new Python virtual environment.
-3.  **Activation & Updates:** Activates the newly created environment.
-4.  **Dependency Installation:** Updates `pip` (the Python package installer) and then installs all packages listed in the `requirements.txt` file.
-
-**How to Use:**
-
-1.  Navigate to the application's root directory on the Raspberry Pi:
-    ```bash
-    cd /my/path/to/g2t1/RaspberryPi
-    ```
-    *(Adjust the path according to your project structure.)*
-2.  Execute the script. Using `sudo` might be necessary depending on system configuration and permissions for global package installations if any were needed (though typically for venv it's not):
-    ```bash
-    ./install.sh
-    ```
-    *Note: Running `./install.sh` without `sudo` is generally preferred for managing user-level virtual environments unless specific global actions are intended and understood.*
-
----
-
-## `configure.sh` - Device Configuration & Database Setup
-
-**Purpose:**
-The `configure.sh` script facilitates the initial configuration of the device, including setting essential parameters and preparing the database.
-**Important: This script internally utilizes `install.sh` to ensure all Python dependencies are correctly installed and up-to-date before proceeding with configuration tasks.**
-
-**Key Operations:**
-
-1.  **User Configuration:** Prompts the user to input or confirm:
-    *   Webserver Address
-    *   `room_id`
-    *   Unique Device ID
-2.  **Database Initialization:** Sets up the local database and creates the necessary tables for the application.
-3.  **State Persistence:** Executes a Python program that reads the `config.yaml` (and potentially other state information) and populates the database, effectively creating or updating the `stateFile` or its equivalent within the database.
-
-**How to Use:**
-
-1.  Ensure you are in the application's root directory:
-    ```bash
-    cd /my/path/to/g2t1/RaspberryPi
-    ```
-    *(Adjust path as needed.)*
-2.  Execute the script:
-    ```bash
-    ./configure.sh
-    ```
-    *(Note: The original script was named `conf.sh` in one place. I've standardized to `configure.sh` for clarity, assuming this is the intended name. If it's indeed `conf.sh`, adjust accordingly.)*
-
+*   The Arduino code is located in the `arduino/src/main.cpp` directory (or a similar path within your project, e.g., `g2t1/arduino_sensorstation/src/main.cpp`).
+*   **Development Environment:** VSCode with the PlatformIO extension is highly recommended for ease of development, library management, and flashing the firmware.
+*   **Flashing:** Use PlatformIO's "Upload" functionality to flash the compiled code to the Arduino Nano 33 BLE.
+*   **Unique ID:** Each Sensorstation requires a unique identifier the variables name is `ARDUINO_ID`. This ID is typically hardcoded into the Arduino firmware. The Webapp should provide a way to generate or assign these IDs, which then need to be manually updated in the `main.cpp` file before flashing each respective Sensorstation.
