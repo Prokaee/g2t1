@@ -160,8 +160,8 @@ const ClusterTable = () => {
             <DataTable
                 header={[
                     { node: 'Cluster Name', hideWhenSmall: null, sortable: true},
-                    { node: 'Playlist 1', hideWhenSmall: 800, sortable: true},
-                    { node: 'Playlist 2', hideWhenSmall: 800, sortable: true},
+                    { node: 'Default Playlist', hideWhenSmall: 800, sortable: true},
+                    { node: 'Alternative Playlist', hideWhenSmall: 800, sortable: true},
                     { node: 'Actions', hideWhenSmall: null, disableFilter: true, grow: 0.5},
                 ]}
                 data={clusters.map((cluster) => [
