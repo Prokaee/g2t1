@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.exceptions.CouldNotDeleteEntityException;
 import at.qe.skeleton.exceptions.Mp3FileException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties;
@@ -75,6 +76,17 @@ public class ExceptionHandlerController {
     @ExceptionHandler(SecurityException.class)
     public ResponseEntity<String> handleSecurityException(SecurityException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
+
+    /**
+     * Handles CouldNotDeleteEntityExceptions and returns HTTP 409.
+     *
+     * @param ex the exception thrown if an entity couldn't be deleted
+     *      * @return ResponseEntity with status 409 and error message
+     */
+    @ExceptionHandler(CouldNotDeleteEntityException.class)
+    public ResponseEntity<String> handleCouldNotDeleteEntityException(CouldNotDeleteEntityException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
 

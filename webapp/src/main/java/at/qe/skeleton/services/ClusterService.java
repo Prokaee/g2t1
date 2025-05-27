@@ -100,6 +100,9 @@ public class ClusterService {
         if(cluster == null) {
             throw new IllegalArgumentException("Cluster cannot be null");
         }
+        if(cluster.getPlaylist1() == null){
+            throw new IllegalArgumentException("Playlist1 cannot be null");
+        }
         Userx currentUser = commonService.getAuthenticatedUser();
         if (cluster.isNew()) {
             cluster.setCreatedBy(currentUser);

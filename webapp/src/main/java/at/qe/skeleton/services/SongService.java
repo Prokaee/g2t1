@@ -1,5 +1,6 @@
 package at.qe.skeleton.services;
 
+import at.qe.skeleton.exceptions.CouldNotDeleteEntityException;
 import at.qe.skeleton.exceptions.Mp3FileException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.repositories.PlaylistRepository;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -94,7 +94,16 @@ public class SongService{
             playlist.getSongs().remove(song);
             song.getPlaylists().remove(playlist);
             if(playlist.getSongs().isEmpty()){
-                playlistService.deletePlaylist(playlist);
+                try{
+                    playlistService.deletePlaylist(playlist);
+                }
+                catch (CouldNotDeleteEntityException e){
+                    playlist.getSongs().add(song);
+                    playlistRepository.save(playlist);
+                    song.getPlaylists().add(playlist);
+                    songRepository.save(song);
+                    throw new CouldNotDeleteEntityException("Could not delete Song because it would delete the following playlist: " + e.getMessage());
+                }
             }
             else
             {

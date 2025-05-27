@@ -36,7 +36,7 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @Column
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Playlist playlist1;
 

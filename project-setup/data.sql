@@ -80,14 +80,6 @@ INSERT INTO network_user (NETWORK_ID, USERX_ID) VALUES
 COMMIT;
 
 BEGIN;
--- insert clusters into CLUSTER table
-INSERT INTO cluster (ID, CREATED_BY_ID, NETWORK_ID, NAME) VALUES
-                                                                                                            (1, 2, 1, 'Morning Vibes'),
-                                                                                                            (2, 2, 2, 'Workout Motivation'),
-                                                                                                            (3, 2, 3, 'Chill Evening'),
-                                                                                                            (4, 2, 1, 'Party Time'),
-                                                                                                            (5, 2, 3, 'Late Night Grooves') ON CONFLICT DO NOTHING;
-
 -- insert buildings into BUILDING table
 INSERT INTO building (ID, NAME) VALUES
                                 (1, 'Victor Franz Hess'),
@@ -106,7 +98,6 @@ INSERT INTO room (
     TIMED_PLAYBACK_ENABLED,
     TIMED_PLAYBACK_START,
     BUILDING_ID,
-    CLUSTER_ID,
     NAME
 ) VALUES
       (1,
@@ -118,7 +109,6 @@ INSERT INTO room (
        TRUE,
        '08:00:00',
        1,
-       2,
        'Conference Room A'),
       (
 	  2,
@@ -130,7 +120,6 @@ INSERT INTO room (
        FALSE,
        NULL,
        2,
-       3,
        'Meeting Room B'
       ),
       (
@@ -143,7 +132,6 @@ INSERT INTO room (
           TRUE,
           '10:00:00',
           3,
-          1,
           'Break Room'
       ),
       (
@@ -156,7 +144,6 @@ INSERT INTO room (
           TRUE,
           '08:00:00',
           1,
-          2,
           'Training Room'
       ),
       (
@@ -169,7 +156,6 @@ INSERT INTO room (
           FALSE,
           NULL,
           2,
-          3,
           'Innovation Hub'
       ) ON CONFLICT DO NOTHING;
 
