@@ -213,8 +213,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
 
             const status = (error as any)?.response?.status;  // get status of error
             const backendMessage = ((error as any)?.response?.data) ?? "";
-            console.log("Error: ", error)
-            console.log("Message", (error as any)?.response?.data)
 
             if (status === 409) {
                 if (toastRef.current) {
