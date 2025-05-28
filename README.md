@@ -86,7 +86,8 @@ To set up and run the GrooveTrail project locally for development:
         ```bash
         sudo systemctl enable docker && sudo systemctl start docker
         ```
-    *   (Optional) Install PostgreSQL 17 and pgAdmin4 if you wish to inspect the database directly.
+    *   Ensure PostgreSQL 17 is installed and configured correctly (Read your OS Docs)
+    *   (Optional) Install pgAdmin4 if you wish to inspect the database directly.
 
 2.  **IP Configuration**:
     *   Before building, you need to configure your local IP address in the project files to ensure the frontend can communicate with the backend.
@@ -104,18 +105,31 @@ To set up and run the GrooveTrail project locally for development:
             ```json
             "proxy": "http://<YOUR_IP>:8080"
             ```
-
+    * For each RaspberryPi you are using make sure to add its IP address to this field as well:
+            ```properties
+            cors.allowed-origins=http://localhost:3000,http://<YOUR_IP>:3000, [http://<RASPBERRYPI_IP>, ...]
+            ```
 3.  **Build and Run Webapp with Docker Compose**:
+    * Make sure you have maven installed
+    * Make sure you have npm installed
     *   Navigate to the project's root directory (where `docker-compose.yml` is located).
     *   Run the build command:
         ```bash
         sudo docker-compose up --build
         ```
     *   This will build the backend, frontend, and set up the PostgreSQL database.
-    *   The database setup is further managed by `project-setup/groovetraildb-setup.sh`, which ensures the `groovetraildb` database is created with user `groovetrailuser` and password `passwd`, and appropriate privileges are granted. This script is typically orchestrated by the Docker setup or can be run manually if needed after the container starts.
+    *   If you have problems with your database (e.g. user priviledge issues) try the following step:  
+        Run the script in `project-setup/groovetraildb-setup.sh`, which ensures the `groovetraildb` database is created with user `groovetrailuser` and password `passwd`, and appropriate privileges are granted. This script is typically orchestrated by the Docker setup or can be run manually if needed after the container starts.
 
-4.  **Accessing the Application**:
+    
+    > ⚠️ **Important:** Please also read the setup instructions to get further tips for your first groovetrail setup in documentation/setup/groovetrail-first-setup.md
+    
+
+
+4.  **Accessing the Application outside Docker**:
     *   **Webapp Backend**: `http://<YOUR_IP>:8080` (or `http://localhost:8080`)
+        * Navigate to `webapp`.
+        * Run `mvn spring-boot:run`
     *   **Webapp Frontend (Development Server)**: If you run the frontend separately for development:
         *   Navigate to `webapp/src/main/frontend`.
         *   Run `npm install` (if you haven't already).
@@ -338,8 +352,15 @@ breakpoints in your React code and debug it as you would with Java code.
 Further, we recommend installing the React Developer tools, available for firefox and chromium based
 browsers (https://react.dev/learn/react-developer-tools).
 
-## Contributors:
+## GrooveTrail-Developers:
+- Elias Kogler (Frontend Development)
+- Alexander Heim (Frontend Development)
+- Gregor Holzer (Backend Development)
+- Leon Kiss (Backend Development)
+- Michael Prokop (Hardware Development RPI)
+- Aaron Groß (Hardware Development RPI & Arduino)
 
+## Other Contributors (Skeleton Project):
 - Christian Sillaber
 - Michael Brunner
 - Clemens Sauerwein
