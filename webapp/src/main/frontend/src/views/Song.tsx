@@ -49,9 +49,13 @@ const Song = () => {
     };
 
     /**
-     * Deletes a song via the API and updates local state
-     * @param songId ID of the song to delete
-     * @returns true if successful, false otherwise
+     * Deletes a song by its ID using the API and updates the local state accordingly.
+     *
+     * @param songId - The unique identifier of the song to be deleted.
+     * @returns {Promise<number | any>}
+     *          - Returns `0` if deletion was successful.
+     *          - Returns `-1` if an unexpected error occurred.
+     *          - Returns the backend error response (e.g., message or object) for known errors such as HTTP 409.
      */
     const deleteSong = async (songId: number) => {
         try {
@@ -61,10 +65,13 @@ const Song = () => {
             // Remove the song from the state
             setSongs(prevSongs => prevSongs.filter(song => song.id !== songId));
 
-            return true;
+            return 0;
         } catch (error: any) {
             console.error("Failed to delete song", error);
-            return false;
+            if (error?.response?.data !== "") {
+                return error?.response?.data
+            }
+            return -1;
         }
     };
 
