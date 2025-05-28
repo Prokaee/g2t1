@@ -212,7 +212,9 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             console.error("Error deleting playlist:", error);
 
             const status = (error as any)?.response?.status;  // get status of error
-            const backendMessage = ((error as any)?.response?.data?.message ?? (error as any)?.response?.data?.detail) ?? "";
+            const backendMessage = ((error as any)?.response?.data) ?? "";
+            console.log("Error: ", error)
+            console.log("Message", (error as any)?.response?.data)
 
             if (status === 409) {
                 if (toastRef.current) {
@@ -220,7 +222,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         severity: 'warn',
                         summary: 'Conflict',
                         detail: backendMessage ?? 'Playlist cannot be deleted because it is a default playlist.',
-                        life: 3000
+                        life: 4000
                     });
                 }
             } else {
