@@ -124,7 +124,7 @@ public class ClusterServiceTest {
         Cluster newCluster = new Cluster();
         newCluster.setName("Zillertaler Trachtenwelten II.");
         newCluster.setNetwork(commonService.loadNetwork(1L));
-
+        newCluster.setPlaylist1(commonService.loadPlaylist(1L));
         clusterService.saveCluster(newCluster);
 
         Assertions.assertNotNull(newCluster.getId());
@@ -138,6 +138,7 @@ public class ClusterServiceTest {
         Set<Cluster> clusters = clusterService.getAllClusters();
         for (Cluster cluster : clusters) {
             cluster.setName("Oogie Boogie");
+            cluster.setPlaylist1(commonService.loadPlaylist(1L));
             clusterService.saveCluster(cluster);
         }
 
@@ -357,6 +358,7 @@ public class ClusterServiceTest {
         Cluster toBeSplit = new Cluster();
         toBeSplit.setNetwork(commonService.loadNetwork(1L));
         toBeSplit.setName("toBeSplit");
+        toBeSplit.setPlaylist1(commonService.loadPlaylist(1L));
         toBeSplit.getRooms().add(commonService.loadRoom(1L));
         toBeSplit.getRooms().add(commonService.loadRoom(2L));
         toBeSplit = clusterService.saveCluster(toBeSplit);
@@ -364,7 +366,7 @@ public class ClusterServiceTest {
         Cluster splitTo = new Cluster();
         splitTo.setNetwork(commonService.loadNetwork(1L));
         splitTo.getRooms().add(commonService.loadRoom(1L));
-
+        splitTo.setPlaylist1(commonService.loadPlaylist(1L));
         Cluster result = clusterService.splitCluster(toBeSplit.getId(), splitTo);
 
         Assertions.assertNotNull(result.getId());
