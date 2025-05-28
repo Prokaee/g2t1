@@ -7,7 +7,7 @@ import {SongDTO} from "../../generated-skeleton-api";
 // Define props expected by the component
 interface SongTableProps {
     songs: SongDTO[];
-    onDeleteSong: (songId: number) => Promise<boolean>;
+    onDeleteSong: (songId: number) => Promise<number | string>;
 }
 
 const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
@@ -19,9 +19,9 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
      * @param songId - ID of the song to delete
      */
     const handleDelete = async (songId: number) => {
-        const success = await onDeleteSong(songId);
+        const status = await onDeleteSong(songId);
 
-        if (success) {
+        if (status === 0) {
             if (toastRef.current) {
                 toastRef.current.show({
                     severity: 'info',
@@ -29,13 +29,22 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
                     life: 3000
                 });
             }
-        } else {
+        } else if (status === -1) {  // unknown error
             if (toastRef.current) {
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Delete Failed',
                     detail: 'Could not delete song',
                     life: 3000
+                });
+            }
+        } else {  // conflict
+            if (toastRef.current) {
+                toastRef.current.show({
+                    severity: 'warn',
+                    summary: 'Conflict',
+                    detail: status ?? 'Song cannot be deleted because it would delete a default playlist.',
+                    life: 4000
                 });
             }
         }
