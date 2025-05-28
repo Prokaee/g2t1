@@ -10188,7 +10188,7 @@ export const SongControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SongDTO>> {
+        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createSong(createSongRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SongControllerApi.createSong']?.[localVarOperationServerIndex]?.url;
@@ -10236,7 +10236,7 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SongDTO> {
+        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<object> {
             return localVarFp.createSong(requestParameters.createSongRequest, options).then((request) => request(axios, basePath));
         },
         /**
