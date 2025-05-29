@@ -13,6 +13,8 @@ from main.communication.backend.http_client import (
 from main.services.playlist_service import PlaylistService
 from main.services.cluster_service import ClusterService
 from main.services.room_service import RoomService
+from main.services.playback_control_service import PlaybackControlService
+
 from main.database.statefile_crud import set_statefile_field, get_statefile_field
 
 logger = setup_logger(__name__)
@@ -47,8 +49,10 @@ class SyncService:
                      active transaction managed by the caller.
         """
         logger.info("SyncService: Starting initial data synchronization process.")
+
         async with session.begin():
             pi_dto = await fetch_raspberry_pi_details(session)
+
             await set_statefile_field(session, "cluster_id", pi_dto.cluster)
             newClusterId = await get_statefile_field(session, "cluster_id")
             logger.info(f"SyncService: Cluster ID set to {newClusterId} in statefile.")
@@ -63,6 +67,7 @@ class SyncService:
             else:
                 logger.warning("SyncService: No cluster data fetched from backend.")
 
+            await PlaybackControlService.stop_playback(session)  # Stop playback before updating state
             logger.debug("SyncService: Fetching Playlist 1 (Default) data...")
             playlist1_dto = await fetch_playlist1(session)
             await PlaylistService.process_playlist_update_from_backend(session, playlist1_dto)

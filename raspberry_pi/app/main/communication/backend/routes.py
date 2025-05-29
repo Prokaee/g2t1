@@ -186,7 +186,7 @@ async def _handle_playback_command(
     """
     Private helper to execute a playback control action and handle responses.
     """
-    log_name = f"Playback{action_name.replace('_', ' ').title().replace(' ', '')}" # e.g. PlaybackStartDefault
+    log_name = f"Playback{action_name.replace('_', ' ').title().replace(' ', '')}"
     logger.info(f"API {log_name}: START")
     try:
         async with get_provided_session() as session:
