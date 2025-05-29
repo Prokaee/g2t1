@@ -65,19 +65,13 @@ class SyncService:
 
             logger.debug("SyncService: Fetching Playlist 1 (Default) data...")
             playlist1_dto = await fetch_playlist1(session)
-            if playlist1_dto:
-                await PlaylistService.process_playlist_update_from_backend(session, playlist1_dto)
-                logger.info("SyncService: Playlist 1 data processed.")
-            else:
-                logger.warning("SyncService: No data fetched for Playlist 1.")
+            await PlaylistService.process_playlist_update_from_backend(session, playlist1_dto)
+            logger.info("SyncService: Playlist 1 data processed.")
 
             logger.debug("SyncService: Fetching Playlist 2 (Alternative) data...")
             playlist2_dto = await fetch_playlist2(session)
-            if playlist2_dto:
-                await PlaylistService.process_playlist_update_from_backend(session, playlist2_dto)
-                logger.info("SyncService: Playlist 2 data processed.")
-            else:
-                logger.warning("SyncService: No data fetched for Playlist 2.")
+            await PlaylistService.process_playlist_update_from_backend(session, playlist2_dto)
+            logger.info("SyncService: Playlist 2 data processed.")
 
             logger.debug(f"SyncService: Fetching Room data for cluster_id {clusterId}...")
             rooms_dto = await fetch_rooms(session)

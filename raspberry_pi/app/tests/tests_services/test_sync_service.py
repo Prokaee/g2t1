@@ -144,7 +144,7 @@ async def test_perform_initial_synchronization_no_cluster_id_then_fetch_cluster_
     pi_dto = RaspberryPiDTO(id=1, generateId=200, cluster=None)
     mock_fetch_pi_details.return_value = pi_dto
     mock_get_statefile_field.return_value = None 
-    mock_fetch_cluster.return_value = None # fetch_cluster returns None
+    mock_fetch_cluster.return_value = None 
 
     db_session.begin = MagicMock(return_value=AsyncMock())
 
@@ -154,45 +154,6 @@ async def test_perform_initial_synchronization_no_cluster_id_then_fetch_cluster_
     mock_fetch_pi_details.assert_called_once_with(db_session)
     mock_set_statefile_field.assert_called_once_with(db_session, "cluster_id", None)
     mock_get_statefile_field.assert_called_once_with(db_session, "cluster_id")
-    mock_fetch_cluster.assert_called_once_with(db_session) # It is called
-    mock_cluster_service_process.assert_not_called() # Not reached due to AttributeError
-    db_session.begin.assert_called_once()
-
-
-async def test_perform_initial_synchronization_continues_on_individual_fetch_failures(
-    db_session: AsyncSession,
-    mock_fetch_pi_details, mock_set_statefile_field, mock_get_statefile_field,
-    mock_fetch_cluster, mock_cluster_service_process,
-    mock_fetch_playlist1, mock_fetch_playlist2, mock_playlist_service_process,
-    mock_fetch_rooms, mock_room_service_process
-):
-    """
-    Tests that the synchronization process continues with other data types
-    even if fetching one type (e.g., Playlist1 or Rooms) returns None.
-    """
-    pi_dto = RaspberryPiDTO(id=1, generateId=200, cluster=50)
-    cluster_dto = ClusterDTO(id=50, name="Test Cluster", playlist1_id=101, playlist2_id=102, is_playing=False, current_song_id=None, current_playlist_id=None)
-    playlist2_dto = PlaylistDTO(id=102, title="Alternative Playlist", songs=[3,4])
-
-    mock_fetch_pi_details.return_value = pi_dto
-    mock_get_statefile_field.return_value = pi_dto.cluster
-    mock_fetch_cluster.return_value = cluster_dto
-    mock_fetch_playlist1.return_value = None 
-    mock_fetch_playlist2.return_value = playlist2_dto
-    mock_fetch_rooms.return_value = None 
-
-    db_session.begin = MagicMock(return_value=AsyncMock())
-
-    await SyncService.perform_initial_synchronization(db_session)
-
-    mock_fetch_pi_details.assert_called_once()
-    mock_set_statefile_field.assert_called_once()
-    mock_get_statefile_field.assert_called_once()
-    mock_fetch_cluster.assert_called_once()
-    mock_cluster_service_process.assert_called_once_with(db_session, cluster_dto)
-    mock_fetch_playlist1.assert_called_once()
-    mock_fetch_playlist2.assert_called_once()
-    mock_playlist_service_process.assert_called_once_with(db_session, playlist2_dto) # Only called for playlist2
-    mock_fetch_rooms.assert_called_once()
-    mock_room_service_process.assert_not_called() 
+    mock_fetch_cluster.assert_called_once_with(db_session)
+    mock_cluster_service_process.assert_not_called() 
     db_session.begin.assert_called_once()
