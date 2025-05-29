@@ -15,7 +15,9 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-
+/**
+ * Service for accessing and manipulating building data.
+ */
 @Service
 public class BuildingService {
 
@@ -29,11 +31,22 @@ public class BuildingService {
         this.commonService = commonService;
     }
 
+    /**
+     * Returns a collection of all buildings.
+     *
+     * @return the building collection
+     */
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<Building> findAll() {
         return buildingRepository.findAll();
     }
 
+    /**
+     * Returns all buildings visible to the currently authenticated user.
+     * Visibility is determined by access checks using {@link CommonService#loadBuilding(Long)}.
+     *
+     * @return the set of visible buildings
+     */
     public Set<Building> getAllVisibleBuildings() {
         Set<Building> visibleBuildings = new HashSet<>();
         Set<Building> allBuildings = new HashSet<>(buildingRepository.findAll());
@@ -47,6 +60,14 @@ public class BuildingService {
         return visibleBuildings;
     }
 
+    /**
+     * Saves a building. Updates an existing building, or creates a new one.
+     * For new buildings, create authorization is checked.
+     * Also ensures consistency of room-building relationships.
+     *
+     * @param building the building to save
+     * @return the saved building
+     */
     public Building save(Building building) {
         Building original;
         if(!building.isNew()){
@@ -69,10 +90,20 @@ public class BuildingService {
         return original;
     }
 
+    /**
+     * Deletes a building by id.
+     *
+     * @param id the buildings id to delete
+     */
     private void deleteBuilding(Long id) {
         buildingRepository.delete(commonService.loadBuilding(id, AccessControlOperation.DELETE));
     }
 
+    /**
+     * Deletes a building.
+     *
+     * @param building the building to delete
+     */
     public void deleteBuilding(Building building) {
         deleteBuilding(building.getId());
     }

@@ -38,6 +38,12 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Playlist playlist2;
 
+    private Boolean isPlaying;
+
+    private Long currentSongId;
+
+    private Long currentPlaylistId;
+
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Network network;

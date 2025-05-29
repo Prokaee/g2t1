@@ -11,6 +11,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Mapping between RoomDTO and Room.
+ */
 @Service
 public class RoomMapper implements DTOMapper<Room, RoomDTO> {
     private final CommonService commonService;
@@ -42,6 +45,8 @@ public class RoomMapper implements DTOMapper<Room, RoomDTO> {
                         : Set.of(),
                 entity.getSensorStations() != null
                         ? entity.getSensorStations().stream().map(SensorStation::getId).collect(Collectors.toSet())
+                        : Set.of(),
+                entity.getSensorStations() != null ? entity.getSensorStations().stream().map(SensorStation::getGenerateId).collect(Collectors.toSet())
                         : Set.of(),
                 entity.isEcoModeEnabled(),
                 entity.getEcoModeCooldown(),

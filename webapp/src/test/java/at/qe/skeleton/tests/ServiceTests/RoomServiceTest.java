@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -119,10 +120,10 @@ public class RoomServiceTest {
         assertDoesNotThrow(() -> roomService.saveRoom(hsa));
         Room updatedHSA = roomRepository.findByName("HSA_Updated").get();
 
-        viktorFranzHessCluster = commonService.loadCluster(viktorFranzHessCluster.getId());
+        viktorFranzHessCluster = clusterRepository.findById(viktorFranzHessCluster.getId()).get();
         assertFalse(viktorFranzHessCluster.getRooms().contains(updatedHSA));
 
-        viktorFranzHessHaus = commonService.loadBuilding(viktorFranzHessHaus.getId());
+        viktorFranzHessHaus = buildingRepository.findById(viktorFranzHessHaus.getId()).get();
         assertFalse(viktorFranzHessHaus.getRooms().contains(updatedHSA));
 
         architekturGebaude = commonService.loadBuilding(architekturGebaude.getId());

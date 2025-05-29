@@ -1,5 +1,6 @@
 package at.qe.skeleton.tests.ServiceTests;
 
+import at.qe.skeleton.repositories.SongRepository;
 import at.qe.skeleton.services.SongService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,13 @@ import java.util.Set;
 public class SongServiceTest {
     @Autowired
     private SongService songService;
+    @Autowired
+    private SongRepository songRepository;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testGetAllSongs() {
         Assertions.assertDoesNotThrow(() -> songService.getAllSongs());
-        Assertions.assertEquals(Set.of(), songService.getAllSongs());
+        Assertions.assertEquals(songRepository.findAll().size(), songService.getAllSongs().size());
     }
 }

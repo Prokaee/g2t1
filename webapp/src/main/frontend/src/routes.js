@@ -14,6 +14,7 @@ import Notification from "./views/Notification";
 import Setup from "./views/Setup";
 import Playlists from "./views/Playlists";
 import Networks from "./views/Networks";
+import Playback from "./views/Playback";
 
 /**
  * Define the routes of the application.
@@ -21,7 +22,7 @@ import Networks from "./views/Networks";
 
 export const HomePageRoute = {
     url: '/',
-    component: HomePage
+    component: Playback
 }
 
 export const ManageUsersRoute = {

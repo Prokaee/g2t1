@@ -6,4 +6,6 @@ delete from raspberry_pi;
 delete from cluster;
 delete from network_user;
 delete from network;
+delete from playlist_songs;
+delete from song;
 delete from playlist;

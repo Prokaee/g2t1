@@ -7,6 +7,9 @@ body {
     -moz-osx-font-smoothing: grayscale;
     background: linear-gradient(90deg, #C7C5F4, #776BCC);
     width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
 }
 
 code {

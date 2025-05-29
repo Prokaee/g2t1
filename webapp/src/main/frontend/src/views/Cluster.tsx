@@ -4,7 +4,7 @@ import React from "react";
 import ClusterTable from "../components/cluster/ClusterTable";
 import SidebarComponent from "../components/sidebar/SideBar";
 import BottomBar from "../components/bottombar/BottomBar";
-import "../styles/Network.css"
+import "../styles/Cluster.css"
 
 class Cluster extends React.Component {
     render() {

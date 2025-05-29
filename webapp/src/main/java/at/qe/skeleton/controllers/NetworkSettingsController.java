@@ -11,6 +11,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST Controller for configuring various network feature settings
+ * such as NightMode, TimedPlayback, and EcoMode for specific networks.
+ */
 @Tag(name = "Settings Controller")
 @RestController
 @RequestMapping("/api/network-settings")
@@ -22,6 +26,13 @@ public class NetworkSettingsController {
         this.networkService = networkService;
     }
 
+    /**
+     * Configure NightMode settings for a given Network.
+     *
+     * @param id the ID of the Network to configure NightMode for
+     * @param nightModeSettingsDTO DTO containing start and end time for NightMode
+     * @return HTTP 204 No Content if successful; HTTP 404 if network not found
+     */
     @Operation(summary = "Configure NightMode settings", description = "Configure NightMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -34,6 +45,13 @@ public class NetworkSettingsController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Configure TimedPlayback settings for a given Network.
+     *
+     * @param id the ID of the Network to configure TimedPlayback for
+     * @param timedPlaybackDTO DTO containing the start time for TimedPlayback
+     * @return HTTP 204 No Content if successful; HTTP 404 if network not found
+     */
     @Operation(summary = "Configure TimedPlayback settings", description = "Configure TimedPlayback settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied.")
     @ApiResponse(responseCode = "404", description = "Network not found.")
@@ -46,6 +64,13 @@ public class NetworkSettingsController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Configure EcoMode settings for a given Network.
+     *
+     * @param id the ID of the Network to configure EcoMode for
+     * @param ecoModeSettingsDTO DTO containing the timeout value for EcoMode
+     * @return HTTP 204 No Content if successful; HTTP 404 if network not found
+     */
     @Operation(summary = "Configure EcoMode settings", description = "Configure EcoMode settings for Network by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied")
     @ApiResponse(responseCode = "404", description = "Network not found.")

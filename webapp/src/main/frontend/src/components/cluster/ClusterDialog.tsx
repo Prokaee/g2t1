@@ -135,10 +135,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             } catch (error : any) {
                 console.error("Error creating cluster:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Cluster Creation Failed',
-                        detail: 'There was an error while creating the cluster.',
+                        detail: getDetailedErrorMessage(error, "Cluster Creation Failed"),
                         life: 3000
                     });
                 }
@@ -177,10 +179,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             } catch (error : any) {
                 console.error("error updating cluster:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Cluster Update Failed',
-                        detail: 'There was an error while updating the cluster.',
+                        detail: getDetailedErrorMessage(error, "Cluster Update Failed"),
                         life: 3000
                     });
                 }
@@ -216,10 +220,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         } catch (error : any) {
             console.error("Error deleting cluster " + error);
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Cluster Deletion Failed',
-                    detail: 'There was an error while deleting the cluster.',
+                    detail: getDetailedErrorMessage(error, "Cluster Deletion Failed"),
                     life: 3000
                 });
             }

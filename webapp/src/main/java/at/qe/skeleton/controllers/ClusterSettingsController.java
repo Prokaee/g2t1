@@ -12,6 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST Controller for managing ClusterSettings.
+ * Provides endpoints to configure EcoMode, TimedPlayback and NightMode
+ */
 @Tag(name = "Settings Controller")
 @RestController
 @RequestMapping("/api/cluster-settings")
@@ -24,6 +28,13 @@ public class ClusterSettingsController {
         this.clusterService = clusterService;
     }
 
+    /**
+     * Configures NightMode settings for a specific cluster.
+     *
+     * @param id                    the ID of the cluster to configure
+     * @param nightModeSettingsDTO the DTO containing start and end time for NightMode
+     * @return HTTP 204 if successful, or 404 if the cluster was not found
+     */
     @Operation(summary = "Configure NightMode settings", description = "Configure NightMode settings for Cluster by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
@@ -36,6 +47,13 @@ public class ClusterSettingsController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Configures TimedPlayback settings for a specific cluster.
+     *
+     * @param id                 the ID of the cluster to configure
+     * @param timedPlaybackDTO  the DTO containing the start time for TimedPlayback
+     * @return HTTP 204 if successful, or 404 if the cluster was not found
+     */
     @Operation(summary = "Configure TimedPlayback settings", description = "Configure TimedPlayback settings for Cluster by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied.")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")
@@ -48,6 +66,13 @@ public class ClusterSettingsController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Configures EcoMode settings for a specific cluster.
+     *
+     * @param id                the ID of the cluster to configure
+     * @param ecoModeSettingsDTO the DTO containing the timeout setting for EcoMode
+     * @return HTTP 204 if successful, or 404 if the cluster was not found
+     */
     @Operation(summary = "Configure EcoMode settings", description = "Configure EcoMode settings for Cluster by id.")
     @ApiResponse(responseCode = "204", description = "Settings applied")
     @ApiResponse(responseCode = "404", description = "Cluster not found.")

@@ -5,7 +5,7 @@ import {useUser} from "../../Contexts/AuthenticatedUserContext";
 import {UserxRole} from "../../generated-skeleton-api";
 import {
     BuildingRoute,
-    ClusterRoute,
+    ClusterRoute, HomePageRoute,
     ManageUsersRoute,
     NetworkRoute,
     NotificationRoute, PlaylistRoute,
@@ -45,6 +45,12 @@ const SidebarComponent: React.FC<SidebarComponentProps> = ({hideWhenSmall = 800}
     if (!isVisible) return null;
 
     const sidebarOptions: SidebarOption[] = [
+        {
+            text: "Playback",
+            icon: "pi-play-circle",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: HomePageRoute.url,
+        },
         {
             text: "Networks",
             icon: "pi-sitemap",

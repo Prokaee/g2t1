@@ -18,16 +18,6 @@ import org.junit.jupiter.api.Test;
  */
 public class EqualsImplementationTest {
 
-    @Disabled
-    @Test
-    public void testUserEqualsContract() {
-        Userx user1 = new Userx();
-        user1.setId(1L);
-        Userx user2 = new Userx();
-        user2.setId(2L);
-        EqualsVerifier.forClass(Userx.class).withPrefabValues(Userx.class, user1, user2).suppress(Warning.STRICT_INHERITANCE, Warning.ALL_FIELDS_SHOULD_BE_USED).verify();
-    }
-
     @Test
     public void testUserRoleEqualsContract() {
         EqualsVerifier.forClass(UserxRole.class).verify();
