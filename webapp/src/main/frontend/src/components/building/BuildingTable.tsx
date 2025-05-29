@@ -45,7 +45,7 @@ const BuildingTable = () => {
                 header={[
                     {node: 'Building Name', hideWhenSmall: null, sortable: true},
                     {node: 'Amount Rooms', hideWhenSmall: 800, sortable: true},
-                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={buildings.map((building) => [
                     building.name,
@@ -58,7 +58,7 @@ const BuildingTable = () => {
                             setIsNewBuilding(false);
                             setDialogVisibility(true);
                         }}
-                        className="custom-button"
+                        className="list-button"
                         tooltip="Edit Building"
                     />
                 ])}

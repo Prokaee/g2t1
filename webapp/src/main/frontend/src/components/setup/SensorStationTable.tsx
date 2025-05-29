@@ -181,7 +181,7 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
                     {node: "Sensor Station Id", hideWhenSmall: null, sortable: true},
                     {node: "Room", hideWhenSmall: null, sortable: true},
                     {node: "Managing Raspberry Pi (Id)", hideWhenSmall: null, sortable: true},
-                    {node: 'Actions', hideWhenSmall: null, disableFilter: true},
+                    {node: 'Actions', hideWhenSmall: null, disableFilter: true, center_items: true},
                 ]}
                 data={sensorStations.map((ss : SensorStationDTO) => [
                     ss.generatedId,
@@ -194,7 +194,7 @@ const SensorStationTable = ({swapTable}: SensorStationTableProps) => {
                             setCurrentSensorStationToEdit(ss);
                             setEditSensorStationDialogVisibility(true);
                         }}
-                        className="custom-button"
+                        className="list-button"
                         tooltip="Edit Sensor Station"
                     />
                 ])}

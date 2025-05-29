@@ -3,15 +3,3 @@
     overflow: hidden;
     max-height: 100vh;
 }
-
-.playback-button {
-    color: white;
-    background: #7875B5;
-    border-color: white;
-    margin-right: 10px;
-}
-
-.playback-button:hover {
-    cursor: pointer;
-    background: #8a87c8;
-}
