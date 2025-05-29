@@ -12,6 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from main.database.room_crud import RoomManager
 from main.models import Room    
 from main.communication.speaker.music_player import player
+from main.services.playback_control_service import PlaybackControlService
+
+
 
 
 class ModeService:
@@ -34,6 +37,7 @@ class ModeService:
 
         :param session: AsyncSession used for database operations.
         """
+        from main.communication.ble_arduino.ble_backend_interface import BleManager
         now = datetime.now(ZoneInfo("Europe/Vienna")).time()
         rooms: List[Room] = await RoomManager.get_all_rooms(session)
 
@@ -48,19 +52,31 @@ class ModeService:
 
             if start < end:
                 is_night = start <= now <= end
+
             else:
                 # Window spans midnight (e.g. 22:00–06:00)
                 is_night = now >= start or now <= end
 
+
             if getattr(room, "nightModeIsNighttime", None) != is_night:
                 room.nightModeisNighttime = is_night
+                
+                if is_night:
+                    await PlaybackControlService.stop_playback(session)
+                else:
+                    await PlaybackControlService.start_arduino(session)
                 
                 if is_night == room.isMuted:
                     return
                 else:
                     room.isMuted = is_night 
 
+                
+            
                 session.add(room)
+                await session.commit()  # Ensure changes are written to the database
+                BleManager.ble_update_data()  # Update the BLE device with the new state
+        return
 
 
 
@@ -81,6 +97,16 @@ class ModeService:
                 room.isMuted = not is_active      
                 session.add(room)
 
+                
+            
+            if is_active:
+                await player.start_or_resume()
+            else:
+                await player.pause()
+
+        await session.commit()  # Ensure changes are written to the database
+
+
 
     @staticmethod
     async def handle_night_mode_button(session: AsyncSession, sensor_station_id: int, is_active: bool) -> None:
@@ -97,5 +123,7 @@ class ModeService:
             if room.nightModeEnabled != is_active:
                 room.nightModeEnabled = is_active
                 session.add(room)
+        await session.commit()  # Ensure changes are written to the database
+
             
             

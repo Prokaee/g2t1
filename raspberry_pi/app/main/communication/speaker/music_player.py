@@ -252,22 +252,7 @@ class MusicPlayer:
             if self._monitor_task == asyncio.current_task(): # Clear self-reference
                 self._monitor_task = None
 
-            # !!! THIS IS WHERE YOU PLAY THE NEXT SONG !!!
-            print(f"Playback of PID {original_pid} finished naturally. Triggering next song logic...")
-            # Example: await self.play_next_song_in_playlist()
-            # For now, let's just simulate getting the next song
-            async with get_provided_session() as session:
-                # You'd likely have a method to mark current song as played
-                # and get the next one. For simplicity, let's imagine
-                # ClusterManager.get_next_song_file_path(session)
-                # For this example, let's assume it might call start_or_resume again
-                # which would then fetch the "new" current song.
-                # This part needs to be designed based on your playlist logic.
-                print("TODO: Implement logic to play next song.")
-                #from main.services.playback_control_service import PlaybackControlService
-                #await PlaybackControlService.skip_song()
-                # A simple way if your DB updates "current_song"
-                # await self.start_or_resume() # This might cause a loop if no new song is set
+
 
         except asyncio.CancelledError:
             # This block executes if self._monitor_task.cancel() was called in stop()

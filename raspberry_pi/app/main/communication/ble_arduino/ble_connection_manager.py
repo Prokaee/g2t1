@@ -178,7 +178,6 @@ async def update_device_data (client: BleakClient, device: BLEDevice):
     if data["next_timed_playback"] is None:
         data["next_timed_playback"] = "00:00"
 
-
     await client.write_gatt_char(TRACK_TITLE_UUID, data["track_title"].encode('utf-8'))  
     await client.write_gatt_char(NEXT_TRACK_TITLE_UUID, data["next_track_title"].encode('utf-8'))
     await client.write_gatt_char(PLAYLIST_NAME_UUID, data["playlist_name"].encode('utf-8'))
