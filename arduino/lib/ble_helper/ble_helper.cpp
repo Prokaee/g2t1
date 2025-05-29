@@ -2,6 +2,7 @@
 #include <ArduinoBLE.h> // Arduino Low Energy Bluetooth library
 
 
+
 // initial values of characteristics before the raspberry pi overwrites them
 String PLAYER_NAME = "GrooveTrail Sensorstation"; // Player name
 String INIT_TRACK_TITLE = "Waiting...  "; // Default track title

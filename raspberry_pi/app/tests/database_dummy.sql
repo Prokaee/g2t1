@@ -25,9 +25,9 @@ INSERT INTO playlist_songs (playlist_id, song_id) VALUES
 (1, 4);
 
 -- Rooms
-INSERT INTO room (id, name, nightModeEnabled, nightModeisNighttime,startTime, endTime, ecoModeEnabled, ecoModeCooldown, timedPlaybackEnabled, timedPlaybackStart, isMuted, cluster_id) VALUES
-(1, 'Living Room', FALSE, FALSE,'22:00:00', '06:00:00', TRUE, 5000, TRUE, '09:00:00', TRUE, 1),
-(2, 'Bedroom', FALSE, FALSE,'00:00:00', '00:00:00', FALSE, 5000, FALSE, '00:00:00', TRUE, 1);
+INSERT INTO room (id, name, nightModeEnabled, nightModeisNighttime,startTime, endTime, ecoModeEnabled, ecoModeCooldown, timedPlaybackEnabled, timedPlaybackStart, isMuted, cluster_id, sensorStationGeneratedId) VALUES
+(1, 'Living Room', FALSE, FALSE,'22:00:00', '06:00:00', TRUE, 5000, TRUE, '09:00:00', TRUE, 1, '[123]'),
+(2, 'Bedroom', FALSE, FALSE,'00:00:00', '00:00:00', FALSE, 5000, FALSE, '00:00:00', TRUE, 1, '[345]');
 
 
 -- Sensor Stations

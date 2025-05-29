@@ -288,7 +288,7 @@ class ClusterManager:
         current_song_id = cluster.current_song_id
         current_playlist_id = cluster.current_playlist_id
             
-        if not current_playlist_id:
+        if current_playlist_id is None:
             return None
 
         result = await session.execute(
@@ -312,4 +312,25 @@ class ClusterManager:
 
         if next_song:
             return next_song
+        return None
+    
+    @staticmethod
+    async def get_current_song_file_path(session: AsyncSession) -> Optional[str]:
+        cluster =  await ClusterManager.get_cluster_from_statefile(session)
+        if not cluster:
+            return None
+        
+        current_song_id = cluster.current_song_id
+
+        if current_song_id is None:
+            return None	
+        
+        result = await session.execute(
+            select(Song.song_path)
+            .where(Song.song_id == current_song_id)
+        )
+
+        song_path = result.scalar_one_or_none()
+        if song_path:
+            return song_path
         return None

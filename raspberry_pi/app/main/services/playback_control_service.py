@@ -11,6 +11,7 @@ from main.database.cluster_crud import ClusterManager
 from main.database.playlist_crud import PlaylistManager
 from main.communication.backend.schemas import PlaybackResponseDTO
 from sqlalchemy import select
+from main.communication.speaker.music_player import player
 
 
 logger = setup_logger(__name__)
@@ -25,8 +26,8 @@ async def _inform_arduino_play():
         song_id: The ID of the song to be played. If None, a warning is logged.
     """
     
-    logger.info(f"ARDUINO_HOOK: Play command was sent.")
     BleManager.ble_play()
+    logger.info(f"ARDUINO_HOOK: Play command was sent.")
 
 
 async def _inform_arduino_stop():
@@ -35,8 +36,9 @@ async def _inform_arduino_stop():
     Placeholder function to simulate sending a 'stop' command to an Arduino.
     Logs the action.
     """
-    logger.info("ARDUINO_HOOK: Stop command would be sent.")
+
     BleManager.ble_stop()
+    logger.info("ARDUINO_HOOK: Stop command was be sent.")
 
 async def _inform_arduino_skip():
     from main.communication.ble_arduino.ble_backend_interface import BleManager
@@ -48,8 +50,8 @@ async def _inform_arduino_skip():
         next_song_id: The ID of the next song to skip to. If None, a warning is logged.
     """
 
-    logger.info(f"ARDUINO_HOOK: Skip command for next song was sent.")
     BleManager.ble_skip_track()
+    logger.info(f"ARDUINO_HOOK: Skip command for next song was sent.")
     
 
 
@@ -84,6 +86,8 @@ class PlaybackControlService:
         if cluster.is_playing is True:
             logger.info("PlaybackControlService: Playback is already active.")
             await _inform_arduino_play()
+            await session.commit()
+            await player.start_or_resume()
             return True
 
         if cluster.current_playlist_id is None:
@@ -101,6 +105,10 @@ class PlaybackControlService:
                 playlist_id=cluster.current_playlist_id,
                 song_id=cluster.current_song_id
                 )
+            logger.info("PING")
+            if cluster.current_song_id is not None:
+                await session.commit()
+                await player.start_or_resume()
             await _inform_arduino_play()
             return True
         
@@ -139,6 +147,7 @@ class PlaybackControlService:
                 logger.info("Cluster has no default playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
+                await player.stop()
                 return True
 
             should_switch = (
@@ -154,6 +163,8 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=first_song_id
                 )
+
+
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -161,13 +172,20 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist1_id,
                     song_id=cluster.current_song_id
                 )
+
+
             logger.info(f"Cluster current song ID: {cluster.current_song_id}")
             if cluster.current_song_id:
+                if should_switch:
+                    await player.stop()
                 await _inform_arduino_play()
+                await session.commit()
+                await player.start_or_resume() # starts media playback
                 return True
             else:
                 logger.info("No song available in default playlist. Sending stop signal.")
                 await _inform_arduino_stop()
+                await player.stop()  
                 return False
 
         except Exception as e:
@@ -204,6 +222,7 @@ class PlaybackControlService:
                 logger.warning("Cluster has no alternative playlist set.")
                 await ClusterManager.deactivate_playback(session, cluster)
                 await _inform_arduino_stop()
+                await player.stop()
                 return False
 
             should_switch = (
@@ -219,6 +238,7 @@ class PlaybackControlService:
                     playlist_id=cluster.playlist2_id,
                     song_id=first_song_id
                 )
+
             else:
                 await ClusterManager.activate_playlist_with_song(
                     session,
@@ -227,12 +247,18 @@ class PlaybackControlService:
                     song_id=cluster.current_song_id
                 )
 
+
             if cluster.current_song_id:
+                if should_switch:
+                    await player.stop()
                 await _inform_arduino_play()
+                await session.commit()
+                await player.start_or_resume()  # starts media playback
                 return True
             else:
                 logger.info("No song available in alternative playlist. Sending stop signal.")
                 await _inform_arduino_stop()
+                await player.stop()
                 return False
 
         except Exception as e:
@@ -271,10 +297,12 @@ class PlaybackControlService:
             if not cluster.is_playing:
                 logger.info("Cluster is already not playing. No action taken.")
                 await _inform_arduino_stop()
+                await player.pause()
                 return True
 
             await ClusterManager.pause_playback(session, cluster)
             await _inform_arduino_stop()
+            await player.pause()  
             return True
 
         except Exception as e:
@@ -317,10 +345,14 @@ class PlaybackControlService:
                 next_song = await ClusterManager.set_next_song_in_playlist(session)
 
                 if next_song:
+                    await session.commit()  # Commit the change to the database
                     await _inform_arduino_skip()
+                    await player.stop()
+                    await player.start_or_resume()
                     return True
                 else:
                     await _inform_arduino_stop()
+                    await player.stop()
                     return False
 
         except Exception as e:

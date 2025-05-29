@@ -8,7 +8,7 @@
 
 
 // BLE constants regarding all the UUIDs 
-const char *ADVERTISING_ID = "111003"; // Arduino ID for the device
+const char *ADVERTISING_ID = "1808"; // Arduino ID for the device
 
 // Pin definitions
 #define MOTION_PIN D2
@@ -41,6 +41,7 @@ unsigned int infoButtonCounter = 0; // Button state for the info button regardin
 unsigned int scrollingTimer = 0;
 int scrollPos = 0; // Scrolling position for the display
 String scrollText = ""; // Text to be scrolled on the display
+
 
 
 // Display state tracking

@@ -4,9 +4,9 @@ from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, Any, List, Callable, Coroutine
 
-from main.database.database import get_provided_session, get_session # get_session for Depends if needed
+from main.database.database import get_provided_session, get_session 
 from main.logger import setup_logger
-from main.communication.backend.schemas import ClusterDTO, RoomDTO, PlaylistDTO # Assuming backend.schemas
+from main.communication.backend.schemas import ClusterDTO, RoomDTO, PlaylistDTO 
 from main.communication.backend.http_client import (
     fetch_cluster,
     fetch_rooms,
@@ -19,6 +19,9 @@ from main.services.playlist_service import PlaylistService
 from main.services.playback_control_service import PlaybackControlService
 from main.services.sync_service import SyncService
 from main.database.statefile_crud import get_statefile_field
+from main.database.cluster_crud import ClusterManager
+from main.database.playlist_crud import PlaylistManager
+from fastapi.responses import JSONResponse, Response
 
 logger = setup_logger(__name__)
 router = APIRouter()
@@ -107,9 +110,6 @@ async def notify_rooms_route():
 
 
 async def _handle_playlist_notification(is_playlist1: bool):
-    """
-    Private helper to handle notifications for updating Playlist 1 (Default) or Playlist 2 (Alternative).
-    """
     playlist_number = 1 if is_playlist1 else 2
     log_name = f"NotifyPlaylist{playlist_number}"
     logger.info(f"API {log_name}: START")
@@ -118,33 +118,65 @@ async def _handle_playlist_notification(is_playlist1: bool):
             playlist_dto_from_fetch: Optional[PlaylistDTO] = None
             if is_playlist1:
                 playlist_dto_from_fetch = await fetch_playlist1(session)
-            else:
+                logger.info(f"API {log_name}: Fetched Playlist 1 DTO: {'Exists' if playlist_dto_from_fetch else 'Fetch Issue/None'}")
+                if not playlist_dto_from_fetch: 
+                    logger.error(f"API {log_name}: Failed to fetch essential Playlist 1 data.")
+                    raise HTTPException(status_code=424, detail="Essential Playlist 1 data could not be fetched.")
+            else: 
                 playlist_dto_from_fetch = await fetch_playlist2(session)
+                logger.info(f"API {log_name}: Fetched Playlist 2 DTO: {'Exists' if playlist_dto_from_fetch else 'None/Empty (Backend reports not present)'}")
 
-            if not playlist_dto_from_fetch:
-                raise HTTPException(status_code=424, detail=f"Playlist {playlist_number} fetch failed (no data or backend error).")
+                if playlist_dto_from_fetch is None:
+                    logger.info(f"API {log_name}: Playlist 2 DTO is None. Attempting to clear local Playlist 2 associations and data.")
+                    await PlaybackControlService.stop_playback(session)
+                    cluster = await ClusterManager.get_cluster_from_statefile(session)
+                    if cluster and cluster.playlist2_id:
+                        old_playlist2_id = cluster.playlist2_id
+                        logger.info(f"API {log_name}: Local cluster has playlist2_id: {old_playlist2_id}. Clearing its songs.")
+                        await PlaylistManager.replace_songs(session, old_playlist2_id, [])
+
+                        if cluster.playlist2_id == old_playlist2_id:
+                            cluster.playlist2_id = None
+                            logger.info(f"API {log_name}: Set cluster.playlist2_id to None.")
+
+                        if cluster.current_playlist_id == old_playlist2_id:
+                            logger.info(f"API {log_name}: Playlist 2 was current. Deactivating playback.")
+                    else:
+                        logger.info(f"API {log_name}: No local cluster or no playlist2_id set. No specific local P2 to clear based on cluster.")
+            processed_playlist_object = await PlaylistService.process_playlist_update_from_backend(
+                session, playlist_dto_from_fetch 
+            )
+
+            if playlist_dto_from_fetch is not None and processed_playlist_object is None:
+                logger.error(f"API {log_name}: DTO for Playlist {playlist_number} was present, but processing failed in service.")
+                raise HTTPException(status_code=500, detail=f"Playlist {playlist_number} processing failed internally after receiving data.")
             
-            playlist = await PlaylistService.process_playlist_update_from_backend(session, playlist_dto_from_fetch)
-            if not playlist:
-                raise HTTPException(status_code=500, detail=f"Playlist {playlist_number} processing failed to return a playlist object.")
-            
-            logger.info(f"API {log_name}: Playlist {playlist.id} processed successfully.")
+            await session.commit()
+
+            if processed_playlist_object:
+                logger.info(f"API {log_name}: Playlist {processed_playlist_object.id} processed/updated successfully.")
+            elif playlist_dto_from_fetch is None and not is_playlist1: 
+                logger.info(f"API {log_name}: Playlist 2 was not present on backend; local associations (if any) cleared, and general cleanups processed.")
+            elif playlist_dto_from_fetch is None and is_playlist1:
+                logger.error(f"API {log_name}: Playlist 1 DTO was None, which should have been an error. State inconsistent.")
+
             return Response(status_code=200)
     except HTTPException:
-        raise
+        raise 
     except Exception as e:
         logger.error(f"API {log_name}: Unhandled exception: {e}", exc_info=True)
+        try:
+            await session.rollback()
+            logger.info(f"API {log_name}: Session rolled back due to exception.")
+        except Exception as rb_exc:
+            logger.error(f"API {log_name}: Error during session.rollback(): {rb_exc}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Unexpected error during {log_name}")
 
-@router.post("/notify/playlist1")
+@router.post("/notify/playlist")
 async def notify_playlist1_route():
     """Handles a notification to update local Playlist 1 (Default) data."""
+    await _handle_playlist_notification(is_playlist1=False)
     return await _handle_playlist_notification(is_playlist1=True)
-
-@router.post("/notify/playlist2")
-async def notify_playlist2_route():
-    """Handles a notification to update local Playlist 2 (Alternative) data."""
-    return await _handle_playlist_notification(is_playlist1=False)
 
 
 async def _handle_playback_command(
@@ -154,16 +186,31 @@ async def _handle_playback_command(
     """
     Private helper to execute a playback control action and handle responses.
     """
-    log_name = f"Playback{action_name.replace('_', ' ').title().replace(' ', '')}" # e.g. PlaybackStartDefault
+    log_name = f"Playback{action_name.replace('_', ' ').title().replace(' ', '')}"
     logger.info(f"API {log_name}: START")
     try:
         async with get_provided_session() as session:
+            cluster = await ClusterManager.get_cluster_from_statefile(session)
+
+            if action_name == "start_alternative" and cluster.playlist2_id is None:
+                logger.info(f"API {log_name}: Cannot start alternative playback: No alternative playlist (playlist2_id) is set for the cluster.")
+                return JSONResponse(
+                    status_code=200,
+                    content={"message": "Cannot start alternative playback: No alternative playlist is set."}
+                )
+            if action_name == "skip_song" and cluster.current_playlist_id is None:
+                logger.info(f"API {log_name}: Cannot skip song: No playlist is currently active.")
+                return JSONResponse(
+                    status_code=200,
+                    content={"message": "Cannot skip song: No playlist is currently active."}
+                )
+            
             success = await action_func(session)
             if not success:
                 raise HTTPException(status_code=409, detail=f"Playback command '{action_name}' resulted in no state change or was not applicable.")
             
             logger.info(f"API {log_name}: Command executed successfully.")
-            return Response(status_code=200) # Or return a more specific success message
+            return Response(status_code=200) 
     except HTTPException:
         raise
     except Exception as e:
