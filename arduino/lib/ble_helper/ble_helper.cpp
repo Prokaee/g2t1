@@ -1,12 +1,6 @@
 #include "ble_helper.h" // Include the BLE helper header file
 #include <ArduinoBLE.h> // Arduino Low Energy Bluetooth library
 
-// This is the ID of the Arduino device that will be used for advertising
-// Set this to the generated ID which is displayed in your web app
-const char *ADVERTISING_ID = "123"; // Arduino ID for the device
-
-
-
 
 
 // initial values of characteristics before the raspberry pi overwrites them
