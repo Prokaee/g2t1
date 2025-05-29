@@ -313,7 +313,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
             <DataTable
                 header={[
                     { node: "Cluster", hideWhenSmall: null, sortable: true },
-                    { node: "Action", hideWhenSmall: null, disableFilter: true },
+                    { node: "Action", hideWhenSmall: null, disableFilter: true, center_items: true },
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
@@ -324,7 +324,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Play Default Playlist"}
                             onClick={() => handlePlay(cluster.id!, true)}
                             loading={clusterActionLoading[cluster.id!]?.playMain || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`play-alternative-${cluster.id}`}
@@ -332,7 +332,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Play Alternative Playlist"}
                             onClick={() => handlePlay(cluster.id!, false)}
                             loading={clusterActionLoading[cluster.id!]?.playAlt || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`pause-${cluster.id}`}
@@ -340,7 +340,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Stop"}
                             onClick={() => handleStop(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.stop || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`skip-${cluster.id}`}
@@ -348,7 +348,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Skip Track"}
                             onClick={() => handleSkip(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.skip || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`view-details-${cluster.id}`}
@@ -356,7 +356,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"View details"}
                             onClick={() => handleViewDetails(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.details || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                     </>
                 ])}

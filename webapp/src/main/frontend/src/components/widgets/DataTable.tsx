@@ -18,6 +18,7 @@ type ColumnHeader = {
     sortable?: boolean;
     getSortValue?: (row: ReactNode[], columnIndex: number) => string | number | boolean | Date | null | undefined;
     disableFilter?: boolean;
+    center_items?: boolean;
 };
 
 interface DataTableProps {
@@ -390,6 +391,13 @@ const DataTable: React.FC<DataTableProps> = ({
 
         if (columnConfig?.hideWhenSmall && wrapperWidth > 0 && wrapperWidth < columnConfig.hideWhenSmall) {
             style.display = 'none';
+        }
+
+        if (columnConfig?.center_items) {
+            style.display = 'flex';
+            style.flexDirection = 'row';
+            style.justifyContent = 'center';
+            style.alignItems = 'center';
         }
         return style;
     };

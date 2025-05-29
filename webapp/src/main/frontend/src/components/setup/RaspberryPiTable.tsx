@@ -199,7 +199,7 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
                     {node: "Raspberry Pi Id", hideWhenSmall: null, sortable: true},
                     {node: "Cluster", hideWhenSmall: null, sortable: true},
                     {node: "Amount Sensor-stations", hideWhenSmall: null, sortable: true, grow: 0.45},
-                    {node: 'Actions', hideWhenSmall: null, grow: 0.55, disableFilter: true},
+                    {node: 'Actions', hideWhenSmall: null, grow: 0.55, disableFilter: true, center_items: true},
                 ]}
                 data={pis.map((pi) => [
                     pi.generatedId,
@@ -212,7 +212,7 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
                             onClick={() => {
                                 openEditPiDialog(pi);
                             }}
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Edit Raspberry Pi"
                             style={{ marginRight: '0.5rem' }}
                         />
@@ -224,7 +224,7 @@ const RaspberryPiTable = ({swapTable}: RaspberryPiTableProps) => {
                                 tooltip="Sync Raspberry Pi"
                                 onClick={() => handleSyncPi(pi.generatedId!)}
                                 loading={piSyncLoading[pi.generatedId!] || false}
-                                className="custom-button p-button-info"
+                                className="list-button p-button-info"
                             />
                         )}
                     </>
