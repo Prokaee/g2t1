@@ -1,8 +1,9 @@
-# main/communication/backend_http_client.py
+
 
 import httpx
 import asyncio
-from typing import Optional, List, Type, TypeVar, Tuple
+from typing import Optional, List, Type, TypeVar, Tuple, Any
+import json
 
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,102 +37,85 @@ async def build_base_url(session: AsyncSession) -> Tuple[Optional[str], Optional
     if not address or not port:
         logger.warning("build_base_url: missing address or port")
         return None, gen_id
+    if not address.startswith(('http://', 'https://')):
+        address = f"http://{address}" 
     return f"{address}:{port}/device/raspberry-pi", gen_id
 
 
-async def fetch_json(endpoint: str, timeout: float = 5.0) -> Optional[dict]:
+async def fetch_json(endpoint: str, timeout: float = 5.0) -> Optional[Any]:
     """
-    Fetches JSON data from a given endpoint.
-
-    Args:
-        endpoint: The URL to fetch JSON data from.
-        timeout: The timeout in seconds for the HTTP request.
-
-    Returns:
-        A dictionary parsed from the JSON response if successful,
-        otherwise None if an HTTP error, request error, or parsing error occurs.
+    Fetches JSON data from a given endpoint. Can return a dict, a list, or None.
     """
+    response_text_for_logging = ""
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.get(endpoint)
+            response_text_for_logging = resp.text
             resp.raise_for_status()
+
+            if resp.status_code == 204 or not response_text_for_logging.strip():
+                logger.info(f"No JSON content from {endpoint} (status: {resp.status_code}). Assuming no data.")
+                return None
+
             return resp.json()
     except httpx.HTTPStatusError as e:
-        logger.warning(f"HTTP {e.response.status_code} at {endpoint}")
+        logger.warning(f"HTTP {e.response.status_code} error for {endpoint}: {e.response.text[:200]}")
     except httpx.RequestError as e:
         logger.warning(f"Request error at {endpoint}: {e}")
+    except json.JSONDecodeError as e:
+        logger.error(f"JSON decoding error for {endpoint}: {e}. Response text was: '{response_text_for_logging[:200]}...'")
     except Exception as e:
-        logger.error(f"Unexpected error fetching {endpoint}: {e}", exc_info=True)
+        logger.error(f"Unexpected error fetching or processing {endpoint}: {e}", exc_info=True)
     return None
 
 
 async def _fetch_dto(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optional[T]:
-    """
-    Private helper to fetch JSON from a backend endpoint and parse it into a DTO.
-
-    The final URL is constructed using the base URL for this Raspberry Pi,
-    its generated ID, and the provided path segment.
-
-    Args:
-        session: The SQLAlchemy async session.
-        path: The specific path segment for the DTO (e.g., "/cluster", "/playlist1").
-              For fetching RaspberryPiDTO itself, path can be an empty string.
-        dto_cls: The Pydantic DTO class to parse the JSON response into.
-
-    Returns:
-        An instance of dto_cls if fetching and parsing are successful, otherwise None.
-    """
     base, gen_id = await build_base_url(session)
     if not base or not gen_id:
         return None
     url = f"{base}/{gen_id}{path}"
     logger.debug(f"GET {url} -> {dto_cls.__name__}")
-    raw = await fetch_json(url)
-    logger.info(f"Raw: {raw}")
-    if raw is None:
+    raw_data = await fetch_json(url) 
+    logger.info(f"Raw data received for DTO {url}: {str(raw_data)[:500]}...")
+    if raw_data is None:
+        logger.info(f"No raw data from fetch_json for {url}, cannot parse {dto_cls.__name__}.")
+        return None
+    if not isinstance(raw_data, dict):
+        logger.warning(f"Expected a dict for {url} to parse {dto_cls.__name__}, got {type(raw_data)}.")
         return None
     try:
-        return dto_cls.parse_obj(raw)
+        return dto_cls.parse_obj(raw_data)
     except ValidationError as e:
-        logger.warning(f"Parse {dto_cls.__name__} failed: {e}\nRaw: {raw}")
+        logger.warning(f"Parse {dto_cls.__name__} failed for {url}: {e}\nRaw data was: {str(raw_data)[:500]}")
         return None
 
 
 async def _fetch_list(session: AsyncSession,path: str,dto_cls: Type[T]) -> Optional[List[T]]:
-    """
-    Private helper to fetch a list of JSON objects from a backend endpoint
-    and parse each into a DTO.
-
-    The final URL is constructed similarly to _fetch_dto.
-
-    Args:
-        session: The SQLAlchemy async session.
-        path: The specific path segment for the list of DTOs (e.g., "/rooms").
-        dto_cls: The Pydantic DTO class to parse individual items in the list into.
-
-    Returns:
-        A list of dto_cls instances if fetching and parsing are successful.
-        Returns None if the base URL cannot be constructed, the fetch fails,
-        the response is not a list, or all items fail to parse.
-        Items that individually fail to parse will be skipped and logged.
-    """
     base, gen_id = await build_base_url(session)
     if not base or not gen_id:
         return None
     url = f"{base}/{gen_id}{path}"
     logger.debug(f"GET {url} -> List[{dto_cls.__name__}]")
-    
-    raw_list = await fetch_json(url)
-    logger.info(f"Raw list: {raw_list}")
-    if not isinstance(raw_list, list):
-        logger.warning(f"Expected list for {url}, got {type(raw_list)}")
+    raw_response_data = await fetch_json(url)
+    logger.info(f"Raw data received for List {url}: {str(raw_response_data)[:500]}...")
+
+    if raw_response_data is None:
+        logger.info(f"No raw data returned from fetch_json for list endpoint {url}.")
+        return None 
+
+    if not isinstance(raw_response_data, list):
+        logger.warning(f"Expected a list for {url}, but received type {type(raw_response_data)}. Content: {str(raw_response_data)[:200]}")
         return None
+
     result: List[T] = []
-    for item in raw_list:
+    for item in raw_response_data:
+        if not isinstance(item, dict):
+            logger.warning(f"Skipping non-dictionary item in list from {url}: {str(item)[:100]}")
+            continue
         try:
             result.append(dto_cls.parse_obj(item))
         except ValidationError as e:
-            logger.warning(f"Skipping invalid {dto_cls.__name__} entry: {e}\nItem: {item}")
+            logger.warning(f"Skipping invalid {dto_cls.__name__} entry in list from {url}: {e}\nItem data: {str(item)[:200]}")
     return result
 
 
@@ -230,14 +214,27 @@ async def download_song_bytes(
         if successful, otherwise None.
     """
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=60.0, follow_redirects=True) as client: # follow_redirects hinzugefügt
             resp = await client.get(url)
-            resp.raise_for_status() 
+            resp.raise_for_status()
             cd = resp.headers.get("Content-Disposition", "")
-            filename = (cd.split("filename=")[1].strip('"') 
-                        if "filename=" in cd else 
-                        f"unknown_{url.split('/')[-1]}")
+            filename = ""
+            if "filename=" in cd:
+                parts = cd.split('filename=')
+                if len(parts) > 1:
+                    fn_part = parts[1].split(';')[0].strip() 
+                    if fn_part.startswith('"') and fn_part.endswith('"'):
+                        filename = fn_part[1:-1]
+                    else:
+                        filename = fn_part
+            if not filename:
+                from urllib.parse import urlparse
+                parsed_url = urlparse(url)
+                filename = os.path.basename(parsed_url.path)
+                if not filename: 
+                    filename = f"unknown_song_{hash(url)}.mp3" 
+
             return resp.content, filename
     except Exception as e:
-        logger.error(f"download_song_bytes failed: {e}", exc_info=True)
+        logger.error(f"download_song_bytes failed for URL {url}: {e}", exc_info=True)
         return None

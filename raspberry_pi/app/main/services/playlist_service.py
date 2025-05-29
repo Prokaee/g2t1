@@ -6,10 +6,10 @@ from sqlalchemy import select
 
 from main.database.playlist_crud import PlaylistManager
 from main.database.cluster_crud import ClusterManager
-from main.services.song_service import fetch_or_create_song 
+from main.services.song_service import fetch_or_create_song
 from main.models import Playlist, Song
-from main.models.Playlist import playlist_songs 
-from main.communication.backend.schemas import PlaylistDTO 
+from main.models.Playlist import playlist_songs
+from main.communication.backend.schemas import PlaylistDTO
 from main.logger import setup_logger
 from main.communication.ble_arduino.ble_backend_interface import BleManager
 
@@ -39,25 +39,34 @@ class PlaylistService:
         :return: Number of playlists deleted.
         """
         cluster = await ClusterManager.get_cluster_from_statefile(session)
-        active_ids = {cluster.playlist1_id, cluster.playlist2_id}
+        if not cluster:
+            logger.warning("delete_orphaned_playlists: No cluster found, skipping.")
+            return 0
+        active_ids = {pid for pid in [cluster.playlist1_id, cluster.playlist2_id] if pid is not None}
 
+        if not active_ids:
+            logger.info("delete_orphaned_playlists: No active playlist IDs in cluster. All existing playlists might be considered orphans.")
         result = await session.execute(select(Playlist.id))
-        all_ids = {row[0] for row in result.all()}
+        all_db_playlist_ids = {row[0] for row in result.all()}
 
-        orphan_ids = all_ids - active_ids
+        orphan_ids = all_db_playlist_ids - active_ids
 
-        deleted = 0
+        deleted_count = 0
+        if not orphan_ids:
+            logger.info("delete_orphaned_playlists: No orphaned playlists found to delete.")
+            return 0
+
         for pid in orphan_ids:
             try:
-                playlist = await PlaylistManager.get_by_id(session, pid)
-                if playlist:
-                    await session.delete(playlist)
-                    logger.info(f"Deleted orphan playlist ID {pid}.")
-                    deleted += 1
+                playlist_to_delete = await PlaylistManager.get_by_id(session, pid)
+                if playlist_to_delete:
+                    await session.delete(playlist_to_delete)
+                    logger.info(f"Deleted orphan playlist ID {pid} ('{playlist_to_delete.title}').")
+                    deleted_count += 1
             except Exception as e:
-                logger.error(f"Error deleting playlist ID {pid}: {e}", exc_info=True)
+                logger.error(f"Error deleting orphan playlist ID {pid}: {e}", exc_info=True)
 
-        return deleted
+        return deleted_count
 
 
     @staticmethod
@@ -84,22 +93,29 @@ class PlaylistService:
         orphaned_songs = result.scalars().all()
 
         if not orphaned_songs:
-            logger.info("No orphaned DB entries found.")
+            logger.info("No orphaned song DB entries found.")
             return 0
 
         deleted_count = 0
         for song in orphaned_songs:
-            logger.info(f"Orphaned song ID {song.song_id}, Path {song.song_path}")
+            logger.info(f"Processing orphaned song: ID {song.song_id}, Path {song.song_path}, Title '{song.song_name}'")
             try:
                 if song.song_path and await aiofiles.os.path.exists(song.song_path):
-                    await aiofiles.os.remove(song.song_path)
-                    logger.info(f"Deleted file: {song.song_path}")
-                await session.delete(song)
-                deleted_count += 1
-            except Exception as e:
-                logger.error(f"Error deleting orphan {song.song_id}: {e}", exc_info=True)
+                    try:
+                        await aiofiles.os.remove(song.song_path)
+                        logger.info(f"Successfully deleted orphaned file: {song.song_path}")
+                    except Exception as file_e:
+                        logger.error(f"Error deleting orphaned file {song.song_path}: {file_e}", exc_info=True)
+                elif song.song_path:
+                    logger.warning(f"Orphaned song ID {song.song_id} has path {song.song_path}, but file does not exist.")
 
-        logger.info(f"Deleted {deleted_count} orphaned songs from DB and FS.")
+                await session.delete(song)
+                logger.info(f"Successfully deleted orphaned song DB entry for ID {song.song_id}.")
+                deleted_count += 1
+            except Exception as db_e: # Fehler beim Löschen des DB-Eintrags
+                logger.error(f"Error deleting orphaned song DB entry for ID {song.song_id}: {db_e}", exc_info=True)
+
+        logger.info(f"Finished orphaned song cleanup. Deleted {deleted_count} orphaned song records (and attempted file deletions).")
         return deleted_count
 
     @staticmethod
@@ -119,44 +135,48 @@ class PlaylistService:
             The number of orphaned files deleted from the filesystem.
         """
         from pathlib import Path
-        from main.services.song_service import SONG_DIRECTORY
+        from main.services.song_service import SONG_DIRECTORY # Import SONG_DIRECTORY
 
         logger.info("Starting orphaned file cleanup in SONG_DIRECTORY...")
-        
+
         try:
             song_dir_path = Path(SONG_DIRECTORY)
-            if not await asyncio.to_thread(song_dir_path.is_dir):
-                logger.warning(f"SONG_DIRECTORY {SONG_DIRECTORY} does not exist or is not a directory. Skipping orphaned file cleanup.")
+            if not await asyncio.to_thread(song_dir_path.is_dir): 
+                logger.warning(f"SONG_DIRECTORY '{SONG_DIRECTORY}' does not exist or is not a directory. Skipping orphaned file cleanup.")
                 return 0
-            directory_files_str = await asyncio.to_thread(os.listdir, SONG_DIRECTORY)
-            files_in_directory = [
-                str(song_dir_path / f) for f in directory_files_str 
-                if await asyncio.to_thread(lambda p: (song_dir_path / p).is_file(), f)
-            ]
-        except Exception as e:
-            logger.error(f"Failed to list SONG_DIRECTORY {SONG_DIRECTORY}: {e}", exc_info=True)
-            return 0
-
-        
-        result = await session.execute(select(Song.song_path))
-        known_db_paths = {row[0] for row in result.all() if row[0]}
-
-        
-        orphan_files_on_disk = [f_path for f_path in files_in_directory if f_path not in known_db_paths]
-        
-        if not orphan_files_on_disk:
-            logger.info("No orphaned files found in directory.")
-            return 0
-
-        
-        deleted_file_count = 0
-        for filepath in orphan_files_on_disk:
+            directory_files_str = []
             try:
-                await asyncio.to_thread(os.remove, filepath)
-                logger.info(f"Deleted orphan file: {filepath}")
+                entries = await asyncio.to_thread(os.listdir, song_dir_path)
+                for entry in entries:
+                    full_path = song_dir_path / entry
+                    if await asyncio.to_thread(os.path.isfile, full_path):
+                        directory_files_str.append(str(full_path))
+            except OSError as e:
+                logger.error(f"Error listing directory '{song_dir_path}': {e}", exc_info=True)
+                return 0
+
+        except Exception as e: 
+            logger.error(f"Failed to prepare for listing SONG_DIRECTORY '{SONG_DIRECTORY}': {e}", exc_info=True)
+            return 0
+
+        result = await session.execute(select(Song.song_path))
+        known_db_paths = {row[0] for row in result.all() if row[0] is not None}
+        orphan_files_on_disk = [
+            f_path for f_path in directory_files_str if f_path not in known_db_paths
+        ]
+
+        if not orphan_files_on_disk:
+            logger.info("No orphaned files found in SONG_DIRECTORY.")
+            return 0
+
+        deleted_file_count = 0
+        for filepath_str in orphan_files_on_disk:
+            try:
+                await asyncio.to_thread(os.remove, filepath_str)
+                logger.info(f"Deleted orphaned file: {filepath_str}")
                 deleted_file_count += 1
             except Exception as e:
-                logger.error(f"Error deleting file {filepath}: {e}", exc_info=True)
+                logger.error(f"Error deleting orphaned file {filepath_str}: {e}", exc_info=True)
 
         logger.info(f"Deleted {deleted_file_count} orphaned files from SONG_DIRECTORY.")
         return deleted_file_count
@@ -164,77 +184,93 @@ class PlaylistService:
     @staticmethod
     async def process_playlist_update_from_backend(
         session: AsyncSession,
-        playlist_dto: PlaylistDTO,
+        playlist_dto: Optional[PlaylistDTO],
     ) -> Optional[Playlist]:
         """
         Synchronizes a local playlist with data received from the backend.
 
-        This involves getting or creating the playlist entity, replacing its
-        associated songs based on the song IDs in the DTO, and then performing
-        cleanup operations to delete orphaned song database entries and orphaned
-        audio files from the filesystem.
-        The caller is responsible for managing the overall database transaction.
+        If playlist_dto is None, it implies that the corresponding playlist on the
+        backend might have been deleted or is not applicable. In such cases,
+        no specific playlist is updated, but general cleanup operations are still performed.
 
         Args:
             session: The SQLAlchemy async session.
             playlist_dto: A PlaylistDTO object containing the playlist ID, title,
-                          and a list of song IDs.
+                          and a list of song IDs. Can be None.
 
         Returns:
-            The synchronized Playlist ORM object if successful, otherwise None.
+            The synchronized Playlist ORM object if playlist_dto was provided and
+            processing was successful, otherwise None.
         """
-        logger.info(
-            f"Processing playlist update ID {playlist_dto.id}, Title '{playlist_dto.title}'"
-        )
+        playlist_obj: Optional[Playlist] = None 
 
-        if not playlist_dto:
-            logger.info("No PlaylistDTO provided.")
-            return None
-
-        
-        playlist_obj = await PlaylistManager.get_or_create(
-            session,
-            playlist_id=playlist_dto.id,
-            defaults={
-                "title": playlist_dto.title,
-            },
-        )
-        if not playlist_obj:
-            logger.error(
-                f"Failed to get/create playlist {playlist_dto.id}."
+        if playlist_dto is None:
+            logger.info(
+                "process_playlist_update_from_backend: Received None for playlist_dto. "
+                "No specific playlist will be updated. Proceeding with general cleanup."
             )
-            return None
-
-        
-        processed_songs: List[Song] = []
-        if playlist_dto.songs:
-            for song_id_from_dto in playlist_dto.songs:
-                song_orm_object = await fetch_or_create_song(session, song_id_from_dto)
-                if song_orm_object:
-                    processed_songs.append(song_orm_object)
-                else:
-                    logger.warning(f"Could not fetch/create song with ID {song_id_from_dto} for playlist {playlist_dto.id}.")
         else:
-            logger.info(f"Playlist {playlist_dto.id} (DTO) contains no songs; existing songs will be cleared.")
+            logger.info(
+                f"Processing playlist update for DTO: ID {playlist_dto.id}, Title '{playlist_dto.title}'"
+            )
+            playlist_obj = await PlaylistManager.get_or_create(
+                session,
+                playlist_id=playlist_dto.id,
+                defaults={
+                    "title": playlist_dto.title,
+                },
+            )
 
-        
-        song_ids_to_associate = [s.song_id for s in processed_songs]
-        await PlaylistManager.replace_songs(
-            session, playlist_obj.id, song_ids_to_associate
-        )
-        logger.info(f"Associated {len(song_ids_to_associate)} songs with playlist {playlist_obj.id}.")
+            if not playlist_obj:
+                logger.error(
+                    f"Failed to get or create playlist with ID {playlist_dto.id}. Aborting playlist-specific update."
+                )
+            else:
+                logger.info(f"Successfully fetched/created playlist: ID {playlist_obj.id}, Title '{playlist_obj.title}'")
+                processed_songs: List[Song] = []
+                if playlist_dto.songs: 
+                    logger.info(f"Playlist DTO {playlist_dto.id} has {len(playlist_dto.songs)} songs to process.")
+                    for song_id_from_dto in playlist_dto.songs:
+                        if song_id_from_dto is None: 
+                            logger.warning(f"Encountered a None song_id in DTO for playlist {playlist_dto.id}. Skipping.")
+                            continue
+                        song_orm_object = await fetch_or_create_song(session, song_id_from_dto)
+                        if song_orm_object:
+                            processed_songs.append(song_orm_object)
+                        else:
+                            logger.warning(
+                                f"Could not fetch/create song with ID {song_id_from_dto} for playlist {playlist_dto.id}."
+                            )
+                else: 
+                    logger.info(
+                        f"Playlist DTO {playlist_dto.id} contains no songs or song list is None. "
+                        "Any existing songs in the local playlist will be cleared."
+                    )
 
+                song_ids_to_associate = [s.song_id for s in processed_songs if s.song_id is not None] 
+                await PlaylistManager.replace_songs(
+                    session, playlist_obj.id, song_ids_to_associate
+                )
+                logger.info(
+                    f"Associated {len(song_ids_to_associate)} songs with local playlist ID {playlist_obj.id}."
+                )
+
+        logger.info("Performing global cleanup operations...")
 
         removed_db_playlists = await PlaylistService.delete_orphaned_playlists(session)
-        logger.info(f"Cleanup removed {removed_db_playlists} orphaned DB entries after playlist update.")
-        
-        removed_db_orphans = await PlaylistService.delete_orphaned_songs(session)
-        logger.info(f"Cleanup removed {removed_db_orphans} orphaned DB entries after playlist update.")
+        logger.info(f"Cleanup removed {removed_db_playlists} orphaned playlists from DB.")
 
-        
+        removed_db_song_orphans = await PlaylistService.delete_orphaned_songs(session)
+        logger.info(f"Cleanup removed {removed_db_song_orphans} orphaned song entries from DB (and their files).")
+
         removed_file_orphans = await PlaylistService.delete_orphaned_files_only(session)
-        logger.info(f"Cleanup removed {removed_file_orphans} orphaned files from disk after playlist update.")
+        logger.info(f"Cleanup removed {removed_file_orphans} orphaned files from disk.")
+
+        try:
+            BleManager.ble_update_data()
+            logger.info("Successfully notified BLE interface about data update.")
+        except Exception as e:
+            logger.error(f"Failed to notify BLE interface: {e}", exc_info=True)
 
 
-        BleManager.ble_update_data()
-        return playlist_obj
+        return playlist_obj 

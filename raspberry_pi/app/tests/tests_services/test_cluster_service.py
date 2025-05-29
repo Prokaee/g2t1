@@ -137,3 +137,5 @@ async def test_process_cluster_update_handles_cluster_none_from_upsert_also_rais
         await ClusterService.process_cluster_update(db_session, cluster_dto)
     
     mock_set_statefile_field.assert_not_called()
+
+    

@@ -40,11 +40,11 @@ async def scan_for_devices():
                 if device.name in [str(id) for id in allowed_devices]:
                     logger.info(f"Found allowed device: {device.name} ({device.address})")
                     # Initiate connection to the device
-                    await initiate_ble_connection(device)
+                    asyncio.create_task(initiate_ble_connection(device))
                 else:
                     logger.debug(f"Found Device {device.name} ({device.address}) is not in the allowed list.")
                 
-                
+            await asyncio.sleep(15)  # Sleep for a while before scanning again  
         except Exception as e:
             logger.error(f"Error during Bluetooth scanning: {e}", exc_info=True)
             await asyncio.sleep(5)
