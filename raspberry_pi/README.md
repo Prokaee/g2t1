@@ -144,3 +144,8 @@ Once the initial setup is done (e.g., via `full_deploy.sh` or manual steps), the
 *   **Development Environment:** VSCode with the PlatformIO extension is highly recommended for ease of development, library management, and flashing the firmware.
 *   **Flashing:** Use PlatformIO's "Upload" functionality to flash the compiled code to the Arduino Nano 33 BLE.
 *   **Unique ID:** Each Sensorstation requires a unique identifier the variables name is `ARDUINO_ID`. This ID is typically hardcoded into the Arduino firmware. The Webapp should provide a way to generate or assign these IDs, which then need to be manually updated in the `main.cpp` file before flashing each respective Sensorstation.
+
+
+### Bluetooth Low Energy
+
+*   For all Information regard BLE refer to the README on the Arduino project
