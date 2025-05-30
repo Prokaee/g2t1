@@ -7,3 +7,18 @@
     border-radius: 4px;
     border: none;
 }
+
+.list-button {
+    color: white;
+    background: #7875B5;
+    border-color: #b1afdd;
+    border-width: 1px;
+    margin-right: 10px;
+    height: 36px;
+    width: 36px;
+}
+
+.list-button:hover {
+    cursor: pointer;
+    background: #8a87c8;
+}

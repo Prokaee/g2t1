@@ -1,6 +1,5 @@
 package at.qe.skeleton.model;
 
-
 import at.qe.skeleton.monitors.logger.Loggable;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,10 +13,18 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Entity representing a building in the Groove-Trail-System.
+ *
+ * A building aggregates multiple {@link Room} entities, which are organized through {@link Cluster} and {@link Network}
+ * relationships to enable access control. Buildings can only be modified or created by users with the {@link UserxRole#SYSTEM_ADMIN}
+ * role. Users from a related network may be allowed to view a building depending on their association with the Groove-Trail-System.
+ */
 @Setter
 @Getter
 @Entity
-public class Building extends  AccessControl implements Persistable<Long>, Serializable, Loggable{
+public class Building extends AccessControl implements Persistable<Long>, Serializable, Loggable {
+
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -57,19 +64,16 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
                 '}';
     }
 
-
     @Override
     public void loadAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
-        if(role != UserxRole.SYSTEM_ADMIN) {
+        if (role != UserxRole.SYSTEM_ADMIN) {
             Set<Room> rooms = this.getRooms();
             Set<Cluster> clusters = rooms.stream().map(Room::getCluster).collect(Collectors.toSet());
             Set<Network> networks = clusters.stream().map(Cluster::getNetwork).collect(Collectors.toSet());
             Set<Userx> users = new HashSet<>();
-            networks.forEach(network -> {
-                Set<Userx> u = network.getUsers();
-                users.addAll(u);});
-            if(!users.contains(user)) {
+            networks.forEach(network -> users.addAll(network.getUsers()));
+            if (!users.contains(user)) {
                 throw new SecurityException(String.format("User %s is not authorized to load this building", user.getUsername()));
             }
         }
@@ -77,7 +81,7 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
 
     @Override
     public void manageAccessControl(Userx user) {
-        if(getHighestRole(user) != UserxRole.SYSTEM_ADMIN) {
+        if (getHighestRole(user) != UserxRole.SYSTEM_ADMIN) {
             throw new SecurityException(String.format("User %s is not authorized to manage this building", user.getUsername()));
         }
     }
@@ -85,7 +89,7 @@ public class Building extends  AccessControl implements Persistable<Long>, Seria
     @Override
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
-        if(role != UserxRole.SYSTEM_ADMIN) {
+        if (role != UserxRole.SYSTEM_ADMIN) {
             throw new SecurityException(String.format("User %s is not authorized to create/delete this building", user.getUsername()));
         }
     }

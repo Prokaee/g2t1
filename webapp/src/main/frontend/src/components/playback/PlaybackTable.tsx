@@ -54,10 +54,19 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
     const [clusterActionLoading, setClusterActionLoading] = useState<ClusterLoadingStates>({});
     const [piSyncLoading, setPiSyncLoading] = useState<PiLoadingStates>({});
 
+    /**
+     * Fetch clusters on mount
+     */
     useEffect(() => {
         fetchClusters().then(() => {});
     }, []);
 
+    /**
+     * Set loading state for a cluster action
+     * @param clusterId - ID of the cluster
+     * @param action - Action name (playMain, playAlt, stop, skip, details)
+     * @param isLoading - Whether the action is currently loading
+     */
     const setLoadingState = (clusterId: number, action: keyof ClusterActionLoading, isLoading: boolean) => {
         setClusterActionLoading(prev => ({
             ...prev,
@@ -68,6 +77,11 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }));
     };
 
+    /**
+     * Set loading state for a specific Raspberry Pi sync action
+     * @param piId - Generated ID of the Raspberry Pi
+     * @param isLoading - Whether the Pi is currently syncing
+     */
     const setPiLoadingState = (piId: number, isLoading: boolean) => {
         setPiSyncLoading(prev => ({
             ...prev,
@@ -75,6 +89,9 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }));
     };
 
+    /**
+     * Fetch all clusters (depending on user role)
+     */
     const fetchClusters = async () => {
         const clusterController = new ClusterControllerApi();
         try {
@@ -95,6 +112,13 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }
     };
 
+    /**
+     * Handle playback command (play, stop, skip)
+     * @param command - Function to call from controller
+     * @param cluster_id - Cluster ID
+     * @param commandName - Name to display in toast
+     * @param actionKey - Key of the action for loading state
+     */
     const handlePlaybackCommand = async (
         command: (params: { id: number }) => Promise<AxiosResponse<{ [key: string]: string; }>>,
         cluster_id: number,
@@ -137,6 +161,11 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }
     };
 
+    /**
+     * Wrapper to handle Play Default/Alternative command
+     * @param cluster_id - Cluster ID
+     * @param main - Whether to play default (true) or alternative (false) playlist
+     */
     const handlePlay = (cluster_id: number, main: boolean) => {
         const playbackController = new PlaybackControllerApi();
         const command = main ? playbackController.startPlaybackDefault : playbackController.startPlaybackAlternative;
@@ -145,16 +174,29 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         handlePlaybackCommand(command.bind(playbackController), cluster_id, commandName, actionKey);
     };
 
+    /**
+     * Stop playback for a given cluster
+     * @param cluster_id - Cluster ID
+     */
     const handleStop = (cluster_id: number) => {
         const playbackController = new PlaybackControllerApi();
         handlePlaybackCommand(playbackController.stopPlayback.bind(playbackController), cluster_id, "Stop Playback", 'stop');
     };
 
+    /**
+     * Skip current track for a given cluster
+     * @param cluster_id - Cluster ID
+     */
     const handleSkip = (cluster_id: number) => {
         const playbackController = new PlaybackControllerApi();
         handlePlaybackCommand(playbackController.skipPlayback.bind(playbackController), cluster_id, "Skip Track", 'skip');
     };
 
+    /**
+     * Fetch and show playback details for a cluster
+     * @param cluster_id - Cluster ID
+     * @param openDialog - Whether to open the dialog after fetching details (default true)
+     */
     const handleViewDetails = async (cluster_id: number, openDialog: boolean = true) => {
         if (openDialog) setLoadingState(cluster_id, 'details', true);
         const clusterController = new ClusterControllerApi();
@@ -187,7 +229,14 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }
     };
 
-
+    /**
+     * Manually sync a Raspberry Pi
+     * @param piGeneratedId - ID of the Pi
+     * @param currentFailedPis - Current map of failed Pis
+     * @param setFailedPisState - State setter for failed Pis
+     * @param onAllSyncedOrClosed - Optional callback if all Pis are synced
+     * @param reFetchDetailsForClusterId - Cluster ID to re-fetch playback details for (optional)
+     */
     const handleSyncPi = async (
         piGeneratedId: number,
         currentFailedPis: { [key: string]: string; } | null,
@@ -232,6 +281,10 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         }
     };
 
+    /**
+     * Footer for the sync dialog.
+     * Closes the dialog and resets sync-related state.
+     */
     const syncDialogFooter = (
         <div>
             <Button label="Close" icon="pi pi-times" onClick={() => {
@@ -242,6 +295,11 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
         </div>
     );
 
+
+    /**
+     * Footer for the details dialog.
+     * Closes the dialog and retains existing state.
+     */
     const detailsDialogFooter = (
         <div>
             <Button label="Close" icon="pi pi-times" onClick={() => setIsDetailsDialogVisible(false)} className="p-button-text" />
@@ -255,7 +313,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
             <DataTable
                 header={[
                     { node: "Cluster", hideWhenSmall: null, sortable: true },
-                    { node: "Action", hideWhenSmall: null, disableFilter: true },
+                    { node: "Action", hideWhenSmall: null, disableFilter: true, center_items: true },
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
@@ -266,7 +324,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Play Default Playlist"}
                             onClick={() => handlePlay(cluster.id!, true)}
                             loading={clusterActionLoading[cluster.id!]?.playMain || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`play-alternative-${cluster.id}`}
@@ -274,7 +332,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Play Alternative Playlist"}
                             onClick={() => handlePlay(cluster.id!, false)}
                             loading={clusterActionLoading[cluster.id!]?.playAlt || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`pause-${cluster.id}`}
@@ -282,7 +340,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Stop"}
                             onClick={() => handleStop(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.stop || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`skip-${cluster.id}`}
@@ -290,7 +348,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"Skip Track"}
                             onClick={() => handleSkip(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.skip || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                         <Button
                             key={`view-details-${cluster.id}`}
@@ -298,7 +356,7 @@ const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
                             tooltip={"View details"}
                             onClick={() => handleViewDetails(cluster.id!)}
                             loading={clusterActionLoading[cluster.id!]?.details || false}
-                            className={"playback-button"}
+                            className={"list-button"}
                         />
                     </>
                 ])}

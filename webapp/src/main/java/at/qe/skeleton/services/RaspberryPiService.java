@@ -214,23 +214,6 @@ public class RaspberryPiService {
     public void synchronizeRaspberryPi(Long id){
         RaspberryPi raspberryPi = findRaspberryPiByGeneratedId(id);
         commonService.loadRaspberryPi(raspberryPi.getId());
-        raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi");
+        raspberryPiUpdater.handleSingleNotificationRequest(raspberryPi, "raspberry-pi", commonService.getAuthenticatedUser().getId());
     }
-
-    /*public void confirmSynchronization(Long id){
-        RaspberryPi raspberryPi = commonService.loadRaspberryPi(id);
-        EntityNotification notification = new EntityNotification("RaspberryPi synchronized", raspberryPi.getClass().getSimpleName(), Inbox.NETWORK_ADMINISTRATION);
-        String body = "Raspberry Pi with id %s of cluster %s has been successfully synchronized";
-        try{
-            Long networkId = raspberryPi.getCluster().getNetwork().getId();
-            if(networkId != null){
-                notification.setInboxKeys(Set.of(networkId));
-                notification.setBody(body.formatted(raspberryPi.getId(), raspberryPi.getCluster().getName()));
-            }
-        }
-        catch (NullPointerException e){
-            return;
-        }
-        entityNotificationService.save(notification);
-    }*/
 }

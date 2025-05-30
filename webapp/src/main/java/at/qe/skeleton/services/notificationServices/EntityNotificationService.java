@@ -45,6 +45,18 @@ public class EntityNotificationService {
         }
 
         entityNotification.setId(null);
+        entityNotification.setResponsibleUserId(commonService.getAuthenticatedUser().getId());
+        entityNotificationRepository.save(entityNotification);
+        return entityNotification;
+    }
+
+    public EntityNotification save(EntityNotification entityNotification, Long responsibleUserId) {
+        if (entityNotification == null) {
+            throw new IllegalArgumentException("Notification cannot be null.");
+        }
+
+        entityNotification.setId(null);
+        entityNotification.setResponsibleUserId(responsibleUserId);
         entityNotificationRepository.save(entityNotification);
         return entityNotification;
     }

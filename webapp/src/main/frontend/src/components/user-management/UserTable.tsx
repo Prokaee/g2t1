@@ -6,7 +6,6 @@ import {
 } from '../../generated-skeleton-api';
 import '../../styles/UserManagement.css';
 import DataTable from '../widgets/DataTable';
-import EditButton from './EditButton';
 import {beautifyRole} from '../../utilities/userUtilities';
 import UserDialog from './UserDialog';
 import NewUserDialog from "./NewUserDialog";
@@ -22,6 +21,9 @@ const UserTable: React.FC = () => {
     );
     const [newUserDialogVisible, setNewUserDialogVisible] = useState<boolean>(false);
 
+    /**
+     * Fetches all users from the backend and updates the state.
+     */
     const fetchUsers = async () => {
         try {
             const api = new AdminControllerApi();
@@ -34,26 +36,44 @@ const UserTable: React.FC = () => {
         }
     };
 
+    /**
+     * Load users once on component mount
+     */
     useEffect(() => {
         fetchUsers().then();
     }, []);
 
+    /**
+     * Converts an array of roles to a readable string.
+     * @param roles List of user roles
+     */
     const mapRoles = (roles?: UserxRole[]): string =>
         roles && roles.length
             ? [...roles].sort((a, b) => a.localeCompare(b)).map(beautifyRole).join(', ')
             : '';
 
+    /**
+     * Opens the edit user dialog for the selected user.
+     * @param user The user to edit
+     */
     const openDialog = (user: UserxDTO) => {
         setSelectedUser(user);
         setEditUserDialogVisible(true);
     };
 
+    /**
+     * Updates the user list after a user is edited.
+     * @param dto The updated user DTO
+     */
     const saveUser = (dto: UserxDTO) => {
         setUsers((prev) =>
             prev.map((u) => (u.id === dto.id ? {...u, ...dto} : u)),
         );
     };
 
+    /**
+     * Prepares data rows for the DataTable.
+     */
     const rows = users.map((u) => [
         u.username ?? '',
         u.firstName ?? '',
@@ -62,7 +82,7 @@ const UserTable: React.FC = () => {
         u.phone ?? '',
         mapRoles(u.roles),
         u.enabled ? 'Enabled' : 'Disabled',
-        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="custom-button" tooltip="Edit User" />
+        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="list-button" tooltip="Edit User" />
     ]);
 
     return (
@@ -77,7 +97,7 @@ const UserTable: React.FC = () => {
                     { node: 'Phone', hideWhenSmall: 800, sortable: true},
                     { node: 'Roles', hideWhenSmall: 800, sortable: true},
                     { node: 'Enabled', hideWhenSmall: 800, sortable: true},
-                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={rows}
                 topLeft={

@@ -31,6 +31,9 @@ public class EntityNotification implements Notification, Persistable<Long>, Seri
     private Long id;
 
     @Column
+    private Long responsibleUserId;
+
+    @Column
     private Long entityId;
     @Column
     private String entityName;

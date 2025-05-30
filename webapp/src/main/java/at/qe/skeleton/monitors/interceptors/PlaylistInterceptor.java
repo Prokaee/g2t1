@@ -1,5 +1,6 @@
 package at.qe.skeleton.monitors.interceptors;
 
+import at.qe.skeleton.exceptions.CouldNotDeleteEntityException;
 import at.qe.skeleton.model.*;
 import at.qe.skeleton.monitors.diff.CollectionDiff;
 import at.qe.skeleton.monitors.diff.Differ;
@@ -9,6 +10,7 @@ import at.qe.skeleton.monitors.notifications.EntityNotification;
 import at.qe.skeleton.monitors.notifications.Inbox;
 import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import at.qe.skeleton.repositories.ClusterRepository;
+import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.notificationServices.EntityNotificationService;
 import jakarta.persistence.EntityManager;
@@ -42,6 +44,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     private final EntityManager entityManager;
     private final ClusterRepository clusterRepository;
 
+
     @Autowired
     public PlaylistInterceptor(EntityNotificationService entityNotificationService,
                                CommonService commonService, EntityLogger<Playlist> logger,
@@ -74,7 +77,7 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
         Object ret = entityInterceptor.interceptAroundSave(joinPoint);
 
         Playlist playlist = (Playlist) joinPoint.getArgs()[0];
-        notifyRaspberryPi(findClusters(playlist));
+        notifyRaspberryPi(findClusters(playlist, AccessControlOperation.UPDATE));
         return ret;
     }
 
@@ -89,10 +92,11 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     @Override
     @Around("execution(* at.qe.skeleton.services.PlaylistService.deletePlaylist(..))")
     public Object interceptAroundDelete(ProceedingJoinPoint joinPoint) throws Throwable {
+        Set<Cluster> clusters = findClusters((Playlist) joinPoint.getArgs()[0], AccessControlOperation.DELETE);
+        clusters.forEach(entityManager::detach);
         Object ret = entityInterceptor.interceptAroundDelete(joinPoint);
 
-        Playlist playlist = (Playlist) joinPoint.getArgs()[0];
-        notifyRaspberryPi(findClusters(playlist));
+        notifyRaspberryPi(clusters);
         return ret;
     }
 
@@ -200,8 +204,10 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
     @Override
     public void notifyRaspberryPi(Set<Cluster> clusters) {
         try {
-            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist");
-        } catch (Exception ignored) {}
+            raspberryPiUpdater.handleNotificationRequest(clusters, "playlist", commonService.getAuthenticatedUser().getId());
+        } catch (Exception ignored) {
+
+        }
     }
 
     /**
@@ -211,8 +217,21 @@ public class PlaylistInterceptor implements Interceptor, Notifier<Playlist>, Ras
      * @param playlist the playlist to search for
      * @return a set of clusters associated with the playlist
      */
-    private Set<Cluster> findClusters(Playlist playlist) {
+    private Set<Cluster> findClusters(Playlist playlist, AccessControlOperation operation) {
+        if (playlist == null) {
+            throw new IllegalArgumentException("playlist cannot be null");
+        }
+        if (playlist.getId() == null) {
+            throw new IllegalArgumentException("playlist id cannot be null");
+        }
         Set<Cluster> clustersWithPlaylist = new HashSet<>(clusterRepository.findAllByPlaylist1(playlist));
+        if(operation == AccessControlOperation.DELETE && !clustersWithPlaylist.isEmpty()) {
+            StringBuilder errors = new StringBuilder("Could not delete playlist " + playlist.getTitle() + " because it's referenced as Default-Playlist in the following Clusters: ");
+            clustersWithPlaylist.forEach(cluster -> {
+                errors.append(cluster.getName()).append(", ");
+            });
+            throw new CouldNotDeleteEntityException(errors.toString());
+        }
         clustersWithPlaylist.addAll(clusterRepository.findAllByPlaylist2(playlist));
         return clustersWithPlaylist;
     }

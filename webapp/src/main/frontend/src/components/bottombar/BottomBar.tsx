@@ -22,6 +22,7 @@ interface NavigationOptions {
 }
 
 interface BottomBarProps {
+    /** Maximum screen width at which the bottom bar becomes visible. */
     maxViewportWidth?: number;
 }
 
@@ -41,6 +42,9 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
     const location = useLocation();
     const navigate = useNavigate();
 
+    /**
+     * Handles viewport resize to toggle visibility of the bottom bar.
+     */
     useEffect(() => {
         const handleResize = () => {
             const shouldBeVisible = window.innerWidth <= maxViewportWidth;
@@ -54,6 +58,9 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         return () => window.removeEventListener('resize', handleResize);
     }, [maxViewportWidth, isMoreMenuOpen]);
 
+    /**
+     * Prevents background scrolling when the "more" menu is open.
+     */
     useEffect(() => {
         if (isMoreMenuOpen) {
             document.body.style.overflow = 'hidden';
@@ -65,6 +72,9 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         };
     }, [isMoreMenuOpen]);
 
+    /**
+     * Defines all possible navigation options, each with role-based visibility.
+     */
     const navigationOptions: NavigationOptions[] = [
         {
             text: "Playback",
@@ -121,6 +131,12 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
             url: SetupRoute.url
         },
         {
+            text: "Songs",
+            icon: "pi pi-upload",
+            canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN],
+            url: "/song"
+        },
+        {
             text: "Logout",
             icon: "pi pi-sign-out",
             canSee: [UserxRole.NET_USER, UserxRole.NET_ADMIN, UserxRole.SYSTEM_ADMIN],
@@ -128,6 +144,11 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         }
     ];
 
+    /**
+     * Determines if the current user has permission to see a given option.
+     * @param {UserxRole[]} roles - Array of allowed roles.
+     * @returns {boolean} Whether the user is allowed.
+     */
     const hasPermission = (roles: UserxRole[]): boolean => {
         return roles.some(role => {
             switch (role) {
@@ -143,6 +164,7 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         });
     };
 
+    // Filter options based on permission and URL availability
     const accessibleOptions = navigationOptions.filter(option => hasPermission(option.canSee) && option.url);
 
     if (!visible) return null;
@@ -152,6 +174,7 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
     let itemsForMoreMenu: NavigationOptions[] = [];
     let showMoreButton = false;
 
+    // Determine which options to show directly and which to show under "more"
     if (accessibleOptions.length > MAX_DISPLAYED_ICONS_BOTTOM_BAR) {
         displayedItemsInBar = accessibleOptions.slice(0, MAX_DISPLAYED_ICONS_BOTTOM_BAR - 1);
         itemsForMoreMenu = accessibleOptions.slice(MAX_DISPLAYED_ICONS_BOTTOM_BAR - 1);
@@ -160,6 +183,10 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         displayedItemsInBar = accessibleOptions;
     }
 
+    /**
+     * Handles navigation when a menu item is clicked.
+     * Also closes the "more" menu.
+     */
     const handleMenuItemClick = (url?: string) => {
         if (url) {
             navigate(url);

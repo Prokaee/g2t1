@@ -18,16 +18,6 @@ import NightModeSettings from "../NightModeSettings";
 import EcoModeSettings from "../EcoModeSettings";
 import TimedPlaybackSettings from "../TimedPlaybackSettings";
 
-const isAdmin = (roles: UserxRole[]): boolean => {
-    return roles.some(role => {
-        switch (role) {
-            case UserxRole.SYSTEM_ADMIN:
-                return true;
-            default:
-                return false;
-        }
-    });
-};
 
 const ClusterTable = () => {
 
@@ -170,9 +160,9 @@ const ClusterTable = () => {
             <DataTable
                 header={[
                     { node: 'Cluster Name', hideWhenSmall: null, sortable: true},
-                    { node: 'Playlist 1', hideWhenSmall: 800, sortable: true},
-                    { node: 'Playlist 2', hideWhenSmall: 800, sortable: true},
-                    { node: 'Actions', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    { node: 'Default Playlist', hideWhenSmall: 800, sortable: true},
+                    { node: 'Alternative Playlist', hideWhenSmall: 800, sortable: true},
+                    { node: 'Actions', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={clusters.map((cluster) => [
                     cluster.name,
@@ -187,13 +177,13 @@ const ClusterTable = () => {
                                 setIsNewCluster(false);
                                 setEditDialogVisibility(true);
                             }}
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Edit Cluster"
                         />
                         <Button
                             key={`nightMode-${cluster.id}`}
                             icon="pi pi-moon"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Night Mode"
                             onClick={() => {
                                 setSelectedCluster(cluster);
@@ -203,7 +193,7 @@ const ClusterTable = () => {
                         <Button
                             key={`ecoMode-${cluster.id}`}
                             icon="pi pi-bolt"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Eco Mode"
                             onClick={() => {
                                 setSelectedCluster(cluster);
@@ -213,7 +203,7 @@ const ClusterTable = () => {
                         <Button
                             key={`timedPlayback-${cluster.id}`}
                             icon="pi pi-clock"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Timed Playback"
                             onClick={() => {
                                 setSelectedCluster(cluster);

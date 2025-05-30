@@ -35,6 +35,9 @@ const EditRaspberryPiDialog = ({
 
     const raspberryPiApi = new RaspberryPiControllerApi();
 
+    /**
+     * Effect to initialize dialog form when a Raspberry Pi is provided for editing.
+     */
     useEffect(() => {
         if (raspberryPiToEdit) {
             setSelectedClusterId(raspberryPiToEdit.cluster);
@@ -49,6 +52,9 @@ const EditRaspberryPiDialog = ({
         }
     }, [raspberryPiToEdit]);
 
+    /**
+     * Reset internal state and hide the dialog.
+     */
     const resetDialogStateAndHide = () => {
         setSelectedClusterId(null);
         setIsLoading(false);
@@ -57,6 +63,9 @@ const EditRaspberryPiDialog = ({
         onHide();
     };
 
+    /**
+     * Save changes made to the Raspberry Pi.
+     */
     const handleSaveChanges = async () => {
         if (!raspberryPiToEdit || raspberryPiToEdit.id === undefined) {
             if (toastRef.current) {
@@ -119,6 +128,9 @@ const EditRaspberryPiDialog = ({
         }
     };
 
+    /**
+     * Open confirmation dialog before deletion.
+     */
     const confirmDelete = () => {
         if (!raspberryPiToEdit || raspberryPiToEdit.id === undefined) return;
         confirmDialog({
@@ -130,6 +142,9 @@ const EditRaspberryPiDialog = ({
         });
     };
 
+    /**
+     * Delete the Raspberry Pi.
+     */
     const handleDelete = async () => {
         if (!raspberryPiToEdit || raspberryPiToEdit.id === undefined) return;
         setIsDeleting(true);
@@ -172,6 +187,9 @@ const EditRaspberryPiDialog = ({
         }
     };
 
+    /**
+     * Dialog footer: delete, cancel, save buttons with loading/disabled states.
+     */
     const dialogFooter = (
         <div style={{display: "flex", justifyContent: "space-between", width: "100%", paddingTop: '1rem'}}>
             <Button

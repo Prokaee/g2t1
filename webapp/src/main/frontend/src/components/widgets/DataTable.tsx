@@ -18,6 +18,7 @@ type ColumnHeader = {
     sortable?: boolean;
     getSortValue?: (row: ReactNode[], columnIndex: number) => string | number | boolean | Date | null | undefined;
     disableFilter?: boolean;
+    center_items?: boolean;
 };
 
 interface DataTableProps {
@@ -63,6 +64,9 @@ const DataTable: React.FC<DataTableProps> = ({
 
     const [filters, setFilters] = useState<string[]>(() => Array(header.length).fill(''));
 
+    /**
+     * Updates filter state if header length changes
+     */
     useEffect(() => {
         setFilters(prevFilters => {
             const newFilters = Array(header.length).fill('');
@@ -116,6 +120,9 @@ const DataTable: React.FC<DataTableProps> = ({
         return changed;
     }, [wrapperHeight, wrapperWidth, controlHeight, headerHeight, filterRowHeight, filterable]);
 
+    /**
+     * Sets up ResizeObserver to watch for layout changes
+     */
     useEffect(() => {
         measureDimensions();
 
@@ -138,6 +145,9 @@ const DataTable: React.FC<DataTableProps> = ({
         };
     }, [measureDimensions, filterable]);
 
+    /**
+     * Applies filters and sorting to the data
+     */
     const filteredAndSortedData = useMemo(() => {
         let processedData = [...data];
 
@@ -177,6 +187,9 @@ const DataTable: React.FC<DataTableProps> = ({
         return processedData;
     }, [data, filters, sortConfig, header, filterable]);
 
+    /**
+     * Triggers page recalculation when filtered/sorted data or height changes
+     */
     useEffect(() => {
         if (filteredAndSortedData.length === 0 || wrapperHeight === 0) {
             setPageDefinitions([]);
@@ -195,6 +208,9 @@ const DataTable: React.FC<DataTableProps> = ({
         });
     }, [filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight]);
 
+    /**
+     * Core logic to incrementally calculate how many rows fit into a page
+     */
     const calcRoutine = () => {
         if (!isCalculatingPages || !calculationProgress || !tableBodyRef.current || filteredAndSortedData.length === 0) {
             if (isCalculatingPages && filteredAndSortedData.length === 0) {
@@ -265,6 +281,9 @@ const DataTable: React.FC<DataTableProps> = ({
         }
     }
 
+    /**
+     * Runs `calcRoutine` based on supportManyRows flag and useEffect / useLayoutEffect triggers
+     */
     useEffect(() => {
         if (supportManyRows) {
             calcRoutine()
@@ -276,6 +295,9 @@ const DataTable: React.FC<DataTableProps> = ({
         }
     }, [isCalculatingPages, calculationProgress, filteredAndSortedData, wrapperHeight, controlHeight, headerHeight, filterRowHeight, pageDefinitions, filterable]);
 
+    /**
+     * Computes which rows to render for the current page
+     */
     const rowsToRender = useMemo(() => {
         if (isCalculatingPages && calculationProgress) {
             const {currentPageStartIndex, currentIndex} = calculationProgress;
@@ -296,6 +318,10 @@ const DataTable: React.FC<DataTableProps> = ({
     const handlePrevPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
     const handleNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
 
+    /**
+     * Toggles sorting when a header is clicked
+     * @param columnIndex - index of the clicked column
+     */
     const handleHeaderClick = (columnIndex: number) => {
         const column = header[columnIndex];
         if (!column || !column.sortable) return;
@@ -306,12 +332,20 @@ const DataTable: React.FC<DataTableProps> = ({
         setSortConfig({columnIndex, direction});
     };
 
+    /**
+     * Updates a column's filter value
+     * @param columnIndex - index of the column
+     * @param event - change event from input
+     */
     const handleFilterChange = (columnIndex: number, event: ChangeEvent<HTMLInputElement>) => {
         const newFilters = [...filters];
         newFilters[columnIndex] = event.target.value;
         setFilters(newFilters);
     };
 
+    /**
+     * Returns a string summary of what is currently being shown
+     */
     const getShowingText = () => {
         if (isCalculatingPages) return "Calculating pages...";
         if (filteredAndSortedData.length === 0) {
@@ -331,6 +365,10 @@ const DataTable: React.FC<DataTableProps> = ({
         return `Showing ${startItem} - ${endItem} of ${totalItems}${suffix}`;
     };
 
+    /**
+     * Computes unique key for a row based on current state
+     * @param rowIndexInSlice - index of the row within the slice
+     */
     const getRowKey = (rowIndexInSlice: number): string | number => {
         if (isCalculatingPages && calculationProgress) {
             return `calc-${calculationProgress.currentPageStartIndex + rowIndexInSlice}`;
@@ -342,6 +380,9 @@ const DataTable: React.FC<DataTableProps> = ({
         return `row-${rowIndexInSlice}`;
     };
 
+    /**
+     * Computes inline styles for a cell, based on responsiveness and flex grow settings
+     */
     const getCellStyle = (columnConfig: ColumnHeader | undefined): CSSProperties => {
         const style: CSSProperties = {};
         if (columnConfig?.grow !== undefined) {
@@ -350,6 +391,13 @@ const DataTable: React.FC<DataTableProps> = ({
 
         if (columnConfig?.hideWhenSmall && wrapperWidth > 0 && wrapperWidth < columnConfig.hideWhenSmall) {
             style.display = 'none';
+        }
+
+        if (columnConfig?.center_items) {
+            style.display = 'flex';
+            style.flexDirection = 'row';
+            style.justifyContent = 'center';
+            style.alignItems = 'center';
         }
         return style;
     };

@@ -210,13 +210,28 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             setPlaylists(playlists.filter((playlist) => playlist.id !== selectedPlaylist.id));
         } catch (error) {
             console.error("Error deleting playlist:", error);
-            if (toastRef.current) {
-                toastRef.current.show({
-                    severity: 'error',
-                    summary: 'Playlist Deletion Failed',
-                    detail: 'There was an error while deleting the playlist.',
-                    life: 3000
-                });
+
+            const status = (error as any)?.response?.status;  // get status of error
+            const backendMessage = ((error as any)?.response?.data) ?? "";
+
+            if (status === 409) {
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'warn',
+                        summary: 'Conflict',
+                        detail: backendMessage ?? 'Playlist cannot be deleted because it is a default playlist.',
+                        life: 4000
+                    });
+                }
+            } else {
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Playlist Deletion Failed',
+                        detail: 'There was an error while deleting the playlist.',
+                        life: 3000
+                    });
+                }
             }
 
         }

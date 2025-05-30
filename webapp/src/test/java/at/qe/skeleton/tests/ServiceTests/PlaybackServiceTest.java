@@ -12,6 +12,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.web.client.RestTemplate;
@@ -54,6 +55,7 @@ public class PlaybackServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testStartPlayback() {
         Mockito
                 .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))
@@ -66,6 +68,7 @@ public class PlaybackServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testStopPlayback() {
         Mockito
                 .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))
@@ -77,6 +80,7 @@ public class PlaybackServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
     public void testSkipPlayback() {
         Mockito
                 .when(restTemplate.postForEntity(Mockito.anyString(), Mockito.any(), Mockito.any()))

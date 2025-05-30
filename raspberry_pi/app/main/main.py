@@ -8,8 +8,10 @@ from fastapi import FastAPI
 from main.communication.backend.start_server import create_uvicorn_server
 from main.communication.ble_arduino.ble_scanner import scan_for_devices
 from main.services.sync_service import SyncService
-from main.communication.ble_arduino.ble_connection_manager import handle_clients
+from main.communication.ble_arduino.ble_connection_manager import handle_clients, disconnect_all_clients
 from main.services.mode_service import ModeService
+
+from main.communication.speaker.music_player import MusicPlayer, player
 import asyncio
 import httpx
 from main.database.statefile_crud import get_webapp_port_generated_id
@@ -117,12 +119,12 @@ async def setup():
     necessarily trigger an immediate shutdown at this stage.
     """
     global app_server
-    app_server = create_uvicorn_server(app)
+    #app_server = create_uvicorn_server(app)
 
 
     try:
-        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        background_tasks.append(rest_task)
+        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        #background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -131,7 +133,10 @@ async def setup():
         background_tasks.append(ble_manager_task)
 
 
-        await run_with_session(register)
+
+
+        #await run_with_session(register)
+
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
         logger.error(f"Expected setup failure: {e}", exc_info=True)
@@ -145,12 +150,14 @@ async def setup():
     except Exception as e:
         logger.critical(f"Unexpected setup error: {e}", exc_info=True)
         shutdown_event.set()
-    
-    try:
-        await run_with_session(SyncService.perform_initial_synchronization)
-        logger.info("Initial synchronization completed successfully.")
-    except Exception as e:
-        logger.error(f"Initial synchronization failed: {e}", exc_info=True)
+    if not shutdown_event.is_set():
+        try:
+            #await run_with_session(SyncService.perform_initial_synchronization)
+            logger.info("Initial synchronization completed successfully.")
+        except Exception as e:
+            logger.error(f"Initial synchronization failed: {e}", exc_info=True)
+
+
 
 async def shutdown():
     """
@@ -164,9 +171,19 @@ async def shutdown():
     if app_server:
         await app_server.shutdown()
 
+    await disconnect_all_clients() # disconnect all BLE clients
 
     for task in background_tasks:
         task.cancel()  
+
+
+
+    if player is not None:
+        await player.stop()
+        logger.info("Player stopped successfully.")      
+
+
+    results = await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
 async def main_loop():
@@ -182,9 +199,28 @@ async def main_loop():
     logger.info("Starting main loop")
     try:
         while not shutdown_event.is_set():
+            logger.info("Main loop iteration")
+
+            #logger.info(f"is player none {player is None}")
             await asyncio.sleep(5)
             await run_with_session(ModeService.check_night_time)
+            await asyncio.sleep(5)
+            """
+            if player is not None:
+                logger.info(f"Is player paused? {player._is_paused}")
+            
+            if player is not None and not player._is_paused:
+                await player.pause()
+                await asyncio.sleep(5)
+                await player.resume()
+            """
+
     except asyncio.CancelledError:
+        shutdown_event.set()
+        await shutdown()
+
+    except Exception as e:
+        logger.error(f"Unexpected error in main loop: {e}", exc_info=True)
         shutdown_event.set()
         await shutdown()
 

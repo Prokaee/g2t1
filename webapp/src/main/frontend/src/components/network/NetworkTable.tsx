@@ -65,7 +65,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 header={[
                     {node: 'Network Name', hideWhenSmall: null, sortable: true},
                     {node: 'Amount Users', hideWhenSmall: 600, sortable: true},
-                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={networks.map((network) => [
                     network.name,
@@ -79,13 +79,13 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                                 setIsNewNetwork(false);
                                 setDialogVisibility(true);
                             }}
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Edit Network"
                         />
                         <Button
                             key={`nightMode-${network.id}`}
                             icon="pi pi-moon"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Night Mode"
                             onClick={() => {
                                 setSelectedNetwork(network);
@@ -95,7 +95,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                         <Button
                             key={`ecoMode-${network.id}`}
                             icon="pi pi-bolt"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Eco Mode"
                             onClick={() => {
                                 setSelectedNetwork(network);
@@ -105,7 +105,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                         <Button
                             key={`timedPlayback-${network.id}`}
                             icon="pi pi-clock"
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Timed Playback"
                             onClick={() => {
                                 setSelectedNetwork(network);

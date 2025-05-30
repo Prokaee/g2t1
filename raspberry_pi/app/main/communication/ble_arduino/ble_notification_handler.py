@@ -7,9 +7,10 @@ from main.services.playback_control_service import PlaybackControlService
 from main.database.database import get_provided_session, get_session
 from main.services.mode_service import ModeService
 
+
+
 logger = setup_logger(__name__)
 action_queue = asyncio.Queue()
-
 
 
 # === Async Handlers ===
@@ -18,11 +19,11 @@ async def handle_media_state(sender, data, sensor_station_id):
     async with get_provided_session() as session:
         if data[0] == 1:
             await PlaybackControlService.start_arduino(session)
+
         elif data[0] == 2:
             await PlaybackControlService.stop_playback(session)
-        else:
-            logger.error(f"[Error] Invalid media state: {data[0]}")
-            return
+            
+        return
 
 async def handle_skip_button(sender, data, sensor_station_id):
     """

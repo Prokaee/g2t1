@@ -40,6 +40,9 @@ const EditSensorStationDialog = ({
 
     const sensorStationApi = new SensorStationControllerApi();
 
+    /**
+     * On component mount or when a new station is passed, update state accordingly
+     */
     useEffect(() => {
         if (sensorStationToEdit) {
             setSelectedRoomId(sensorStationToEdit.room);
@@ -51,6 +54,9 @@ const EditSensorStationDialog = ({
         }
     }, [sensorStationToEdit]);
 
+    /**
+     * Whenever the selected room changes, determine and show the room's cluster name
+     */
     useEffect(() => {
         if (selectedRoomId !== null && selectedRoomId !== undefined) {
             const room = availableRooms.find(r => r.id === selectedRoomId);
@@ -67,6 +73,9 @@ const EditSensorStationDialog = ({
         }
     }, [selectedRoomId, availableRooms, availableClusters]);
 
+    /**
+     * Returns the list of RPi devices in the same cluster as the selected room
+     */
     const getFilteredRaspberryPis = () => {
         if (selectedRoomId === null || selectedRoomId === undefined) return [];
         const room = availableRooms.find(r => r.id === selectedRoomId);
@@ -74,7 +83,9 @@ const EditSensorStationDialog = ({
         return availableRaspberryPis.filter(pi => pi.cluster === room.cluster);
     };
 
-
+    /**
+     * Resets the dialog state and closes the dialog
+     */
     const resetDialogStateAndHide = () => {
         setSelectedRoomId(null);
         setSelectedRaspberryPiId(null);
@@ -84,6 +95,9 @@ const EditSensorStationDialog = ({
         onHide();
     };
 
+    /**
+     * Handles the update/save logic for the Sensor Station
+     */
     const handleSaveChanges = async () => {
         if (!sensorStationToEdit || sensorStationToEdit.id === undefined) {
             toastRef.current?.show({
@@ -157,6 +171,9 @@ const EditSensorStationDialog = ({
         }
     };
 
+    /**
+     * Opens a confirmation dialog before deletion
+     */
     const confirmDelete = () => {
         if (!sensorStationToEdit || sensorStationToEdit.id === undefined) return;
         confirmDialog({
@@ -168,6 +185,9 @@ const EditSensorStationDialog = ({
         });
     };
 
+    /**
+     * Handles the delete logic for a Sensor Station
+     */
     const handleDelete = async () => {
         if (!sensorStationToEdit || sensorStationToEdit.id === undefined) return;
         setIsDeleting(true);
@@ -209,6 +229,9 @@ const EditSensorStationDialog = ({
         }
     };
 
+    /**
+     * Dialog footer with Delete, Cancel, and Save buttons
+     */
     const dialogFooter = (
         <div style={{display: "flex", justifyContent: "space-between", width: "100%", paddingTop: '1rem'}}>
             <Button

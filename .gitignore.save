@@ -1,0 +1,9 @@
+webapp/.idea/
+*.log
+.idea/
+*.iml
+webapp/target/
+webapp/src/main/frontend/node_modules/
+.idea
+/webapp/mp3_files/*
+

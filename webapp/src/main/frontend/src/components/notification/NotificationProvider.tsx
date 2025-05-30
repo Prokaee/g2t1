@@ -16,6 +16,10 @@ const NotificationProvider: React.FC<NotificationProviderProps> = ({ pollingInte
 
         let intervalId: ReturnType<typeof setInterval> | undefined;
 
+        /**
+         * Periodically checks for new notifications and displays them as toasts.
+         * Handles sorting and formatting of notifications.
+         */
         const checkAndFetchNotifications = async () => {
             console.log("Checking for new notifications...");
             if (!pollingActive.current) {

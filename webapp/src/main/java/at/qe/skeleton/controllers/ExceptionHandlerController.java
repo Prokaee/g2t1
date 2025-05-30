@@ -1,6 +1,9 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.exceptions.CouldNotDeleteEntityException;
+import at.qe.skeleton.exceptions.Mp3FileException;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -54,6 +57,40 @@ public class ExceptionHandlerController {
     }
 
     /**
+     * Handles Mp3FileException and returns HTTP 500.
+     *
+     * @param ex the exception thrown if errors during mp3-file-operations occur
+     * @return ResponseEntity with status 500 and appropriate error message
+     */
+    @ExceptionHandler(Mp3FileException.class)
+    public ResponseEntity<String> handleMp3FileException(Mp3FileException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error during Mp3FileOperation! Cause: " + ex.getMessage());
+    }
+
+    /**
+     * Handles SecurityExceptions and returns HTTP 403.
+     *
+     * @param ex the exception thrown if unauthorized operations happen
+     * @return ResponseEntity with status 403 and error message
+     */
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity<String> handleSecurityException(SecurityException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
+    }
+
+    /**
+     * Handles CouldNotDeleteEntityExceptions and returns HTTP 409.
+     *
+     * @param ex the exception thrown if an entity couldn't be deleted
+     *      * @return ResponseEntity with status 409 and error message
+     */
+    @ExceptionHandler(CouldNotDeleteEntityException.class)
+    public ResponseEntity<String> handleCouldNotDeleteEntityException(CouldNotDeleteEntityException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+
+    /**
      * Handles all other exceptions and returns HTTP 500.
      *
      * @param ex the exception thrown
@@ -65,4 +102,5 @@ public class ExceptionHandlerController {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("Error: " + ex.getMessage());
     }
+
 }

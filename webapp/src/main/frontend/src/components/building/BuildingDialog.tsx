@@ -2,14 +2,10 @@ import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {
     BuildingControllerApi, BuildingCreateDTO,
-    BuildingDTO,
-    NetworkControllerApi,
-    NetworkDTO, RoomControllerApi, RoomDTO,
-    UserxControllerApi
+    BuildingDTO, RoomControllerApi, RoomDTO,
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
-import building from "../../views/Building";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
