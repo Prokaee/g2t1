@@ -1,4 +1,5 @@
 import '../styles/App.css';
+import '../styles/UploadSong.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import React, { useState, useEffect } from "react";
 import SidebarComponent from "../components/sidebar/SideBar";
@@ -83,12 +84,8 @@ const Song = () => {
             <div className="page-with-sidebar">
                 <SidebarComponent/>
                 <div className="w-full flex flex-col overflow-y-auto">
-                    <div className="w-full">
-                        <UploadSong onSongUploaded={addSong} />
-                    </div>
-                    <div className="w-full">
-                        <SongTable songs={songs} onDeleteSong={deleteSong} />
-                    </div>
+                    <UploadSong onSongUploaded={addSong} />
+                    <SongTable songs={songs} onDeleteSong={deleteSong} />
                 </div>
             </div>
             <BottomBar/>
