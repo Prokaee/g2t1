@@ -82,7 +82,7 @@ const UserTable: React.FC = () => {
         u.phone ?? '',
         mapRoles(u.roles),
         u.enabled ? 'Enabled' : 'Disabled',
-        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="custom-button" tooltip="Edit User" />
+        <Button key={`edit${u.id}`} icon="pi pi-pencil" onClick={() => { openDialog(u)}} className="list-button" tooltip="Edit User" />
     ]);
 
     return (
@@ -97,7 +97,7 @@ const UserTable: React.FC = () => {
                     { node: 'Phone', hideWhenSmall: 800, sortable: true},
                     { node: 'Roles', hideWhenSmall: 800, sortable: true},
                     { node: 'Enabled', hideWhenSmall: 800, sortable: true},
-                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={rows}
                 topLeft={

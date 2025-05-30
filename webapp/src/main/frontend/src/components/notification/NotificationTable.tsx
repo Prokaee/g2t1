@@ -215,7 +215,7 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
                     {node: 'Timestamp', hideWhenSmall: 800, grow: 0.4, sortable: true},
                 ]}
                 data={notifications.map((notification) => [
-                    notification.id,
+                    notification.entityName + " - " + notification.id,
                     notification.subject,
                     notification.body,
                     notification.timestamp,

@@ -96,7 +96,7 @@ const RoomTable = () => {
                     { node: 'Room Name', hideWhenSmall: null, sortable: true},
                     { node: 'Cluster', hideWhenSmall: 800,  sortable: true},
                     { node: 'Building', hideWhenSmall: 800,  sortable: true},
-                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={rooms.map((room) => [
                     room.name,
@@ -110,7 +110,7 @@ const RoomTable = () => {
                             setIsNewRoom(false);
                             setDialogVisibility(true);
                         }}
-                        className="custom-button"
+                        className="list-button"
                         tooltip="Edit room"
                     />
 

@@ -61,6 +61,10 @@
     width: 100% !important;
 }
 
+.filter-actions-container {
+    color: black;
+}
+
 .filter-custom-calendar-panel.p-datepicker,
 .filter-custom-calendar-panel.p-calendar-panel {
     min-width: 260px;

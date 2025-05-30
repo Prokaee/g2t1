@@ -58,7 +58,7 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
                     {node: 'Title', hideWhenSmall: null, sortable: true},
                     {node: 'Artist', hideWhenSmall: null, sortable: true},
                     {node: 'Duration', hideWhenSmall: 800, sortable: true},
-                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={songs.map((song) => [
                     song.title,
@@ -68,7 +68,7 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
                         key={`delete${song.id}`}
                         icon="pi pi-trash"
                         onClick={() => handleDelete(song.id!)}
-                        className="custom-button p-button-danger"
+                        className="list-button p-button-danger"
                         tooltip="Delete Song"
                         severity="danger"
                     />
