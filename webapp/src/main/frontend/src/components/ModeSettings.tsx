@@ -1,7 +1,6 @@
-import React, {useEffect, useState} from "react";
+import React from "react";
 import {InputSwitch} from "primereact/inputswitch";
 import {InputMask} from "primereact/inputmask";
-import {InputNumber} from "primereact/inputnumber";
 
 interface SettingsDialogProps {
     nightMode: boolean;

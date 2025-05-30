@@ -1,5 +1,10 @@
 package at.qe.skeleton.tests.ServiceTests;
 
+import at.qe.skeleton.model.Cluster;
+import at.qe.skeleton.model.Network;
+import at.qe.skeleton.model.Playlist;
+import at.qe.skeleton.model.Song;
+import at.qe.skeleton.repositories.PlaylistRepository;
 import at.qe.skeleton.repositories.SongRepository;
 import at.qe.skeleton.services.SongService;
 import org.junit.jupiter.api.Assertions;
@@ -18,6 +23,8 @@ public class SongServiceTest {
     private SongService songService;
     @Autowired
     private SongRepository songRepository;
+    @Autowired
+    private PlaylistRepository playlistRepository;
 
     @Test
     @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})

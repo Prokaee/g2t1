@@ -21,6 +21,9 @@ const NewRaspberryPiDialog = ({
 
     const raspberryPiController = new RaspberryPiControllerApi();
 
+    /**
+     * resets dialog state on close or reset
+     */
     const resetDialogState = () => {
         setSelectedCluster(null);
         setGeneratedId(null);
@@ -28,11 +31,17 @@ const NewRaspberryPiDialog = ({
         setError(null);
     };
 
+    /**
+     * Handle closing the dialog
+     */
     const handleDialogHide = () => {
         resetDialogState();
         onHide();
     };
 
+    /**
+     * Handle generating a new Raspberry Pi ID via API call
+     */
     const handleGenerateId = async () => {
         if (!selectedCluster || selectedCluster.id === undefined) {
             setError("Please select a cluster.");
@@ -63,6 +72,9 @@ const NewRaspberryPiDialog = ({
         }
     };
 
+    /**
+     * UI for initial state (cluster selection + generate button)
+     */
     const renderInitialContent = () => (
         <>
             {error && <p>{error}</p>}
@@ -87,6 +99,9 @@ const NewRaspberryPiDialog = ({
         </>
     );
 
+    /**
+     * UI for success state (show generated ID and setup instructions)
+     */
     const renderGeneratedIdContent = () => (
         <>
             <h4>Successfully Registered Raspberry Pi!</h4>

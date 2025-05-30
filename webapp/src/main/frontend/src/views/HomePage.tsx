@@ -7,7 +7,6 @@ import '../styles/App.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
 import {Message} from 'primereact/message';
 import React from "react";
-import NavbarComponent from "../components/NavbarComponent";
 import {FooterComponent} from "../components/FooterComponent";
 import SidebarComponent from "../components/sidebar/SideBar";
 /**

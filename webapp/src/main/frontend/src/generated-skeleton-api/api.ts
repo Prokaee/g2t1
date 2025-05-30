@@ -174,6 +174,25 @@ export interface ClusterDTO {
 /**
  * 
  * @export
+ * @interface CreateSongRequest
+ */
+export interface CreateSongRequest {
+    /**
+     * 
+     * @type {SongCreateDTO}
+     * @memberof CreateSongRequest
+     */
+    'metadata': SongCreateDTO;
+    /**
+     * 
+     * @type {File}
+     * @memberof CreateSongRequest
+     */
+    'file': File;
+}
+/**
+ * 
+ * @export
  * @interface EcoModeSettingsDTO
  */
 export interface EcoModeSettingsDTO {
@@ -911,6 +930,31 @@ export interface SensorStationDTO {
      * @memberof SensorStationDTO
      */
     'generatedId'?: number;
+}
+/**
+ * 
+ * @export
+ * @interface SongCreateDTO
+ */
+export interface SongCreateDTO {
+    /**
+     * 
+     * @type {string}
+     * @memberof SongCreateDTO
+     */
+    'title'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SongCreateDTO
+     */
+    'artist'?: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SongCreateDTO
+     */
+    'duration'?: number;
 }
 /**
  * 
@@ -10030,6 +10074,74 @@ export class SettingsControllerApi extends BaseAPI {
 export const SongControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Create a new Song, Song needs Title and Artist
+         * @summary Create a new Song
+         * @param {CreateSongRequest} [createSongRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createSong: async (createSongRequest?: CreateSongRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/song`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createSongRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Delete a song by its id
+         * @summary Delete a Song
+         * @param {number} id Id of the Song to delete
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteSong: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteSong', 'id', id)
+            const localVarPath = `/api/song/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Get all existing Songs.
          * @summary Get all Songs
          * @param {*} [options] Override http request option.
@@ -10070,6 +10182,32 @@ export const SongControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = SongControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * Create a new Song, Song needs Title and Artist
+         * @summary Create a new Song
+         * @param {CreateSongRequest} [createSongRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createSong(createSongRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SongControllerApi.createSong']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Delete a song by its id
+         * @summary Delete a Song
+         * @param {number} id Id of the Song to delete
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteSong(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteSong(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SongControllerApi.deleteSong']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Get all existing Songs.
          * @summary Get all Songs
          * @param {*} [options] Override http request option.
@@ -10092,6 +10230,26 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
     const localVarFp = SongControllerApiFp(configuration)
     return {
         /**
+         * Create a new Song, Song needs Title and Artist
+         * @summary Create a new Song
+         * @param {SongControllerApiCreateSongRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.createSong(requestParameters.createSongRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Delete a song by its id
+         * @summary Delete a Song
+         * @param {SongControllerApiDeleteSongRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteSong(requestParameters: SongControllerApiDeleteSongRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteSong(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Get all existing Songs.
          * @summary Get all Songs
          * @param {*} [options] Override http request option.
@@ -10104,12 +10262,64 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
 };
 
 /**
+ * Request parameters for createSong operation in SongControllerApi.
+ * @export
+ * @interface SongControllerApiCreateSongRequest
+ */
+export interface SongControllerApiCreateSongRequest {
+    /**
+     * 
+     * @type {CreateSongRequest}
+     * @memberof SongControllerApiCreateSong
+     */
+    readonly createSongRequest?: CreateSongRequest
+}
+
+/**
+ * Request parameters for deleteSong operation in SongControllerApi.
+ * @export
+ * @interface SongControllerApiDeleteSongRequest
+ */
+export interface SongControllerApiDeleteSongRequest {
+    /**
+     * Id of the Song to delete
+     * @type {number}
+     * @memberof SongControllerApiDeleteSong
+     */
+    readonly id: number
+}
+
+/**
  * SongControllerApi - object-oriented interface
  * @export
  * @class SongControllerApi
  * @extends {BaseAPI}
  */
 export class SongControllerApi extends BaseAPI {
+    /**
+     * Create a new Song, Song needs Title and Artist
+     * @summary Create a new Song
+     * @param {SongControllerApiCreateSongRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SongControllerApi
+     */
+    public createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig) {
+        return SongControllerApiFp(this.configuration).createSong(requestParameters.createSongRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Delete a song by its id
+     * @summary Delete a Song
+     * @param {SongControllerApiDeleteSongRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof SongControllerApi
+     */
+    public deleteSong(requestParameters: SongControllerApiDeleteSongRequest, options?: RawAxiosRequestConfig) {
+        return SongControllerApiFp(this.configuration).deleteSong(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Get all existing Songs.
      * @summary Get all Songs

@@ -19,6 +19,9 @@ interface NewUserDialogProps {
     onHide: () => void;
 }
 
+/**
+ * Initial state for a new user form.
+ */
 const emptyUser: UserxCreateDTO = {
     username: '',
     password: '',
@@ -36,6 +39,10 @@ const NewUserDialog: React.FC<NewUserDialogProps> = ({visible, onSave, onHide}) 
 
     useEffect(() => setUser(emptyUser), [visible]);
 
+    /**
+     * Handles form submission, performs validation and creates the user via API.
+     * Shows appropriate toast messages on success or failure.
+     */
     const submit = async (event: FormEvent) => {
         event.preventDefault();
 
@@ -81,6 +88,9 @@ const NewUserDialog: React.FC<NewUserDialogProps> = ({visible, onSave, onHide}) 
         }
     };
 
+    /**
+     * Utility function to update individual fields in the user object.
+     */
     const setField = <K extends keyof UserxCreateDTO>(key: K) => (value: UserxCreateDTO[K]) =>
         setUser(prev => ({...prev, [key]: value}));
 

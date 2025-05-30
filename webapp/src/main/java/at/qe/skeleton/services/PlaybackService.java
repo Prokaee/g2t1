@@ -2,6 +2,7 @@ package at.qe.skeleton.services;
 
 import at.qe.skeleton.model.Cluster;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.monitors.logger.ExceptionLogger;
 import at.qe.skeleton.monitors.updaters.RaspberryPiUpdater;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,14 +82,16 @@ public class PlaybackService {
     private Map<Long, String> playbackRequestDefault(Long id, PlaybackAction action) {
         Cluster cluster = commonService.loadCluster(id);
         CompletableFuture<Map<RaspberryPi, String>> futureConflictMap = new CompletableFuture<>();
+        Userx currentUser = commonService.getAuthenticatedUser();
+        Long responsibleUserId = currentUser != null ? currentUser.getId() : null;
         if(action.equals(PlaybackAction.START_DEFAULT)){
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-default");
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-default",responsibleUserId);
         }
         else if(action.equals(PlaybackAction.START_ALTERNATIVE)){
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-alternative");
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), "start-alternative",responsibleUserId);
         }
         else {
-            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase());
+            futureConflictMap = raspberryPiUpdater.handlePlaybackRequestDefault(Set.of(cluster), action.toString().toLowerCase(),responsibleUserId);
         }
 
         Map<Long, String> conflicts = new HashMap<>();

@@ -1,10 +1,8 @@
-import {Card} from "primereact/card";
 import React, {useEffect, useState} from "react";
 import {BuildingControllerApi, BuildingDTO} from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import BuildingDialog from "./BuildingDialog";
 import DataTable from "../widgets/DataTable";
-import EditButton from "../user-management/EditButton";
 import GroovyButton from "../widgets/GroovyButton";
 import "../../styles/Button.css"
 
@@ -47,7 +45,7 @@ const BuildingTable = () => {
                 header={[
                     {node: 'Building Name', hideWhenSmall: null, sortable: true},
                     {node: 'Amount Rooms', hideWhenSmall: 800, sortable: true},
-                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5},
+                    {node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={buildings.map((building) => [
                     building.name,
@@ -60,7 +58,7 @@ const BuildingTable = () => {
                             setIsNewBuilding(false);
                             setDialogVisibility(true);
                         }}
-                        className="custom-button"
+                        className="list-button"
                         tooltip="Edit Building"
                     />
                 ])}

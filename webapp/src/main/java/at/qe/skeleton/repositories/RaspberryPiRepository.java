@@ -1,7 +1,9 @@
 package at.qe.skeleton.repositories;
 
 import at.qe.skeleton.model.Cluster;
+import at.qe.skeleton.model.Playlist;
 import at.qe.skeleton.model.RaspberryPi;
+import at.qe.skeleton.model.Song;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

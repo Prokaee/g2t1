@@ -27,13 +27,15 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class WebappUpdater {
     private final static String PORT = "8001";
+    private final CommonService commonService;
     private RestTemplate restTemplate;
     private final EntityNotificationService entityNotificationService;
 
     @Autowired
-    public WebappUpdater(EntityNotificationService entityNotificationService, RestTemplate restTemplate) {
+    public WebappUpdater(EntityNotificationService entityNotificationService, RestTemplate restTemplate, CommonService commonService) {
         this.entityNotificationService = entityNotificationService;
         this.restTemplate = restTemplate;
+        this.commonService = commonService;
     }
 
     /**
@@ -150,6 +152,7 @@ public class WebappUpdater {
                 String body = "RaspberryPi with id %s within cluster %s: an error has occurred during a %s-operation. Code: %s\nPlease synchronise RaspberryPi!";
                 String code = entry.getValue() != null ? entry.getValue(): "no response from RaspberryPi";
                 notification.setBody(body.formatted(entry.getKey().getId(), entry.getKey().getCluster().getName(), "fetch", code));
+                notification.setResponsibleUserId(commonService.getAuthenticatedUser().getId());
             }
             catch (NullPointerException ignored){}
             entityNotificationService.save(notification);

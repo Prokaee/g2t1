@@ -15,12 +15,14 @@ const getFormattedDateTime = (date: Date | null | undefined): string => {
     return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
+// Calculate default date range (7 days ago until tomorrow)
 const tomorrowInitial = new Date();
 tomorrowInitial.setDate(tomorrowInitial.getDate() + 1);
 const sevenDaysAgoInitial = new Date();
 sevenDaysAgoInitial.setDate(tomorrowInitial.getDate() - 7);
 sevenDaysAgoInitial.setHours(0, 0, 0, 0);
 
+// Initial values for calendar inputs and backend API parameters
 const INITIAL_CALENDAR_FROM_DATE: Date = sevenDaysAgoInitial;
 const INITIAL_CALENDAR_TO_DATE: Date = tomorrowInitial;
 
@@ -43,6 +45,10 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
     const [isFilterPopupVisible, setIsFilterPopupVisible] = useState(false);
     const filterActionsContainerRef = useRef<HTMLDivElement>(null);
 
+    /**
+     * Fetches notifications from the backend API within the specified date range,
+     * sorts them by timestamp (newest first), and updates the state.
+     */
     const fetchAndSetNotifications = async (fromDate: string, toDate: string) => {
         if (!fromDate || !toDate) {
             console.warn("From and To dates must be valid to fetch notifications.");
@@ -72,11 +78,16 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
             setIsLoading(false);
         }
     };
-
+    /**
+     * Trigger data fetch when from/to API dates change
+     */
     useEffect(() => {
         fetchAndSetNotifications(apiFromDate, apiToDate);
     }, [apiFromDate, apiToDate]);
 
+    /**
+     * Hides the filter popup if user clicks outside of it (or its calendar panel).
+     */
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             const target = event.target as HTMLElement;
@@ -94,6 +105,9 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
         };
     }, [isFilterPopupVisible]);
 
+    /**
+     * Applies the selected calendar range to the API query parameters.
+     */
     const handleApplyFilters = () => {
         const fromStr = getFormattedDateTime(calendarFromDate);
         const toStr = getFormattedDateTime(calendarToDate);
@@ -107,11 +121,15 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
         }
     };
 
+    /**
+     * Manually triggers a refresh of the current notifications.
+     */
     const handleRefresh = () => {
 
         fetchAndSetNotifications(apiFromDate, apiToDate);
     };
 
+    // The content shown in the filter popup (calendar pickers + apply button)
     const filterControlsContent = (
         <>
             <div className="p-field">
@@ -157,6 +175,7 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
         </>
     );
 
+    // The filter + refresh buttons (and popup) rendered above the table
     const filterMenu = (
         <div className="filter-actions-container" ref={filterActionsContainerRef}>
             <Button
@@ -196,7 +215,7 @@ const NotificationTable: React.FC<NotificationTableProps> = () => {
                     {node: 'Timestamp', hideWhenSmall: 800, grow: 0.4, sortable: true},
                 ]}
                 data={notifications.map((notification) => [
-                    notification.id,
+                    notification.entityName + " - " + notification.id,
                     notification.subject,
                     notification.body,
                     notification.timestamp,

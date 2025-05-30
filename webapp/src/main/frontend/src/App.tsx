@@ -3,7 +3,7 @@
  * Architecture" offered by Innsbruck University.
  */
 import './styles/App.css';
-import "primereact/resources/themes/lara-light-cyan/theme.css";
+
 import React, {Suspense} from "react";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import {
@@ -13,12 +13,12 @@ import {
     LoginsRoute,
     LogoutsRoute,
     ManageUsersRoute,
-    NetworkRoute, NotificationRoute, PlaylistRoute, RoomRoute, SetupRoute
+    NetworkRoute, NotificationRoute, PlaylistRoute, RoomRoute, SetupRoute, SongRoute
 } from "./routes";
 import PrivateRoute from './components/PrivateRoute';
 import {UserProvider} from "./Contexts/AuthenticatedUserContext";
-import Setup from "./views/Setup";
 import PrivateRouteWithNotifications from "./components/PrivateRouteWithNotifications";
+import "primereact/resources/themes/lara-light-cyan/theme.css";
 
 const App: React.FC = () => {
     return (
@@ -38,6 +38,7 @@ const App: React.FC = () => {
                             <Route path={PlaylistRoute.url} Component={PlaylistRoute.component}/>
                             <Route path={RoomRoute.url} Component={RoomRoute.component}/>
                             <Route path={SetupRoute.url} Component={SetupRoute.component} />
+                            <Route path={SongRoute.url} Component={SongRoute.component} />
                         </Route>
                         <Route element={<PrivateRoute/>}>
                             <Route path={LogoutsRoute.url} Component={LogoutsRoute.component}/>

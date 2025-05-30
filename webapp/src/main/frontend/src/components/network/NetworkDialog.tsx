@@ -39,13 +39,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [networkUsers, setNetworkUsers] = useState<UserxDTO[]>([]);
     const [selectedUsers, setSelectedUsers] = useState<UserxDTO[]>([]);
-    const [nightMode, setNightMode] = useState<boolean>(false);
-    const [startTime, setStartTime] = useState<string>("");
-    const [endTime, setEndTime] = useState<string>("");
-    const [ecoModeEnabled, setEcoModeEnabled] = useState<boolean>(false);
-    const [timedPlaybackEnabled, setTimedPlaybackEnabled] = useState<boolean>(false);
-    const [timedPlaybackStart, setTimedPlaybackStart] = useState<string>("");
-    const [ecoModeTimeout, setEcoModeTimeout] = useState<string>("");
 
     /**
      * Sync network name and users based on selected network and creation mode and resets mode settings to default values
@@ -65,13 +58,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             setNetworkUsers(matchedUsers);
             setSelectedUsers(matchedUsers);
         }
-        setNightMode(false);
-        setStartTime("");
-        setEndTime("");
-        setEcoModeEnabled(false);
-        setTimedPlaybackEnabled(false);
-        setTimedPlaybackStart("");
-        setEcoModeTimeout("");
     }, [selectedNetwork, isNewNetwork, allUsers, reSync]);
 
     /**
