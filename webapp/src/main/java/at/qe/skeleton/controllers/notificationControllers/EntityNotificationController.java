@@ -256,6 +256,12 @@ public class EntityNotificationController {
                     .body(Set.of());
         }
 
+        if (user.getLastCheckedNotifications() == null) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .build();
+        }
+
         if (roles.contains(UserxRole.SYSTEM_ADMIN)) {
             return ResponseEntity.ok(entityNotificationService.findAllByInboxAndTimestampBetween(Inbox.NETWORK, from, to).stream()
                     .map(entityNotificationMapper::mapTo)
@@ -309,6 +315,11 @@ public class EntityNotificationController {
                     .body(Set.of());
         }
 
+        if (user.getLastCheckedNotifications() == null) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .build();
+        }
         if (roles.contains(UserxRole.SYSTEM_ADMIN)) {
             return ResponseEntity.ok(entityNotificationService.findAllByInboxAndTimestampBetween(Inbox.NETWORK_ADMINISTRATION, from, to).stream()
                     .map(entityNotificationMapper::mapTo)
@@ -350,6 +361,18 @@ public class EntityNotificationController {
         if (user == null) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        if (user.getRoles().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .build();
+        }
+
+        if (user.getLastCheckedNotifications() == null) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
                     .build();
         }
 
