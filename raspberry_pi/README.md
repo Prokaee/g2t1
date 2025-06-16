@@ -21,12 +21,13 @@ These scripts are located in the `RaspberryPi` directory (or a similar path with
     4.  **Configuration:** Copies your `config.yaml` file into the application directory. This file is crucial for device-specific settings.
     5.  **Container Orchestration:** Builds the Docker image for the Python application and starts all required services (e.g., `rpi_app`) using `docker compose up --build -d`.
 *   **Prerequisites & Setup for `full_deploy.sh`:**
+    A fresh Raspberry pi Installation with the operatingsystem Raspberry OS Light is strongly recommended for Performance reasons.
     1.  **SSH Access to GitLab:**
         *   Place your **SSH private key** (e.g., `~/.ssh/id_ed25519`) on the Raspberry Pi.
         *   Ensure your corresponding **SSH public key** is registered in your GitLab account.
     2.  **Configuration File (`config.yaml`):**
         *   Create or obtain a valid `config.yaml` containing device-specific settings (Device ID, Room ID, Server Address, etc.).
-        *   Place this `config.yaml` in the same directory as `full_deploy.sh`.
+        *   Place this `config.yaml` in the same directory as `full_deploy.sh` the directory name can have any name except g2t1 otherwise problems with git can occure.
     3.  **Script Permissions:**
         *   Make the deployment script executable and secure your configuration file:
             ```bash
