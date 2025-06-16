@@ -8,7 +8,8 @@ The Raspberry Pi runs an `asyncio`-based Python application responsible for comm
 
 #### Setup & Management Scripts
 
-These scripts are located in the `RaspberryPi` directory (or a similar path within your project structure, e.g., `g2t1/RaspberryPi`) and help automate the setup and configuration process.
+These scripts are located in the `raspberryPi` directory and help automate the setup and configuration process.
+
 
 **1. `full_deploy.sh` - Automated Full System Deployment**
 
@@ -34,7 +35,6 @@ These scripts are located in the `RaspberryPi` directory (or a similar path with
             chmod +x full_deploy.sh
             chmod 600 config.yaml 
             ```
-            *(Note: `chmod 755` or `+x` is generally sufficient and safer than `chmod 777` for executables.)*
 *   **How to Use `full_deploy.sh`:**
     1.  Navigate to the directory containing `full_deploy.sh` and `config.yaml`.
     2.  Execute the script:
