@@ -1,15 +1,12 @@
 package at.qe.skeleton.repositories;
 
 
-import at.qe.skeleton.model.Building;
-import at.qe.skeleton.model.Cluster;
-import at.qe.skeleton.model.Playlist;
+
 import at.qe.skeleton.model.Room;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 

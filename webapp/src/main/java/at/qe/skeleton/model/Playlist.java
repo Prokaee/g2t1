@@ -21,7 +21,7 @@ import java.util.*;
 @Getter
 @Setter
 @Entity
-public class Playlist extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>, Loggable , AccessControl{
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -101,6 +101,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
                 if (role != UserxRole.SYSTEM_ADMIN && this.createdBy != user) {
                     throw e;
                 }
+                break;
             case INTERN:
                 if (role != UserxRole.SYSTEM_ADMIN) {
                     Set<Userx> authorized = new HashSet<>();

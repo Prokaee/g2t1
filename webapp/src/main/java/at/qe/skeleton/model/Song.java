@@ -21,7 +21,7 @@ import java.util.*;
 @Getter
 @Setter
 @Entity
-public class Song extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Song implements Persistable<Long>, Serializable, Comparable<Song>, Loggable, AccessControl {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -91,11 +91,12 @@ public class Song extends AccessControl implements Persistable<Long>, Serializab
 
     @Override
     public void loadAccessControl(Userx user) {
+        //anyone can load songs
     }
 
     @Override
     public void manageAccessControl(Userx user) {
-
+        //anyone can add songs towards playlists
     }
 
     @Override

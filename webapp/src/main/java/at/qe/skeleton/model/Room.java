@@ -30,7 +30,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Room extends AccessControl implements Persistable<Long>, Serializable, Loggable {
+public class Room implements Persistable<Long>, Serializable, Loggable,AccessControl {
     private static final long serialVersionUID = 1L;
 
     @Id

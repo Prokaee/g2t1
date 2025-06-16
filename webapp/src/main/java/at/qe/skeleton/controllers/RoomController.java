@@ -1,7 +1,6 @@
 package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.NightModeStateWebappDTO;
-import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
 import at.qe.skeleton.dtos.RoomCreateDTO;
 import at.qe.skeleton.dtos.RoomDTO;
 import at.qe.skeleton.mappers.RoomCreateMapper;

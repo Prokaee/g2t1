@@ -3,7 +3,6 @@ package at.qe.skeleton.controllers;
 import at.qe.skeleton.exceptions.CouldNotDeleteEntityException;
 import at.qe.skeleton.exceptions.Mp3FileException;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
