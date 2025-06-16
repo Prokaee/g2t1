@@ -1,8 +1,6 @@
 package at.qe.skeleton.repositories;
 
-import at.qe.skeleton.model.Playlist;
-import at.qe.skeleton.model.RaspberryPi;
-import at.qe.skeleton.model.Room;
+
 import at.qe.skeleton.model.SensorStation;
 import org.springframework.data.jpa.repository.EntityGraph;
 

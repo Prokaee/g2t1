@@ -22,7 +22,7 @@ import java.util.Objects;
 @Setter
 @Entity
 @EntityListeners(SpeakerListener.class)
-public class Speaker extends AccessControl implements Serializable, Persistable<Long>, Loggable {
+public class Speaker implements Serializable, Persistable<Long>, Loggable, AccessControl {
     private static final long serialVersionUID = 1L;
 
     @Id

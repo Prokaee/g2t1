@@ -3,7 +3,6 @@ package at.qe.skeleton.controllers;
 import at.qe.skeleton.dtos.ClusterCreateDTO;
 import at.qe.skeleton.dtos.ClusterDTO;
 import at.qe.skeleton.dtos.PlaybackStateFrontendDTO;
-import at.qe.skeleton.dtos.PlaybackStateRaspberryPiDTO;
 import at.qe.skeleton.mappers.ClusterCreateMapper;
 import at.qe.skeleton.mappers.ClusterMapper;
 import at.qe.skeleton.services.ClusterService;

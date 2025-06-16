@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Setter
 @Getter
 @Entity
-public class Building extends AccessControl implements Persistable<Long>, Serializable, Loggable {
+public class Building  implements Persistable<Long>, Serializable, Loggable, AccessControl {
 
     private static final long serialVersionUID = 1L;
 
@@ -35,7 +35,7 @@ public class Building extends AccessControl implements Persistable<Long>, Serial
     private String name;
 
     @OneToMany(mappedBy = "building", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    Set<Room> rooms = new HashSet<>();
+    private Set<Room> rooms = new HashSet<>();
 
     @Override
     public boolean isNew() {
@@ -68,8 +68,8 @@ public class Building extends AccessControl implements Persistable<Long>, Serial
     public void loadAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         if (role != UserxRole.SYSTEM_ADMIN) {
-            Set<Room> rooms = this.getRooms();
-            Set<Cluster> clusters = rooms.stream().map(Room::getCluster).collect(Collectors.toSet());
+            Set<Room> assignedRooms = this.getRooms();
+            Set<Cluster> clusters = assignedRooms.stream().map(Room::getCluster).collect(Collectors.toSet());
             Set<Network> networks = clusters.stream().map(Cluster::getNetwork).collect(Collectors.toSet());
             Set<Userx> users = new HashSet<>();
             networks.forEach(network -> users.addAll(network.getUsers()));

@@ -10,7 +10,6 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -24,7 +23,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-public class Cluster extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Cluster implements Persistable<Long>, Serializable, Comparable<Song>, Loggable, AccessControl {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -104,8 +103,8 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
     public void loadAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         if (role != UserxRole.SYSTEM_ADMIN) {
-            Network network = this.getNetwork();
-            if (!network.getUsers().contains(user)) {
+            Network assignedNetwork = this.getNetwork();
+            if (!assignedNetwork.getUsers().contains(user)) {
                 throw new SecurityException(String.format("User %s is not authorized to load this cluster", user.getUsername()));
             }
         }
@@ -119,8 +118,8 @@ public class Cluster extends AccessControl implements Persistable<Long>, Seriali
             case SYSTEM_ADMIN:
                 break;
             case NET_ADMIN:
-                Network network = this.getNetwork();
-                if (!network.getUsers().contains(user)) {
+                Network assignedNetwork = this.getNetwork();
+                if (!assignedNetwork.getUsers().contains(user)) {
                     throw e;
                 }
                 break;

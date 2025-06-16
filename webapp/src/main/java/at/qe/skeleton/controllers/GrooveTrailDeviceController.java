@@ -7,11 +7,7 @@ import at.qe.skeleton.model.Song;
 import at.qe.skeleton.services.AccessControlOperation;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
@@ -25,7 +21,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -94,19 +89,11 @@ public class GrooveTrailDeviceController {
             }
         }
 
-        String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
-        /*
-        byte[] songData = song.getSongData();
+        if(songData == null){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
 
-        if (songData == null) {
-            //TODO: For Testing as we have no song data :/
-            byte[] fakeSongData = "Hello World!".getBytes();
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .contentLength(fakeSongData.length)
-                    .body(new InputStreamResource(new ByteArrayInputStream(fakeSongData)));
-        }*/
+        String filename = song.getTitle() + " - " + song.getArtist() + " - " + song.getSeconds() + ".mp3";
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")

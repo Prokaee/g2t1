@@ -3,7 +3,6 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.BuildingCreateDTO;
 import at.qe.skeleton.dtos.BuildingDTO;
-import at.qe.skeleton.dtos.SpeakerDTO;
 import at.qe.skeleton.mappers.BuildingCreateMapper;
 import at.qe.skeleton.mappers.BuildingMapper;
 import at.qe.skeleton.services.BuildingService;
@@ -16,10 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
 
 /**
  * Controller class for managing buildings.

@@ -1,6 +1,5 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.RoomDTO;
 import at.qe.skeleton.dtos.SensorStationCreateDTO;
 import at.qe.skeleton.dtos.SensorStationDTO;
 import at.qe.skeleton.mappers.SensorStationCreateMapper;

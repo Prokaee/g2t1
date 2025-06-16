@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import org.springframework.security.core.GrantedAuthority;
 
-import java.util.Comparator;
 
 /**
  * Enumeration of available user roles within the Groove-Trail-System.

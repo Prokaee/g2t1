@@ -26,13 +26,11 @@ import java.util.Map;
 public class PlaybackController {
     private final PlaybackService playbackService;
 
-    private final ClusterService clusterService;
     private final CommonService commonService;
 
     @Autowired
-    public PlaybackController(PlaybackService playbackService, ClusterService clusterService, CommonService commonService) {
+    public PlaybackController(PlaybackService playbackService, CommonService commonService) {
         this.playbackService = playbackService;
-        this.clusterService = clusterService;
         this.commonService = commonService;
     }
 
