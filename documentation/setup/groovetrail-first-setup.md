@@ -28,6 +28,12 @@ Ensure PostgreSQL 17 is installed. Check your distribution’s documentation for
 
 Before proceeding with the build, make sure you have completed all steps in the `ip-config.md` file.
 
+To upload songs it's also neccessary to execute the `mp3-file-setup.sh` script:
+
+```bash
+.../g2t1/project-setup$ bash mp3-file-setup.sh
+```
+
 To build the project, navigate to the root directory of the project. The root directory contains the `docker-compose.yml` file. Once in the root directory, use the following command to build and start GrooveTrail:
 
 ```bash

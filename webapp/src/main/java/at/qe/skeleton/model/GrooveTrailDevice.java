@@ -1,5 +1,6 @@
 package at.qe.skeleton.model;
 
+import at.qe.skeleton.exceptions.UnknownException;
 import at.qe.skeleton.monitors.logger.Loggable;
 import org.springframework.data.domain.Persistable;
 
@@ -12,7 +13,7 @@ import java.security.NoSuchAlgorithmException;
  *
  * Provides unique identity for all devices.
  */
-public abstract class GrooveTrailDevice extends AccessControl implements Serializable, Persistable<Long>, Loggable {
+public abstract class GrooveTrailDevice  implements Serializable, Persistable<Long>, Loggable, AccessControl {
 
     /**
      * Generates a 64-bit hash from a string using SHA-256.
@@ -30,7 +31,7 @@ public abstract class GrooveTrailDevice extends AccessControl implements Seriali
             }
             return (Math.abs(result) / 10000) % 10000;
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("HashAlgorithm not found", e);
+            throw new UnknownException("HashAlgorithm not found");
         }
     }
 }

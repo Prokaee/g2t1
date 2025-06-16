@@ -24,7 +24,7 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     private static final long serialVersionUID = 1L;
 
-    static final String group = "g2t1";
+    static final String Group = "g2t1";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,8 +45,8 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @PostPersist
     public void generateId() {
-        if(!(id == null)) {
-            this.generateId = generateHashedId(group + id);
+        if(id != null) {
+            this.generateId = generateHashedId(Group + id);
         }
     }
 
@@ -59,12 +59,14 @@ public class RaspberryPi extends GrooveTrailDevice {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof RaspberryPi other)) return false;
-        return this.getId() != null && this.getId().equals(other.getId());
+        if(this.getId() == null || other.getId() == null) return false;
+        return this.getId().equals(other.getId());
     }
 
     @Override
     public int hashCode() {
-        return getId() != null ? getId().hashCode() : 0;
+        if(getId() == null) return 0;
+        return getId().hashCode();
     }
 
     @Override

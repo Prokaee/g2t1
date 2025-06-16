@@ -2,6 +2,7 @@ package at.qe.skeleton.controllers;
 
 import at.qe.skeleton.dtos.SongCreateDTO;
 import at.qe.skeleton.dtos.SongDTO;
+import at.qe.skeleton.exceptions.Mp3FileException;
 import at.qe.skeleton.mappers.SongCreateMapper;
 import at.qe.skeleton.mappers.SongMapper;
 import at.qe.skeleton.services.CommonService;
@@ -64,7 +65,7 @@ public class SongController {
     @ApiResponse(responseCode = "403", description = "User is not allowed to create this Song")
     @ApiResponse(responseCode = "500", description = "Possible issues while saving the songData")
     @PostMapping("")
-    public ResponseEntity<?> createSong(
+    public ResponseEntity<SongDTO> createSong(
             @RequestPart("metadata") SongCreateDTO songCreateDTO,
             @RequestPart("file") MultipartFile file){
         byte[] songData = null;
@@ -72,7 +73,7 @@ public class SongController {
             songData = file.getBytes();
         }
         catch(IOException e){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Transmitted data could not be read: " + e.getMessage());
+            throw new Mp3FileException("Transmitted data could not be read: " + e.getMessage());
         }
         return ResponseEntity.ok(songMapper.mapTo(songService.saveSong(songCreateMapper.mapFrom(songCreateDTO), songData)));
     }

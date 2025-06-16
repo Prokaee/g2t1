@@ -8,7 +8,8 @@ The Raspberry Pi runs an `asyncio`-based Python application responsible for comm
 
 #### Setup & Management Scripts
 
-These scripts are located in the `RaspberryPi` directory (or a similar path within your project structure, e.g., `g2t1/RaspberryPi`) and help automate the setup and configuration process.
+These scripts are located in the `raspberryPi` directory and help automate the setup and configuration process.
+
 
 **1. `full_deploy.sh` - Automated Full System Deployment**
 
@@ -21,19 +22,19 @@ These scripts are located in the `RaspberryPi` directory (or a similar path with
     4.  **Configuration:** Copies your `config.yaml` file into the application directory. This file is crucial for device-specific settings.
     5.  **Container Orchestration:** Builds the Docker image for the Python application and starts all required services (e.g., `rpi_app`) using `docker compose up --build -d`.
 *   **Prerequisites & Setup for `full_deploy.sh`:**
+    A fresh Raspberry pi Installation with the operatingsystem Raspberry OS Light is strongly recommended for Performance reasons.
     1.  **SSH Access to GitLab:**
         *   Place your **SSH private key** (e.g., `~/.ssh/id_ed25519`) on the Raspberry Pi.
         *   Ensure your corresponding **SSH public key** is registered in your GitLab account.
     2.  **Configuration File (`config.yaml`):**
         *   Create or obtain a valid `config.yaml` containing device-specific settings (Device ID, Room ID, Server Address, etc.).
-        *   Place this `config.yaml` in the same directory as `full_deploy.sh`.
+        *   Place this `config.yaml` in the same directory as `full_deploy.sh` the directory name can have any name except g2t1 otherwise problems with git can occure.
     3.  **Script Permissions:**
         *   Make the deployment script executable and secure your configuration file:
             ```bash
             chmod +x full_deploy.sh
             chmod 600 config.yaml 
             ```
-            *(Note: `chmod 755` or `+x` is generally sufficient and safer than `chmod 777` for executables.)*
 *   **How to Use `full_deploy.sh`:**
     1.  Navigate to the directory containing `full_deploy.sh` and `config.yaml`.
     2.  Execute the script:

@@ -119,12 +119,12 @@ async def setup():
     necessarily trigger an immediate shutdown at this stage.
     """
     global app_server
-    #app_server = create_uvicorn_server(app)
+    app_server = create_uvicorn_server(app)
 
 
     try:
-        #rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
-        #background_tasks.append(rest_task)
+        rest_task = asyncio.create_task(app_server.serve(), name="RaspberryPiBackendListener")
+        background_tasks.append(rest_task)
 
         ble_scanner_task = asyncio.create_task(scan_for_devices())
         background_tasks.append(ble_scanner_task)
@@ -135,7 +135,7 @@ async def setup():
 
 
 
-        #await run_with_session(register)
+        await run_with_session(register)
 
 
     except (ConnectionError, httpx.RequestError, OSError) as e:
@@ -152,7 +152,7 @@ async def setup():
         shutdown_event.set()
     if not shutdown_event.is_set():
         try:
-            #await run_with_session(SyncService.perform_initial_synchronization)
+            await run_with_session(SyncService.perform_initial_synchronization)
             logger.info("Initial synchronization completed successfully.")
         except Exception as e:
             logger.error(f"Initial synchronization failed: {e}", exc_info=True)

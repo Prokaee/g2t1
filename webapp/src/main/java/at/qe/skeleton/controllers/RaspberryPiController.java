@@ -1,11 +1,9 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.BuildingDTO;
 import at.qe.skeleton.dtos.RaspberryPiCreateDTO;
 import at.qe.skeleton.dtos.RaspberryPiDTO;
 import at.qe.skeleton.mappers.RaspberryPiCreateMapper;
 import at.qe.skeleton.mappers.RaspberryPiMapper;
-import at.qe.skeleton.model.RaspberryPi;
 import at.qe.skeleton.services.CommonService;
 import at.qe.skeleton.services.RaspberryPiService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,12 +13,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
 
 /**
  * REST Controller for managing RaspberryPi entities.
