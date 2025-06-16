@@ -1,6 +1,5 @@
 package at.qe.skeleton.controllers;
 
-import at.qe.skeleton.dtos.SensorStationDTO;
 import at.qe.skeleton.dtos.SpeakerCreateDTO;
 import at.qe.skeleton.dtos.SpeakerDTO;
 import at.qe.skeleton.mappers.SpeakerCreateMapper;
@@ -17,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
-import java.util.List;
 
 /**
  * REST controller for managing Speakers.

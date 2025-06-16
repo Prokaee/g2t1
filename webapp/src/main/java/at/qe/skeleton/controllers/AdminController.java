@@ -56,7 +56,7 @@ public class AdminController {
   @GetMapping("")
   public ResponseEntity<Collection<UserxDTO>> getAllUsers() {
     Collection<Userx> allUsers = userService.getAllUsers();
-    List<UserxDTO> allUsersMapped = allUsers.stream().map(user -> userMapper.mapTo(user)).toList();
+    List<UserxDTO> allUsersMapped = allUsers.stream().map(userMapper::mapTo).toList();
     return ResponseEntity.ok(allUsersMapped);
   }
 
@@ -74,11 +74,7 @@ public class AdminController {
   public ResponseEntity<UserxDTO> getUser(
       @Parameter(description = "The id of the User to get.") @PathVariable Long id) {
     Optional<Userx> existingUserx = userService.loadUser(id);
-    if (existingUserx.isPresent()) {
-      return ResponseEntity.ok(userMapper.mapTo(existingUserx.get()));
-    } else {
-      return ResponseEntity.notFound().build();
-    }
+      return existingUserx.map(userx -> ResponseEntity.ok(userMapper.mapTo(userx))).orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   /**

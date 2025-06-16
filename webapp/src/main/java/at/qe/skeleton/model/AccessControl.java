@@ -1,13 +1,15 @@
 package at.qe.skeleton.model;
 
 import java.util.Comparator;
+import java.util.Optional;
+
 /**
  * Abstract class representing access control functionality for a user.
  *
  * Subclasses should implement specific logic for managing access permissions
  * and authorizations for different operations.
  */
-public abstract class AccessControl {
+public interface AccessControl {
     /**
      * Grants access to view the object for the specified user.
      *
@@ -37,7 +39,7 @@ public abstract class AccessControl {
      *
      * @param user the user to authorize for deletion
      */
-    public void authorizeDeleteOperation(Userx user){
+    public default void authorizeDeleteOperation(Userx user){
         authorizeCreateOperation(user);
     }
 
@@ -47,7 +49,11 @@ public abstract class AccessControl {
      * @param user the user whose roles are evaluated
      * @return the highest (most privileged) user role
      */
-    public UserxRole getHighestRole(Userx user) {
-        return user.getRoles().stream().min(Comparator.comparingInt(UserxRole::ordinal)).get();
+    public default UserxRole getHighestRole(Userx user) {
+        Optional<UserxRole> highestRole = user.getRoles().stream().min(Comparator.comparingInt(UserxRole::ordinal));
+        if(highestRole.isEmpty()){
+            throw new SecurityException("User has no roles assigned!");
+        }
+        return highestRole.get();
     }
 }

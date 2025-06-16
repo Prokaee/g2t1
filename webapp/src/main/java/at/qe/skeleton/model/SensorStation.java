@@ -42,7 +42,7 @@ public class SensorStation extends GrooveTrailDevice {
 
     @PostPersist
     public void generateId() {
-        if(!(raspberryPi.getGenerateId() == null)) {
+        if(raspberryPi.getGenerateId() != null) {
              this.generateId = generateHashedId(raspberryPi.getGenerateId().toString() + this.id);
         }
     }

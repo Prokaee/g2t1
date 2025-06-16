@@ -1,10 +1,8 @@
 package at.qe.skeleton.repositories;
 
-import at.qe.skeleton.model.Room;
 import at.qe.skeleton.model.SensorStation;
 import at.qe.skeleton.model.Speaker;
 
-import java.util.List;
 import java.util.Set;
 
 /**
