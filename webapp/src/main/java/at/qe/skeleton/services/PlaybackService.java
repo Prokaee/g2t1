@@ -102,6 +102,7 @@ public class PlaybackService {
             }
             return conflicts;
         } catch (ExecutionException | InterruptedException e) {
+            Thread.currentThread().interrupt();
             Throwable cause = e.getCause();
             exceptionLogger.logException("playbackRequest", String.format("%s, %s", id, action), cause);
             return null;
