@@ -69,12 +69,8 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @Override
     public int hashCode() {
-        if (this.getId() == null){
-            return 0;
-        }
-        else {
-            return this.getId().hashCode();
-        }
+        var id = getId();
+        return (id == null) ? 0 : id.hashCode();
     }
 
     @Override
