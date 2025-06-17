@@ -375,36 +375,6 @@ public class ClusterService {
         saveCluster(cluster);
     }
 
-    /**
-     * Returns the next song in the playlist after the given currentSongId.
-     * If currentSongId is null or no next song exists, returns the song with the smallest ID.
-     *
-     * @param currentSongId ID of the current song, may be null
-     * @param playlist playlist to get the next song from
-     * @return next Song in playlist
-     * @throws NoSuchElementException if playlist has no songs
-     */
-    private Song getNextSong(Long currentSongId, Playlist playlist){
-        List<Song> songs = new ArrayList<>(playlist.getSongs().stream().filter(s -> s.getId() != null).toList());
-        if(songs.isEmpty()){
-            throw new NoSuchElementException("No song found in playlist with id: " + playlist.getId());
-        }
-        if(currentSongId == null){
-            return songs.stream().min(Comparator.comparing(Song::getId)).get();
-        }
-        List<Song> possibleNextSongs = new ArrayList<>();
-        songs.forEach(song -> {
-            if(song.getId() > currentSongId){
-                possibleNextSongs.add(song);
-            }
-        });
-        if(possibleNextSongs.isEmpty()){
-            return songs.stream().min(Comparator.comparing(Song::getId)).get();
-        }
-        return possibleNextSongs.stream().min(Comparator.comparing(Song::getId)).get();
-    }
-
-
 
     /**
      * Retrieves the current playback state for the given cluster.
@@ -438,6 +408,7 @@ public class ClusterService {
             );
         }
         catch (ExecutionException | InterruptedException e) {
+            Thread.currentThread().interrupt();
             Throwable cause = e.getCause();
             exceptionLogger.logException("playbackRequest", String.format("%s, %s", clusterId, "getPlaybackState"), cause);
             throw new CouldNotConnectToRaspberryPiException("Could not connect to raspberryPies of cluster " + cluster.getName());
