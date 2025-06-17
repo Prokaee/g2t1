@@ -7,6 +7,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 /**
  * Entity representing a Raspberry Pi device in the Groove-Trail-System.
@@ -57,16 +58,23 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RaspberryPi other)) return false;
-        if(this.getId() == null || other.getId() == null) return false;
-        return this.getId().equals(other.getId());
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof RaspberryPi other)) {
+            return false;
+        }
+        return Objects.equals(this.getId(), other.getId());
     }
 
     @Override
     public int hashCode() {
-        if(getId() == null) return 0;
-        return getId().hashCode();
+        if (this.getId() == null){
+            return 0;
+        }
+        else {
+            return this.getId().hashCode();
+        }
     }
 
     @Override
