@@ -198,6 +198,7 @@ public class RoomService{
             return webappUpdater.handleNightModeRequest(room).get();
         }
         catch (ExecutionException | InterruptedException e) {
+            Thread.currentThread().interrupt();
             Throwable cause = e.getCause();
             exceptionLogger.logException("NightModeRequest", String.format("%s, %s", id, "get Night Mode"), cause);
             throw new CouldNotConnectToRaspberryPiException("Could not connect to raspberryPies of room " + room.getName());
