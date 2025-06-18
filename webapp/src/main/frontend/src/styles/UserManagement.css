@@ -17,6 +17,11 @@
     border-color: white;
 }
 
+.user-dialog {
+    min-height: 0;
+    scrollbar-width: auto;
+}
+
 .user-dialog-content {
     background-color: #7875B5;
     padding: 4vh 4vw;
@@ -26,6 +31,7 @@
     align-items: flex-start;
     border-radius: 10px;
     min-width: 25vw;
+    overflow: scroll;
 }
 
 .user-dialog-buttons {

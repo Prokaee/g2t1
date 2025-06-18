@@ -181,7 +181,7 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
     return (
         <>
             <Toast ref={toast} />
-            <Dialog header="Edit User" visible={visible} onHide={onHide} modal // Added header
+            <Dialog header="Edit User" visible={visible} onHide={onHide} modal className={"user-dialog"} // Added header
                     content={({}) => (
                         <form className="user-dialog-content" onSubmit={submit}>
                             <GroovyCheckBox

@@ -102,6 +102,7 @@ const NewUserDialog: React.FC<NewUserDialogProps> = ({visible, onSave, onHide}) 
                 visible={visible}
                 modal
                 onHide={onHide}
+                className={"user-dialog"}
                 content={() => (
                     <form className="user-dialog-content" onSubmit={submit}>
                         <GroovyCheckBox
