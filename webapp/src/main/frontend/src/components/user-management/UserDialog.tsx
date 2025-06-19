@@ -42,21 +42,16 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
 
         const userToSubmit: UserxDTO = { ...user };
 
-        if (password.trim() !== '') {
-            toast.current?.show({
-                severity: 'warn',
-                summary: 'Password submitting failedO',
-                detail: 'Password submitting is still TODO.',
-                life: 4000
-            });
-        }
-
         try {
             const api = new AdminControllerApi();
             const response = await api.updateUser({
                 id: user.id,
                 userxDTO: userToSubmit
             }, { withCredentials: true });
+
+            if (password.trim() !== '') {
+                await api.changePassword({ id: user.id, body: password  });
+            }
 
             toast.current?.show({
                 severity: 'success',
