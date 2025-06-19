@@ -73,6 +73,26 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
     }, [isMoreMenuOpen]);
 
     /**
+     * Handles closing the "more" menu with the Escape key for keyboard accessibility.
+     */
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setIsMoreMenuOpen(false);
+            }
+        };
+
+        if (isMoreMenuOpen) {
+            document.addEventListener('keydown', handleKeyDown);
+        }
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isMoreMenuOpen]);
+
+
+    /**
      * Defines all possible navigation options, each with role-based visibility.
      */
     const navigationOptions: NavigationOptions[] = [
@@ -194,6 +214,16 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         setIsMoreMenuOpen(false);
     };
 
+    /**
+     * Closes the "more" menu when the overlay (backdrop) is clicked.
+     * This avoids closing the menu when content inside the panel is clicked.
+     */
+    const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (event.target === event.currentTarget) {
+            setIsMoreMenuOpen(false);
+        }
+    };
+
     return (
         <>
             <div className="bottombar-container">
@@ -221,10 +251,16 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
             </div>
 
             {isMoreMenuOpen && (
-                <div className="more-options-overlay" onClick={() => setIsMoreMenuOpen(false)} role="dialog" aria-modal="true">
-                    <div className="more-options-panel" onClick={(e) => e.stopPropagation()}>
+                <div
+                    className="more-options-overlay"
+                    onClick={handleOverlayClick}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="more-options-title"
+                >
+                    <div className="more-options-panel">
                         <div className="more-options-header">
-                            <h3>More Options</h3>
+                            <h3 id="more-options-title">More Options</h3>
                             <button
                                 className="more-options-close-button"
                                 onClick={() => setIsMoreMenuOpen(false)}
