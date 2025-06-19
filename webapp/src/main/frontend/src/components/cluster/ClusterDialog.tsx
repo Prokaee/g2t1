@@ -37,7 +37,7 @@ interface RoomDialogProps {
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
+                                                       dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
 
     const toastRef = useRef<Toast>(null);
 

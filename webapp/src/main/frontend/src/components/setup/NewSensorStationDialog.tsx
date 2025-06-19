@@ -158,8 +158,8 @@ const NewSensorStationDialog = ({
             </div>
 
             <div className="p-field p-col-12" style={{marginTop: "10px"}}>
-                <label>Room's Cluster</label>
-                <p style={{
+                <label htmlFor="roomClusterName">Room's Cluster</label>
+                <p id="roomClusterName" style={{
                     margin: '0', padding: '0.75rem 0.75rem', border: '1px solid #ced4da', borderRadius: '3px',
                     backgroundColor: '#e9ecef', color: selectedRoomClusterName === "-" ? '#6c757d' : '#495057',
                     minHeight: 'calc(1.5em + 0.75rem * 2 + 2px)', display: 'flex', alignItems: 'center'

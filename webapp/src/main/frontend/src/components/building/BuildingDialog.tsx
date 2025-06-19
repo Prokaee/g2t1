@@ -24,7 +24,7 @@ interface BuildingDialogProps {
 }
 
 const BuildingDialog : React.FC<BuildingDialogProps> = ({
-    dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
+                                                            dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
 ) => {
 
     const toastRef = useRef<Toast>(null);

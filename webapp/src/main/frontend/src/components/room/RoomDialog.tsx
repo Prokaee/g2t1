@@ -33,7 +33,7 @@ interface RoomDialogProps {
 }
 
 const RoomDialog: React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, setSelectedRoom, isNewRoom, clusters, buildings }) => {
+                                                   dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, setSelectedRoom, isNewRoom, clusters, buildings }) => {
 
     const toastRef = useRef<Toast>(null);
 

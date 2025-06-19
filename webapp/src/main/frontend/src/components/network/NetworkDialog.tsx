@@ -30,7 +30,7 @@ interface NetworkDialogProps {
  * Dialog component for creating or editing a network
  */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
-    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
+                                                          dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
 
     const toastRef = useRef<Toast>(null);
 
