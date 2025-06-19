@@ -267,7 +267,7 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
                                 ×
                             </button>
                         </div>
-                        <ul className="more-options-list" role="menu">
+                        <ul className="more-options-list">
                             {itemsForMoreMenu.map((option) => (
                                 <li
                                     key={option.url || option.text}
