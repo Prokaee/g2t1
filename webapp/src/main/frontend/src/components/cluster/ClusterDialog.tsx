@@ -348,6 +348,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                             filter
                             invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
                             loading={loading}
+                            showClear
                         />
                     </div>
                 )}
