@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import '../../styles/BottomBar.css';
 import BottomBarButton from "./BottomBarButton";
@@ -38,6 +38,7 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
     });
 
     const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+    const panelRef = useRef<HTMLDivElement>(null); // Ref for the "more options" panel
     const userCtx = useUser();
     const location = useLocation();
     const navigate = useNavigate();
@@ -73,21 +74,30 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
     }, [isMoreMenuOpen]);
 
     /**
-     * Handles closing the "more" menu with the Escape key for keyboard accessibility.
+     * Handles closing the "more" menu via the Escape key or by clicking outside of it.
      */
     useEffect(() => {
+        if (!isMoreMenuOpen) return;
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setIsMoreMenuOpen(false);
             }
         };
 
-        if (isMoreMenuOpen) {
-            document.addEventListener('keydown', handleKeyDown);
-        }
+        const handleClickOutside = (event: MouseEvent) => {
+            // Close if the click is outside the panel referenced by panelRef
+            if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+                setIsMoreMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('mousedown', handleClickOutside);
 
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isMoreMenuOpen]);
 
@@ -214,16 +224,6 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
         setIsMoreMenuOpen(false);
     };
 
-    /**
-     * Closes the "more" menu when the overlay (backdrop) is clicked.
-     * This avoids closing the menu when content inside the panel is clicked.
-     */
-    const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        if (event.target === event.currentTarget) {
-            setIsMoreMenuOpen(false);
-        }
-    };
-
     return (
         <>
             <div className="bottombar-container">
@@ -253,12 +253,10 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
             {isMoreMenuOpen && (
                 <div
                     className="more-options-overlay"
-                    onClick={handleOverlayClick}
-                    role="dialog"
                     aria-modal="true"
                     aria-labelledby="more-options-title"
                 >
-                    <div className="more-options-panel">
+                    <div className="more-options-panel" ref={panelRef}>
                         <div className="more-options-header">
                             <h3 id="more-options-title">More Options</h3>
                             <button
