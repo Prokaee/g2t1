@@ -39,17 +39,7 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
             return;
         }
 
-        // TODO: Password submitting, no valid api call yet?
         const userToSubmit: UserxDTO = { ...user };
-
-        if (password.trim() !== '') {
-            toast.current?.show({
-                severity: 'warn',
-                summary: 'Password submitting failedO',
-                detail: 'Password submitting is still TODO.',
-                life: 4000
-            });
-        }
 
         try {
             const api = new AdminControllerApi();
@@ -57,6 +47,12 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
                 id: user.id,
                 userxDTO: userToSubmit
             }, { withCredentials: true });
+
+            console.log("new password " + password);
+
+            if (password.trim() !== '') {
+                await api.changePassword({ id: user.id, body: password  });
+            }
 
             toast.current?.show({
                 severity: 'success',

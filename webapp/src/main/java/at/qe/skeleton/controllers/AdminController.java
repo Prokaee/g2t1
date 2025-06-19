@@ -136,6 +136,12 @@ public class AdminController {
           @Parameter(name = "id", description = "The id of the User to update.") @PathVariable Long id,
           @Parameter(name = "password", description = "The new password for the User.") @Valid @RequestBody
           String password) {
+
+    // Remove surrounding quotes if they exist
+    if (password != null && password.startsWith("\"") && password.endsWith("\"")) {
+      password = password.substring(1, password.length() - 1);
+    }
+
     Userx user = userService.changePassword(id, password);
     UserxDTO userxDto = userMapper.mapTo(user);
     return ResponseEntity.ok(userxDto);

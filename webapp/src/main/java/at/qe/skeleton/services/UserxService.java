@@ -25,7 +25,7 @@ import java.util.Set;
  * Service for accessing and manipulating user data.
  *
  * This class is part of the skeleton project provided for students of the course "Software
- * Engineering" offered by Innsbruck University.
+ * Engineering" offered by Innsbruck University.console.log("new user", asdf);
  */
 @Service
 public class UserxService implements UserDetailsService {
