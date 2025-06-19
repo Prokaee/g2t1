@@ -186,7 +186,7 @@ public class AdminControllerTest {
         user.setFirstName("first");
         user.setLastName("last");
 
-        Mockito.when(userService.changePassword(1L, "\"NEW PASSWORD123\"")).thenReturn(user);
+        Mockito.when(userService.changePassword(1L, "NEW PASSWORD123")).thenReturn(user);
         Mockito.when(userMapper.mapTo(user)).thenReturn(new UserxDTO(id, null, null, null, null, username, "first", "last", "e@e", null, true, Set.of()));
         mockMvc.perform(MockMvcRequestBuilders.patch("/api/admin/1/password")
                         .with(SecurityMockMvcRequestPostProcessors.csrf())
