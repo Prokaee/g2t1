@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * University of Innsbruck.
  */
 public class EqualsImplementationTest {
-
+    
     @Test
     public void testUserRoleEqualsContract() {
         EqualsVerifier.forClass(UserxRole.class).verify();

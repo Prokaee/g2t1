@@ -1,5 +1,6 @@
 package at.qe.skeleton.controllers;
 
+import at.qe.skeleton.dtos.LoginRequestDTO;
 import at.qe.skeleton.dtos.UserxCreateDTO;
 import at.qe.skeleton.dtos.UserxDTO;
 import at.qe.skeleton.mappers.UserxCreateMapper;
@@ -14,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -120,6 +122,25 @@ public class AdminController {
     } else {
       return ResponseEntity.notFound().build();
     }
+  }
+
+  @Operation(summary = "Update Users Password", description = "Update a Users Password by id.")
+  @ApiResponse(responseCode = "200", description = "The updated User.")
+  @ApiResponse(responseCode = "404", description = "User not found.")
+  @PatchMapping("/{id}/password")
+  public ResponseEntity<UserxDTO> changePassword (
+          @Parameter(name = "id", description = "The id of the User to update.") @PathVariable Long id,
+          @Parameter(name = "password", description = "The new password for the User.") @Valid @RequestBody
+          String password) {
+
+    // Remove surrounding quotes if they exist
+    if (password != null && password.startsWith("\"") && password.endsWith("\"")) {
+      password = password.substring(1, password.length() - 1);
+    }
+
+    Userx user = userService.changePassword(id, password);
+    UserxDTO userxDto = userMapper.mapTo(user);
+    return ResponseEntity.ok(userxDto);
   }
 
   /**
