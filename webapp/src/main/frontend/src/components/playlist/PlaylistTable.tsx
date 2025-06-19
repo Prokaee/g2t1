@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import DataTable from "../widgets/DataTable";
-import {PlaylistControllerApi, PlaylistCreateDTO, PlaylistDTO} from "../../generated-skeleton-api";
+import {PlaylistControllerApi, PlaylistDTO} from "../../generated-skeleton-api";
 import PlaylistDialog from "./PlaylistDialog";
 import {Button} from "primereact/button";
 import {useUser} from "../../Contexts/AuthenticatedUserContext";
@@ -213,17 +213,24 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
             {/* DataTable to display the playlists */}
             <DataTable
                 header={[
-                    { node: 'Paylist Title', hideWhenSmall: null},
-                    { node: 'Amount Tracks', hideWhenSmall: 800},
-                    { node: 'Visibility', hideWhenSmall: 800},
-                    { node: 'Action(s)', hideWhenSmall: null},
-                    {node: 'Favorite', hideWhenSmall: null},
+                    { node: 'Paylist Title', hideWhenSmall: null, sortable: true},
+                    { node: 'Amount Tracks', hideWhenSmall: 800, sortable: true},
+                    { node: 'Visibility', hideWhenSmall: 800, sortable: true},
+                    { node: 'Actions', hideWhenSmall: null, disableFilter: true},
                 ]}
                 data={filteredPlaylists.map((playlist) => [
                     playlist.title,
                     playlist.Songs?.length || 0,
                     playlist.playlistVisibility,
                     <>
+                        <Button
+                            key={`fav-${playlist.id}`}
+                            icon={favoritePlaylists.some(fav => fav.id === playlist.id) ? "pi pi-star-fill" : "pi pi-star"}
+                            className="p-button-link list-button"
+                            onClick={() => updateFavorite(playlist.id!)}
+                            style={{ color: 'gold', fontSize: '1.5rem', textDecoration: 'none' }}
+                            tooltip="Favorize playlist"
+                        />
                         <Button
                             key={`edit${playlist.id}`}
                             icon="pi pi-pencil"
@@ -232,7 +239,7 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                                 setIsNewPlaylist(false);
                                 setDialogVisibility(true);
                             }}
-                            className="custom-button"
+                            className="list-button"
                             tooltip="Edit playlist"
                         />
                         {playlist.createdBy !== user.id && (
@@ -246,19 +253,11 @@ const PlaylistTable: React.FC<PlaylistTableProps> = (props) => {
                                         handleSavingPlaylist(playlist);
                                     }
                                 }}
-                                className="custom-button"
+                                className="list-button"
                                 tooltip={savedPlaylists.some(saved => saved.id === playlist.id) ? "Unsave playlist" : "Save playlist"}
                             />
                         )}
                     </>,
-                    <Button
-                        key={`fav-${playlist.id}`}
-                        icon={favoritePlaylists.some(fav => fav.id === playlist.id) ? "pi pi-star-fill" : "pi pi-star"}
-                        className="p-button-link no-focus-outline"
-                        onClick={() => updateFavorite(playlist.id!)}
-                        style={{ color: 'gold', fontSize: '1.5rem', textDecoration: 'none' }}
-                        tooltip="Favorize playlist"
-                    />
                 ])}
                 topLeft={
                     <>

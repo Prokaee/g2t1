@@ -1,11 +1,8 @@
-import {Card} from "primereact/card";
 import {useEffect, useState} from "react";
 import {
     BuildingControllerApi, BuildingDTO, ClusterControllerApi, ClusterDTO,
     RoomControllerApi,
-    RoomDTO, SpeakerControllerApi,
-    UserxControllerApi,
-    UserxDTO
+    RoomDTO
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import '../../styles/Room.css';
@@ -43,14 +40,20 @@ const RoomTable = () => {
 
                 const roomData = await roomController.getVisibleRooms({withCredentials: true}).then((response) => response.data);
 
-                const buildingData = await buildingController.getVisibleSensorStations3({withCredentials: true}).then((response) => response.data);
+                const buildingData = await buildingController.getVisibleBuildings({withCredentials: true}).then((response) => response.data);
 
-                const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
+                if (user.roles?.some(role => role === "SYSTEM_ADMIN")) {  // SYSTEM_ADMIN gets al clusters
+                    const clusterData = await clusterController.getAllClusters({withCredentials: true}).then(response => response.data);
+                    setClusters(clusterData);
+                } else {
+                    const clusterData = await clusterController.getClustersByUser({id: user.id!}, {withCredentials: true}).then((response) => response.data);
+                    setClusters(clusterData);
+                }
+
 
                 // set local state
                 setRooms(roomData);
                 setBuidlings(buildingData);
-                setClusters(clusterData);
             } catch (error : any) {
                 console.error("Error fetching rooms, clusters and buildings" + error);
             } finally {
@@ -90,10 +93,10 @@ const RoomTable = () => {
         <div className="room-table-wrapper">
             <DataTable
                 header={[
-                    { node: 'Room Name', hideWhenSmall: null},
-                    { node: 'Cluster', hideWhenSmall: 800},
-                    { node: 'Building', hideWhenSmall: 800},
-                    { node: 'Action', hideWhenSmall: null},
+                    { node: 'Room Name', hideWhenSmall: null, sortable: true},
+                    { node: 'Cluster', hideWhenSmall: 800,  sortable: true},
+                    { node: 'Building', hideWhenSmall: 800,  sortable: true},
+                    { node: 'Action', hideWhenSmall: null, disableFilter: true, grow: 0.5, center_items: true},
                 ]}
                 data={rooms.map((room) => [
                     room.name,
@@ -107,7 +110,7 @@ const RoomTable = () => {
                             setIsNewRoom(false);
                             setDialogVisibility(true);
                         }}
-                        className="custom-button"
+                        className="list-button"
                         tooltip="Edit room"
                     />
 
@@ -132,6 +135,7 @@ const RoomTable = () => {
                 rooms={rooms}
                 setRooms={setRooms}
                 selectedRoom={selectedRoom}
+                setSelectedRoom={setSelectedRoom}
                 isNewRoom={isNewRoom}
                 clusters={clusters}
                 buildings={buildings}

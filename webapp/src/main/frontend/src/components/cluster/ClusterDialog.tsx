@@ -18,6 +18,7 @@ import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to ClusterDialog
@@ -36,7 +37,7 @@ interface RoomDialogProps {
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
+                                                       dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -103,17 +104,14 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         if (!selectedNetwork) return;
         if (!selectedNetwork.id) return;
         if (!playlist1) return;
-        if (!playlist2) return;
 
 
-        if (isNewCluster) {
-            // create new cluster
-
+        if (isNewCluster) { // create new cluster
             const  newClusterDTO: ClusterCreateDTO = {
                 name: name,
                 network: selectedNetwork.id,
                 playlist1: playlist1.id,
-                playlist2: playlist2.id,
+                playlist2: playlist2 ? playlist2.id : undefined,
                 raspberryPis: [],
                 rooms: []
             };
@@ -135,10 +133,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             } catch (error : any) {
                 console.error("Error creating cluster:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Cluster Creation Failed',
-                        detail: 'There was an error while creating the cluster.',
+                        detail: getDetailedErrorMessage(error, "Cluster Creation Failed"),
                         life: 3000
                     });
                 }
@@ -153,7 +153,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 name: name,
                 network: selectedNetwork.id,
                 playlist1: playlist1.id,
-                playlist2: playlist2.id,
+                playlist2: playlist2 ? playlist2.id : undefined,
                 raspberryPis: selectedCluster.raspberryPis || [],
                 rooms: selectedCluster.rooms || []
             };
@@ -177,10 +177,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             } catch (error : any) {
                 console.error("error updating cluster:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Cluster Update Failed',
-                        detail: 'There was an error while updating the cluster.',
+                        detail: getDetailedErrorMessage(error, "Cluster Update Failed"),
                         life: 3000
                     });
                 }
@@ -191,6 +193,20 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         setDialogVisibility(false);
         setReSync(!reSync);
     }
+
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedCluster?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Cluster (Name: ${selectedCluster.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
 
     /**
      * Handles deleting the selected cluster.
@@ -216,10 +232,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         } catch (error : any) {
             console.error("Error deleting cluster " + error);
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Cluster Deletion Failed',
-                    detail: 'There was an error while deleting the cluster.',
+                    detail: getDetailedErrorMessage(error, "Cluster Deletion Failed"),
                     life: 3000
                 });
             }
@@ -241,15 +259,15 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
      */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewCluster ? "flex-end" : "space-between", width: "100%" }}>
-            <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
+            <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel}/>
             {!isNewCluster && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete}/>
             )}
             <Button
                 label={isNewCluster ? "Create" : "Save"}
                 icon="pi pi-save"
                 onClick={handleSave}
-                disabled={!name || !selectedNetwork || !playlist1 || !playlist2 || (playlist1 === playlist2)}
+                disabled={!name || !selectedNetwork || !playlist1 }
                 autoFocus
             />
         </div>
@@ -276,7 +294,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                         onChange={(e) => setName(e.target.value)}
                         autoFocus
                         style={{ width: "100%", marginBottom: "10px" }}
-                        invalid={!(name === "") && name.trim().length === 0}
+                        invalid={name !== "" && name.trim().length === 0}
                     />
                 </div>
 
@@ -299,13 +317,13 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
                 {/* Dropdown to select playlist 1 */}
                 <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Selected default Playlist 1</h3>
+                    <h3>Selected default Playlist</h3>
                     <Dropdown
                         id="playlist1"
                         value={playlist1}
                         options={playlists}
                         onChange={(e) => setPlaylist1(e.value)}
-                        placeholder="Select default Playlist 1"
+                        placeholder="Select default Playlist"
                         className="w-full"
                         optionLabel="title"
                         emptyMessage="Create a playlist first"
@@ -314,23 +332,25 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     />
                 </div>
 
-                {/* Dropdown to select playlist 2 */}
-                <div className="p-field" style={{ marginTop: "10px" }}>
-                    <h3>Selected default Playlist 2</h3>
-                    <Dropdown
-                        id="playlist2"
-                        value={playlist2}
-                        options={playlists}
-                        onChange={(e) => setPlaylist2(e.value)}
-                        placeholder="Select default Playlist 2"
-                        className="w-full"
-                        optionLabel="title"
-                        emptyMessage="Create a playlist first"
-                        filter
-                        invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
-                        loading={loading}
-                    />
-                </div>
+                {playlist1 && (
+                    // Dropdown to select playlist 2
+                    <div className="p-field" style={{ marginTop: "10px" }}>
+                        <h3>Selected alternative Playlist</h3>
+                        <Dropdown
+                            id="playlist2"
+                            value={playlist2}
+                            options={playlists}
+                            onChange={(e) => setPlaylist2(e.value)}
+                            placeholder="Select alternative Playlist"
+                            className="w-full"
+                            optionLabel="title"
+                            emptyMessage="Create a playlist first"
+                            filter
+                            invalid={(playlist1 === playlist2) && (playlist1 !== null && playlist2 !== null)}
+                            loading={loading}
+                        />
+                    </div>
+                )}
 
 
                 {/* Displays rooms and raspberry pis for existing clusters - cannot be edited */}
@@ -355,6 +375,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

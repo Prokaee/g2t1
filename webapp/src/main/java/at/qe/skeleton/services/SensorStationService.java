@@ -16,6 +16,10 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Service for managing {@link SensorStation} entities.
+ * Provides functionality for creating, updating, deleting, and retrieving sensor stations.
+ */
 @Service
 public class SensorStationService {
 
@@ -38,19 +42,41 @@ public class SensorStationService {
         this.speakerRepository = speakerRepository;
     }
 
+    /**
+     * Retrieves all sensor stations.
+     *
+     * @return a collection of all sensor stations.
+     */
     @PreAuthorize("hasAuthority('SYSTEM_ADMIN')")
     public Collection<SensorStation> findAll() {
         return sensorStationRepository.findAll();
     }
 
+    /**
+     * Retrieves all sensor stations assigned to a given room.
+     *
+     * @param room the room to search by.
+     * @return a set of sensor stations in the room.
+     */
     public Set<SensorStation> findSensorStationsByRoom(Room room) {
         return room.getSensorStations();
     }
 
+    /**
+     * Retrieves all sensor stations assigned to a specific Raspberry Pi.
+     *
+     * @param raspberryPi the Raspberry Pi to search by.
+     * @return a set of sensor stations associated with the Raspberry Pi.
+     */
     public Set<SensorStation> findSensorStationByRaspberryPi(RaspberryPi raspberryPi) {
         return raspberryPi.getSensorStations();
     }
 
+    /**
+     * Returns all sensor stations visible to the current user based on access control.
+     *
+     * @return a set of visible sensor stations.
+     */
     public Set<SensorStation> getAllVisibleSensorStations() {
         Set<SensorStation> visibleSensorStations = new HashSet<>();
         Set<SensorStation> allSensorStations = new HashSet<>(sensorStationRepository.findAll());
@@ -64,6 +90,13 @@ public class SensorStationService {
         return visibleSensorStations;
     }
 
+    /**
+     * Saves or updates a sensor station. Ensures consistency between
+     * related entities such as {@link Room}, {@link RaspberryPi}, and {@link Speaker}.
+     *
+     * @param sensorStation the sensor station to save or update.
+     * @return the saved sensor station.
+     */
     public SensorStation saveSensorStation(SensorStation sensorStation) {
         SensorStation original;
         Room newRoom = commonService.loadRoom(sensorStation.getRoom().getId());
@@ -98,6 +131,11 @@ public class SensorStationService {
         return original;
     }
 
+    /**
+     * Deletes a sensor station by its ID. Also removes references from related entities.
+     *
+     * @param id the ID of the sensor station to delete.
+     */
     private void deleteSensorStation(Long id){
         SensorStation sensorStation = commonService.loadSensorStation(id, AccessControlOperation.DELETE);
 
@@ -119,6 +157,12 @@ public class SensorStationService {
         sensorStationRepository.delete(sensorStation);
     }
 
+    /**
+     * Deletes the given sensor station.
+     *
+     * @param sensorStation the sensor station to delete. Must not be null.
+     * @throws IllegalArgumentException if sensorStation is null.
+     */
     public void deleteSensorStation(SensorStation sensorStation){
         if (sensorStation == null) {
             throw new IllegalArgumentException("sensorStation cannot be null");

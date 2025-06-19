@@ -37,6 +37,9 @@ const NewSensorStationDialog = ({
 
     const sensorStationController = new SensorStationControllerApi();
 
+    /**
+     * Resets all internal states when the dialog is closed
+     */
     const resetDialogState = () => {
         setSelectedRoom(null);
         setSelectedRaspberryPi(null);
@@ -47,11 +50,17 @@ const NewSensorStationDialog = ({
         setSelectedRoomClusterName("-");
     };
 
+    /**
+     * Handles hiding/closing the dialog
+     */
     const handleDialogHide = () => {
         resetDialogState();
         onHide();
     };
 
+    /**
+     * Update the displayed cluster name when the selected room changes
+     */
     useEffect(() => {
         if (selectedRoom) {
             if (selectedRoom.cluster != null) {
@@ -65,6 +74,9 @@ const NewSensorStationDialog = ({
         }
     }, [selectedRoom, availableClusters]);
 
+    /**
+     * Filter Raspberry Pis based on the room's cluster
+     */
     useEffect(() => {
         setSelectedRaspberryPi(null); // Reset selected Pi when room changes
         if (selectedRoom && selectedRoom.cluster != null) {
@@ -75,7 +87,9 @@ const NewSensorStationDialog = ({
         }
     }, [selectedRoom, availableRaspberryPis]);
 
-
+    /**
+     * Handles the submission to create a new Sensor Station
+     */
     const handleCreateSensorStation = async () => {
         if (!selectedRoom?.id) {
             setError("Please select a room.");
@@ -121,6 +135,9 @@ const NewSensorStationDialog = ({
         }
     };
 
+    /**
+     * Renders form to create a new Sensor Station
+     */
     const renderInitialContent = () => (
         <div className="p-fluid p-formgrid p-grid">
             {error && <div className="p-col-12"><p className="p-error">{error}</p></div>}
@@ -141,8 +158,8 @@ const NewSensorStationDialog = ({
             </div>
 
             <div className="p-field p-col-12" style={{marginTop: "10px"}}>
-                <label>Room's Cluster</label>
-                <p style={{
+                <label htmlFor="roomClusterName">Room's Cluster</label>
+                <p id="roomClusterName" style={{
                     margin: '0', padding: '0.75rem 0.75rem', border: '1px solid #ced4da', borderRadius: '3px',
                     backgroundColor: '#e9ecef', color: selectedRoomClusterName === "-" ? '#6c757d' : '#495057',
                     minHeight: 'calc(1.5em + 0.75rem * 2 + 2px)', display: 'flex', alignItems: 'center'
@@ -178,6 +195,9 @@ const NewSensorStationDialog = ({
         </div>
     );
 
+    /**
+     * Renders success message with setup instructions
+     */
     const renderSuccessContent = () => (
         <>
             <h4>Successfully Registered Sensor Station!</h4>
@@ -190,7 +210,7 @@ const NewSensorStationDialog = ({
 
             <h5>To complete the Sensor Station setup:</h5>
             <ol>
-                <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.id}</strong> onto the Arduino device.
+                <li>Hardcode the Sensor Station Id <strong>{createdSensorStation?.generatedId}</strong> onto the Arduino device.
                 </li>
             </ol>
 

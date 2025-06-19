@@ -31,7 +31,6 @@ import java.util.List;
  * This class is part of the skeleton project provided for students of the course "Software
  * Engineering" offered by Innsbruck University.
  */
-
 @Configuration
 @EnableMethodSecurity
 public class WebSecurityConfig {

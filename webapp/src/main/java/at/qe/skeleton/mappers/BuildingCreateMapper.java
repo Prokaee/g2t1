@@ -4,6 +4,9 @@ import at.qe.skeleton.dtos.BuildingCreateDTO;
 import at.qe.skeleton.model.Building;
 import org.springframework.stereotype.Service;
 
+/**
+ * Mapping between BuildingCreateDTO and Building.
+ */
 @Service
 public class BuildingCreateMapper implements DTOMapper<Building, BuildingCreateDTO> {
     @Override

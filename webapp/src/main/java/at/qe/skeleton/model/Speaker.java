@@ -11,12 +11,18 @@ import org.springframework.data.domain.Persistable;
 
 import java.io.Serializable;
 import java.util.Objects;
+/**
+ * Entity representing a Speaker within the Groove-Trail-System.
+ *
+ * A Speaker is associated with a Room (mandatory) and optionally with a SensorStation.
+ * It extends AccessControl to enforce security policies based on user roles.
+ */
 
 @Getter
 @Setter
 @Entity
 @EntityListeners(SpeakerListener.class)
-public class Speaker extends AccessControl implements Serializable, Persistable<Long>, Loggable {
+public class Speaker implements Serializable, Persistable<Long>, Loggable, AccessControl {
     private static final long serialVersionUID = 1L;
 
     @Id

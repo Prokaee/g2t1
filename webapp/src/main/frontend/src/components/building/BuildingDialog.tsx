@@ -2,17 +2,14 @@ import React, {useEffect, useRef, useState} from "react";
 import {Dialog} from "primereact/dialog";
 import {
     BuildingControllerApi, BuildingCreateDTO,
-    BuildingDTO,
-    NetworkControllerApi,
-    NetworkDTO, RoomControllerApi, RoomDTO,
-    UserxControllerApi
+    BuildingDTO, RoomControllerApi, RoomDTO,
 } from "../../generated-skeleton-api";
 import {Button} from "primereact/button";
 import {InputText} from "primereact/inputtext";
-import building from "../../views/Building";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to the BuildingDialog component.
@@ -27,7 +24,7 @@ interface BuildingDialogProps {
 }
 
 const BuildingDialog : React.FC<BuildingDialogProps> = ({
-    dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
+                                                            dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
 ) => {
 
     const toastRef = useRef<Toast>(null);
@@ -54,7 +51,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             setLoading(true);
             try {
                 const roomController = new RoomControllerApi();
-                // CRITICAL: change method once implemented in backend
+
                 const roomData = await roomController.getAllRooms({withCredentials: true}).then(response => response.data);
 
                 setRooms(roomData);
@@ -75,6 +72,20 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         setDialogVisibility(false);
         setReSync(!reSync);
     }
+
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedBuilding?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Building (Name: ${selectedBuilding.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
 
     /**
      * Delete handler - deletes the selected building via API and updates list.
@@ -102,10 +113,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         } catch (error: any) {
             console.error("Error deleting building: " + error);
             if (toastRef.current) {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
                     summary: 'Building Deletion Failed',
-                    detail: 'There was an error while deleting the building.',
+                    detail: getDetailedErrorMessage(error, "Building Deletion Failed"),
                     life: 3000
                 });
             }
@@ -150,10 +163,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             } catch (error : any) {
                 console.error("Error creating building " + error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Building Creation Failed',
-                        detail: 'There was an error while creating the building.',
+                        detail: getDetailedErrorMessage(error, "Building Creation Failed"),
                         life: 3000
                     });
                 }
@@ -187,10 +202,12 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             } catch (error : any) {
                 console.error("Error updating building " + error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Playlist Update Failed',
-                        detail: 'There was an error while updating the building.',
+                        detail: getDetailedErrorMessage(error, "Playlist Update Failed"),
                         life: 3000
                     });
                 }
@@ -209,7 +226,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewBuilding ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewBuilding && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewBuilding ? "Create" : "Save"}
@@ -259,6 +276,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

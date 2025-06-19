@@ -12,10 +12,16 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
+/**
+ * Entity representing a playlist in the Groove-Trail-System.
+ *
+ * A playlist contains multiple songs and can have different visibility levels.
+ * Access control depends on the playlist visibility and the user's role.
+ */
 @Getter
 @Setter
 @Entity
-public class Playlist extends AccessControl implements Persistable<Long>, Serializable, Comparable<Song>, Loggable {
+public class Playlist implements Persistable<Long>, Serializable, Comparable<Song>, Loggable , AccessControl{
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -24,7 +30,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Id
     private Long id;
 
-    @Column()
+    @Column
     private String title;
 
     @Enumerated(EnumType.STRING)
@@ -73,12 +79,8 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null) {
-            return false;
-        }
-        if (!(obj instanceof Playlist other)) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (!(obj instanceof Playlist other)) return false;
         return Objects.equals(this.getId(), other.getId());
     }
 
@@ -94,16 +96,17 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     public void loadAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         SecurityException e = new SecurityException(String.format("User %s is not authorized to load this playlist", user.getUsername()));
-        switch (this.visibility){
+        switch (this.visibility) {
             case PRIVATE:
-                if(role != UserxRole.SYSTEM_ADMIN && this.createdBy != user) {
+                if (role != UserxRole.SYSTEM_ADMIN && this.createdBy != user) {
                     throw e;
                 }
+                break;
             case INTERN:
-                if(role != UserxRole.SYSTEM_ADMIN){
+                if (role != UserxRole.SYSTEM_ADMIN) {
                     Set<Userx> authorized = new HashSet<>();
                     createdBy.getNetworks().forEach(network -> authorized.addAll(network.getUsers()));
-                    if(!authorized.contains(user)) {
+                    if (!authorized.contains(user)) {
                         throw e;
                     }
                 }
@@ -117,7 +120,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     public void manageAccessControl(Userx user) {
         UserxRole role = getHighestRole(user);
         SecurityException e = new SecurityException(String.format("User %s is not authorized to manage this playlist", user.getUsername()));
-        if(role != UserxRole.SYSTEM_ADMIN && createdBy != user){
+        if (role != UserxRole.SYSTEM_ADMIN && createdBy != user) {
             throw e;
         }
     }
@@ -125,7 +128,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Override
     public void authorizeCreateOperation(Userx user) {
         UserxRole role = getHighestRole(user);
-        if(role != UserxRole.SYSTEM_ADMIN && role != UserxRole.NET_ADMIN && role != UserxRole.NET_USER){
+        if (role != UserxRole.SYSTEM_ADMIN && role != UserxRole.NET_ADMIN && role != UserxRole.NET_USER) {
             throw new SecurityException(String.format("User %s is not authorized to create this playlist", user.getUsername()));
         }
     }
@@ -133,7 +136,7 @@ public class Playlist extends AccessControl implements Persistable<Long>, Serial
     @Override
     public void authorizeDeleteOperation(Userx user) {
         UserxRole role = getHighestRole(user);
-        if(role != UserxRole.SYSTEM_ADMIN && this.createdBy != user){
+        if (role != UserxRole.SYSTEM_ADMIN && this.createdBy != user) {
             throw new SecurityException(String.format("User %s is not authorized to delete this playlist", user.getUsername()));
         }
     }

@@ -13,6 +13,7 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 interface PlaylistDialogProps {
     dialogVisibility: boolean;
@@ -131,10 +132,12 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             } catch (error) {
                 console.error("Error creating playlist:", error);
                 if (toastRef.current) {
+                    // eslint-disable-next-line @typescript-eslint/no-var-requires
+                    const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
                         summary: 'Playlist Creation Failed',
-                        detail: 'There was an error while creating the playlist.',
+                        detail: getDetailedErrorMessage(error, "Playlist Creation Failed"),
                         life: 3000
                     });
                 }
@@ -184,6 +187,20 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     };
 
     /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedPlaylist?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Playlist (Name: ${selectedPlaylist.title})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
+    /**
      * Handle deleting a playlist
      */
     const handleDelete = async () => {
@@ -208,13 +225,28 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             setPlaylists(playlists.filter((playlist) => playlist.id !== selectedPlaylist.id));
         } catch (error) {
             console.error("Error deleting playlist:", error);
-            if (toastRef.current) {
-                toastRef.current.show({
-                    severity: 'error',
-                    summary: 'Playlist Deletion Failed',
-                    detail: 'There was an error while deleting the playlist.',
-                    life: 3000
-                });
+
+            const status = (error as any)?.response?.status;  // get status of error
+            const backendMessage = ((error as any)?.response?.data) ?? "";
+
+            if (status === 409) {
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'warn',
+                        summary: 'Conflict',
+                        detail: backendMessage ?? 'Playlist cannot be deleted because it is a default playlist.',
+                        life: 4000
+                    });
+                }
+            } else {
+                if (toastRef.current) {
+                    toastRef.current.show({
+                        severity: 'error',
+                        summary: 'Playlist Deletion Failed',
+                        detail: 'There was an error while deleting the playlist.',
+                        life: 3000
+                    });
+                }
             }
 
         }
@@ -247,7 +279,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewPlaylist ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewPlaylist && canEditPlaylist && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             {canEditPlaylist && (
                 <Button
@@ -333,6 +365,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     );
 };

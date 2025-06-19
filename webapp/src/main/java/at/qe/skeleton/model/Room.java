@@ -16,11 +16,21 @@ import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+/**
+ * Entity representing a Room in the Groove-Trail-System.
+ *
+ * A Room belongs to a {@link Building} and optionally to a {@link Cluster}. It contains
+ * multiple {@link Speaker} and {@link SensorStation} entities. The Room supports various
+ * modes such as night mode, eco mode with cooldown, and timed playback.
+ *
+ * Access control is enforced to restrict loading, managing, and creation operations based
+ * on the user's role and network association with the cluster.
+ */
 
 @Getter
 @Setter
 @Entity
-public class Room extends AccessControl implements Persistable<Long>, Serializable, Loggable {
+public class Room implements Persistable<Long>, Serializable, Loggable,AccessControl {
     private static final long serialVersionUID = 1L;
 
     @Id

@@ -7,8 +7,17 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
-
+/**
+ * Entity representing a Raspberry Pi device in the Groove-Trail-System.
+ *
+ * Each Raspberry Pi is uniquely identified by a generated hashed ID based on its database ID
+ * and a fixed group string. It belongs to a {@link Cluster} and can have multiple associated {@link SensorStation}s.
+ *
+ * Access control for loading, managing, and creation operations is enforced based on the user's role
+ * and network association with the cluster.
+ */
 @Entity
 @Getter
 @Setter
@@ -16,7 +25,7 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     private static final long serialVersionUID = 1L;
 
-    static final String group = "g2t1";
+    static final String Group = "g2t1";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,8 +46,8 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @PostPersist
     public void generateId() {
-        if(!(id == null)) {
-            this.generateId = generateHashedId(group + id);
+        if(id != null) {
+            this.generateId = generateHashedId(Group + id);
         }
     }
 
@@ -49,14 +58,19 @@ public class RaspberryPi extends GrooveTrailDevice {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RaspberryPi other)) return false;
-        return this.getId() != null && this.getId().equals(other.getId());
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof RaspberryPi other)) {
+            return false;
+        }
+        return Objects.equals(this.getId(), other.getId());
     }
 
     @Override
     public int hashCode() {
-        return getId() != null ? getId().hashCode() : 0;
+        var id = getId();
+        return (id == null) ? 0 : id.hashCode();
     }
 
     @Override

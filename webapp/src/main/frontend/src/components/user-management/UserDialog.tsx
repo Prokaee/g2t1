@@ -7,6 +7,7 @@ import {beautifyRole} from "../../utilities/userUtilities";
 import GroovyButton from "../widgets/GroovyButton";
 import GroovyCheckBox from "../widgets/GroovyCheckBox";
 import {Toast} from "primereact/toast";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 interface UserDialogProps {
     visible: boolean;
@@ -81,41 +82,49 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
         }
     };
 
-    const deleteUser = async () => {
+    const deleteUser = () => {
         if (!user || user.id === undefined) {
             console.error("Cannot delete: User data or ID is missing.");
             return;
         }
-        try {
-            const api = new AdminControllerApi();
-            await api.deleteUser({
-                id: user.id,
-            }, { withCredentials: true });
 
-            toast.current?.show({
-                severity: 'success',
-                summary: 'User deleted',
-                detail: 'User has been deleted successfully.',
-                life: 3000
-            });
+        confirmDialog({
+            message: `Are you sure you want to delete user "${user.username}"?`,
+            header: 'Delete Confirmation',
+            icon: 'pi pi-exclamation-triangle',
+            accept: async () => {
+                try {
+                    const api = new AdminControllerApi();
+                    await api.deleteUser({
+                        id: user.id!,
+                    }, { withCredentials: true });
 
-            onDelete(user.id);
-            onHide();
-        } catch (error) {
-            const payload =
-                (error as any)?.response?.data ??
-                (error as Error).message ??
-                'Unknown error';
-            toast.current?.show({
-                severity: 'error',
-                summary: 'Deleting failed',
-                detail: typeof payload === 'string'
-                    ? payload
-                    : JSON.stringify(payload),
-                life: 5000
-            });
-            console.error('Error deleting user:', error);
-        }
+                    toast.current?.show({
+                        severity: 'success',
+                        summary: 'User deleted',
+                        detail: 'User has been deleted successfully.',
+                        life: 3000
+                    });
+
+                    onDelete(user.id!);
+                    onHide();
+                } catch (error) {
+                    const payload =
+                        (error as any)?.response?.data ??
+                        (error as Error).message ??
+                        'Unknown error';
+                    toast.current?.show({
+                        severity: 'error',
+                        summary: 'Deleting failed',
+                        detail: typeof payload === 'string'
+                            ? payload
+                            : JSON.stringify(payload),
+                        life: 5000
+                    });
+                    console.error('Error deleting user:', error);
+                }
+            }
+        });
     }
 
     const changeUsername = (value: string) => {
@@ -167,8 +176,9 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
     return (
         <>
             <Toast ref={toast} />
-            <Dialog header="Edit User" visible={visible} onHide={onHide} modal // Added header
-                    content={({}) => (
+            <ConfirmDialog />
+            <Dialog header="Edit User" visible={visible} onHide={onHide} modal className={"user-dialog"}
+                    content={() => (
                         <form className="user-dialog-content" onSubmit={submit}>
                             <GroovyCheckBox
                                 label="Enabled"

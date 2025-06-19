@@ -7,6 +7,16 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+/**
+ * Entity representing a SensorStation device within the Groove-Trail-System.
+ *
+ * A SensorStation is associated with a RaspberryPi and optionally assigned to a Room.
+ * It manages a set of Speakers and is uniquely identified by a generated hashed ID
+ * based on the RaspberryPi's generated ID and its own database ID.
+ *
+ * Access control for loading, managing, and creation operations is based on the user's role
+ * and their membership in the associated Network of the RaspberryPi's Cluster.
+ */
 
 @Getter
 @Setter
@@ -32,7 +42,7 @@ public class SensorStation extends GrooveTrailDevice {
 
     @PostPersist
     public void generateId() {
-        if(!(raspberryPi.getGenerateId() == null)) {
+        if(raspberryPi.getGenerateId() != null) {
              this.generateId = generateHashedId(raspberryPi.getGenerateId().toString() + this.id);
         }
     }

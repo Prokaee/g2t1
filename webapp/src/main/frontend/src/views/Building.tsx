@@ -4,6 +4,7 @@ import React from "react";
 import BuildingTable from "../components/building/BuildingTable";
 import SidebarComponent from "../components/sidebar/SideBar";
 import BottomBar from "../components/bottombar/BottomBar";
+import "../styles/Building.css"
 
 class Building extends React.Component {
     render() {

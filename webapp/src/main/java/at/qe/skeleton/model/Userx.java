@@ -20,11 +20,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Entity representing users.
- *
- * This class is part of the skeleton project provided for students of the course "Software
- * Architecture" offered by Innsbruck University.
+ * Represents a user in the Groove-Trail-System.
+ * Includes personal details, roles, network memberships, playlists, and audit fields such as
+ * creation and update metadata.
  */
+
 @Getter
 @Setter
 @Entity
