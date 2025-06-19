@@ -182,7 +182,7 @@ const UploadSong = ({ onSongUploaded }: UploadSongProps) => {
                         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-end">
                             {/* File Upload Section */}
                             <div className="lg:col-span-1">
-                                <label className="block text-sm font-medium text-gray-700 mb-3">
+                                <label htmlFor="fileInput" className="block text-sm font-medium text-gray-700 mb-3">
                                     Select File
                                 </label>
                                 <div className="relative">

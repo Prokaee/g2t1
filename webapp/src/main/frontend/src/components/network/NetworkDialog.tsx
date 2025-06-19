@@ -13,6 +13,7 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
@@ -29,7 +30,7 @@ interface NetworkDialogProps {
  * Dialog component for creating or editing a network
  */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
-    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
+                                                          dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -223,6 +224,20 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         setDialogVisibility(false);
     };
 
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedNetwork?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Network (Name: ${selectedNetwork.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
 
     /**
      * Handle delete: remove a network
@@ -271,7 +286,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewNetwork && isSysAdmin && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewNetwork ? "Create" : "Save"}
@@ -373,6 +388,7 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

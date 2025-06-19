@@ -13,6 +13,7 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 interface PlaylistDialogProps {
     dialogVisibility: boolean;
@@ -186,6 +187,20 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     };
 
     /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedPlaylist?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Playlist (Name: ${selectedPlaylist.title})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
+    /**
      * Handle deleting a playlist
      */
     const handleDelete = async () => {
@@ -264,7 +279,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewPlaylist ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewPlaylist && canEditPlaylist && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             {canEditPlaylist && (
                 <Button
@@ -350,6 +365,7 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     );
 };

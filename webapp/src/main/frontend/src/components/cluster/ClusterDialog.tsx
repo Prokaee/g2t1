@@ -18,6 +18,7 @@ import {Dropdown} from "primereact/dropdown";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to ClusterDialog
@@ -36,7 +37,7 @@ interface RoomDialogProps {
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
+                                                       dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -194,6 +195,20 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     }
 
     /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedCluster?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Cluster (Name: ${selectedCluster.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
+    /**
      * Handles deleting the selected cluster.
      */
     const handleDelete = async () => {
@@ -246,7 +261,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewCluster ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel}/>
             {!isNewCluster && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete}/>
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete}/>
             )}
             <Button
                 label={isNewCluster ? "Create" : "Save"}
@@ -360,6 +375,7 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

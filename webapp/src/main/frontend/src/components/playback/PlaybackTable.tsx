@@ -34,7 +34,7 @@ type PiLoadingStates = {
     [piId: number]: boolean;
 };
 
-const PlaybackTable: React.FC<PlaybackTableProps> = ({}) => {
+const PlaybackTable: React.FC<PlaybackTableProps> = () => {
     const { getCurrentUser } = useUser();
     const user = getCurrentUser();
     const toastRef = useRef<Toast>(null);

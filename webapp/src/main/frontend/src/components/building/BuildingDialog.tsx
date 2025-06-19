@@ -9,6 +9,7 @@ import {InputText} from "primereact/inputtext";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to the BuildingDialog component.
@@ -23,7 +24,7 @@ interface BuildingDialogProps {
 }
 
 const BuildingDialog : React.FC<BuildingDialogProps> = ({
-    dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
+                                                            dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
 ) => {
 
     const toastRef = useRef<Toast>(null);
@@ -71,6 +72,20 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         setDialogVisibility(false);
         setReSync(!reSync);
     }
+
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedBuilding?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Building (Name: ${selectedBuilding.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
 
     /**
      * Delete handler - deletes the selected building via API and updates list.
@@ -211,7 +226,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewBuilding ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewBuilding && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewBuilding ? "Create" : "Save"}
@@ -261,6 +276,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

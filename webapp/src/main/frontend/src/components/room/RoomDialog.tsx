@@ -15,6 +15,7 @@ import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import ModeSettings from "../ModeSettings";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to RoomDialog
@@ -32,7 +33,7 @@ interface RoomDialogProps {
 }
 
 const RoomDialog: React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, setSelectedRoom, isNewRoom, clusters, buildings }) => {
+                                                   dialogVisibility, setDialogVisibility, rooms, setRooms, selectedRoom, setSelectedRoom, isNewRoom, clusters, buildings }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -151,6 +152,20 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         setReSync(!reSync);
         console.log("Cancel");
     }
+
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedRoom?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Room (Name: ${selectedRoom.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
 
     /**
      * Handles room deletion
@@ -303,7 +318,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewRoom ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewRoom && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewRoom ? "Create" : "Save"}
@@ -413,6 +428,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
             </Dialog>
 
             <Toast ref={toastRef} />
+            <ConfirmDialog/>
         </>
     )
 }

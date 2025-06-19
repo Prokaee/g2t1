@@ -300,8 +300,9 @@ const EditSensorStationDialog = ({
                         </div>
 
                         <div className="p-field p-mb-3" style={{marginTop: "10px"}}>
-                            <label className="p-d-block p-mb-1">Room's Cluster</label>
+                            <label htmlFor="clusterInput" className="p-d-block p-mb-1">Room's Cluster</label>
                             <InputText
+                                id="clusterInput"
                                 value={currentRoomClusterName}
                                 readOnly
                                 className="w-full"
