@@ -17,7 +17,7 @@ globalAxios.interceptors.request.use(request => {
         request.headers['Authorization'] = `Bearer ${accessToken}`;
     }
     return request;
-}, error => {
+}, (error: globalAxios.AxiosError) => {
     return Promise.reject(error);
 });
 

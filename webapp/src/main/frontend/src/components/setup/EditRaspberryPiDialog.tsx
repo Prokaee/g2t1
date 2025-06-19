@@ -255,9 +255,10 @@ const EditRaspberryPiDialog = ({
                         </div>
 
                         <div className="p-field p-mt-4" style={{marginTop: "10px"}}>
-                            <label className="p-d-block p-mb-1">Assigned Sensor Stations</label>
+                            <label id="assignedStationsLabel" className="p-d-block p-mb-1">Assigned Sensor Stations</label>
                             <DataTable
                                 value={assignedSensorStationsData}
+                                aria-labelledby="assignedStationsLabel"
                                 scrollable
                                 scrollHeight="150px"
                                 emptyMessage="None assigned."
