@@ -13,6 +13,8 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import {MultiSelect} from "primereact/multiselect";
 import {Toast} from "primereact/toast";
+// Import ConfirmDialog and the confirmDialog utility
+import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 
 /** Props passed to the NetworkDialog component */
 interface NetworkDialogProps {
@@ -29,7 +31,7 @@ interface NetworkDialogProps {
  * Dialog component for creating or editing a network
  */
 const NetworkDialog : React.FC<NetworkDialogProps> = ({
-    dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
+                                                          dialogVisibility, setDialogVisibility, networks, setNetworks, selectedNetwork, isNewNetwork, isSysAdmin}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -223,13 +225,11 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
         setDialogVisibility(false);
     };
 
-
     /**
-     * Handle delete: remove a network
+     * Executes the actual network deletion after confirmation.
      */
-    const handleDelete = async () => {
-        if (!isSysAdmin) return;
-        if (!selectedNetwork?.id) return;
+    const executeDelete = async () => {
+        if (!isSysAdmin || !selectedNetwork?.id) return;
 
         try {
             const networkName = selectedNetwork.name || "";
@@ -246,8 +246,9 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
             }
 
             setNetworks(networks.filter((network) => network.id !== selectedNetwork.id));
+            setDialogVisibility(false); // Close the main dialog after deletion
         } catch (error) {
-            console.error("Error deleting playlist:", error);
+            console.error("Error deleting network:", error);
             if (toastRef.current) {
                 // eslint-disable-next-line @typescript-eslint/no-var-requires
                 const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
@@ -258,10 +259,23 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                     life: 3000
                 });
             }
-
         }
+    };
 
-        setDialogVisibility(false);
+
+    /**
+     * Shows a confirmation dialog before deleting the network.
+     */
+    const handleDelete = () => {
+        if (!isSysAdmin || !selectedNetwork) return;
+
+        confirmDialog({
+            message: `Are you sure you want to delete the network "${selectedNetwork.name}"? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: executeDelete,
+        });
     };
 
     /**
@@ -269,17 +283,21 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
      */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewNetwork ? "flex-end" : "space-between", width: "100%" }}>
-            <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
-            {!isNewNetwork && isSysAdmin && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
-            )}
-            <Button
-                label={isNewNetwork ? "Create" : "Save"}
-                icon="pi pi-save"
-                onClick={handleSave}
-                disabled={!name}
-                autoFocus
-            />
+            <div>
+                {!isNewNetwork && isSysAdmin && (
+                    <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                )}
+            </div>
+            <div>
+                <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
+                <Button
+                    label={isNewNetwork ? "Create" : "Save"}
+                    icon="pi pi-save"
+                    onClick={handleSave}
+                    disabled={!name}
+                    autoFocus
+                />
+            </div>
         </div>
     );
 
@@ -299,6 +317,10 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
 
     return (
         <>
+            {/* Add the ConfirmDialog component to the render tree */}
+            <ConfirmDialog />
+            <Toast ref={toastRef} />
+
             {/* Dialog for creating or editing network */}
             <Dialog
                 header={isNewNetwork ? "Create New Network" : "Edit \"" + selectedNetwork?.name + "\"" }
@@ -371,8 +393,6 @@ const NetworkDialog : React.FC<NetworkDialogProps> = ({
                     />
                 </div>
             </Dialog>
-
-            <Toast ref={toastRef} />
         </>
     )
 }

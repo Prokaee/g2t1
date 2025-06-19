@@ -237,14 +237,16 @@ const BottomBar: React.FC<BottomBarProps> = ({maxViewportWidth = 800}) => {
                             {itemsForMoreMenu.map((option) => (
                                 <li
                                     key={option.url || option.text}
-                                    className="more-options-item"
-                                    onClick={() => handleMenuItemClick(option.url)}
-                                    onKeyPress={(e) => { if (e.key === 'Enter' || e.key === ' ') handleMenuItemClick(option.url)}}
-                                    role="menuitem"
-                                    tabIndex={0}
+                                    role="presentation"
                                 >
-                                    <i className={`more-options-item-icon pi pi-fw ${option.icon}`}/>
-                                    <span className="more-options-item-text">{option.text}</span>
+                                    <button
+                                        className="more-options-item"
+                                        onClick={() => handleMenuItemClick(option.url)}
+                                        role="menuitem"
+                                    >
+                                        <i className={`more-options-item-icon pi pi-fw ${option.icon}`}/>
+                                        <span className="more-options-item-text">{option.text}</span>
+                                    </button>
                                 </li>
                             ))}
                         </ul>

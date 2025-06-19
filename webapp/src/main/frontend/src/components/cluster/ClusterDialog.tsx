@@ -19,9 +19,6 @@ import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 
-/**
- * Props passed to ClusterDialog
- */
 interface RoomDialogProps {
     dialogVisibility: boolean;
     setDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
@@ -36,7 +33,7 @@ interface RoomDialogProps {
 }
 
 const ClusterDialog : React.FC<RoomDialogProps> = ({
-    dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
+                                                       dialogVisibility, setDialogVisibility, clusters, setClusters, selectedCluster, isNewCluster, playlists, user, availableNetworks, setAvailableNetworks }) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -48,11 +45,9 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
     const [raspberries, setRaspberries] = useState<RaspberryPiDTO[]>([]);
+    const [deleteConfirmVisible, setDeleteConfirmVisible] = useState<boolean>(false);
 
 
-    /**
-     * Initialize form fields when the dialog opens and resets mode settings to default values
-     */
     useEffect(() => {
         if (isNewCluster) {
             setName("");
@@ -68,9 +63,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
     }, [selectedCluster, reSync]);
 
 
-    /**
-     * Fetch raspberry pis and rooms for selected cluster
-     */
     useEffect(() => {
         const fetchRaspberriesAndRooms = async () => {
             if (!selectedCluster) return;
@@ -80,8 +72,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 const raspberryController = new RaspberryPiControllerApi();
                 const roomData = await roomController.getRoomByCluster({id: selectedCluster.id! }, {withCredentials: true}).then(response => response.data);
                 const raspberryData = await raspberryController.getAllRaspberryPiByCluster({id: selectedCluster.id! }, {withCredentials: true}).then(response => response.data);
-                console.log("Raspberry Pis:", raspberryData);
-                console.log("Rooms:", roomData);
                 setRooms(roomData);
                 setRaspberries(raspberryData);
             } catch (error : any) {
@@ -94,18 +84,12 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         fetchRaspberriesAndRooms();
     }, [selectedCluster]);
 
-    /**
-     * Handles saving/updating a cluster.
-     */
     const handleSave = async () => {
         const clusterController = new ClusterControllerApi();
 
-        if (!selectedNetwork) return;
-        if (!selectedNetwork.id) return;
-        if (!playlist1) return;
+        if (!selectedNetwork?.id || !playlist1) return;
 
-
-        if (isNewCluster) { // create new cluster
+        if (isNewCluster) {
             const  newClusterDTO: ClusterCreateDTO = {
                 name: name,
                 network: selectedNetwork.id,
@@ -127,12 +111,10 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     });
                 }
 
-
                 setClusters([...clusters, newCluster]);
             } catch (error : any) {
                 console.error("Error creating cluster:", error);
                 if (toastRef.current) {
-                    // eslint-disable-next-line @typescript-eslint/no-var-requires
                     const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
@@ -141,10 +123,8 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                         life: 3000
                     });
                 }
-
             }
         } else {
-            // update existing cluster
             if (!selectedCluster?.id) return;
 
             const updatedCluster : ClusterDTO = {
@@ -159,7 +139,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
 
             try {
                 await clusterController.updateCluster({id: selectedCluster.id, clusterDTO: updatedCluster});
-
 
                 if (toastRef.current) {
                     toastRef.current.show({
@@ -176,7 +155,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
             } catch (error : any) {
                 console.error("error updating cluster:", error);
                 if (toastRef.current) {
-                    // eslint-disable-next-line @typescript-eslint/no-var-requires
                     const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                     toastRef.current.show({
                         severity: 'error',
@@ -185,7 +163,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                         life: 3000
                     });
                 }
-
             }
         }
 
@@ -193,10 +170,11 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         setReSync(!reSync);
     }
 
-    /**
-     * Handles deleting the selected cluster.
-     */
-    const handleDelete = async () => {
+    const handleDelete = () => {
+        setDeleteConfirmVisible(true);
+    }
+
+    const confirmDelete = async () => {
         if (!selectedCluster?.id) return;
 
         try {
@@ -217,7 +195,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         } catch (error : any) {
             console.error("Error deleting cluster " + error);
             if (toastRef.current) {
-                // eslint-disable-next-line @typescript-eslint/no-var-requires
                 const { getDetailedErrorMessage } = require("../../utilities/errorHelpers");
                 toastRef.current.show({
                     severity: 'error',
@@ -227,21 +204,15 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 });
             }
         }
-
+        setDeleteConfirmVisible(false);
         setDialogVisibility(false);
     }
 
-    /**
-     * Cancels dialog and resets relevant state.
-     */
     const handleCancel = () => {
         setReSync(!reSync);
         setDialogVisibility(false);
     }
 
-    /**
-     * Footer buttons for the Dialog
-     */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewCluster ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel}/>
@@ -258,6 +229,13 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
         </div>
     );
 
+    const deleteConfirmationFooter = (
+        <>
+            <Button label="No" icon="pi pi-times" className="p-button-text" onClick={() => setDeleteConfirmVisible(false)} />
+            <Button label="Yes" icon="pi pi-check" className="p-button-danger" onClick={confirmDelete} autoFocus />
+        </>
+    );
+
 
     return (
         <>
@@ -269,7 +247,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 onHide={handleCancel}
                 modal
             >
-                {/* Input field for building name */}
                 <div className="p-field">
                     <h3>Cluster name</h3>
                     <InputText
@@ -283,7 +260,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     />
                 </div>
 
-                {/* Dropdown to select network */}
                 <div className="p-field" style={{ marginTop: "10px" }}>
                     <h3>Selected Network</h3>
                     <Dropdown
@@ -300,7 +276,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     />
                 </div>
 
-                {/* Dropdown to select playlist 1 */}
                 <div className="p-field" style={{ marginTop: "10px" }}>
                     <h3>Selected default Playlist</h3>
                     <Dropdown
@@ -318,7 +293,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                 </div>
 
                 {playlist1 && (
-                    // Dropdown to select playlist 2
                     <div className="p-field" style={{ marginTop: "10px" }}>
                         <h3>Selected alternative Playlist</h3>
                         <Dropdown
@@ -337,8 +311,6 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     </div>
                 )}
 
-
-                {/* Displays rooms and raspberry pis for existing clusters - cannot be edited */}
                 {!isNewCluster && (
                     <>
                         <div className="p-field" style={{ marginTop: "10px" }}>
@@ -357,6 +329,20 @@ const ClusterDialog : React.FC<RoomDialogProps> = ({
                     </>
                 )}
 
+            </Dialog>
+
+            <Dialog
+                header="Confirm Deletion"
+                visible={deleteConfirmVisible}
+                style={{ width: '350px' }}
+                modal
+                footer={deleteConfirmationFooter}
+                onHide={() => setDeleteConfirmVisible(false)}
+            >
+                <div className="confirmation-content" style={{ display: 'flex', alignItems: 'center' }}>
+                    <i className="pi pi-exclamation-triangle p-mr-3" style={{ fontSize: '2rem', marginRight: '1rem' }} />
+                    <span>Are you sure you want to delete the cluster "{selectedCluster?.name}"?</span>
+                </div>
             </Dialog>
 
             <Toast ref={toastRef} />

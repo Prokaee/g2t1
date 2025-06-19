@@ -2,7 +2,7 @@
  * This code is part of the skeleton project provided for students of the course "Software
  * Architecture" offered by Innsbruck University.
  */
-import globalAxios from "axios";
+import globalAxios, { AxiosError } from "axios";
 
 export const API_BASE_URL = process.env.REACT_APP_BACKEND_SERVER_URL
 
@@ -17,7 +17,7 @@ globalAxios.interceptors.request.use(request => {
         request.headers['Authorization'] = `Bearer ${accessToken}`;
     }
     return request;
-}, error => {
+}, (error: AxiosError) => {
     return Promise.reject(error);
 });
 
