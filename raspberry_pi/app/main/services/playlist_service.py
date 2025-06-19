@@ -202,7 +202,7 @@ class PlaylistService:
             The synchronized Playlist ORM object if playlist_dto was provided and
             processing was successful, otherwise None.
         """
-        playlist_obj: Optional[Playlist] = None 
+        playlist_obj: Optional[Playlist] = None
 
         if playlist_dto is None:
             logger.info(
@@ -216,9 +216,7 @@ class PlaylistService:
             playlist_obj = await PlaylistManager.get_or_create(
                 session,
                 playlist_id=playlist_dto.id,
-                defaults={
-                    "title": playlist_dto.title,
-                },
+                defaults={"title": playlist_dto.title},
             )
 
             if not playlist_obj:
@@ -226,13 +224,23 @@ class PlaylistService:
                     f"Failed to get or create playlist with ID {playlist_dto.id}. Aborting playlist-specific update."
                 )
             else:
-                logger.info(f"Successfully fetched/created playlist: ID {playlist_obj.id}, Title '{playlist_obj.title}'")
+                logger.info(
+                    f"Playlist-Objekt geladen: ID {playlist_obj.id}, aktueller Titel '{playlist_obj.title}'"
+                )
+                if playlist_obj.title != playlist_dto.title:
+                    old_title = playlist_obj.title
+                    playlist_obj.title = playlist_dto.title
+                    logger.info(
+                        f"Playlist {playlist_obj.id}: Titel geändert von '{old_title}' zu '{playlist_dto.title}'"
+                    )
                 processed_songs: List[Song] = []
-                if playlist_dto.songs: 
-                    logger.info(f"Playlist DTO {playlist_dto.id} has {len(playlist_dto.songs)} songs to process.")
+                if playlist_dto.songs:
+                    logger.info(f"Playlist DTO {playlist_dto.id} hat {len(playlist_dto.songs)} Songs.")
                     for song_id_from_dto in playlist_dto.songs:
-                        if song_id_from_dto is None: 
-                            logger.warning(f"Encountered a None song_id in DTO for playlist {playlist_dto.id}. Skipping.")
+                        if song_id_from_dto is None:
+                            logger.warning(
+                                f"Encountered a None song_id in DTO for playlist {playlist_dto.id}. Skipping."
+                            )
                             continue
                         song_orm_object = await fetch_or_create_song(session, song_id_from_dto)
                         if song_orm_object:
@@ -241,27 +249,25 @@ class PlaylistService:
                             logger.warning(
                                 f"Could not fetch/create song with ID {song_id_from_dto} for playlist {playlist_dto.id}."
                             )
-                else: 
+                else:
                     logger.info(
-                        f"Playlist DTO {playlist_dto.id} contains no songs or song list is None. "
-                        "Any existing songs in the local playlist will be cleared."
+                        f"Playlist DTO {playlist_dto.id} enthält keine Songs oder song-Liste ist None. "
+                        "Alle bestehenden Songs in der lokalen Playlist werden gelöscht."
                     )
-
-                song_ids_to_associate = [s.song_id for s in processed_songs if s.song_id is not None] 
+                song_ids_to_associate = [s.song_id for s in processed_songs if s.song_id is not None]
                 await PlaylistManager.replace_songs(
                     session, playlist_obj.id, song_ids_to_associate
                 )
                 logger.info(
                     f"Associated {len(song_ids_to_associate)} songs with local playlist ID {playlist_obj.id}."
                 )
-
         logger.info("Performing global cleanup operations...")
 
         removed_db_playlists = await PlaylistService.delete_orphaned_playlists(session)
         logger.info(f"Cleanup removed {removed_db_playlists} orphaned playlists from DB.")
 
         removed_db_song_orphans = await PlaylistService.delete_orphaned_songs(session)
-        logger.info(f"Cleanup removed {removed_db_song_orphans} orphaned song entries from DB (and their files).")
+        logger.info(f"Cleanup removed {removed_db_song_orphans} orphaned song entries from DB (and their files).)")
 
         removed_file_orphans = await PlaylistService.delete_orphaned_files_only(session)
         logger.info(f"Cleanup removed {removed_file_orphans} orphaned files from disk.")
@@ -272,5 +278,4 @@ class PlaylistService:
         except Exception as e:
             logger.error(f"Failed to notify BLE interface: {e}", exc_info=True)
 
-
-        return playlist_obj 
+        return playlist_obj
