@@ -42,10 +42,8 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
     const [loading, setLoading] = useState<boolean>(false);
     const [playlistSongs, setPlaylistSongs] = useState<SongDTO[]>([]);
     const [selectedSongs, setSelectedSongs] = useState<number[]>([]);
+    const [deleteConfirmationVisible, setDeleteConfirmationVisible] = useState<boolean>(false);
 
-    /**
-     * useEffect hook to fetch all available songs when component mounts
-     */
     useEffect(() => {
         const fetchAllSongs = async () => {
             setLoading(true);
@@ -54,7 +52,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 const response = await songController.getAllSongs({withCredentials: true});
                 const songData = Array.from(response.data);
                 setAllSongs(songData);
-                console.log("Songs:", songData);
             } catch (error : any) {
                 console.error("Error fetching songs" + error);
             } finally {
@@ -65,16 +62,11 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         fetchAllSongs();
     }, []);
 
-    /**
-     * useEffect hook to update the dialog fields when selectedPlaylist or isNewPlaylist changes
-     */
     useEffect(() => {
         if (!isNewPlaylist && selectedPlaylist) {
-            // For editing an existing playlist, set state from selected playlist
             setTitle(selectedPlaylist.title || "");
             setVisibility(selectedPlaylist.playlistVisibility || null);
 
-            // extract song ids from songs in playlist
             const songIds = Array.isArray(selectedPlaylist.Songs)
                 ? selectedPlaylist.Songs.map((s: any) => typeof s === 'number' ? s : s.id)
                 : [];
@@ -84,29 +76,21 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
             const fullSongData = allSongs.filter(song => songIds.includes(song.id));
             setPlaylistSongs(fullSongData);
         } else if (isNewPlaylist) {
-            // For creating a new playlist, reset fields
             setTitle("");
             setVisibility(null);
             setPlaylistSongs([]);
             setSelectedSongs([]);
         }
-    }, [selectedPlaylist, isNewPlaylist, dialogVisibility]);
+    }, [selectedPlaylist, isNewPlaylist, dialogVisibility, allSongs]);
 
-    /**
-     * Handle cancel action and close the dialog
-     */
     const handleCancel = () => {
-        setDialogVisibility(false);// Set the label for the song to be displayed
+        setDialogVisibility(false);
     };
 
-    /**
-     * Handle saving a new or updated playlist
-     */
     const handleSave = async () => {
         const playlistController = new PlaylistControllerApi();
 
         if (isNewPlaylist) {
-            // Creating a new playlist
             const newPlaylistDTO: PlaylistCreateDTO = {
                 title: title,
                 playlistVisibility: visibility as PlaylistCreateDTOPlaylistVisibilityEnum,
@@ -142,7 +126,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 }
             }
         } else {
-            // Updating an existing playlist
             if (!selectedPlaylist?.id) return;
 
             const updatedPlaylist: PlaylistDTO = {
@@ -185,11 +168,8 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         setDialogVisibility(false);
     };
 
-    /**
-     * Handle deleting a playlist
-     */
-    const handleDelete = async () => {
-        console.log("delete", selectedPlaylist?.id);
+    const confirmDelete = async () => {
+        setDeleteConfirmationVisible(false);
         if (!selectedPlaylist?.id) return;
 
         try {
@@ -206,12 +186,12 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 });
             }
 
-
             setPlaylists(playlists.filter((playlist) => playlist.id !== selectedPlaylist.id));
+            setDialogVisibility(false);
         } catch (error) {
             console.error("Error deleting playlist:", error);
 
-            const status = (error as any)?.response?.status;  // get status of error
+            const status = (error as any)?.response?.status;
             const backendMessage = ((error as any)?.response?.data) ?? "";
 
             if (status === 409) {
@@ -233,38 +213,26 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                     });
                 }
             }
-
         }
-
-        setDialogVisibility(false);
     };
 
-    /**
-     * Options for selecting playlist visibility (Intern, Public, Private)
-     */
     const visibilityOptions = [
         { label: "INTERN", value: PlaylistCreateDTOPlaylistVisibilityEnum.INTERN },
         { label: "PUBLIC", value: PlaylistCreateDTOPlaylistVisibilityEnum.PUBLIC },
         { label: "PRIVATE", value: PlaylistCreateDTOPlaylistVisibilityEnum.PRIVATE }
     ];
 
-    /**
-     * Check if the current user has permission to edit the playlist
-     */
     const canEditPlaylist =
         isNewPlaylist ||
         selectedPlaylist?.createdBy === currentUser.id ||
         currentUser.roles?.includes("SYSTEM_ADMIN") ||
         currentUser.roles?.includes("NET_ADMIN");
 
-    /**
-     * Dialog footer with buttons for Cancel, Delete, Save/Create
-     */
     const footer = (
         <div style={{ display: "flex", justifyContent: isNewPlaylist ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewPlaylist && canEditPlaylist && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={() => setDeleteConfirmationVisible(true)} />
             )}
             {canEditPlaylist && (
                 <Button
@@ -278,9 +246,15 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
         </div>
     );
 
+    const deleteConfirmationFooter = (
+        <>
+            <Button label="No" icon="pi pi-times" className="p-button-text" onClick={() => setDeleteConfirmationVisible(false)} />
+            <Button label="Yes" icon="pi pi-check" className="p-button-danger" onClick={confirmDelete} autoFocus />
+        </>
+    );
+
     return (
         <>
-            {/* Dialog for creating or editing a playlist */}
             <Dialog
                 header={isNewPlaylist ? "Create New Playlist" : `Edit "${selectedPlaylist?.title}"`}
                 visible={dialogVisibility}
@@ -289,7 +263,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                 onHide={handleCancel}
                 modal
             >
-                {/* Form fields for playlist name and visibility */}
                 <div className="p-field">
                     <h3>Playlist Name</h3>
                     <InputText
@@ -315,7 +288,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                     />
                 </div>
 
-                {/* Overview of songs in playlist */}
                 {!isNewPlaylist && (
                     <div className="p-field" style={{ marginTop: "20px" }}>
                         <h3>Songs in Playlist:</h3>
@@ -331,7 +303,6 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
 
                 )}
 
-                {/* Multiselect for choosing songs */}
                 <div className="p-field">
                     <h3>Select songs</h3>
                     <MultiSelect
@@ -346,6 +317,20 @@ const PlaylistDialog: React.FC<PlaylistDialogProps> = ({
                         optionValue="id"
                         disabled={!canEditPlaylist}
                     />
+                </div>
+            </Dialog>
+
+            <Dialog
+                header="Confirm Deletion"
+                visible={deleteConfirmationVisible}
+                onHide={() => setDeleteConfirmationVisible(false)}
+                style={{ width: '350px' }}
+                modal
+                footer={deleteConfirmationFooter}
+            >
+                <div className="confirmation-content" style={{ display: 'flex', alignItems: 'center' }}>
+                    <i className="pi pi-exclamation-triangle p-mr-3" style={{ fontSize: '2rem', marginRight: '1rem' }} />
+                    <span>Are you sure you want to delete the playlist "{selectedPlaylist?.title}"?</span>
                 </div>
             </Dialog>
 

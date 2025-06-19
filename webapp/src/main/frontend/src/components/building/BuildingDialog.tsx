@@ -23,7 +23,7 @@ interface BuildingDialogProps {
 }
 
 const BuildingDialog : React.FC<BuildingDialogProps> = ({
-    dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
+                                                            dialogVisibility, setDialogVisibility, buildings, setBuildings, selectedBuilding, isNewBuilding }
 ) => {
 
     const toastRef = useRef<Toast>(null);
@@ -32,6 +32,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
     const [reSync, setReSync] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
+    const [deleteConfirmationVisible, setDeleteConfirmationVisible] = useState<boolean>(false);
 
 
     /**
@@ -72,11 +73,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         setReSync(!reSync);
     }
 
-    /**
-     * Delete handler - deletes the selected building via API and updates list.
-     */
-    const handleDelete = async () => {
-        console.log("delete", selectedBuilding);
+    const confirmDelete = async () => {
         if (!selectedBuilding?.id) return;
 
         try {
@@ -107,10 +104,17 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                     life: 3000
                 });
             }
-
         }
 
+        setDeleteConfirmationVisible(false);
         setDialogVisibility(false);
+    }
+
+    /**
+     * Delete handler - deletes the selected building via API and updates list.
+     */
+    const handleDelete = async () => {
+        setDeleteConfirmationVisible(true);
     }
 
     /**
@@ -223,6 +227,13 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         </div>
     );
 
+    const deleteConfirmationFooter = (
+        <div>
+            <Button label="No" icon="pi pi-times" onClick={() => setDeleteConfirmationVisible(false)} className="p-button-text" />
+            <Button label="Yes" icon="pi pi-check" onClick={confirmDelete} className="p-button-danger" autoFocus />
+        </div>
+    );
+
 
     return (
         <>
@@ -258,6 +269,20 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                     </>
                 )}
 
+            </Dialog>
+
+            <Dialog
+                header="Confirm Deletion"
+                visible={deleteConfirmationVisible}
+                style={{ width: '350px' }}
+                modal
+                footer={deleteConfirmationFooter}
+                onHide={() => setDeleteConfirmationVisible(false)}
+            >
+                <div className="confirmation-content" style={{ display: 'flex', alignItems: 'center' }}>
+                    <i className="pi pi-exclamation-triangle p-mr-3" style={{ fontSize: '2rem', marginRight: '1rem' }} />
+                    <span>Are you sure you want to delete "{selectedBuilding?.name}"?</span>
+                </div>
             </Dialog>
 
             <Toast ref={toastRef} />
