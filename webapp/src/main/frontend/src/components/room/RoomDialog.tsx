@@ -15,6 +15,7 @@ import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import ModeSettings from "../ModeSettings";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to RoomDialog
@@ -50,7 +51,6 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
     const [speakers, setSpeakers] = useState<SpeakerDTO[]>([]);
     const [sensorStations, setSensorStations] = useState<SensorStationDTO[]>([]);
     const [durationString, setDurationString] = useState<string>("");
-    const [deleteConfirmationVisible, setDeleteConfirmationVisible] = useState<boolean>(false);
 
 
     /**
@@ -154,9 +154,23 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
     }
 
     /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedRoom?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Room (Name: ${selectedRoom.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
+    /**
      * Handles room deletion
      */
-    const confirmDelete = async () => {
+    const handleDelete = async () => {
         console.log("Delete", selectedRoom);
         if (!selectedRoom?.id) return;
 
@@ -192,7 +206,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
             }
 
         }
-        setDeleteConfirmationVisible(false);
+
         setDialogVisibility(false);
     }
 
@@ -304,7 +318,7 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewRoom ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewRoom && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={() => setDeleteConfirmationVisible(true)} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewRoom ? "Create" : "Save"}
@@ -314,13 +328,6 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                 autoFocus
             />
         </div>
-    );
-
-    const deleteConfirmationFooter = (
-        <>
-            <Button label="No" icon="pi pi-times" className="p-button-text" onClick={() => setDeleteConfirmationVisible(false)} />
-            <Button label="Yes" icon="pi pi-check" className="p-button-danger" onClick={confirmDelete} autoFocus />
-        </>
     );
 
 
@@ -420,21 +427,8 @@ const RoomDialog: React.FC<RoomDialogProps> = ({
                 )}
             </Dialog>
 
-            <Dialog
-                header="Confirm Deletion"
-                visible={deleteConfirmationVisible}
-                style={{ width: '350px' }}
-                modal
-                footer={deleteConfirmationFooter}
-                onHide={() => setDeleteConfirmationVisible(false)}
-            >
-                <div className="confirmation-content" style={{ display: 'flex', alignItems: 'center' }}>
-                    <i className="pi pi-exclamation-triangle p-mr-3" style={{ fontSize: '2rem', marginRight: '1rem' }} />
-                    <span>Are you sure you want to delete the room "{selectedRoom?.name}"?</span>
-                </div>
-            </Dialog>
-
             <Toast ref={toastRef} />
+            <ConfirmDialog/>
         </>
     )
 }

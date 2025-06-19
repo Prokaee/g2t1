@@ -9,6 +9,7 @@ import {InputText} from "primereact/inputtext";
 import {Toast} from "primereact/toast";
 import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 /**
  * Props passed to the BuildingDialog component.
@@ -32,7 +33,6 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
     const [reSync, setReSync] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [rooms, setRooms] = useState<RoomDTO[]>([]);
-    const [deleteConfirmationVisible, setDeleteConfirmationVisible] = useState<boolean>(false);
 
 
     /**
@@ -73,7 +73,25 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         setReSync(!reSync);
     }
 
-    const confirmDelete = async () => {
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = () => {
+        if (!selectedBuilding?.id) return;
+        confirmDialog({
+            message: `Are you sure you want to delete Building (Name: ${selectedBuilding.name})? This action cannot be undone.`,
+            header: 'Confirm Deletion',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: handleDelete,
+        });
+    };
+
+    /**
+     * Delete handler - deletes the selected building via API and updates list.
+     */
+    const handleDelete = async () => {
+        console.log("delete", selectedBuilding);
         if (!selectedBuilding?.id) return;
 
         try {
@@ -104,17 +122,10 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                     life: 3000
                 });
             }
+
         }
 
-        setDeleteConfirmationVisible(false);
         setDialogVisibility(false);
-    }
-
-    /**
-     * Delete handler - deletes the selected building via API and updates list.
-     */
-    const handleDelete = async () => {
-        setDeleteConfirmationVisible(true);
     }
 
     /**
@@ -215,7 +226,7 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
         <div style={{ display: "flex", justifyContent: isNewBuilding ? "flex-end" : "space-between", width: "100%" }}>
             <Button label="Cancel" icon="pi pi-times" className="p-button-text" onClick={handleCancel} />
             {!isNewBuilding && (
-                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={handleDelete} />
+                <Button label="Delete" icon="pi pi-trash" className="p-button-danger" onClick={confirmDelete} />
             )}
             <Button
                 label={isNewBuilding ? "Create" : "Save"}
@@ -224,13 +235,6 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
                 disabled={!name}
                 autoFocus
             />
-        </div>
-    );
-
-    const deleteConfirmationFooter = (
-        <div>
-            <Button label="No" icon="pi pi-times" onClick={() => setDeleteConfirmationVisible(false)} className="p-button-text" />
-            <Button label="Yes" icon="pi pi-check" onClick={confirmDelete} className="p-button-danger" autoFocus />
         </div>
     );
 
@@ -271,21 +275,8 @@ const BuildingDialog : React.FC<BuildingDialogProps> = ({
 
             </Dialog>
 
-            <Dialog
-                header="Confirm Deletion"
-                visible={deleteConfirmationVisible}
-                style={{ width: '350px' }}
-                modal
-                footer={deleteConfirmationFooter}
-                onHide={() => setDeleteConfirmationVisible(false)}
-            >
-                <div className="confirmation-content" style={{ display: 'flex', alignItems: 'center' }}>
-                    <i className="pi pi-exclamation-triangle p-mr-3" style={{ fontSize: '2rem', marginRight: '1rem' }} />
-                    <span>Are you sure you want to delete "{selectedBuilding?.name}"?</span>
-                </div>
-            </Dialog>
-
             <Toast ref={toastRef} />
+            <ConfirmDialog />
         </>
     )
 }

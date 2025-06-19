@@ -3,6 +3,7 @@ import DataTable from "../widgets/DataTable";
 import {Toast} from "primereact/toast";
 import {useRef} from "react";
 import {SongDTO} from "../../generated-skeleton-api";
+import {ConfirmDialog, confirmDialog} from "primereact/confirmdialog";
 
 // Define props expected by the component
 interface SongTableProps {
@@ -50,9 +51,23 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
         }
     };
 
+    /**
+     * Open confirmation dialog before deletion.
+     */
+    const confirmDelete = (songId: number) => {
+        confirmDialog({
+            message: 'Are you sure you want to delete this song?',
+            header: 'Delete Confirmation',
+            icon: 'pi pi-exclamation-triangle',
+            acceptClassName: 'p-button-danger',
+            accept: () => handleDelete(songId)
+        });
+    };
+
     return (
         <>
             <Toast ref={toastRef} />
+            <ConfirmDialog />
             <DataTable
                 header={[
                     {node: 'Title', hideWhenSmall: null, sortable: true},
@@ -67,7 +82,7 @@ const SongTable = ({ songs, onDeleteSong }: SongTableProps) => {
                     <Button
                         key={`delete${song.id}`}
                         icon="pi pi-trash"
-                        onClick={() => handleDelete(song.id!)}
+                        onClick={() => confirmDelete(song.id!)}
                         className="list-button p-button-danger"
                         tooltip="Delete Song"
                         severity="danger"
