@@ -40,7 +40,7 @@ async def initiate_ble_connection(device: bleak.BLEDevice): # type: ignore
         await client.connect()
         await client.get_services()
         await update_device_data(client, device)
-        await subscribe_to_notifications(client, device)        
+        await subscribe_to_notifications(client, device)    
 
 
         logger.info(f"Connected to {name} at {address}")
@@ -92,26 +92,6 @@ async def update_device_data (client: BleakClient, device: BLEDevice):
     Returns:
         None
     """
-    # dummy data for testing, replaced with actual data from the database
-    data_dummy = {
-        "track_title": "Dancing Queen - ABBA",
-        "next_track_title": "Mamma Mia - ABBA  ",
-        "playlist_name": "ABBAs Greatest Hits",
-        "track_duration": "3:45",
-
-        "media_state": 0,
-        "is_playlist_active": True,
-        
-        "night_mode_is_active": False,
-        "night_mode_is_nighttime": False,
-        "night_mode_start": 600,
-        "night_mode_end": 1200,
-        
-        "eco_mode_status": False,
-        "eco_mode_sensor_timeout": 5000,
-
-        "next_timed_playback": 60
-    }
 
     data = {
         "track_title": None,
@@ -330,5 +310,3 @@ def create_empty_data():
         "eco_mode_sensor_timeout": None,
         "next_timed_playback": None
     }
-
-
