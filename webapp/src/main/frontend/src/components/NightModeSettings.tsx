@@ -3,7 +3,7 @@ import {Dialog} from "primereact/dialog";
 import {
     ClusterControllerApi,
     ClusterDTO,
-    LocalTime,
+    LocalTime, NetworkControllerApi, NetworkDTO,
     NightModeSettingsDTO,
     SettingsControllerApi
 } from "../generated-skeleton-api";
@@ -16,10 +16,11 @@ import {Toast} from "primereact/toast";
 interface NightModeSettingsProps {
     dialogVisibility: boolean;
     setDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
-    cluster: ClusterDTO | null;
+    cluster?: ClusterDTO | null;
+    network?: NetworkDTO | null;
 }
 
-const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster}) => {
+const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster, network}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -41,7 +42,7 @@ const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, 
      * Save button handler
      */
     const handleSave = async () => {
-        if (!cluster) return;
+        if (!(cluster || network)) return;
 
         // validate input
         if (!validateNightMode({
@@ -57,6 +58,7 @@ const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, 
 
         try {
             const clusterController = new ClusterControllerApi();
+            const networkController = new NetworkControllerApi();
             const settingsController = new SettingsControllerApi();
 
             if (nightMode) {  // activate night mode
@@ -64,10 +66,24 @@ const NightModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, 
                     startTime: startTime as LocalTime,
                     endTime: endTime as LocalTime,
                 }
-                await settingsController.configureNightMode1({id: cluster.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
-                await clusterController.activateNightMode1({id: cluster.id!}, {withCredentials: true});
+
+                if (cluster) {  // update cluster settings
+                    await settingsController.configureNightMode1({id: cluster.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
+                    await clusterController.activateNightMode1({id: cluster.id!}, {withCredentials: true});
+                }
+                else if (network) {  // update network settings
+                    await settingsController.configureNightMode({id: network.id!, nightModeSettingsDTO: updatedNightMode}, {withCredentials: true});
+                    await networkController. activateNightMode({id: network.id!}, {withCredentials: true});
+                }
+
             } else {  // deactivate night mode
-                await clusterController.deactivateNightMode1({id: cluster.id!}, {withCredentials: true});
+                if (cluster) {
+                    await clusterController.deactivateNightMode1({id: cluster.id!}, {withCredentials: true});
+                }
+                else if (network) {
+                    await networkController.deactivateNightMode({id: network.id!}, {withCredentials:true});
+                }
+
             }
 
             toastRef.current?.show({

@@ -3,7 +3,7 @@ import {Dialog} from "primereact/dialog";
 import {
     ClusterControllerApi,
     ClusterDTO, EcoModeSettingsDTO,
-    LocalTime,
+    LocalTime, NetworkControllerApi, NetworkDTO,
     SettingsControllerApi
 } from "../generated-skeleton-api";
 import {Button} from "primereact/button";
@@ -15,10 +15,11 @@ import {InputNumber} from "primereact/inputnumber";
 interface NightModeSettingsProps {
     dialogVisibility: boolean;
     setDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
-    cluster: ClusterDTO | null;
+    cluster?: ClusterDTO | null;
+    network?: NetworkDTO | null;
 }
 
-const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster}) => {
+const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster, network}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -70,10 +71,11 @@ const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, se
      * Save button handler
      */
     const handleSave = async () => {
-        if (!cluster) return;
+        if (!(cluster || network)) return;
 
         try {
             const clusterController = new ClusterControllerApi();
+            const networkController = new NetworkControllerApi();
             const settingsController = new SettingsControllerApi();
 
             if (!validateEcoMode({
@@ -90,10 +92,24 @@ const EcoModeSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, se
                 const updatedEcoMode : EcoModeSettingsDTO = {
                     timeout: durationString as LocalTime,
                 }
-                await settingsController.configureEcoMode1({id: cluster.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
-                await clusterController.activateEcoMode1({id: cluster.id!}, {withCredentials: true});
+
+                if (cluster) {  // handle updates for cluster
+                    await settingsController.configureEcoMode1({id: cluster.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
+                    await clusterController.activateEcoMode1({id: cluster.id!}, {withCredentials: true});
+                }
+                else if (network) {
+                    await settingsController.configureEcoMode({id: network.id!, ecoModeSettingsDTO: updatedEcoMode}, {withCredentials: true});
+                    await networkController.activateEcoMode({id: network.id!}, {withCredentials: true});
+                }
+
             } else {  // deactivate eco mode
-                await clusterController.deactivateEcoMode1({id: cluster.id!}, {withCredentials: true});
+                if (cluster) {  // update cluster
+                    await clusterController.deactivateEcoMode1({id: cluster.id!}, {withCredentials: true});
+                }
+                else if (network) {
+                    await networkController.deactivateEcoMode({id: network.id!}, {withCredentials: true});
+                }
+
             }
             toastRef.current?.show({
                 severity: 'success',
