@@ -49,8 +49,6 @@ const UserDialog: React.FC<UserDialogProps> = ({visible, value, onSave, onDelete
                 userxDTO: userToSubmit
             }, { withCredentials: true });
 
-            console.log("new password " + password);
-
             if (password.trim() !== '') {
                 await api.changePassword({ id: user.id, body: password  });
             }
