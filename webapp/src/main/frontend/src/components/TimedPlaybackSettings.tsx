@@ -8,19 +8,21 @@ import {Toast} from "primereact/toast";
 import {
     ClusterControllerApi,
     ClusterDTO,
-    LocalTime,
+    LocalTime, NetworkControllerApi, NetworkDTO,
     SettingsControllerApi,
     TimedPlaybackDTO
 } from "../generated-skeleton-api";
 import {validateTimedPlayback} from "../utilities/modeValidation";
+import * as net from "node:net";
 
 interface NightModeSettingsProps {
     dialogVisibility: boolean;
     setDialogVisibility: React.Dispatch<React.SetStateAction<boolean>>;
-    cluster: ClusterDTO | null;
+    cluster?: ClusterDTO | null;
+    network?: NetworkDTO | null;
 }
 
-const TimedPlaybackSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster}) => {
+const TimedPlaybackSettings: React.FC<NightModeSettingsProps> = ({dialogVisibility, setDialogVisibility, cluster, network}) => {
 
     const toastRef = useRef<Toast>(null);
 
@@ -40,7 +42,7 @@ const TimedPlaybackSettings: React.FC<NightModeSettingsProps> = ({dialogVisibili
      * Save button handler
      */
     const handleSave = async () => {
-        if (!cluster) return;
+        if (!(cluster || network)) return;
 
         // validate input
         if (!validateTimedPlayback({
@@ -55,16 +57,30 @@ const TimedPlaybackSettings: React.FC<NightModeSettingsProps> = ({dialogVisibili
 
         try {
             const clusterController = new ClusterControllerApi();
+            const networkController = new NetworkControllerApi();
             const settingsController = new SettingsControllerApi();
 
             if (timedPlayback) {  // activate timed playback
                 const newTimedPlayback : TimedPlaybackDTO = {
                     startTime: startTime as LocalTime,
                 }
-                await clusterController.activateTimedPlayback1({id: cluster.id!}, {withCredentials: true});
-                await settingsController.configureTimedPlayback1({id: cluster.id!, timedPlaybackDTO: newTimedPlayback}, {withCredentials: true});
+
+                if (cluster) {  // handle updates for cluster
+                    await clusterController.activateTimedPlayback1({id: cluster.id!}, {withCredentials: true});
+                    await settingsController.configureTimedPlayback1({id: cluster.id!, timedPlaybackDTO: newTimedPlayback}, {withCredentials: true});
+                }
+                else if (network) {  // handle updates for network
+                    await networkController.activateTimedPlayback({id: network.id!}, {withCredentials: true});
+                    await settingsController.configureTimedPlayback({id: network.id!, timedPlaybackDTO: newTimedPlayback}, {withCredentials: true});
+                }
             } else {  // deactivate timed playback
-                await clusterController.deactivateTimedPlayback1({id: cluster.id!}, {withCredentials: true});
+                if (cluster) {
+                    await clusterController.deactivateTimedPlayback1({id: cluster.id!}, {withCredentials: true});
+                }
+                else {
+                    await networkController.deactivateTimedPlayback({id: network!.id!}, {withCredentials: true});
+                }
+
             }
             toastRef.current?.show({
                 severity: 'success',

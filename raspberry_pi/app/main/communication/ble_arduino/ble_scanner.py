@@ -24,7 +24,7 @@ async def scan_for_devices():
             logger.info("Scanning for Bluetooth devices...")
             devices = await BleakScanner.discover(timeout=5.0)
             
-            logger.debug(f"Found {len(devices)} devices:")
+            logger.info(f"Found {len(devices)} devices:")
 
 
             async with get_session() as session:

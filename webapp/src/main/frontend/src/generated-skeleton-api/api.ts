@@ -1207,6 +1207,46 @@ export type UserxRole = typeof UserxRole[keyof typeof UserxRole];
 export const AdminControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Update a Users Password by id.
+         * @summary Update Users Password
+         * @param {number} id The id of the User to update.
+         * @param {string} body 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        changePassword: async (id: number, body: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('changePassword', 'id', id)
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('changePassword', 'body', body)
+            const localVarPath = `/api/admin/{id}/password`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Create a new User.
          * @summary Create User
          * @param {UserxCreateDTO} userxCreateDTO 
@@ -1391,6 +1431,20 @@ export const AdminControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AdminControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * Update a Users Password by id.
+         * @summary Update Users Password
+         * @param {number} id The id of the User to update.
+         * @param {string} body 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async changePassword(id: number, body: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserxDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.changePassword(id, body, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminControllerApi.changePassword']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Create a new User.
          * @summary Create User
          * @param {UserxCreateDTO} userxCreateDTO 
@@ -1466,6 +1520,16 @@ export const AdminControllerApiFactory = function (configuration?: Configuration
     const localVarFp = AdminControllerApiFp(configuration)
     return {
         /**
+         * Update a Users Password by id.
+         * @summary Update Users Password
+         * @param {AdminControllerApiChangePasswordRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        changePassword(requestParameters: AdminControllerApiChangePasswordRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserxDTO> {
+            return localVarFp.changePassword(requestParameters.id, requestParameters.body, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Create a new User.
          * @summary Create User
          * @param {AdminControllerApiCreateUserRequest} requestParameters Request parameters.
@@ -1516,6 +1580,27 @@ export const AdminControllerApiFactory = function (configuration?: Configuration
         },
     };
 };
+
+/**
+ * Request parameters for changePassword operation in AdminControllerApi.
+ * @export
+ * @interface AdminControllerApiChangePasswordRequest
+ */
+export interface AdminControllerApiChangePasswordRequest {
+    /**
+     * The id of the User to update.
+     * @type {number}
+     * @memberof AdminControllerApiChangePassword
+     */
+    readonly id: number
+
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminControllerApiChangePassword
+     */
+    readonly body: string
+}
 
 /**
  * Request parameters for createUser operation in AdminControllerApi.
@@ -1587,6 +1672,18 @@ export interface AdminControllerApiUpdateUserRequest {
  * @extends {BaseAPI}
  */
 export class AdminControllerApi extends BaseAPI {
+    /**
+     * Update a Users Password by id.
+     * @summary Update Users Password
+     * @param {AdminControllerApiChangePasswordRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AdminControllerApi
+     */
+    public changePassword(requestParameters: AdminControllerApiChangePasswordRequest, options?: RawAxiosRequestConfig) {
+        return AdminControllerApiFp(this.configuration).changePassword(requestParameters.id, requestParameters.body, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * Create a new User.
      * @summary Create User
@@ -10188,7 +10285,7 @@ export const SongControllerApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+        async createSong(createSongRequest?: CreateSongRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SongDTO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createSong(createSongRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SongControllerApi.createSong']?.[localVarOperationServerIndex]?.url;
@@ -10236,7 +10333,7 @@ export const SongControllerApiFactory = function (configuration?: Configuration,
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+        createSong(requestParameters: SongControllerApiCreateSongRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SongDTO> {
             return localVarFp.createSong(requestParameters.createSongRequest, options).then((request) => request(axios, basePath));
         },
         /**

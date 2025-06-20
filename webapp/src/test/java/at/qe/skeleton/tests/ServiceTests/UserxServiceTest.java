@@ -2,6 +2,7 @@ package at.qe.skeleton.tests.ServiceTests;
 
 import at.qe.skeleton.model.Userx;
 import at.qe.skeleton.model.UserxRole;
+import at.qe.skeleton.services.AuthenticationService;
 import at.qe.skeleton.services.UserxService;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
@@ -9,12 +10,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.internal.util.collections.Sets;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import javax.naming.AuthenticationException;
 import java.util.Optional;
 
 /**
@@ -32,6 +37,10 @@ public class UserxServiceTest {
 
   @Autowired
   private UserxService userService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private AuthenticationService authenticationService;
 
   @Test
   @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
@@ -298,5 +307,16 @@ public class UserxServiceTest {
           "Call to userService.loadUser returned wrong user");
       userService.deleteUser(user);
     });
+  }
+
+  @Test
+  @WithMockUser(username = "admin", authorities = {"SYSTEM_ADMIN"})
+  public void testChangePassword() {
+    Optional<Userx> user = userService.loadUser(1000L);
+    if (user.isPresent()) {
+      userService.changePassword(user.get().getId(), "NEW PASSWORD123");
+    }
+    Assertions.assertThrows(BadCredentialsException.class, () -> authenticationService.authenticateLoginRequest("admin", "passwd"));
+    Assertions.assertTrue(authenticationService.authenticateLoginRequest("admin", "NEW PASSWORD123").isAuthenticated());
   }
 }

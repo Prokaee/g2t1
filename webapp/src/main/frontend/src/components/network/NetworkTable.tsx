@@ -145,7 +145,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 <NightModeSettings
                     dialogVisibility={nightModeDialogVisibility}
                     setDialogVisibility={setNightModeDialogVisibility}
-                    cluster={selectedNetwork}
+                    network={selectedNetwork}
                 />
             )}
 
@@ -154,7 +154,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 <EcoModeSettings
                     dialogVisibility={ecoModeDialogVisibility}
                     setDialogVisibility={setEcoModeDialogVisibility}
-                    cluster={selectedNetwork}
+                    network={selectedNetwork}
                 />
             )}
 
@@ -163,7 +163,7 @@ const NetworkTable: React.FC<NetworkTableProps> = () => {
                 <TimedPlaybackSettings
                     dialogVisibility={timedPlaybackDialogVisibility}
                     setDialogVisibility={setTimedPlaybackDialogVisibility}
-                    cluster={selectedNetwork}
+                    network={selectedNetwork}
                 />
             )}
         </div>

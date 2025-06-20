@@ -22,7 +22,6 @@ class MusicPlayer:
         self._player_command = "mpg123"
         self._song_loaded = False # To check if a song was loaded
         self._monitor_task = None
-        self._manual_stop = False
         print("Using mpg123 for playback.")
 
 
@@ -163,7 +162,6 @@ class MusicPlayer:
         """
         Stops (terminates) the current playback if active or paused.
         """
-        self._manual_stop = True
         if self._monitor_task and not self._monitor_task.done():
             print("Stop called: Cancelling monitor task.")
             self._monitor_task.cancel()
@@ -205,7 +203,6 @@ class MusicPlayer:
                 self._current_file = None
                 self._is_paused = False # Ensure state is clean
                 self._song_loaded = False # Reset song loaded state
-                self._manual_stop = False  # Reset manual stop flag
         elif self._process is not None and self._process.returncode is not None:
              print("Playback already finished.")
              # Ensure state is clean if it finished on its own
@@ -245,6 +242,7 @@ class MusicPlayer:
             # If we reach here, the process ended, AND this task was NOT cancelled.
             # This means it's a natural finish (or a crash, not a manual stop call).
 
+            print(f"Playback process (PID: {original_pid}) ended. Assuming natural finish or crash.")
 
             # Perform cleanup common to natural finish
             self._process = None
@@ -253,15 +251,6 @@ class MusicPlayer:
             self._song_loaded = False
             if self._monitor_task == asyncio.current_task(): # Clear self-reference
                 self._monitor_task = None
-            
-            if self._manual_stop:
-                print(f"Playback process (PID: {original_pid}) ended due to manual stop.")
-            else:
-                print(f"Playback process (PID: {original_pid}) ended. Assuming natural finish or crash.")
-                async with get_provided_session() as session:
-                    from main.services.playback_control_service import PlaybackControlService
-                    await PlaybackControlService.skip_song(session)  # Automatically skip to next song if available
-                
 
 
 
